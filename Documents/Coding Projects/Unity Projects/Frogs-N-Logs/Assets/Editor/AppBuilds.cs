@@ -113,6 +113,8 @@ namespace FrogsNLogs.EditorTools
                 Debug.Log("[FrogsApp] Switching to " + buildTarget);
                 EditorUserBuildSettings.SwitchActiveBuildTarget(group, buildTarget);
             }
+            // Apple TV icons are set once the editor is on Apple TV, so every icon slot is known.
+            if (buildTarget == BuildTarget.tvOS) SetTvIcons();
 
             string[] scenes = EditorBuildSettings.scenes
                 .Where(s => s.enabled && !string.IsNullOrEmpty(s.path))
@@ -233,7 +235,6 @@ namespace FrogsNLogs.EditorTools
             // Apple silicon and Intel Macs can both run the simulator build.
             SetByName(tv, "simulatorSdkArchitecture", "Universal");
             SetTvBuildNumber(Environment.GetEnvironmentVariable("FROGS_BUILD_NUMBER") ?? "1");
-            SetTvIcons();
             Debug.Log("[FrogsApp] Apple TV build for the " + (simulator ? "simulator" : "real Apple TV"));
         }
 
@@ -254,7 +255,15 @@ namespace FrogsNLogs.EditorTools
 
         private static void SetTvBuildNumber(string number)
         {
-            foreach (MethodInfo m in typeof(PlayerSettings).GetMethods(BindingFlags.Public | BindingFlags.Static))
+            Type tv = typeof(PlayerSettings).GetNestedType("tvOS", BindingFlags.Public | BindingFlags.Static);
+            PropertyInfo prop = tv != null ? tv.GetProperty("buildNumber", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static) : null;
+            if (prop != null && prop.CanWrite)
+            {
+                prop.SetValue(null, number);
+                Debug.Log("[FrogsApp] Apple TV build number " + number);
+                return;
+            }
+            foreach (MethodInfo m in typeof(PlayerSettings).GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static))
             {
                 if (m.Name != "SetBuildNumber") continue;
                 ParameterInfo[] ps = m.GetParameters();
@@ -265,6 +274,7 @@ namespace FrogsNLogs.EditorTools
                 else if (ps[0].ParameterType == typeof(string)) targetArg = "tvOS";
                 if (targetArg == null) continue;
                 m.Invoke(null, new[] { targetArg, number });
+                Debug.Log("[FrogsApp] Apple TV build number " + number + " (" + ps[0].ParameterType.Name + ")");
                 return;
             }
             Debug.LogWarning("[FrogsApp] Couldn't set the Apple TV build number");
@@ -274,6 +284,7 @@ namespace FrogsNLogs.EditorTools
         // Assets/Art/Icon/TV (made by tools/make_tv_art.py). Matched to each size Apple asks for.
         private static void SetTvIcons()
         {
+            AssetDatabase.Refresh();
             NamedBuildTarget tv = NamedBuildTarget.tvOS;
             PlatformIconKind[] kinds = PlayerSettings.GetSupportedIconKinds(tv);
             int set = 0;
@@ -283,29 +294,58 @@ namespace FrogsNLogs.EditorTools
                 foreach (PlatformIcon icon in icons)
                 {
                     string name = TvArtName(icon.width, icon.height);
+                    string about = kind + " " + icon.width + "x" + icon.height + " (layers " + icon.minLayerCount + "-" + icon.maxLayerCount + ")";
                     if (name == null)
                     {
-                        Debug.LogWarning("[FrogsApp] No Apple TV art for " + kind + " " + icon.width + "x" + icon.height);
+                        Debug.LogWarning("[FrogsApp] No Apple TV art for " + about);
                         continue;
                     }
-                    var layers = new Texture2D[Mathf.Max(1, icon.maxLayerCount)];
-                    if (icon.minLayerCount >= 2 || icon.maxLayerCount >= 2)
+                    Texture2D front = LoadTvArt(name + "-Front.png");
+                    Texture2D back = LoadTvArt(name + "-Back.png");
+                    Texture2D single = LoadTvArt(name + ".png");
+                    Texture2D[] layers;
+                    if (front != null && back != null && icon.maxLayerCount >= 2)
                     {
                         // Front to back: the frog, then the pond.
-                        layers[0] = AssetDatabase.LoadAssetAtPath<Texture2D>(TvArtFolder + name + "-Front.png");
-                        if (layers.Length > 1) layers[1] = AssetDatabase.LoadAssetAtPath<Texture2D>(TvArtFolder + name + "-Back.png");
+                        layers = new Texture2D[icon.maxLayerCount];
+                        layers[0] = front;
+                        layers[1] = back;
                     }
                     else
                     {
-                        layers[0] = AssetDatabase.LoadAssetAtPath<Texture2D>(TvArtFolder + name + ".png");
+                        Texture2D only = single ?? back ?? front;
+                        if (only == null)
+                        {
+                            Debug.LogWarning("[FrogsApp] Missing Apple TV art " + name + " for " + about);
+                            continue;
+                        }
+                        layers = new Texture2D[Mathf.Max(1, icon.maxLayerCount)];
+                        for (int i = 0; i < layers.Length && i < Mathf.Max(1, icon.minLayerCount); i++) layers[i] = only;
                     }
-                    if (layers[0] == null) { Debug.LogWarning("[FrogsApp] Missing Apple TV art " + name); continue; }
                     icon.SetTextures(layers);
                     set++;
+                    Debug.Log("[FrogsApp] Apple TV art " + name + " -> " + about);
                 }
                 PlayerSettings.SetPlatformIcons(tv, kind, icons);
             }
             Debug.Log("[FrogsApp] Apple TV icons set: " + set);
+        }
+
+        private static Texture2D LoadTvArt(string file)
+        {
+            string path = TvArtFolder + file;
+            if (!File.Exists(path)) return null;
+            Texture2D tex = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            if (tex == null)
+            {
+                AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate | ImportAssetOptions.ForceSynchronousImport);
+                tex = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            }
+            if (tex == null)
+            {
+                Debug.LogWarning("[FrogsApp] " + path + " exists but didn't load as a texture (" + AssetDatabase.GetMainAssetTypeAtPath(path) + ")");
+            }
+            return tex;
         }
 
         private static string TvArtName(int w, int h)
