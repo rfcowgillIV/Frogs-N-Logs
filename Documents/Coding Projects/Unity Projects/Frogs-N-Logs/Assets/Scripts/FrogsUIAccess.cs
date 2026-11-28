@@ -22,6 +22,7 @@ public partial class FrogsUI
         public int size, min, max;
         public bool bestFit;
         public HorizontalWrapMode wrap;
+        public VerticalWrapMode vwrap;
         public Color color;
     }
 
@@ -79,7 +80,7 @@ public partial class FrogsUI
                 look = new TextLook
                 {
                     size = t.fontSize, min = t.resizeTextMinSize, max = t.resizeTextMaxSize,
-                    bestFit = t.resizeTextForBestFit, wrap = t.horizontalOverflow, color = t.color,
+                    bestFit = t.resizeTextForBestFit, wrap = t.horizontalOverflow, vwrap = t.verticalOverflow, color = t.color,
                 };
                 textLooks[t] = look;
             }
@@ -94,6 +95,7 @@ public partial class FrogsUI
                 t.resizeTextMinSize = look.min;
                 t.resizeTextMaxSize = look.max;
                 t.horizontalOverflow = look.wrap;
+                t.verticalOverflow = look.vwrap;
             }
             else if (look.bestFit)
             {
@@ -108,6 +110,7 @@ public partial class FrogsUI
                 t.resizeTextMaxSize = t.fontSize;
                 t.resizeTextMinSize = Mathf.Max(10, Mathf.RoundToInt(look.size * 0.6f));
                 t.horizontalOverflow = HorizontalWrapMode.Wrap;
+                t.verticalOverflow = VerticalWrapMode.Truncate; // best fit only shrinks inside a fixed box
             }
             else
             {

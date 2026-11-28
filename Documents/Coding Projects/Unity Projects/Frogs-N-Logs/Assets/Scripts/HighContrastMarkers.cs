@@ -15,8 +15,9 @@ public class HighContrastMarkers : MonoBehaviour
     public const float DangerRingSize = 2.6f;
 
     private static HighContrastMarkers instance;
-    private static Sprite ringSprite;
-    private readonly List<SpriteRenderer> pool = new List<SpriteRenderer>();
+    private static Material flyMaterial, dangerMaterial;
+    private readonly List<LineRenderer> flyPool = new List<LineRenderer>();
+    private readonly List<LineRenderer> dangerPool = new List<LineRenderer>();
     private GameObject[] dangers = new GameObject[0];
     private float dangerScanAt;
 
@@ -34,8 +35,7 @@ public class HighContrastMarkers : MonoBehaviour
 
     void LateUpdate()
     {
-        int used = 0;
-        FliesMarked = DangersMarked = 0;
+        int flies = 0, danger = 0;
         GameState game = GameState.Current;
         bool show = GameSettings.HighContrast && game != null && game.IsPlaying && !ClockMode.Active;
         if (show)
@@ -47,11 +47,10 @@ public class HighContrastMarkers : MonoBehaviour
             foreach (GameObject fly in FlySpawner.ActiveFlies)
             {
                 if (fly == null || !fly.activeInHierarchy) continue;
-                SpriteRenderer r = Ring(used++, FlyColor, FlyRingSize);
+                LineRenderer r = Ring(flyPool, flies++, true);
                 r.transform.position = fly.transform.position;
                 // Flies are in the air: their rings face the camera.
                 if (cam != null) r.transform.rotation = cam.transform.rotation;
-                FliesMarked++;
             }
 
             if (Time.time >= dangerScanAt)
@@ -59,62 +58,58 @@ public class HighContrastMarkers : MonoBehaviour
                 dangerScanAt = Time.time + 0.25f;
                 dangers = GameObject.FindGameObjectsWithTag("Enemy");
             }
-            foreach (GameObject danger in dangers)
+            foreach (GameObject d in dangers)
             {
-                if (danger == null || !danger.activeInHierarchy) continue;
-                SpriteRenderer r = Ring(used++, DangerColor, DangerRingSize);
-                Vector3 p = danger.transform.position;
-                r.transform.position = new Vector3(p.x, groundY, p.z);
-                r.transform.rotation = Quaternion.Euler(90f, 0f, 0f); // flat on the ground
-                DangersMarked++;
+                if (d == null || !d.activeInHierarchy) continue;
+                LineRenderer r = Ring(dangerPool, danger++, false);
+                Vector3 p = d.transform.position;
+                r.transform.position = new Vector3(p.x, groundY, p.z); // flat on the ground below it
             }
         }
-        for (int i = used; i < pool.Count; i++)
+        Hide(flyPool, flies);
+        Hide(dangerPool, danger);
+        FliesMarked = flies;
+        DangersMarked = danger;
+    }
+
+    private static void Hide(List<LineRenderer> pool, int from)
+    {
+        for (int i = from; i < pool.Count; i++)
         {
             if (pool[i].enabled) pool[i].enabled = false;
         }
     }
 
-    private SpriteRenderer Ring(int index, Color color, float size)
+    // A loop of line (the same glowing line as the pike's warning ring): around a fly it
+    // stands up facing the camera, under a danger it lies on the ground.
+    private LineRenderer Ring(List<LineRenderer> pool, int index, bool fly)
     {
         while (pool.Count <= index)
         {
-            var go = new GameObject("Ring");
+            var go = new GameObject(fly ? "Fly Ring" : "Danger Ring");
             go.transform.SetParent(transform, false);
-            var r = go.AddComponent<SpriteRenderer>();
-            r.sprite = RingSprite();
-            r.sortingOrder = 50;
+            var r = go.AddComponent<LineRenderer>();
+            r.loop = true;
+            r.useWorldSpace = false;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            const int points = 32;
+            r.positionCount = points;
+            float radius = (fly ? FlyRingSize : DangerRingSize) * 0.5f;
+            for (int i = 0; i < points; i++)
+            {
+                float a = i / (float)points * Mathf.PI * 2f;
+                r.SetPosition(i, fly ? new Vector3(Mathf.Cos(a) * radius, Mathf.Sin(a) * radius, 0f)
+                                     : new Vector3(Mathf.Cos(a) * radius, 0f, Mathf.Sin(a) * radius));
+            }
+            r.widthMultiplier = fly ? 0.07f : 0.16f;
+            if (flyMaterial == null) flyMaterial = PowerUpSpawner.Glow(FlyColor, 2f);
+            if (dangerMaterial == null) dangerMaterial = PowerUpSpawner.Glow(DangerColor, 2f);
+            r.sharedMaterial = fly ? flyMaterial : dangerMaterial;
             pool.Add(r);
         }
-        SpriteRenderer ring = pool[index];
+        LineRenderer ring = pool[index];
         ring.enabled = true;
-        ring.color = color;
-        ring.transform.localScale = Vector3.one * size;
         return ring;
-    }
-
-    // A thick ring with a dark edge, so it shows on both light and dark ground.
-    private static Sprite RingSprite()
-    {
-        if (ringSprite != null) return ringSprite;
-        const int n = 128;
-        var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
-        var px = new Color32[n * n];
-        for (int y = 0; y < n; y++)
-        {
-            for (int x = 0; x < n; x++)
-            {
-                float u = (x + 0.5f) / n * 2f - 1f, v = (y + 0.5f) / n * 2f - 1f;
-                float r = Mathf.Sqrt(u * u + v * v);
-                float ring = Mathf.Clamp01((0.1f - Mathf.Abs(r - 0.8f)) * n * 0.5f);        // bright band
-                float edge = Mathf.Clamp01((0.16f - Mathf.Abs(r - 0.8f)) * n * 0.5f) - ring; // dark outline
-                byte shade = (byte)Mathf.RoundToInt(255f * ring);
-                px[y * n + x] = new Color32(shade, shade, shade, (byte)Mathf.RoundToInt(255f * Mathf.Clamp01(ring + edge * 0.8f)));
-            }
-        }
-        tex.SetPixels32(px);
-        tex.Apply();
-        ringSprite = Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), n);
-        return ringSprite;
     }
 }
