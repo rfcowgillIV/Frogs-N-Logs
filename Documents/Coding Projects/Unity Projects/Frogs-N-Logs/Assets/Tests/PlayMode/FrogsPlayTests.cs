@@ -1912,6 +1912,7 @@ namespace FrogsNLogs.Tests
             yield return null;
             Text heading = Object.FindObjectsByType<Text>(FindObjectsSortMode.None).First(t => t.text == "ACCESSIBILITY");
             Assert.AreEqual(25, heading.fontSize, "Menu text is 1.4x with Largest");
+            yield return null; // labels fit themselves once they're on screen
             foreach (string tab in new[] { "Graphics", "Controls", "Cheats" })
             {
                 Text label = FindButton(tab).GetComponentInChildren<Text>();
