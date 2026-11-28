@@ -71,8 +71,8 @@ jobs:
           xcrun simctl terminate "$udid" "$APP_ID" || true
           sleep 3
           SIMCTL_CHILD_FROGS_AUTOSTART=1 xcrun simctl launch "$udid" "$APP_ID"
-          sleep 16
-          xcrun simctl io "$udid" screenshot out/tvos-2-playing.png
+          for t in 10 20 30 45 60; do sleep 10; [ $t = 45 ] && sleep 5; [ $t = 60 ] && sleep 5; xcrun simctl io "$udid" screenshot out/tvos-2-playing-$t.png; done
+          cp out/tvos-2-playing-20.png out/tvos-2-playing.png
           alive2=false; running && alive2=true
 
           xcrun simctl spawn "$udid" log show --last 4m --style compact \
