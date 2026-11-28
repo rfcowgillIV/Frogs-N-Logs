@@ -132,6 +132,14 @@ public static class GameSettings
         Save();
     }
 
+    // Controller picture colours, per kind of controller (ControllerSkins.cs).
+    public static string GetText(string key, string fallback) { return PlayerPrefs.GetString(Prefix + key, fallback); }
+    public static void SetText(string key, string value)
+    {
+        PlayerPrefs.SetString(Prefix + key, value);
+        Save();
+    }
+
     // ---- Nov 2026: accessibility ----
     // Text size: 0 normal, 1 large, 2 largest (menus, HUD and messages).
     public static int TextSize

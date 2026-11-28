@@ -6,7 +6,9 @@ symbols, shoulder and Start labels for whichever controller is connected
 (FrogsUIController.cs). Button positions here must match ControllerSpots in that file.
 
     python3 tools/make_controller_art.py
-writes Assets/Resources/Controller/ControllerBody.png (840 x 520, transparent).
+writes five 840 x 520 layers to Assets/Resources/Controller/: Shadow, Left, Centre and Right
+(light grey, so the game can tint each part to the player's chosen colours) and Details
+(sticks, D-pad, sockets; never tinted).
 """
 import os
 from PIL import Image, ImageDraw, ImageFilter
@@ -30,9 +32,9 @@ R1 = (0.76, 0.135)
 BODY = (58, 74, 60)        # deep pond green-grey
 BODY_LIGHT = (82, 102, 82)
 SHOULDER = (44, 56, 46)
-SOCKET = (30, 38, 32)
-STICK = (24, 30, 26)
-STICK_TOP = (62, 76, 64)
+SOCKET = (28, 30, 32)
+STICK = (22, 24, 26)
+STICK_TOP = (64, 66, 70)
 
 
 def P(x, y):
@@ -47,41 +49,52 @@ def circle(d, c, r, fill):
 
 def main():
     os.makedirs(ROOT, exist_ok=True)
-    img = Image.new("RGBA", (W * S, H * S), (0, 0, 0, 0))
+    size = (W * S, H * S)
 
-    # Soft shadow under everything.
-    shadow = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    sd = ImageDraw.Draw(shadow)
-    body_shape(sd, (0, 0, 0, 110), dy=0.025)
+    # 1. Shadow (not tinted).
+    shadow = Image.new("RGBA", size, (0, 0, 0, 0))
+    body_shape(ImageDraw.Draw(shadow), (0, 0, 0, 110), dy=0.025)
     shadow = shadow.filter(ImageFilter.GaussianBlur(10 * S))
-    img.alpha_composite(shadow)
-
-    d = ImageDraw.Draw(img)
-    # Shoulder buttons peek out from behind the top edge.
-    for c in (L1, R1):
+    sd = ImageDraw.Draw(shadow)
+    for c in (L1, R1):  # shoulder buttons peek out from behind the top edge (dark, not tinted)
         x, y = P(*c)
-        d.rounded_rectangle((x - 0.1 * W * S, y - 0.055 * H * S, x + 0.1 * W * S, y + 0.09 * H * S),
-                            radius=0.05 * H * S, fill=SHOULDER)
-    body_shape(d, BODY)
+        sd.rounded_rectangle((x - 0.1 * W * S, y - 0.055 * H * S, x + 0.1 * W * S, y + 0.09 * H * S),
+                             radius=0.05 * H * S, fill=(40, 42, 45, 255))
 
-    # A lighter top half, faded into the body, for a little roundness.
-    light = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    ld = ImageDraw.Draw(light)
-    body_shape(ld, BODY_LIGHT + (255,), dy=-0.02, shrink=0.012)
-    mask = Image.linear_gradient("L").rotate(180).resize(img.size)
-    mask = mask.point(lambda v: int(v * 0.55))
-    light.putalpha(Image.composite(light.getchannel("A"), Image.new("L", img.size, 0), mask))
-    img.alpha_composite(light)
-    d = ImageDraw.Draw(img)
+    # 2. The shell in light grey with soft shading; the game tints it (white x colour).
+    shell = Image.new("RGBA", size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(shell)
+    body_shape(d, (215, 215, 215, 255))
+    light = Image.new("RGBA", size, (0, 0, 0, 0))
+    body_shape(ImageDraw.Draw(light), (255, 255, 255, 255), dy=-0.02, shrink=0.012)
+    grad = Image.linear_gradient("L").rotate(180).resize(size).point(lambda v: int(v * 0.75))
+    light.putalpha(Image.composite(light.getchannel("A"), Image.new("L", size, 0), grad))
+    shell.alpha_composite(light)
 
-    # Sticks: a well, the stick, a grippy top.
+    # Split the shell into left, centre and right parts (each can have its own colour:
+    # two-tone pads, or left/right halves like detachable controllers).
+    centre = Image.new("L", size, 0)
+    cd = ImageDraw.Draw(centre)
+    x0, x1 = 0.385 * W * S, 0.615 * W * S
+    cd.rounded_rectangle((x0, 0, x1, 0.665 * H * S), radius=0.05 * W * S, fill=255)
+    left = Image.new("L", size, 0)
+    ImageDraw.Draw(left).rectangle((0, 0, W * S / 2, H * S), fill=255)
+    left = Image.composite(Image.new("L", size, 0), left, centre)
+    right = Image.composite(Image.new("L", size, 0), Image.new("L", size, 255), Image.composite(Image.new("L", size, 255), left, centre))
+
+    # 3. Details (not tinted): sticks, D-pad, button sockets, Start/Select, the light, and
+    # thin seams where the parts meet.
+    det = Image.new("RGBA", size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(det)
+    seam = centre.filter(ImageFilter.FIND_EDGES).point(lambda v: 90 if v > 40 else 0)
+    seam = Image.composite(seam, Image.new("L", size, 0), shell.getchannel("A").point(lambda v: 255 if v > 250 else 0))
+    det.paste((0, 0, 0, 255), (0, 0), seam.filter(ImageFilter.GaussianBlur(S * 0.6)))
+    d = ImageDraw.Draw(det)
     for c in (LEFT_STICK, RIGHT_STICK):
         circle(d, c, 0.072, SOCKET)
         circle(d, c, 0.056, STICK)
         circle(d, c, 0.044, STICK_TOP)
-        circle(d, c, 0.030, (54, 67, 56))
-
-    # D-pad.
+        circle(d, c, 0.030, (50, 52, 54))
     circle(d, DPAD, 0.068, SOCKET)
     x, y = P(*DPAD)
     a, b = 0.052 * W * S, 0.017 * W * S
@@ -94,26 +107,32 @@ def main():
             pts = [(cx - t, cy - dy * t * 0.5), (cx + t, cy - dy * t * 0.5), (cx, cy + dy * t)]
         else:
             pts = [(cx - dx * t * 0.5, cy - t), (cx - dx * t * 0.5, cy + t), (cx + dx * t, cy)]
-        d.polygon(pts, fill=(80, 96, 82))
-
-    # Face-button sockets (the game draws the buttons themselves on top).
-    for c in FACE.values():
+        d.polygon(pts, fill=(90, 92, 95))
+    for c in FACE.values():  # the game draws the buttons themselves on top
         circle(d, c, 0.038, SOCKET)
-
-    # Start / Select pills.
     for c in (SELECT, START):
         x, y = P(*c)
         d.rounded_rectangle((x - 0.028 * W * S, y - 0.022 * H * S, x + 0.028 * W * S, y + 0.022 * H * S),
                             radius=0.022 * H * S, fill=SOCKET)
-
-    # A frog-green light in the middle, the game's own touch.
-    circle(d, (0.5, 0.58), 0.026, (30, 40, 32))
+    circle(d, (0.5, 0.58), 0.026, (30, 34, 32))     # a frog-green light: the game's own touch
     circle(d, (0.5, 0.58), 0.016, (140, 205, 74))
 
-    img = img.resize((W, H), Image.LANCZOS)
-    path = os.path.join(ROOT, "ControllerBody.png")
-    img.save(path)
-    print("wrote", path)
+    def save(img, name):
+        out = img.resize((W, H), Image.LANCZOS)
+        path = os.path.join(ROOT, name)
+        out.save(path)
+        print("wrote", path)
+
+    def part(mask):
+        img = Image.new("RGBA", size, (0, 0, 0, 0))
+        img.paste(shell, (0, 0), Image.composite(shell.getchannel("A"), Image.new("L", size, 0), mask))
+        return img
+
+    save(shadow, "ControllerShadow.png")
+    save(part(left), "ControllerLeft.png")
+    save(part(centre), "ControllerCentre.png")
+    save(part(right), "ControllerRight.png")
+    save(det, "ControllerDetails.png")
 
 
 def body_shape(d, fill, dy=0.0, shrink=0.0):

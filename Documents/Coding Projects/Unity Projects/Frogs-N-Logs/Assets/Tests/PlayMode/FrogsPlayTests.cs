@@ -1982,5 +1982,52 @@ namespace FrogsNLogs.Tests
             Assert.AreEqual("skin.gold", PlayerPrefs.GetString("FNL.skin"), "The golden frog is worn");
             Assert.AreEqual(1, PlayerPrefs.GetInt("FNL.ach.first"), "Achievements come along");
         }
+
+        // Nov 2026: the controller picture in your controller's colours, per kind of controller.
+        [UnityTest, Timeout(90000)]
+        public IEnumerator T42_ControllerColours()
+        {
+            yield return LoadLevel();
+            var ps = PlugIn<DualShock4GamepadHID>();
+            object ui = GetStaticProp("FrogsUI", "Instance");
+            ui.GetType().GetMethod("OpenMenu").Invoke(ui, new object[] { false });
+            ui.GetType().GetMethod("ShowTab", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(ui, new object[] { "Controls" });
+            yield return null;
+            Func<Color[]> shown = () => (Color[])ui.GetType().GetProperty("ShownPadColours").GetValue(ui);
+
+            GameObject.Find("Swatch red").GetComponent<Button>().onClick.Invoke();
+            yield return null;
+            Assert.Greater(shown()[0].r, 0.7f, "Red picked: the sides are red");
+            Assert.Less(shown()[0].g, 0.3f);
+            Assert.Less(shown()[1].r, 0.2f, "...with a black middle");
+            yield return Screenshot("40-controller-colour-red");
+
+            // Custom: a different colour for each side.
+            GameObject.Find("Swatch custom").GetComponent<Button>().onClick.Invoke();
+            yield return null;
+            Assert.IsNotNull(GameObject.Find("Custom Colours"), "The custom palettes show");
+            Assert.Greater(shown()[0].r, 0.7f, "Custom starts from the colours you had");
+            GameObject.Find("Swatch chip 0 13").GetComponent<Button>().onClick.Invoke(); // left: light blue
+            GameObject.Find("Swatch chip 2 9").GetComponent<Button>().onClick.Invoke();  // right: gold
+            yield return null;
+            Assert.Greater(shown()[0].b, 0.8f, "Left side light blue");
+            Assert.Greater(shown()[2].r, 0.75f, "Right side gold");
+            Assert.Less(shown()[2].b, 0.4f);
+            yield return Screenshot("41-controller-colour-custom");
+
+            // A Switch controller keeps its own colour (the default pond green to start with).
+            Unplug(ps);
+            var sw = PlugIn<SwitchProControllerHID>();
+            yield return null;
+            yield return null;
+            Assert.AreEqual("Switch", ShownControllerKind());
+            Assert.Less(shown()[0].r, 0.4f, "Switch controller: still pond green");
+            Assert.Greater(shown()[0].g, shown()[0].r);
+            Unplug(sw);
+            PlugIn<DualShock4GamepadHID>();
+            yield return null;
+            yield return null;
+            Assert.Greater(shown()[0].b, 0.8f, "The PlayStation controller's custom colours were remembered");
+        }
     }
 }

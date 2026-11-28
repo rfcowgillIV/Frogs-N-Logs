@@ -46,6 +46,12 @@ public partial class FrogsUI
     private readonly Dictionary<Controllers.Button, Image> padButtonShapes = new Dictionary<Controllers.Button, Image>();
     private readonly Dictionary<Controllers.Button, Text> padButtonLetters = new Dictionary<Controllers.Button, Text>();
 
+    private readonly Image[] padParts = new Image[3];
+    private readonly List<Image> padSwatchFrames = new List<Image>();
+    private readonly List<string> padSwatchIds = new List<string>();
+    private GameObject padCustomRows;
+    private readonly List<Image>[] padCustomFrames = { new List<Image>(), new List<Image>(), new List<Image>() };
+
     // The kind the Controls page and title box are showing (for the play tests).
     public ControllerKind ShownControllerKind { get { return shownPadKind; } }
 
@@ -64,12 +70,12 @@ public partial class FrogsUI
         var le = pic.AddComponent<LayoutElement>();
         le.preferredWidth = le.minWidth = PadPictureWidth;
         le.preferredHeight = le.minHeight = PadPictureHeight;
-        var body = pic.AddComponent<Image>();
-        Texture2D tex = Resources.Load<Texture2D>("Controller/ControllerBody");
-        if (tex != null) body.sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f);
-        else body.color = new Color(1f, 1f, 1f, 0f);
-        body.preserveAspect = true;
-        body.raycastTarget = false;
+        // Layers: shadow, the three tintable parts (ControllerSkins.cs), then the details.
+        PadLayer(pic.transform, "ControllerShadow");
+        padParts[0] = PadLayer(pic.transform, "ControllerLeft");
+        padParts[1] = PadLayer(pic.transform, "ControllerCentre");
+        padParts[2] = PadLayer(pic.transform, "ControllerRight");
+        PadLayer(pic.transform, "ControllerDetails");
 
         foreach (KeyValuePair<Controllers.Button, Vector2> spot in ControllerSpots)
         {
@@ -124,6 +130,8 @@ public partial class FrogsUI
         padMenus = Label(col, "", 17, Soft, FontStyle.Normal, TextAnchor.UpperLeft);
         padHint = Label(col, "", 16, Muted, FontStyle.Italic, TextAnchor.UpperLeft);
 
+        BuildPadColours(page);
+
         ToggleRow(page, "Rumble (controllers that can buzz)", () => GameSettings.Rumble, on =>
         {
             GameSettings.Rumble = on;
@@ -135,6 +143,123 @@ public partial class FrogsUI
         MakeButton(bottom, "Reset buttons", 20, () => { padCapturingAction = null; Controllers.ResetButtons(); }, 190f, 42f);
 
         refreshers.Add(() => ShowController(Controllers.Kind));
+    }
+
+    private Image PadLayer(Transform parent, string file)
+    {
+        var go = new GameObject(file, typeof(RectTransform));
+        go.transform.SetParent(parent, false);
+        var rt = (RectTransform)go.transform;
+        rt.anchorMin = Vector2.zero;
+        rt.anchorMax = Vector2.one;
+        rt.offsetMin = rt.offsetMax = Vector2.zero;
+        var img = go.AddComponent<Image>();
+        Texture2D tex = Resources.Load<Texture2D>("Controller/" + file);
+        if (tex != null) img.sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f);
+        else img.color = new Color(1f, 1f, 1f, 0f);
+        img.preserveAspect = true;
+        img.raycastTarget = false;
+        return img;
+    }
+
+    // ---------------------------------------------------------------- colours
+
+    // A row of colour swatches (match your own controller), and for "Custom" a palette for
+    // the left side, the middle and the right side.
+    private void BuildPadColours(RectTransform page)
+    {
+        RectTransform row = Row("Controller Colours", page, 6f);
+        Label(row, "Colour", 19, Soft, FontStyle.Bold, TextAnchor.MiddleLeft).GetComponent<LayoutElement>().preferredWidth = 80f;
+        foreach (ControllerSkins.Skin skin in ControllerSkins.Presets)
+        {
+            ControllerSkins.Skin captured = skin;
+            Button b = Swatch(row, skin.id, () => ControllerSkins.Choose(LookKind(), captured.id), 46f, 34f,
+                              skin.left, skin.centre, skin.right);
+            padSwatchFrames.Add(b.GetComponent<Image>());
+            padSwatchIds.Add(skin.id);
+        }
+        Button custom = MakeButton(row, "Custom", 18, () => ControllerSkins.UseCustom(LookKind()), 100f, 38f);
+        custom.gameObject.name = "Swatch custom";
+        padSwatchFrames.Add(custom.GetComponent<Image>());
+        padSwatchIds.Add(ControllerSkins.CustomId);
+
+        // Custom: a palette for each part.
+        var rows = new GameObject("Custom Colours", typeof(RectTransform));
+        rows.transform.SetParent(page, false);
+        var v = rows.AddComponent<VerticalLayoutGroup>();
+        v.spacing = 4f;
+        v.childControlWidth = v.childControlHeight = true;
+        v.childForceExpandWidth = v.childForceExpandHeight = false;
+        padCustomRows = rows;
+        string[] parts = { "Left", "Middle", "Right" };
+        for (int p = 0; p < 3; p++)
+        {
+            int part = p;
+            RectTransform r = Row("Custom " + parts[p], rows.transform, 4f);
+            Label(r, parts[p], 17, Soft, FontStyle.Normal, TextAnchor.MiddleLeft).GetComponent<LayoutElement>().preferredWidth = 80f;
+            for (int i = 0; i < ControllerSkins.Palette.Length; i++)
+            {
+                Color c = ControllerSkins.Palette[i];
+                Button chip = Swatch(r, "chip " + part + " " + i, () => ControllerSkins.SetCustomPart(LookKind(), part, c), 26f, 24f, c, c, c);
+                padCustomFrames[p].Add(chip.GetComponent<Image>());
+            }
+        }
+    }
+
+    // A small button showing the left / middle / right colours.
+    private Button Swatch(Transform parent, string id, System.Action onClick, float w, float h, Color left, Color centre, Color right)
+    {
+        Button b = MakeButton(parent, "", 12, onClick, w + 6f, h + 6f);
+        b.gameObject.name = "Swatch " + id;
+        var stripes = new GameObject("Colours", typeof(RectTransform));
+        stripes.transform.SetParent(b.transform, false);
+        var srt = (RectTransform)stripes.transform;
+        srt.anchorMin = Vector2.zero;
+        srt.anchorMax = Vector2.one;
+        srt.offsetMin = new Vector2(4f, 4f);
+        srt.offsetMax = new Vector2(-4f, -4f);
+        Color[] colors = { left, centre, right };
+        for (int i = 0; i < 3; i++)
+        {
+            var part = new GameObject("Part", typeof(RectTransform));
+            part.transform.SetParent(stripes.transform, false);
+            var prt = (RectTransform)part.transform;
+            prt.anchorMin = new Vector2(i / 3f, 0f);
+            prt.anchorMax = new Vector2((i + 1) / 3f, 1f);
+            prt.offsetMin = prt.offsetMax = Vector2.zero;
+            var img = part.AddComponent<Image>();
+            img.color = colors[i];
+            img.raycastTarget = false;
+        }
+        return b;
+    }
+
+    private void ShowPadColours(ControllerKind kind)
+    {
+        Color[] colors = ControllerSkins.Colors(kind);
+        for (int i = 0; i < 3; i++)
+        {
+            if (padParts[i] != null && padParts[i].sprite != null) padParts[i].color = colors[i];
+        }
+        string id = ControllerSkins.SkinId(kind);
+        for (int i = 0; i < padSwatchFrames.Count; i++) SetSelected(padSwatchFrames[i], padSwatchIds[i] == id);
+        bool custom = id == ControllerSkins.CustomId;
+        if (padCustomRows != null && padCustomRows.activeSelf != custom) padCustomRows.SetActive(custom);
+        if (custom)
+        {
+            Color[] mine = ControllerSkins.Custom(kind);
+            for (int p = 0; p < 3; p++)
+            {
+                for (int i = 0; i < padCustomFrames[p].Count; i++)
+                    SetSelected(padCustomFrames[p][i], ColorUtility.ToHtmlStringRGB(ControllerSkins.Palette[i]) == ColorUtility.ToHtmlStringRGB(mine[p]));
+            }
+        }
+    }
+
+    // The colours shown on the picture right now (for the play tests): left, middle, right.
+    public Color[] ShownPadColours
+    {
+        get { return new[] { padParts[0] != null ? padParts[0].color : Color.clear, padParts[1] != null ? padParts[1].color : Color.clear, padParts[2] != null ? padParts[2].color : Color.clear }; }
     }
 
     private static string PadActionName(string action)
@@ -201,6 +326,7 @@ public partial class FrogsUI
             SetSelected(padActionImages[pair.Key], waiting);
         }
         padHint.text = none ? NoControllerHint() : "Any controller works: Xbox, PlayStation, Switch, and most others.";
+        ShowPadColours(look);
 
         foreach (KeyValuePair<Controllers.Button, Text> pair in padButtonLetters)
         {

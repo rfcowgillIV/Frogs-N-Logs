@@ -182,6 +182,11 @@ controllers) and T38 (a pretend PlayStation controller drives the menus).
   score and messages; high contrast (solid menus, brighter text, gold rings around flies and
   red rings under the bird and other dangers); and a calmer screen (no shaking, no lightning
   flashes). The colour-blind friendly filter is still under Filter.
+- **Controller colours** (Settings > Controls): colour the controller picture to match your
+  own (pond green, white and black, black, red, blue, purple, pink, grey, gold, blue and red),
+  or make a custom one with its own colour for the left side, middle and right side. Each
+  kind of controller remembers its own colours. (Automatically matching the colour that
+  PlayStation and Switch controllers report is planned for the computer apps.)
 - **Save codes** (Settings > Game): "Copy save code" turns your progress into a code like
   `FROG-1A2B3-...`; "Load code" on any other version of the game brings it over. It carries
   the fly wallet, best scores, levels and stars on every difficulty, shop items and what's
@@ -191,4 +196,5 @@ controllers) and T38 (a pretend PlayStation controller drives the menus).
 
 New play tests: T39 (changing a button with a pretend controller; rumble on and off), T40
 (text sizes, high-contrast rings, no shake) and T41 (a save code moves progress, keeps the
-best of both and catches typos).
+best of both and catches typos) and T42 (controller colours, custom sides, remembered per
+controller).
