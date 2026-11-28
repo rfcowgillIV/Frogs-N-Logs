@@ -34,7 +34,14 @@ public partial class FrogsUI
     private const float PadPictureWidth = 400f, PadPictureHeight = 248f;
 
     private ControllerKind shownPadKind = (ControllerKind)(-1);
-    private Text padHeading, padHint, padLegend;
+    private Text padHeading, padHint, padLegend, padMenus;
+    private readonly Dictionary<string, Text> padActionLabels = new Dictionary<string, Text>();
+    private readonly Dictionary<string, Image> padActionImages = new Dictionary<string, Image>();
+    private string padCapturingAction;
+    private float padCaptureFrom, padCaptureUntil;
+
+    // The action waiting for a controller button press (Settings > Controls), or null.
+    public string PadCapturingAction { get { return padCapturingAction; } }
     private readonly Dictionary<Controllers.Button, Image> padButtonImages = new Dictionary<Controllers.Button, Image>();
     private readonly Dictionary<Controllers.Button, Image> padButtonShapes = new Dictionary<Controllers.Button, Image>();
     private readonly Dictionary<Controllers.Button, Text> padButtonLetters = new Dictionary<Controllers.Button, Text>();
@@ -99,13 +106,81 @@ public partial class FrogsUI
             padButtonLetters[b] = letter;
         }
 
-        // What each button does.
-        RectTransform col = CardColumn("Controller Buttons", row, 330f, 4f, 6f, new Color(0f, 0f, 0f, 0f));
+        // What each button does; press one of these to change its button.
+        RectTransform col = CardColumn("Controller Buttons", row, 340f, 4f, 6f, new Color(0f, 0f, 0f, 0f));
         padLegend = Label(col, "", 19, Soft, FontStyle.Normal, TextAnchor.UpperLeft);
-        padLegend.lineSpacing = 1.15f;
+        foreach (string action in Controllers.Actions)
+        {
+            string captured = action;
+            RectTransform r = Row("Pad Row " + action, col, 10f);
+            Text name = Label(r, PadActionName(action), 19, Soft, FontStyle.Bold, TextAnchor.MiddleLeft);
+            name.GetComponent<LayoutElement>().preferredWidth = 120f;
+            Button pick = MakeButton(r, "", 19, () => BeginPadCapture(captured), 200f, 40f);
+            pick.gameObject.name = "Pad " + action;
+            padActionLabels[action] = pick.GetComponentInChildren<Text>();
+            padActionLabels[action].color = Gold;
+            padActionImages[action] = pick.GetComponent<Image>();
+        }
+        padMenus = Label(col, "", 17, Soft, FontStyle.Normal, TextAnchor.UpperLeft);
         padHint = Label(col, "", 16, Muted, FontStyle.Italic, TextAnchor.UpperLeft);
 
+        ToggleRow(page, "Rumble (controllers that can buzz)", () => GameSettings.Rumble, on =>
+        {
+            GameSettings.Rumble = on;
+            if (on) Controllers.Rumble(0.3f, 0.5f, 0.2f); // a little buzz to show it's on
+        });
+        RectTransform bottom = Row("Controller Bottom", page, 12f);
+        Label(bottom, "Press a button above, then the controller button you want for it.", 17, Muted, FontStyle.Italic, TextAnchor.MiddleLeft)
+            .GetComponent<LayoutElement>().preferredWidth = 470f;
+        MakeButton(bottom, "Reset buttons", 20, () => { padCapturingAction = null; Controllers.ResetButtons(); }, 190f, 42f);
+
         refreshers.Add(() => ShowController(Controllers.Kind));
+    }
+
+    private static string PadActionName(string action)
+    {
+        switch (action)
+        {
+            case KeyBindings.Tongue: return "Tongue";
+            case KeyBindings.DodgeHop: return "Dodge hop";
+            case KeyBindings.Laser: return "Laser";
+            default: return "Pause";
+        }
+    }
+
+    // ---------------------------------------------------------------- changing a button
+
+    private void BeginPadCapture(string action)
+    {
+        padCapturingAction = action;
+        padCaptureFrom = Time.unscaledTime + 0.15f; // the press that chose this row doesn't count
+        padCaptureUntil = Time.unscaledTime + 6f;
+        RefreshAll();
+    }
+
+    // While waiting: the next controller button becomes this action's button. Esc, or six
+    // seconds without a press, cancels.
+    private void UpdatePadCapture()
+    {
+        Controllers.Button pressed;
+        if (Input.GetKeyDown(KeyCode.Escape) || Time.unscaledTime > padCaptureUntil || !menuPanel.activeSelf)
+        {
+            padCapturingAction = null;
+            RefreshAll();
+        }
+        else if (Time.unscaledTime >= padCaptureFrom && Controllers.AnyButtonDown(out pressed))
+        {
+            string action = padCapturingAction;
+            padCapturingAction = null;
+            Controllers.Assign(action, pressed); // saves, which refreshes the menus
+            Toast(PadActionName(action) + ": " + Controllers.ButtonName(pressed, LookKind()));
+        }
+    }
+
+    private static ControllerKind LookKind()
+    {
+        ControllerKind k = Controllers.Kind;
+        return k == ControllerKind.None ? ControllerKind.Generic : k;
     }
 
     private void ShowController(ControllerKind kind)
@@ -117,13 +192,14 @@ public partial class FrogsUI
 
         padHeading.text = none ? "CONTROLLERS" : Controllers.Name(kind).ToUpperInvariant() + " CONNECTED";
         System.Func<Controllers.Button, string> n = b => "<color=#FFD152>" + Controllers.ButtonName(b, look) + "</color>";
-        padLegend.text =
-            "<b>Hop</b>   left stick or D-pad\n" +
-            "<b>Tongue</b>   " + n(Controllers.Button.South) + "\n" +
-            "<b>Dodge hop</b>   " + n(Controllers.Button.East) + " or " + n(Controllers.Button.West) + "\n" +
-            "<b>Laser</b>   " + n(Controllers.Button.North) + ", " + n(Controllers.Button.L1) + " or " + n(Controllers.Button.R1) + "\n" +
-            "<b>Pause</b>   " + n(Controllers.Button.Start) + "\n" +
-            "<b>Menus</b>   " + n(Controllers.Button.South) + " picks, " + n(Controllers.Button.East) + " goes back";
+        padLegend.text = "<b>Hop</b>   left stick or D-pad";
+        padMenus.text = "<b>Menus</b>   " + n(Controllers.Button.South) + " picks, " + n(Controllers.Button.East) + " goes back";
+        foreach (KeyValuePair<string, Text> pair in padActionLabels)
+        {
+            bool waiting = padCapturingAction == pair.Key;
+            pair.Value.text = waiting ? "Press a button..." : Controllers.ActionButtonNames(pair.Key, look);
+            SetSelected(padActionImages[pair.Key], waiting);
+        }
         padHint.text = none ? NoControllerHint() : "Any controller works: Xbox, PlayStation, Switch, and most others.";
 
         foreach (KeyValuePair<Controllers.Button, Text> pair in padButtonLetters)

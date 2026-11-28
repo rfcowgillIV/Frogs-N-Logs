@@ -168,3 +168,27 @@ settings (games can't pair controllers themselves); the game picks it up straigh
 New play tests: T36 (a pretend Xbox controller starts, steers, pauses and resumes a round; unplugging
 it pauses), T37 (the Controls page and its picture for Xbox, PlayStation, Switch and other
 controllers) and T38 (a pretend PlayStation controller drives the menus).
+
+## Round 9 (Nov 2026): rumble, button changes, accessibility, save codes
+
+- **Rumble:** controllers that can buzz give a tiny tick for each fly, a low rumble when the
+  bird swoops close, a thump when a pike leaps or the owl dives, and a big buzz when the frog
+  is caught. Switch it off in Settings > Controls.
+- **Change controller buttons:** Settings > Controls lists Tongue, Dodge hop, Laser and Pause
+  with their buttons; press one, then the controller button you want. A button can only do
+  one job, so taking it from another action swaps them round. "Reset buttons" puts them back.
+  Moving and menu buttons stay fixed so nobody can lock themselves out.
+- **Accessibility** (Settings > Graphics): text size Normal / Large / Largest for the menus,
+  score and messages; high contrast (solid menus, brighter text, gold rings around flies and
+  red rings under the bird and other dangers); and a calmer screen (no shaking, no lightning
+  flashes). The colour-blind friendly filter is still under Filter.
+- **Save codes** (Settings > Game): "Copy save code" turns your progress into a code like
+  `FROG-1A2B3-...`; "Load code" on any other version of the game brings it over. It carries
+  the fly wallet, best scores, levels and stars on every difficulty, shop items and what's
+  worn, achievements and the tutorial. Loading keeps the best of both devices, so it can't
+  lose progress, and typos are caught. Device settings (volume, graphics, keys) stay put.
+  The code format is versioned so the planned automatic cloud save can read it too.
+
+New play tests: T39 (changing a button with a pretend controller; rumble on and off), T40
+(text sizes, high-contrast rings, no shake) and T41 (a save code moves progress, keeps the
+best of both and catches typos).

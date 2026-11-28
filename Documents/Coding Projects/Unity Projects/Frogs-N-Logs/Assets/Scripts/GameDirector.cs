@@ -49,6 +49,7 @@ public class GameDirector : MonoBehaviour
         Achievements.Unlocked += OnAchievement;
         Shop.Changed += HelperBuddy.Refresh;          // a new buddy from the shop
         GameSettings.Changed += HelperBuddy.Refresh;  // Pause > Extras > Helper buddy
+        StrikeZone.Striking += OnStrike;
     }
 
     void OnDestroy()
@@ -61,6 +62,14 @@ public class GameDirector : MonoBehaviour
         Achievements.Unlocked -= OnAchievement;
         Shop.Changed -= HelperBuddy.Refresh;
         GameSettings.Changed -= HelperBuddy.Refresh;
+        StrikeZone.Striking -= OnStrike;
+        Controllers.StopRumble();
+    }
+
+    // A pike leaps or the owl dives: a thump through the controller.
+    private void OnStrike(StrikeZone zone)
+    {
+        if (GameState.Current != null && GameState.Current.IsPlaying && !ClockMode.Active) Controllers.Rumble(0.6f, 0.3f, 0.25f);
     }
 
     void Start()
@@ -117,6 +126,7 @@ public class GameDirector : MonoBehaviour
         AudioDirector.Play("Croak", 0.8f);
         AudioDirector.Play("GameOver", 0.7f);
         Shake(0.45f);
+        Controllers.Rumble(0.9f, 0.7f, 0.5f); // caught: a big heavy buzz
     }
 
     private void OnLevelChanged(int level, string name)
@@ -157,6 +167,7 @@ public class GameDirector : MonoBehaviour
             if (score > lastScore)
             {
                 if (!ClockMode.Active) Shop.Earn(score - lastScore);
+                if (!ClockMode.Active) Controllers.Rumble(0f, 0.35f, 0.07f); // a fly: a tiny tick
                 lastScore = score;
                 if (score >= 1) Achievements.Unlock("first");
                 if (score >= 25) Achievements.Unlock("fiend");
@@ -167,6 +178,7 @@ public class GameDirector : MonoBehaviour
             if (!ClockMode.Active) DailyChallenge.Check(ScoreCounter.score, roundTime, levels != null ? levels.Level : 1, HelperBuddy.ChasesThisRound);
 
             UpdateMagnet();
+            UpdateSwoopRumble();
             if (KeyBindings.LaserPressed() || AutoZapDue()) FireLaser();
             UpdateTutorial();
         }
@@ -219,8 +231,24 @@ public class GameDirector : MonoBehaviour
         }
     }
 
+    // The bird swooping close: a short low rumble each time it comes in (not every frame).
+    public const float SwoopRumbleRange = 4.5f;
+    private bool birdWasClose;
+    private float swoopCheckAt;
+
+    private void UpdateSwoopRumble()
+    {
+        if (ClockMode.Active || frog == null || Time.time < swoopCheckAt) return;
+        swoopCheckAt = Time.time + 0.1f;
+        BirdMovement bird = BirdMovement.IsStunned ? null : FindFirstObjectByType<BirdMovement>();
+        bool close = bird != null && Vector3.Distance(bird.transform.position, frog.position) < SwoopRumbleRange;
+        if (close && !birdWasClose) Controllers.Rumble(0.45f, 0.15f, 0.3f);
+        birdWasClose = close;
+    }
+
     public void Shake(float seconds)
     {
+        if (GameSettings.ReduceMotion) return; // Settings > Accessibility: a calmer screen
         if (Camera.main == null) return;
         shakeCamera = Camera.main.transform;
         shakeUntil = Time.time + seconds;

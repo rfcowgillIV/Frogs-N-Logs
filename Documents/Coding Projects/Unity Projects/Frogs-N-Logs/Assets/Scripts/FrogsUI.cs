@@ -247,6 +247,14 @@ public partial class FrogsUI : MonoBehaviour
             CaptureKey();
             return;
         }
+        // Controller button changing (FrogsUIController.cs): wait for the next button.
+        if (padCapturingAction != null)
+        {
+            UpdatePadCapture();
+            return;
+        }
+        // Typing a save code: letters like P mustn't pause or close the menu.
+        if (TypingInField()) return;
 
         // Remote / controller highlight. A Back press that closed a menu isn't also a pause.
         bool backUsed = UpdateFocus();
@@ -1059,6 +1067,9 @@ public partial class FrogsUI : MonoBehaviour
         GameObject page = TabPage(parent, "Graphics");
         RectTransform rt = page.GetComponent<RectTransform>();
 
+        // Nov 2026: text size, high contrast and a calmer screen (FrogsUIAccess.cs).
+        BuildAccessibilitySection(rt);
+
         Label(rt, "QUALITY", 18, Muted, FontStyle.Bold, TextAnchor.MiddleLeft);
         RectTransform q = Row("Quality", rt, 8f);
         foreach (GraphicsTier t in new[] { GraphicsTier.Auto, GraphicsTier.Low, GraphicsTier.Medium, GraphicsTier.High })
@@ -1275,6 +1286,9 @@ public partial class FrogsUI : MonoBehaviour
             "Easy: " + GameSettings.GetBestScore(Difficulty.Easy)
             + "      Medium: " + GameSettings.GetBestScore(Difficulty.Medium)
             + "      Hard: " + GameSettings.GetBestScore(Difficulty.Hard));
+
+        // Nov 2026: save codes, to carry progress to another device (FrogsUISave.cs).
+        BuildSaveTransferSection(rt);
 
         Text achTitle = Label(rt, "", 18, Muted, FontStyle.Bold, TextAnchor.MiddleLeft);
         RectTransform achRow = Row("Achievements", rt, 20f);

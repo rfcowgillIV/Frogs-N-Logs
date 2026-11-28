@@ -116,5 +116,6 @@ public class FlyKind : MonoBehaviour
         FrogEffects.Say("Ouch! A bee! -2 flies");
         AudioDirector.Play("Ouch", 0.9f);
         if (GameDirector.Instance != null) GameDirector.Instance.Shake(0.25f);
+        Controllers.Rumble(0.5f, 0.6f, 0.2f); // stung
     }
 }

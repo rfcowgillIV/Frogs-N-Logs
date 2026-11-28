@@ -1,4 +1,6 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 // KeyBindings (added Nov 2026): keyboard controls players can change in Pause > Controls.
 //
@@ -7,7 +9,8 @@ using UnityEngine;
 // and Escape always pauses for the same reason.
 //
 // Game controllers (Nov 2026): read through Unity's Input System, the same buttons on every
-// version of the game and every kind of controller (see Controllers.cs): left stick or D-pad
+// version of the game and every kind of controller, and changeable in Settings > Controls
+// (see Controllers.cs): left stick or D-pad
 // hops, the bottom button (A / Cross) flicks the tongue, the right or left button dodge-hops,
 // the top button or a shoulder fires the laser, Start / Menu / Options pauses.
 //
@@ -99,6 +102,7 @@ public static class KeyBindings
     // Movement on the ground plane from the keyboard: x = right, z = up the screen.
     public static Vector3 KeyboardMove()
     {
+        if (Typing()) return Vector3.zero;
         float x = 0f;
         float z = 0f;
         if (Input.GetKey(Get(Right)) || Input.GetKey(KeyCode.RightArrow)) x += 1f;
@@ -204,6 +208,7 @@ public static class KeyBindings
 
     public static bool StartPressed()
     {
+        if (Typing()) return false;
         if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)) return true;
         if (MenuFocusActive) return false;
         return SubmitPressed();
@@ -211,33 +216,36 @@ public static class KeyBindings
 
     public static bool PausePressed()
     {
+        if (Typing()) return false;
         if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(Get(Pause))) return true;
-        if (Controllers.Down(Controllers.Button.Start) || Controllers.Down(Controllers.Button.Select)) return true;
+        if (Controllers.ActionDown(Pause)) return true;
         return AppleLayout && Pressed(AppleButton.Menu);
     }
 
     public static bool LaserPressed()
     {
+        if (Typing()) return false;
         if (Input.GetKeyDown(Get(Laser))) return true;
-        if (Controllers.Down(Controllers.Button.North) || Controllers.Down(Controllers.Button.L1)
-            || Controllers.Down(Controllers.Button.R1)) return true;
-        return AppleLayout && (Pressed(AppleButton.Y) || Pressed(AppleButton.L1) || Pressed(AppleButton.R1));
+        if (Controllers.ActionDown(Laser)) return true;
+        return AppleLayout && !Controllers.Connected && (Pressed(AppleButton.Y) || Pressed(AppleButton.L1) || Pressed(AppleButton.R1));
     }
 
     // Nov 2026: tongue flick (E, controller bottom button, remote click) and dodge hop
     // (Shift, controller right or left button, remote Play/Pause).
     public static bool TonguePressed()
     {
+        if (Typing()) return false;
         if (Input.GetKeyDown(Get(Tongue))) return true;
-        if (Controllers.Down(Controllers.Button.South)) return true;
-        return AppleLayout && Pressed(AppleButton.A);
+        if (Controllers.ActionDown(Tongue)) return true;
+        return AppleLayout && !Controllers.Connected && Pressed(AppleButton.A);
     }
 
     public static bool DodgePressed()
     {
+        if (Typing()) return false;
         if (Input.GetKeyDown(Get(DodgeHop)) || Input.GetKeyDown(KeyCode.RightShift)) return true;
-        if (Controllers.Down(Controllers.Button.East) || Controllers.Down(Controllers.Button.West)) return true;
-        return AppleLayout && (Pressed(AppleButton.X) || Pressed(AppleButton.B));
+        if (Controllers.ActionDown(DodgeHop)) return true;
+        return AppleLayout && !Controllers.Connected && (Pressed(AppleButton.X) || Pressed(AppleButton.B));
     }
 
     // Menu navigation from the remote's touch surface, a stick or a D-pad: -1, 0 or +1 on
@@ -254,6 +262,17 @@ public static class KeyBindings
             if (Input.GetKey(AppleButton.DpadDown)) y = -1f;
         }
         return new Vector2(x, y);
+    }
+
+    // True while a text box has the keyboard (e.g. typing a save code), so letters don't also
+    // hop, pause or fire the laser.
+    public static bool Typing()
+    {
+        EventSystem es = EventSystem.current;
+        GameObject selected = es != null ? es.currentSelectedGameObject : null;
+        if (selected == null) return false;
+        InputField field = selected.GetComponent<InputField>();
+        return field != null && field.isFocused;
     }
 
     public static string KeyName(KeyCode key)
