@@ -160,6 +160,7 @@ public partial class FrogsUI : MonoBehaviour
         BuildGameOver();
         BuildCredits();
         BuildClock();
+        BuildFocus();       // remote / controller highlight (FrogsUIFocus.cs), on top of the rest
         RefreshAll();
 
         if (startOnNextLoad)
@@ -173,7 +174,15 @@ public partial class FrogsUI : MonoBehaviour
             ShowTitle(true);
             // "Open as clock": a spare screen goes straight into clock mode.
             if (GameSettings.ClockAtStart && !ClockMode.ExitedThisSession) StartCoroutine(EnterClockSoon());
+            // The app tests (no keyboard or remote) can ask for a round to start by itself.
+            else if (System.Environment.GetEnvironmentVariable("FROGS_AUTOSTART") == "1") StartCoroutine(AutoStartSoon());
         }
+    }
+
+    private System.Collections.IEnumerator AutoStartSoon()
+    {
+        yield return new WaitForSecondsRealtime(4f);
+        if (GameState.Current != null && !GameState.Current.HasStarted) GameState.Current.RequestStart();
     }
 
     private Font FindGameFont()
@@ -237,13 +246,16 @@ public partial class FrogsUI : MonoBehaviour
             return;
         }
 
+        // Remote / controller highlight. A Back press that closed a menu isn't also a pause.
+        bool backUsed = UpdateFocus();
+
         if (ClockShowing)
         {
             UpdateClock();
             return;
         }
 
-        if (KeyBindings.PausePressed() && !CreditsShowing)
+        if (!backUsed && KeyBindings.PausePressed() && !CreditsShowing)
         {
             if (menuPanel.activeSelf) CloseMenu();
             else if (GameState.Current != null && GameState.Current.IsPlaying) OpenMenu(true);
@@ -307,6 +319,7 @@ public partial class FrogsUI : MonoBehaviour
     {
         titlePanel = Panel("Title Screen", root, new Color(0f, 0f, 0f, 0.45f));
         Stretch(titlePanel);
+        Backdrop(titlePanel); // the dimming covers the TV-safe margin too
 
         RectTransform card = CardColumn("Title Card", titlePanel.transform, 760f, 22f, 18f);
 
@@ -316,10 +329,21 @@ public partial class FrogsUI : MonoBehaviour
 
         // How to play: both control styles, side by side.
         RectTransform how = Row("How to play", card, 16f);
-        ControlsBox(how, "KEYBOARD",
-            "Move:  W A S D  or  arrow keys\nTongue:  E     Dodge hop:  Shift\nStart:  Space     Pause:  Esc or P");
-        ControlsBox(how, "TOUCH & MOUSE",
-            "Move:  hold where you want to hop\nTONGUE and DODGE buttons\nStart:  tap Play     Pause:  II");
+        if (KeyBindings.IsTV)
+        {
+            // Nov 2026: Apple TV.
+            ControlsBox(how, "SIRI REMOTE",
+                "Hop:  swipe and hold\nTongue:  click     Dodge:  Play/Pause\nPause:  Menu or Back");
+            ControlsBox(how, "GAME CONTROLLER",
+                "Hop:  left stick\nTongue:  A     Dodge:  B or X\nLaser:  Y     Pause:  Menu");
+        }
+        else
+        {
+            ControlsBox(how, "KEYBOARD",
+                "Move:  W A S D  or  arrow keys\nTongue:  E     Dodge hop:  Shift\nStart:  Space     Pause:  Esc or P");
+            ControlsBox(how, "TOUCH & MOUSE",
+                "Move:  hold where you want to hop\nTONGUE and DODGE buttons\nStart:  tap Play     Pause:  II");
+        }
         // Phones held upright: stack the two boxes so everything can be bigger.
         refreshers.Add(() => SetRowVertical(how, ScreenLayout.IsPortrait));
         portraitRows.Add(how);
@@ -398,6 +422,7 @@ public partial class FrogsUI : MonoBehaviour
         }, 230f, 76f);
         play.GetComponent<Image>().color = Accent;
         play.GetComponentInChildren<Text>().color = Ink;
+        playButton = play.gameObject;
         MakeButton(buttons, "Settings", 24, () => OpenMenu(false), 160f, 76f);
         MakeButton(buttons, "Credits", 24, () => ShowCredits(false), 140f, 76f);
         // Nov 2026: the frog plays by itself under a big clock (FrogsUIClock.cs).
@@ -499,9 +524,25 @@ public partial class FrogsUI : MonoBehaviour
         {
             Graphic g = counter.GetComponent<Graphic>();
             if (g != null) g.enabled = !show;
+            if (KeyBindings.IsTV) PlaceScoreForTV(counter, g);
         }
         hud.SetActive(!show && GameState.Current != null && GameState.Current.IsPlaying);
         GameState.MenuOpen = show && menuPanel.activeSelf;
+    }
+
+    // Apple TV: the "0 Flies" counter sat half behind the mini map and outside the TV-safe
+    // margin, so on TV it moves to the bottom-right corner (free there: no touch buttons).
+    private static void PlaceScoreForTV(ScoreCounter counter, Graphic g)
+    {
+        var rt = counter.transform as RectTransform;
+        if (rt == null) return;
+        Canvas canvas = counter.GetComponentInParent<Canvas>();
+        Vector2 size = canvas != null ? ((RectTransform)canvas.rootCanvas.transform).rect.size : new Vector2(1920f, 1080f);
+        rt.anchorMin = rt.anchorMax = new Vector2(1f, 0f);
+        rt.pivot = new Vector2(1f, 0f);
+        rt.anchoredPosition = new Vector2(-(size.x * 80f / 1920f + 16f), size.y * 60f / 1080f + 8f);
+        var text = g as Text;
+        if (text != null) text.alignment = TextAnchor.LowerRight;
     }
 
     // ---------------------------------------------------------------- HUD
@@ -562,6 +603,15 @@ public partial class FrogsUI : MonoBehaviour
         fpsText.gameObject.AddComponent<Shadow>();
 
         // Level + fly goal (top centre) and power-up status underneath.
+        // Apple TV has no touch screen: the remote and controllers have real buttons instead.
+        if (KeyBindings.IsTV)
+        {
+            pause.gameObject.SetActive(false);
+            dodgeButton.gameObject.SetActive(false);
+            tongueButton.gameObject.SetActive(false);
+            zapButton.gameObject.SetActive(false);
+        }
+
         levelText = HudText("Level", 26, new Vector2(0.5f, 1f), new Vector2(0f, -22f), new Vector2(900f, 34f), Soft);
         statusText = HudText("Status", 22, new Vector2(0.5f, 1f), new Vector2(0f, -58f), new Vector2(900f, 30f), Gold);
         hud.SetActive(false);
@@ -657,7 +707,7 @@ public partial class FrogsUI : MonoBehaviour
 
         if (zapButton != null)
         {
-            bool hasLaser = Shop.HasLaser;
+            bool hasLaser = Shop.HasLaser && !KeyBindings.IsTV;
             if (zapButton.gameObject.activeSelf != hasLaser) zapButton.gameObject.SetActive(hasLaser);
             if (hasLaser && GameDirector.Instance != null)
             {
@@ -682,6 +732,7 @@ public partial class FrogsUI : MonoBehaviour
     {
         creditsPanel = Panel("Credits", root, new Color(0.03f, 0.06f, 0.03f, 0.92f));
         Stretch(creditsPanel);
+        Backdrop(creditsPanel); // the dimming covers the TV-safe margin too
 
         creditsHeading = Label(creditsPanel.transform, "", 40, Gold, FontStyle.Bold, TextAnchor.MiddleCenter);
         Destroy(creditsHeading.GetComponent<LayoutElement>());
@@ -822,6 +873,7 @@ public partial class FrogsUI : MonoBehaviour
     {
         menuPanel = Panel("Pause Menu", root, new Color(0f, 0f, 0f, 0.55f));
         Stretch(menuPanel);
+        Backdrop(menuPanel); // the dimming covers the TV-safe margin too
         RectTransform card = CardColumn("Menu Card", menuPanel.transform, 820f, 22f, 14f);
 
         menuTitle = Label(card, "Paused", 46, Accent, FontStyle.Bold, TextAnchor.MiddleCenter);
@@ -832,6 +884,8 @@ public partial class FrogsUI : MonoBehaviour
             string captured = name;
             Button b = MakeButton(tabRow, name, 19, () => ShowTab(captured), 103f, 50f);
             tabButtons[name] = b.GetComponent<Image>();
+            // Key remapping is for keyboards; Apple TV has the remote and controllers instead.
+            if (name == "Controls" && KeyBindings.IsTV) b.gameObject.SetActive(false);
         }
 
         // Fixed-height content area so the menu doesn't jump around between tabs.
@@ -1339,6 +1393,22 @@ public partial class FrogsUI : MonoBehaviour
         rt.anchorMax = Vector2.one;
         rt.offsetMin = Vector2.zero;
         rt.offsetMax = Vector2.zero;
+    }
+
+    // Move a menu's dimmed background onto its own layer that covers the whole screen (the
+    // menu's buttons stay inside the safe area). FullScreenBackdrop.cs.
+    private static void Backdrop(GameObject panel)
+    {
+        Image img = panel.GetComponent<Image>();
+        if (img == null) return;
+        var go = new GameObject("Backdrop", typeof(RectTransform));
+        go.transform.SetParent(panel.transform, false);
+        go.transform.SetAsFirstSibling();
+        Image back = go.AddComponent<Image>();
+        back.color = img.color;
+        back.raycastTarget = false;
+        go.AddComponent<FullScreenBackdrop>();
+        img.color = new Color(0f, 0f, 0f, 0f); // still catches taps, just no longer drawn
     }
 
     private GameObject Panel(string name, Transform parent, Color color)

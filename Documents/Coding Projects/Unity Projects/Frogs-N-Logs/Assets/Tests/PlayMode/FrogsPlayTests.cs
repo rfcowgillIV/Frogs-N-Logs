@@ -104,6 +104,7 @@ namespace FrogsNLogs.Tests
         [TearDown]
         public void CleanUp()
         {
+            SetStaticField("KeyBindings", "PretendTV", false);
             Time.timeScale = 1f;
             AudioListener.pause = false;
             SetStaticField("PlayerMovement", "TestMoveOverride", null);
@@ -1447,6 +1448,186 @@ namespace FrogsNLogs.Tests
             levels.GetType().GetMethod("GoToLevel").Invoke(levels, new object[] { 3 });
             yield return new WaitForSeconds(2f);
             StringAssert.Contains("Ground_Pond", terrain.materialTemplate.name, "Night is the Pond by moonlight");
+        }
+        // ---------- Nov 2026: Apple TV ----------
+
+        private static string FocusedLabel()
+        {
+            object ui = GetStaticProp("FrogsUI", "Instance");
+            var go = (GameObject)ui.GetType().GetProperty("Focused").GetValue(ui);
+            if (go == null) return null;
+            Text t = go.GetComponentInChildren<Text>();
+            return t != null ? t.text : go.name;
+        }
+
+        private static bool TvMove(float x, float y)
+        {
+            object ui = GetStaticProp("FrogsUI", "Instance");
+            return (bool)ui.GetType().GetMethod("FocusMove").Invoke(ui, new object[] { new Vector2(x, y) });
+        }
+
+        private static void TvClick()
+        {
+            object ui = GetStaticProp("FrogsUI", "Instance");
+            ui.GetType().GetMethod("FocusSubmit").Invoke(ui, null);
+        }
+
+        private static bool TvBack()
+        {
+            object ui = GetStaticProp("FrogsUI", "Instance");
+            return (bool)ui.GetType().GetMethod("FocusBack").Invoke(ui, null);
+        }
+
+        private static bool ButtonShowing(string label)
+        {
+            return Object.FindObjectsByType<Button>(FindObjectsInactive.Exclude, FindObjectsSortMode.None)
+                .Any(b => b.GetComponentInChildren<Text>() != null && b.GetComponentInChildren<Text>().text == label);
+        }
+
+        [UnityTest, Timeout(90000)]
+        public IEnumerator T34_AppleTVRemoteDrivesEveryMenu()
+        {
+            SetStaticField("KeyBindings", "PretendTV", true);
+            yield return LoadLevel();
+            yield return null;
+
+            // The title screen explains the remote, and PLAY is highlighted to start with.
+            StringAssert.Contains("SIRI REMOTE", AllVisibleText(), "Title shows the remote's controls");
+            StringAssert.DoesNotContain("KEYBOARD", AllVisibleText(), "...not the keyboard's");
+            Assert.AreEqual("PLAY", FocusedLabel(), "PLAY is highlighted first");
+            Assert.IsTrue(GameObject.Find("Focus Ring").activeInHierarchy, "The gold highlight shows");
+
+            // Swipe right to Settings and back, then up through the level select to difficulty.
+            Assert.IsTrue(TvMove(1f, 0f), "Swiping right moves the highlight");
+            Assert.AreEqual("Settings", FocusedLabel());
+            Assert.IsTrue(TvMove(-1f, 0f), "...and left again");
+            Assert.AreEqual("PLAY", FocusedLabel());
+            Assert.IsTrue(TvMove(0f, 1f), "Swiping up from PLAY goes up into the level select");
+            StringAssert.Contains("Pond", FocusedLabel(), "Up from PLAY reaches level 1");
+            Assert.IsTrue(TvMove(0f, 1f), "...and up again to difficulty");
+            Assert.IsTrue(new[] { "Easy", "Medium", "Hard" }.Contains(FocusedLabel()), "Difficulty row, got " + FocusedLabel());
+            TvMove(1f, 0f); TvMove(1f, 0f); // all the way right: Hard
+            Assert.AreEqual("Hard", FocusedLabel());
+            TvClick();
+            yield return null;
+            Assert.AreEqual("Hard", GetStaticProp("GameSettings", "Difficulty").ToString(), "Clicking picks Hard");
+            yield return Screenshot("28-apple-tv-title");
+
+            // Back down to the buttons and open Settings.
+            for (int i = 0; i < 4 && FocusedLabel() != "Settings" && FocusedLabel() != "PLAY" && FocusedLabel() != "Credits" && FocusedLabel() != "Clock"; i++) TvMove(0f, -1f);
+            while (FocusedLabel() != "Settings" && TvMove(-1f, 0f)) { }
+            if (FocusedLabel() != "Settings") TvMove(1f, 0f);
+            Assert.AreEqual("Settings", FocusedLabel(), "Back on the Settings button");
+            TvClick();
+            yield return null;
+            yield return null;
+            Assert.IsTrue(ButtonShowing("Back"), "The settings menu opened");
+            Assert.AreEqual("Back", FocusedLabel(), "Back is highlighted in the menu");
+            Assert.IsFalse(ButtonShowing("Controls"), "No keyboard-remapping tab on a TV");
+
+            // Up into the tabs and over to Sound; the slider moves with left/right.
+            string[] tabNames = { "Shop", "Sound", "Graphics", "Extras", "Cheats", "Game" };
+            for (int i = 0; i < 20 && !tabNames.Contains(FocusedLabel()); i++)
+            {
+                if (!TvMove(0f, 1f)) break;
+            }
+            Assert.IsTrue(tabNames.Contains(FocusedLabel()), "Up reaches the tabs, got " + FocusedLabel());
+            while (TvMove(-1f, 0f)) { }
+            Assert.AreEqual("Shop", FocusedLabel(), "Shop is the first tab");
+            TvMove(1f, 0f);
+            Assert.AreEqual("Sound", FocusedLabel());
+            TvClick();
+            yield return null;
+            yield return null;
+            object ui = GetStaticProp("FrogsUI", "Instance");
+            Slider slider = null;
+            for (int i = 0; i < 3 && slider == null; i++)
+            {
+                Assert.IsTrue(TvMove(0f, -1f), "Down into the Sound tab");
+                var focusedGo = (GameObject)ui.GetType().GetProperty("Focused").GetValue(ui);
+                slider = focusedGo.GetComponent<Slider>();
+            }
+            Assert.IsNotNull(slider, "The first thing in Sound is the volume slider");
+            float before = slider.value;
+            TvMove(-1f, 0f);
+            yield return null;
+            Assert.Less(slider.value, before, "Left turns it down");
+            yield return Screenshot("29-apple-tv-menu");
+
+            // Menu / Back closes the menu and the highlight goes back to Settings.
+            Assert.IsTrue(TvBack(), "Back closes the menu");
+            yield return null;
+            yield return null;
+            Assert.IsFalse(ButtonShowing("Back"), "Menu closed");
+            Assert.AreEqual("Settings", FocusedLabel(), "Highlight remembered");
+            Assert.IsFalse(TvBack(), "Back on the title screen is left to Apple TV (home screen)");
+
+            // Play: no touch buttons on a TV.
+            TvMove(-1f, 0f);
+            Assert.AreEqual("PLAY", FocusedLabel());
+            TvClick();
+            yield return null;
+            yield return null;
+            Assert.IsTrue((bool)FindOne("GameState").GetType().GetProperty("IsPlaying").GetValue(FindOne("GameState")), "Clicking PLAY starts");
+            foreach (string touchButton in new[] { "II", "DODGE", "TONGUE", "ZAP" })
+            {
+                Assert.IsFalse(ButtonShowing(touchButton), touchButton + " button shouldn't show on a TV");
+            }
+            Assert.IsNull(FocusedLabel(), "No highlight while playing");
+
+            // The fly counter mustn't hide behind the mini map (it did on the Apple TV simulator).
+            yield return new WaitForSecondsRealtime(0.5f);
+            GameObject map = GameObject.Find("Mini Map");
+            Component counter = FindOne("ScoreCounter");
+            if (map != null && map.GetComponent<Image>().enabled && counter != null)
+            {
+                Rect a = ScreenRectOf((RectTransform)map.transform), b = ScreenRectOf((RectTransform)counter.transform);
+                // On a TV the text sits in the box's bottom-right corner; measure just the text.
+                Text t = counter.GetComponent<Text>();
+                if (t != null)
+                {
+                    Rect box = ((RectTransform)counter.transform).rect;
+                    float sx = b.width / Mathf.Max(1f, box.width), sy = b.height / Mathf.Max(1f, box.height);
+                    b = Rect.MinMaxRect(b.xMax - t.preferredWidth * sx, b.yMin, b.xMax, b.yMin + t.preferredHeight * sy);
+                }
+                Assert.IsFalse(a.Overlaps(b), "Fly counter " + b + " overlaps the mini map " + a);
+            }
+        }
+
+        private static Rect ScreenRectOf(RectTransform rt)
+        {
+            var c = new Vector3[4];
+            rt.GetWorldCorners(c);
+            Canvas canvas = rt.GetComponentInParent<Canvas>();
+            Camera cam = canvas != null && canvas.rootCanvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.rootCanvas.worldCamera : null;
+            Vector2 lo = RectTransformUtility.WorldToScreenPoint(cam, c[0]), hi = RectTransformUtility.WorldToScreenPoint(cam, c[2]);
+            return Rect.MinMaxRect(lo.x, lo.y, hi.x, hi.y);
+        }
+
+        [UnityTest, Timeout(60000)]
+        public IEnumerator T35_AppleTVLaserZapsByItself()
+        {
+            SetStaticField("KeyBindings", "PretendTV", true);
+            PlayerPrefs.SetInt("FNL.shop.laser", 1);
+            yield return LoadLevel();
+            yield return StartGame();
+            KeepFrogSafe(20f);
+            yield return new WaitForSeconds(1f);
+            Transform frog = GameObject.FindWithTag("Player").transform;
+            Component bird = FindOne("BirdMovement");
+            bird.GetComponent<UnityEngine.AI.NavMeshAgent>().Warp(frog.position + new Vector3(0f, 0f, 6f));
+            float until = Time.time + 3f;
+            while (Time.time < until && !(bool)GetStaticProp("BirdMovement", "IsStunned")) yield return null;
+            Assert.IsTrue((bool)GetStaticProp("BirdMovement", "IsStunned"), "Laser eyes zap a close bird by themselves with the remote");
+
+            // In the menus, the Siri Remote's Menu button pauses, and Back resumes.
+            object ui = GetStaticProp("FrogsUI", "Instance");
+            ui.GetType().GetMethod("OpenMenu").Invoke(ui, new object[] { true });
+            yield return null;
+            Assert.AreEqual("Resume", FocusedLabel(), "Paused with Resume highlighted");
+            Assert.IsTrue(TvBack(), "Back resumes");
+            yield return null;
+            Assert.AreEqual(1f, Time.timeScale, 0.01f, "Game running again");
         }
     }
 }

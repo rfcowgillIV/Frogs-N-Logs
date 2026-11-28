@@ -135,9 +135,9 @@ public class GraphicsManager : MonoBehaviour
 #if UNITY_WEBGL && !UNITY_EDITOR
         QualitySettings.vSyncCount = 0;
         Application.targetFrameRate = -1;   // the browser draws as often as the screen allows
-#elif UNITY_IOS || UNITY_ANDROID
+#elif UNITY_IOS || UNITY_ANDROID || UNITY_TVOS
         QualitySettings.vSyncCount = 0;
-        Application.targetFrameRate = ScreenRefreshRate; // phones default to 30 unless asked
+        Application.targetFrameRate = ScreenRefreshRate; // phones and Apple TV default to 30 unless asked
 #else
         QualitySettings.vSyncCount = 1;     // desktop: lock to the monitor, no tearing
         Application.targetFrameRate = -1;
