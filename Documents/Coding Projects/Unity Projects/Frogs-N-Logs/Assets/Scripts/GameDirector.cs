@@ -90,10 +90,20 @@ public class GameDirector : MonoBehaviour
         if (PlayerPrefs.GetInt("FNL.tutorial", 0) == 0)
         {
             tutorialSteps.Clear();
-            tutorialSteps.Enqueue(IsTouch() ? "Hold your finger where you want to hop" : "Use W A S D or the arrow keys to hop");
-            tutorialSteps.Enqueue("Eat flies to score - and to fill your fly wallet");
-            tutorialSteps.Enqueue("Watch out for the bird!");
-            tutorialSteps.Enqueue("Pause (Esc or II) to visit the Shop");
+            if (KeyBindings.IsTV)
+            {
+                tutorialSteps.Enqueue("Swipe and hold on the remote to hop");
+                tutorialSteps.Enqueue("Eat flies to score - click to flick your tongue");
+                tutorialSteps.Enqueue("Watch out for the bird! Play/Pause dodge-hops");
+                tutorialSteps.Enqueue("Press Menu to pause and visit the Shop");
+            }
+            else
+            {
+                tutorialSteps.Enqueue(IsTouch() ? "Hold your finger where you want to hop" : "Use W A S D or the arrow keys to hop");
+                tutorialSteps.Enqueue("Eat flies to score - and to fill your fly wallet");
+                tutorialSteps.Enqueue("Watch out for the bird!");
+                tutorialSteps.Enqueue("Pause (Esc or II) to visit the Shop");
+            }
             nextTutorialStep = Time.time + 0.8f;
         }
     }
@@ -123,7 +133,7 @@ public class GameDirector : MonoBehaviour
 
     private static bool IsTouch()
     {
-        return Application.isMobilePlatform || Input.touchSupported;
+        return !KeyBindings.IsTV && (Application.isMobilePlatform || Input.touchSupported);
     }
 
     // ---------------------------------------------------------------- per frame
@@ -156,7 +166,7 @@ public class GameDirector : MonoBehaviour
             if (!ClockMode.Active) DailyChallenge.Check(ScoreCounter.score, roundTime, levels != null ? levels.Level : 1, HelperBuddy.ChasesThisRound);
 
             UpdateMagnet();
-            if (KeyBindings.LaserPressed()) FireLaser();
+            if (KeyBindings.LaserPressed() || AutoZapDue()) FireLaser();
             UpdateTutorial();
         }
 
@@ -274,6 +284,22 @@ public class GameDirector : MonoBehaviour
     }
 
     // ---------------------------------------------------------------- laser eyes
+
+    // Apple TV (Nov 2026): the Siri Remote has no spare button for laser eyes, so they zap
+    // the bird by themselves when it swoops close. A full controller (it has a Y button) fires
+    // them by hand instead.
+    public const float AutoZapRange = LaserRange * 0.6f;
+    private float autoZapCheckAt;
+
+    private bool AutoZapDue()
+    {
+        if (!KeyBindings.IsTV || KeyBindings.FullControllerSeen || ClockMode.Active || !LaserReady || frog == null) return false;
+        if (Time.time < autoZapCheckAt) return false;
+        autoZapCheckAt = Time.time + 0.25f;
+        if (BirdMovement.IsStunned) return false;
+        BirdMovement bird = FindFirstObjectByType<BirdMovement>();
+        return bird != null && Vector3.Distance(bird.transform.position, frog.position) < AutoZapRange;
+    }
 
     // Zap the bird (or the snake, whichever is closer and in range). Returns true if it hit.
     public bool FireLaser()

@@ -1,7 +1,8 @@
 # App tests (added Nov 2026)
 #
 # Downloads the newest app release and actually runs each app on a real machine of that kind
-# (free GitHub runners): a Windows PC, an Apple-silicon Mac, Linux, and an Android emulator.
+# (free GitHub runners): a Windows PC, an Apple-silicon Mac, Linux, an Android emulator, and
+# (Nov 2026) the Apple TV simulator on a Mac.
 # For each one it waits for the title screen, takes a screenshot, presses Space to start a
 # round, takes another, and checks the game's log for crashes.
 # Screenshots and logs go to the "app-test-screenshots" branch so they're easy to look at.
@@ -190,8 +191,68 @@ jobs:
         if: always()
         with: { name: android, path: out }
 
+  # Apple TV (Nov 2026): the simulator build on Apple's own Apple TV simulator. The simulator
+  # has no scriptable remote, so the second launch asks the game to start a round by itself
+  # (FROGS_AUTOSTART) for the "playing" screenshot.
+  tvos:
+    needs: pick
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - name: Download
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          mkdir out app
+          if ! gh release download "${{ needs.pick.outputs.tag }}" -R "$GITHUB_REPOSITORY" -p 'Frogs-N-Logs-AppleTV-Simulator.zip'; then
+            echo "No Apple TV build in ${{ needs.pick.outputs.tag }}" | tee out/tvos-result.txt
+            echo "skip=1" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          unzip -q Frogs-N-Logs-AppleTV-Simulator.zip -d app
+      - name: Run on the Apple TV simulator
+        if: env.skip != '1'
+        run: |
+          set -x
+          runtime=$(xcrun simctl list runtimes -j | jq -r '[.runtimes[] | select(.platform == "tvOS" and .isAvailable)] | last | .identifier // empty')
+          if [ -z "$runtime" ]; then
+            sudo xcodebuild -downloadPlatform tvOS
+            runtime=$(xcrun simctl list runtimes -j | jq -r '[.runtimes[] | select(.platform == "tvOS" and .isAvailable)] | last | .identifier // empty')
+          fi
+          [ -n "$runtime" ] || { echo "::error::No Apple TV simulator available"; exit 1; }
+          devtype=$(xcrun simctl list devicetypes -j | jq -r '[.devicetypes[] | select(.productFamily == "Apple TV")] | last | .identifier')
+          udid=$(xcrun simctl create "Frogs TV" "$devtype" "$runtime")
+          xcrun simctl boot "$udid"
+          xcrun simctl bootstatus "$udid" -b
+          sleep 30
+          app=$(ls -d app/*.app | head -1)
+          xcrun simctl install "$udid" "$app"
+          sleep 5
+          xcrun simctl io "$udid" screenshot out/tvos-0-home.png || true
+          running() { xcrun simctl spawn "$udid" launchctl list | awk -v id="$APP_ID" 'index($3, id) && $1 ~ /^[0-9]+$/ {found=1} END {exit !found}'; }
+
+          xcrun simctl launch "$udid" "$APP_ID"
+          sleep 60
+          xcrun simctl io "$udid" screenshot out/tvos-1-title.png
+          alive=false; running && alive=true
+
+          xcrun simctl terminate "$udid" "$APP_ID" || true
+          sleep 3
+          SIMCTL_CHILD_FROGS_AUTOSTART=1 xcrun simctl launch "$udid" "$APP_ID"
+          sleep 45
+          xcrun simctl io "$udid" screenshot out/tvos-2-playing.png
+          alive2=false; running && alive2=true
+
+          xcrun simctl spawn "$udid" log show --last 4m --style compact \
+            --predicate 'process CONTAINS[c] "frogs" OR eventMessage CONTAINS[c] "unity"' > out/tvos-log.txt 2>&1 || true
+          echo "alive=$alive alive-playing=$alive2" > out/tvos-result.txt
+          cat out/tvos-result.txt
+          [ "$alive" = true ] && [ "$alive2" = true ]
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: tvos, path: out }
+
   report:
-    needs: [ pick, windows, mac, linux, android ]
+    needs: [ pick, windows, mac, linux, android, tvos ]
     if: always() && needs.pick.result == 'success'
     runs-on: ubuntu-latest
     steps:
@@ -210,6 +271,7 @@ jobs:
             echo "| Mac | ${{ needs.mac.result }} |"
             echo "| Linux | ${{ needs.linux.result }} |"
             echo "| Android | ${{ needs.android.result }} |"
+            echo "| Apple TV (simulator) | ${{ needs.tvos.result }} |"
           } > README.md
           cp README.md "$GITHUB_STEP_SUMMARY"
           git init -q -b app-test-screenshots

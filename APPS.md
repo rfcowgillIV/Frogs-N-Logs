@@ -1,6 +1,6 @@
 # Frogs-N-Logs apps (Nov 2026)
 
-The game builds as a real app for Android, Windows, Mac, Linux and iOS, for free, using
+The game builds as a real app for Android, Windows, Mac, Linux, iOS and Apple TV, for free, using
 GitHub Actions. The builds go on a GitHub Release page, where anyone with the link can
 download them.
 
@@ -19,6 +19,8 @@ press the green button. About an hour later the downloads are at
 | Mac | `Frogs-N-Logs-Mac.zip` | One app for Apple silicon + Intel; ad-hoc signed, so right-click → Open the first time |
 | Linux | `Frogs-N-Logs-Linux.tar.gz` | |
 | iOS | `Frogs-N-Logs-iOS-Xcode.zip` | Xcode project; needs an Apple Developer account to sign |
+| Apple TV | `Frogs-N-Logs-AppleTV-Xcode.zip` | Xcode project; needs an Apple Developer account to sign. Built on a GitHub Mac |
+| Apple TV simulator | `Frogs-N-Logs-AppleTV-Simulator.zip` | Runs in Xcode's Apple TV simulator on any Mac (the app tests use it) |
 
 ## Frame rate
 

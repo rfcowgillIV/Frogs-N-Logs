@@ -58,6 +58,19 @@ namespace FrogsNLogs.EditorTools
         // Mipmaps let far-away ground use smaller copies automatically.
         void OnPreprocessTexture()
         {
+            // Apple TV home-screen art (Nov 2026): kept full size and uncompressed (the Top Shelf
+            // banners are up to 4640 px wide, and odd sizes mustn't be rounded to powers of two).
+            if (assetPath.Replace('\\', '/').Contains("/Art/Icon/TV/"))
+            {
+                var art = (TextureImporter)assetImporter;
+                art.textureType = TextureImporterType.Default;
+                art.npotScale = TextureImporterNPOTScale.None;
+                art.maxTextureSize = 8192;
+                art.mipmapEnabled = false;
+                art.textureCompression = TextureImporterCompression.Uncompressed;
+                art.alphaIsTransparency = art.DoesSourceTextureHaveAlpha();
+                return;
+            }
             bool biome = In("Biomes");
             if (!In("Characters/Textures") && !In("Nature/Textures") && !In("Textures") && !biome) return;
             var tex = (TextureImporter)assetImporter;

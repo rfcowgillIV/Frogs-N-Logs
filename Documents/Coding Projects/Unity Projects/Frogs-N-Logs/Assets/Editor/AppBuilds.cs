@@ -2,7 +2,7 @@
 //
 // Used by .github/workflows/apps.yml, one Unity session per platform:
 //   -executeMethod FrogsNLogs.EditorTools.AppBuilds.Build
-//   FROGS_APP_TARGET = android | windows | mac | linux | ios
+//   FROGS_APP_TARGET = android | windows | mac | linux | ios | tvos | tvos-sim
 //   FROGS_APP_PATH   = output folder
 //   FROGS_VERSION    = version shown to players, e.g. 1.0.0 (optional)
 //   FROGS_BUILD_NUMBER = whole number that goes up every build (optional, Android needs it)
@@ -10,6 +10,8 @@
 // Android: a 64-bit APK you can install straight onto a phone or tablet (no Play Store).
 // Windows / Linux: a folder with the game in it. Mac: one app that runs on Apple silicon
 // (M-series) and Intel Macs. iOS: an Xcode project (signing happens on a Mac later).
+// Apple TV (Nov 2026): an Xcode project for a real Apple TV (tvos), or one for the Apple TV
+// simulator on a Mac (tvos-sim), which the app tests run. Built on a Mac (apps.yml).
 // Apps ask for the screen's own frame rate (120 Hz on ProMotion, etc.); see GraphicsManager.
 //
 // Hop on any platform.
@@ -37,6 +39,9 @@ namespace FrogsNLogs.EditorTools
         [MenuItem("Tools/Frogs-N-Logs/Build App/Mac")] public static void MenuMac() { Run("mac", false); }
         [MenuItem("Tools/Frogs-N-Logs/Build App/Linux")] public static void MenuLinux() { Run("linux", false); }
         [MenuItem("Tools/Frogs-N-Logs/Build App/iOS (Xcode project)")] public static void MenuIOS() { Run("ios", false); }
+        [MenuItem("Tools/Frogs-N-Logs/Build App/Apple TV (Xcode project)")] public static void MenuTvOS() { Run("tvos", false); }
+        [MenuItem("Tools/Frogs-N-Logs/Build App/Apple TV simulator (Xcode project)")] public static void MenuTvOSSim() { Run("tvos-sim", false); }
+        private const string TvArtFolder = "Assets/Art/Icon/TV/";
 
         // Batch mode entry point.
         public static void Build()
@@ -91,6 +96,12 @@ namespace FrogsNLogs.EditorTools
                     SetupIOS();
                     location = root;
                     break;
+                case "tvos":
+                case "tvos-sim":
+                    buildTarget = BuildTarget.tvOS; group = BuildTargetGroup.tvOS;
+                    SetupTvOS(target == "tvos-sim");
+                    location = root;
+                    break;
                 default:
                     buildTarget = BuildTarget.StandaloneLinux64; group = BuildTargetGroup.Standalone;
                     location = Path.Combine(root, "Frogs-N-Logs.x86_64");
@@ -129,7 +140,7 @@ namespace FrogsNLogs.EditorTools
             string version = Environment.GetEnvironmentVariable("FROGS_VERSION");
             PlayerSettings.bundleVersion = string.IsNullOrEmpty(version) ? "1.0.0" : version.TrimStart('v');
 
-            foreach (NamedBuildTarget t in new[] { NamedBuildTarget.Standalone, NamedBuildTarget.Android, NamedBuildTarget.iOS })
+            foreach (NamedBuildTarget t in new[] { NamedBuildTarget.Standalone, NamedBuildTarget.Android, NamedBuildTarget.iOS, NamedBuildTarget.tvOS })
             {
                 PlayerSettings.SetApplicationIdentifier(t, AppId);
             }
@@ -207,6 +218,106 @@ namespace FrogsNLogs.EditorTools
             PlayerSettings.iOS.hideHomeButton = false;
             // TODO (with the Apple Developer account): add CADisableMinimumFrameDurationOnPhone to
             // Info.plist so iPhone Pro models can run at 120 Hz too (iPads allow it already).
+        }
+
+        // ---- Apple TV (Nov 2026) ----
+        // The Apple TV settings live in the Apple TV build module, so they're set by name (this
+        // file also has to compile on the build machines that don't have that module).
+        private static void SetupTvOS(bool simulator)
+        {
+            Type tv = typeof(PlayerSettings).GetNestedType("tvOS", BindingFlags.Public | BindingFlags.Static);
+            SetByName(tv, "sdkVersion", simulator ? "Simulator" : "Device");
+            // Plays with just the Siri Remote; game controllers are a bonus.
+            SetByName(tv, "requireExtendedGameController", false);
+            SetByName(tv, "targetOSVersionString", "17.0");
+            // Apple silicon and Intel Macs can both run the simulator build.
+            SetByName(tv, "simulatorSdkArchitecture", "Universal");
+            SetTvBuildNumber(Environment.GetEnvironmentVariable("FROGS_BUILD_NUMBER") ?? "1");
+            SetTvIcons();
+            Debug.Log("[FrogsApp] Apple TV build for the " + (simulator ? "simulator" : "real Apple TV"));
+        }
+
+        private static void SetByName(Type type, string property, object value)
+        {
+            PropertyInfo p = type != null ? type.GetProperty(property, BindingFlags.Public | BindingFlags.Static) : null;
+            if (p == null) { Debug.LogWarning("[FrogsApp] Apple TV setting not found: " + property); return; }
+            try
+            {
+                object v = value is string && p.PropertyType.IsEnum ? Enum.Parse(p.PropertyType, (string)value) : value;
+                p.SetValue(null, v);
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("[FrogsApp] Couldn't set " + property + ": " + e.Message);
+            }
+        }
+
+        private static void SetTvBuildNumber(string number)
+        {
+            foreach (MethodInfo m in typeof(PlayerSettings).GetMethods(BindingFlags.Public | BindingFlags.Static))
+            {
+                if (m.Name != "SetBuildNumber") continue;
+                ParameterInfo[] ps = m.GetParameters();
+                if (ps.Length != 2 || ps[1].ParameterType != typeof(string)) continue;
+                object targetArg = null;
+                if (ps[0].ParameterType == typeof(NamedBuildTarget)) targetArg = NamedBuildTarget.tvOS;
+                else if (ps[0].ParameterType == typeof(BuildTargetGroup)) targetArg = BuildTargetGroup.tvOS;
+                else if (ps[0].ParameterType == typeof(string)) targetArg = "tvOS";
+                if (targetArg == null) continue;
+                m.Invoke(null, new[] { targetArg, number });
+                return;
+            }
+            Debug.LogWarning("[FrogsApp] Couldn't set the Apple TV build number");
+        }
+
+        // Layered app icons (the frog floats over the pond) and the Top Shelf banners, from
+        // Assets/Art/Icon/TV (made by tools/make_tv_art.py). Matched to each size Apple asks for.
+        private static void SetTvIcons()
+        {
+            NamedBuildTarget tv = NamedBuildTarget.tvOS;
+            PlatformIconKind[] kinds = PlayerSettings.GetSupportedIconKinds(tv);
+            int set = 0;
+            foreach (PlatformIconKind kind in kinds)
+            {
+                PlatformIcon[] icons = PlayerSettings.GetPlatformIcons(tv, kind);
+                foreach (PlatformIcon icon in icons)
+                {
+                    string name = TvArtName(icon.width, icon.height);
+                    if (name == null)
+                    {
+                        Debug.LogWarning("[FrogsApp] No Apple TV art for " + kind + " " + icon.width + "x" + icon.height);
+                        continue;
+                    }
+                    var layers = new Texture2D[Mathf.Max(1, icon.maxLayerCount)];
+                    if (icon.minLayerCount >= 2 || icon.maxLayerCount >= 2)
+                    {
+                        // Front to back: the frog, then the pond.
+                        layers[0] = AssetDatabase.LoadAssetAtPath<Texture2D>(TvArtFolder + name + "-Front.png");
+                        if (layers.Length > 1) layers[1] = AssetDatabase.LoadAssetAtPath<Texture2D>(TvArtFolder + name + "-Back.png");
+                    }
+                    else
+                    {
+                        layers[0] = AssetDatabase.LoadAssetAtPath<Texture2D>(TvArtFolder + name + ".png");
+                    }
+                    if (layers[0] == null) { Debug.LogWarning("[FrogsApp] Missing Apple TV art " + name); continue; }
+                    icon.SetTextures(layers);
+                    set++;
+                }
+                PlayerSettings.SetPlatformIcons(tv, kind, icons);
+            }
+            Debug.Log("[FrogsApp] Apple TV icons set: " + set);
+        }
+
+        private static string TvArtName(int w, int h)
+        {
+            if (w == 400 && h == 240) return "TVIcon-Small";
+            if (w == 800 && h == 480) return "TVIcon-Small@2x";
+            if (w == 1280 && h == 768) return "TVIcon-Large";
+            if (w == 1920 && h == 720) return "TVTopShelf";
+            if (w == 3840 && h == 1440) return "TVTopShelf@2x";
+            if (w == 2320 && h == 720) return "TVTopShelfWide";
+            if (w == 4640 && h == 1440) return "TVTopShelfWide@2x";
+            return null;
         }
     }
 }

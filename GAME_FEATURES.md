@@ -115,3 +115,30 @@ hopper, Snow frog, Star frog, Long tongue; "Owl dodger" replaces Night survivor.
 **Lily Pad Lake** is now bright and clear: bluer, less see-through water, clear morning air instead of the pink mist, and a warmer sun.
 
 New play tests: T31 (clock mode end to end) and T32 (time of day and season).
+
+## Round 7 (Nov 2026): Apple TV
+
+Frogs-N-Logs now builds for **Apple TV** (an Xcode project for a real Apple TV, plus a version
+for the Apple TV simulator on a Mac), alongside the other apps.
+
+- **Siri Remote:** swipe and hold on the touch surface to hop, click to flick your tongue,
+  Play/Pause to dodge-hop, Menu (Back) to pause. The remote has no spare button for laser eyes,
+  so with the remote they zap the bird by themselves when it swoops close.
+- **Game controllers** (Xbox, PlayStation, MFi): left stick hops, A tongue, B or X dodge-hop,
+  Y or a shoulder button fires the laser, Menu pauses. iPhone and iPad controllers use the same
+  Apple button layout now (before, A was read as the Menu button).
+- **Every menu works with the remote:** a gold frame shows the highlighted button; swipe to move
+  it, click to press, Menu to go back. Sliders move with left and right, and lists scroll to
+  follow. On the title screen, Menu goes back to the Apple TV home screen, as Apple asks.
+  Controllers get the same highlight on computers, phones and tablets too, as soon as you
+  push the stick in a menu (the mouse or a tap hides it again).
+- **Made for the TV:** the title screen explains the remote, there are no touch buttons, the
+  keyboard Controls tab is hidden, and menus stay inside the TV-safe area (some TVs crop the
+  edges). Clock mode is a natural fit: click for options, Menu to leave.
+- **Home screen art:** a layered icon (the frog floats over the pond as you hover) and Top Shelf
+  banners, drawn from the app icon by `tools/make_tv_art.py`.
+- The ground is full 4K on Apple TV.
+
+New play tests: T34 (the remote drives every menu) and T35 (laser eyes zap by themselves with
+the remote; Menu pauses, Back resumes). The app tests also run the game on Apple's Apple TV
+simulator.

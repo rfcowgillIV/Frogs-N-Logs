@@ -74,7 +74,8 @@ public partial class FrogsUI
             t.gameObject.AddComponent<Outline>().effectColor = new Color(0.04f, 0.08f, 0.04f, 0.6f);
         }
 
-        clockHint = Label(clockPanel.transform, "Tap for clock options   ·   any key to exit", 22, Soft, FontStyle.Bold, TextAnchor.UpperCenter);
+        string hint = KeyBindings.IsTV ? "Click for clock options   ·   Menu to exit" : "Tap for clock options   ·   any key to exit";
+        clockHint = Label(clockPanel.transform, hint, 22, Soft, FontStyle.Bold, TextAnchor.UpperCenter);
         var hintRt = clockHint.rectTransform;
         hintRt.anchorMin = new Vector2(0f, 1f);
         hintRt.anchorMax = new Vector2(1f, 1f);
@@ -197,12 +198,32 @@ public partial class FrogsUI
     {
         DateTime now = ClockMode.Now;
 
-        // Any key or gamepad button leaves (but not the click that opened it, or a tap).
-        bool pointer = Input.GetMouseButtonDown(0) || Input.GetMouseButtonDown(1) || Input.GetMouseButtonDown(2);
-        if (Time.unscaledTime - clockEnteredAt > 1f && Input.anyKeyDown && !pointer)
+        if (KeyBindings.IsTV)
         {
-            ExitClock();
-            return;
+            // Apple TV (Nov 2026): click or swipe for the options, Menu / Back to close them,
+            // and Menu / Back again to leave the clock.
+            bool settled = Time.unscaledTime - clockEnteredAt > 1f;
+            Vector2 nav = KeyBindings.NavigationHeld();
+            if (settled && KeyBindings.BackPressed())
+            {
+                if (clockOptions.activeSelf) clockOptions.SetActive(false);
+                else { ExitClock(); return; }
+            }
+            else if (settled && !clockOptions.activeSelf
+                     && (Input.GetKeyDown(KeyBindings.SubmitButton) || Mathf.Abs(nav.x) > 0.6f || Mathf.Abs(nav.y) > 0.6f))
+            {
+                ShowClockOptions(true);
+            }
+        }
+        else
+        {
+            // Any key or gamepad button leaves (but not the click that opened it, or a tap).
+            bool pointer = Input.GetMouseButtonDown(0) || Input.GetMouseButtonDown(1) || Input.GetMouseButtonDown(2);
+            if (Time.unscaledTime - clockEnteredAt > 1f && Input.anyKeyDown && !pointer)
+            {
+                ExitClock();
+                return;
+            }
         }
 
         if (now.Second != clockShownSecond)
