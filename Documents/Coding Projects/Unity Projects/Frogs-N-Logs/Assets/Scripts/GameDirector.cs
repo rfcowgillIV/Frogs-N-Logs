@@ -74,7 +74,7 @@ public class GameDirector : MonoBehaviour
 
     void Start()
     {
-        GameObject player = GameObject.FindWithTag("Player");
+        GameObject player = SceneRefs.Player;
         if (player != null) frog = player.transform;
         lastScore = ScoreCounter.score;
         voice = gameObject.AddComponent<AudioSource>();
@@ -240,7 +240,7 @@ public class GameDirector : MonoBehaviour
     {
         if (ClockMode.Active || frog == null || Time.time < swoopCheckAt) return;
         swoopCheckAt = Time.time + 0.1f;
-        BirdMovement bird = BirdMovement.IsStunned ? null : FindFirstObjectByType<BirdMovement>();
+        BirdMovement bird = BirdMovement.IsStunned ? null : SceneRefs.Bird;
         bool close = bird != null && Vector3.Distance(bird.transform.position, frog.position) < SwoopRumbleRange;
         if (close && !birdWasClose) Controllers.Rumble(0.45f, 0.15f, 0.3f);
         birdWasClose = close;
@@ -326,7 +326,7 @@ public class GameDirector : MonoBehaviour
         if (Time.time < autoZapCheckAt) return false;
         autoZapCheckAt = Time.time + 0.25f;
         if (BirdMovement.IsStunned) return false;
-        BirdMovement bird = FindFirstObjectByType<BirdMovement>();
+        BirdMovement bird = SceneRefs.Bird;
         return bird != null && Vector3.Distance(bird.transform.position, frog.position) < AutoZapRange;
     }
 
@@ -342,7 +342,7 @@ public class GameDirector : MonoBehaviour
 
         Transform target = null;
         float best = LaserRange;
-        BirdMovement bird = FindFirstObjectByType<BirdMovement>();
+        BirdMovement bird = SceneRefs.Bird;
         if (bird != null)
         {
             float d = Vector3.Distance(bird.transform.position, frog.position);
@@ -411,7 +411,7 @@ public class GameDirector : MonoBehaviour
     {
         if (frog == null)
         {
-            GameObject player = GameObject.FindWithTag("Player");
+            GameObject player = SceneRefs.Player;
             if (player == null) return;
             frog = player.transform;
         }

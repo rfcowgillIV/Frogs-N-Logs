@@ -41,7 +41,7 @@ public class HighContrastMarkers : MonoBehaviour
         if (show)
         {
             Camera cam = Camera.main;
-            GameObject player = GameObject.FindWithTag("Player");
+            GameObject player = SceneRefs.Player;
             float groundY = player != null ? player.transform.position.y + 0.08f : 0.08f;
 
             foreach (GameObject fly in FlySpawner.ActiveFlies)

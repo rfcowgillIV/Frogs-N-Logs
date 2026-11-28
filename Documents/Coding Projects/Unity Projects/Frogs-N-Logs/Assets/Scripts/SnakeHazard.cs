@@ -134,7 +134,7 @@ public class SnakeHazard : MonoBehaviour
 
     void Start()
     {
-        GameObject player = GameObject.FindWithTag("Player");
+        GameObject player = SceneRefs.Player;
         if (player != null) frog = player.transform;
         trail.Add(transform.position);
     }

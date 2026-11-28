@@ -219,10 +219,10 @@ public class Stylizer : MonoBehaviour
 
     private void SwapCharacters()
     {
-        GameObject frog = GameObject.FindWithTag("Player");
+        GameObject frog = SceneRefs.Player;
         if (frog != null) CharacterVisual.Attach(frog, "Frog", "walk", "idle", 0f, 2.3f, 0f);
 
-        BirdMovement bird = FindFirstObjectByType<BirdMovement>();
+        BirdMovement bird = SceneRefs.Bird;
         if (bird != null) CharacterVisual.Attach(bird.gameObject, "Eagle", "Flying", "Idle", 0f, 0.45f, 0.7f);
     }
 }

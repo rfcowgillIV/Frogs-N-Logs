@@ -34,7 +34,7 @@ public class FrogTongue : MonoBehaviour
         {
             if (frog == null)
             {
-                GameObject p = GameObject.FindWithTag("Player");
+                GameObject p = SceneRefs.Player;
                 if (p != null) frog = p.transform;
             }
             return frog;

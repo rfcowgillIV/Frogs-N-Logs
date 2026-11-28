@@ -92,7 +92,7 @@ public class StrikeZone : MonoBehaviour
             fish = body.transform;
         }
 
-        GameObject frog = GameObject.FindWithTag("Player");
+        GameObject frog = SceneRefs.Player;
         if (frog == null || !frog.activeInHierarchy) return;
         Vector3 d = frog.transform.position - transform.position;
         d.y = 0f;

@@ -182,7 +182,7 @@ jobs:
 
       - name: Keep the apps on the run (testing, no release)
         if: steps.setup.outputs.publish == 'no' && hashFiles('release/*') != ''
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with: { name: apps, path: release }
 
       - name: Publish the GitHub Release
@@ -276,12 +276,12 @@ jobs:
 
       - name: Keep the Unity logs
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with: { name: tvos-unity-logs, path: unity-logs, if-no-files-found: ignore }
 
       - name: Keep the Apple TV apps on the run (testing, no release)
         if: needs.apps.outputs.publish == 'no' && hashFiles('release/*') != ''
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with: { name: apps-tvos, path: release }
 
       - name: Add the Apple TV apps to the GitHub Release
