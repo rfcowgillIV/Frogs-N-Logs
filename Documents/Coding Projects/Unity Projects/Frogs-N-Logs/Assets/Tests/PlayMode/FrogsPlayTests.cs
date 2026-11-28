@@ -1912,6 +1912,11 @@ namespace FrogsNLogs.Tests
             yield return null;
             Text heading = Object.FindObjectsByType<Text>(FindObjectsSortMode.None).First(t => t.text == "ACCESSIBILITY");
             Assert.AreEqual(25, heading.fontSize, "Menu text is 1.4x with Largest");
+            foreach (string tab in new[] { "Graphics", "Controls", "Cheats" })
+            {
+                Text label = FindButton(tab).GetComponentInChildren<Text>();
+                Assert.LessOrEqual(label.preferredWidth, label.rectTransform.rect.width, tab + " tab label fits its button");
+            }
             yield return Screenshot("37-text-largest-menu");
 
             SetStaticProp("GameSettings", "TextSize", 0);
@@ -1923,7 +1928,7 @@ namespace FrogsNLogs.Tests
             SetStaticProp("GameSettings", "HighContrast", true);
             Call(ui, "CloseMenu");
             yield return StartGame();
-            for (int i = 0; i < 10; i++) yield return null;
+            yield return new WaitForSeconds(3f); // let the pond finish building before the picture
             Assert.Greater((int)GetStaticProp("HighContrastMarkers", "FliesMarked"), 0, "Flies get gold rings");
             Assert.Greater((int)GetStaticProp("HighContrastMarkers", "DangersMarked"), 0, "The bird gets a red ring");
             yield return Screenshot("38-high-contrast");

@@ -63,6 +63,7 @@ public partial class FrogsUI
         appliedTextScale = scale;
         appliedContrast = contrast;
 
+        Canvas.ForceUpdateCanvases(); // button sizes are known before labels are fitted to them
         var texts = new List<Text>(root.GetComponentsInChildren<Text>(true));
         // The level's own fly counter lives outside the menus.
         foreach (ScoreCounter counter in FindObjectsByType<ScoreCounter>(FindObjectsInactive.Include, FindObjectsSortMode.None))
@@ -104,13 +105,13 @@ public partial class FrogsUI
             }
             else if (onButton)
             {
-                // Grow, but never spill out of the button: shrink to fit if needed.
+                // Grow, but never spill out of the button: step the size down until it fits.
+                t.resizeTextForBestFit = false;
+                t.horizontalOverflow = HorizontalWrapMode.Overflow;
                 t.fontSize = Mathf.RoundToInt(look.size * s);
-                t.resizeTextForBestFit = true;
-                t.resizeTextMaxSize = t.fontSize;
-                t.resizeTextMinSize = Mathf.Max(10, Mathf.RoundToInt(look.size * 0.6f));
-                t.horizontalOverflow = HorizontalWrapMode.Wrap;
-                t.verticalOverflow = VerticalWrapMode.Truncate; // best fit only shrinks inside a fixed box
+                float room = t.rectTransform.rect.width - 8f;
+                int smallest = Mathf.Max(10, Mathf.RoundToInt(look.size * 0.6f));
+                while (room > 0f && t.fontSize > smallest && t.preferredWidth > room) t.fontSize--;
             }
             else
             {
