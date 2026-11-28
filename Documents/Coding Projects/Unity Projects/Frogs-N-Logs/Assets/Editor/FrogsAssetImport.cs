@@ -64,6 +64,7 @@ namespace FrogsNLogs.EditorTools
             {
                 var art = (TextureImporter)assetImporter;
                 art.textureType = TextureImporterType.Default;
+                art.textureShape = TextureImporterShape.Texture2D; // never a cubemap
                 art.npotScale = TextureImporterNPOTScale.None;
                 art.maxTextureSize = 8192;
                 art.mipmapEnabled = false;
