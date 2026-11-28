@@ -170,7 +170,7 @@ public static class KeyBindings
     // the Siri Remote (the remote doesn't have them). Used to switch off the automatic laser.
     public static bool FullControllerSeen { get; private set; }
 
-    private static bool Down(KeyCode key)
+    private static bool Pressed(KeyCode key)
     {
         if (!Input.GetKeyDown(key)) return false;
         if (AppleLayout && (key == AppleButton.Y || key == AppleButton.L1 || key == AppleButton.R1)) FullControllerSeen = true;
@@ -185,20 +185,20 @@ public static class KeyBindings
     {
         if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)) return true;
         if (MenuFocusActive) return false;
-        return Down(SubmitButton);
+        return Pressed(SubmitButton);
     }
 
     public static bool PausePressed()
     {
         if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(Get(Pause))) return true;
-        if (AppleLayout) return Down(AppleButton.Menu);
+        if (AppleLayout) return Pressed(AppleButton.Menu);
         return Input.GetKeyDown(KeyCode.JoystickButton7) || Input.GetKeyDown(KeyCode.JoystickButton9);
     }
 
     public static bool LaserPressed()
     {
         if (Input.GetKeyDown(Get(Laser))) return true;
-        if (AppleLayout) return Down(AppleButton.Y) || Down(AppleButton.L1) || Down(AppleButton.R1);
+        if (AppleLayout) return Pressed(AppleButton.Y) || Pressed(AppleButton.L1) || Pressed(AppleButton.R1);
         return Input.GetKeyDown(KeyCode.JoystickButton2);
     }
 
@@ -207,14 +207,14 @@ public static class KeyBindings
     public static bool TonguePressed()
     {
         if (Input.GetKeyDown(Get(Tongue))) return true;
-        if (AppleLayout) return Down(AppleButton.A);
+        if (AppleLayout) return Pressed(AppleButton.A);
         return Input.GetKeyDown(KeyCode.JoystickButton1);
     }
 
     public static bool DodgePressed()
     {
         if (Input.GetKeyDown(Get(DodgeHop)) || Input.GetKeyDown(KeyCode.RightShift)) return true;
-        if (AppleLayout) return Down(AppleButton.X) || Down(AppleButton.B);
+        if (AppleLayout) return Pressed(AppleButton.X) || Pressed(AppleButton.B);
         return Input.GetKeyDown(KeyCode.JoystickButton0);
     }
 
