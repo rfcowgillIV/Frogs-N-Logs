@@ -142,3 +142,29 @@ for the Apple TV simulator on a Mac), alongside the other apps.
 New play tests: T34 (the remote drives every menu) and T35 (laser eyes zap by themselves with
 the remote; Menu pauses, Back resumes). The app tests also run the game on Apple's Apple TV
 simulator.
+
+## Round 8 (Nov 2026): game controllers everywhere
+
+Bluetooth and USB game controllers now work the same in every version: web, Mac, Windows,
+iPhone and iPad, Android and Apple TV. Pair the controller in the device's own Bluetooth
+settings (games can't pair controllers themselves); the game picks it up straight away.
+
+- **One layout for every controller:** left stick or D-pad hops, the bottom button (A / Cross)
+  flicks the tongue, the right or left button dodge-hops, the top button or a shoulder fires
+  the laser, Start / Menu / Options pauses. In menus the bottom button presses, the right one
+  goes back. Controllers are read through Unity's Input System, which knows each brand's
+  layout on each platform (before, buttons could land in the wrong place on Mac and Android,
+  and the web layout differed from Apple's).
+- **The game knows your controller:** Settings > Controls shows a picture of a controller with
+  the buttons of the one that's connected (Xbox letters and colours, the PlayStation shapes,
+  Switch letters with A and B swapped round, or plain letters for any other), and what each
+  does in that controller's own names. The title screen's "how to play" box follows along.
+  The controller picture is the game's own design, drawn by `tools/make_controller_art.py`.
+- **Plugging in and out:** a toast says which controller connected; if it switches off or the
+  battery runs out mid-round, the game pauses.
+- Apple TV's Siri Remote works as before. The Controls tab now shows on Apple TV too (just the
+  controller picture; keyboard keys stay off the TV).
+
+New play tests: T36 (a pretend Xbox controller starts, steers, pauses and resumes a round; unplugging
+it pauses), T37 (the Controls page and its picture for Xbox, PlayStation, Switch and other
+controllers) and T38 (a pretend PlayStation controller drives the menus).

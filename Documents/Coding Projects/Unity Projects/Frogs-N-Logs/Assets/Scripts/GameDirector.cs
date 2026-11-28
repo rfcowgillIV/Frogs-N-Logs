@@ -99,7 +99,8 @@ public class GameDirector : MonoBehaviour
             }
             else
             {
-                tutorialSteps.Enqueue(IsTouch() ? "Hold your finger where you want to hop" : "Use W A S D or the arrow keys to hop");
+                tutorialSteps.Enqueue(Controllers.Connected ? "Use the left stick to hop"
+                    : IsTouch() ? "Hold your finger where you want to hop" : "Use W A S D or the arrow keys to hop");
                 tutorialSteps.Enqueue("Eat flies to score - and to fill your fly wallet");
                 tutorialSteps.Enqueue("Watch out for the bird!");
                 tutorialSteps.Enqueue("Pause (Esc or II) to visit the Shop");

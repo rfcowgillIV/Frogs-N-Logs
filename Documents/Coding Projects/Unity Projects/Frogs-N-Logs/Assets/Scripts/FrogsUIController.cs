@@ -1,0 +1,279 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+// FrogsUIController (added Nov 2026): the controller picture on the Controls page, and what
+// happens when a controller is connected or disconnected.
+//
+// The picture changes with the controller that's connected: A/B/X/Y in Xbox colours, the
+// PlayStation shapes, the Switch letters (whose A and B swap sides), or plain letters for any
+// other controller. Next to it, what each button does, using that controller's button names.
+// The title screen's "how to play" box follows along, a toast says which controller was
+// found, and a round pauses by itself if the controller switches off or its battery runs out.
+//
+// The controller body is drawn by tools/make_controller_art.py (brand-free, the game's own
+// design); the buttons are drawn here so they can change.
+//
+// Press any button to continue. Any button. Yes, even that one.
+public partial class FrogsUI
+{
+    // Where things sit on the picture (x, y from the top-left, 0..1); the same numbers as in
+    // tools/make_controller_art.py.
+    private static readonly Dictionary<Controllers.Button, Vector2> ControllerSpots = new Dictionary<Controllers.Button, Vector2>
+    {
+        { Controllers.Button.North, new Vector2(0.73f, 0.30f) },
+        { Controllers.Button.South, new Vector2(0.73f, 0.54f) },
+        { Controllers.Button.West, new Vector2(0.655f, 0.42f) },
+        { Controllers.Button.East, new Vector2(0.805f, 0.42f) },
+        { Controllers.Button.Select, new Vector2(0.42f, 0.40f) },
+        { Controllers.Button.Start, new Vector2(0.58f, 0.40f) },
+        { Controllers.Button.L1, new Vector2(0.24f, 0.115f) },
+        { Controllers.Button.R1, new Vector2(0.76f, 0.115f) },
+    };
+
+    private const float PadPictureWidth = 400f, PadPictureHeight = 248f;
+
+    private ControllerKind shownPadKind = (ControllerKind)(-1);
+    private Text padHeading, padHint, padLegend;
+    private readonly Dictionary<Controllers.Button, Image> padButtonImages = new Dictionary<Controllers.Button, Image>();
+    private readonly Dictionary<Controllers.Button, Image> padButtonShapes = new Dictionary<Controllers.Button, Image>();
+    private readonly Dictionary<Controllers.Button, Text> padButtonLetters = new Dictionary<Controllers.Button, Text>();
+
+    // The kind the Controls page and title box are showing (for the play tests).
+    public ControllerKind ShownControllerKind { get { return shownPadKind; } }
+
+    // ---------------------------------------------------------------- the picture
+
+    private void BuildControllerSection(RectTransform page)
+    {
+        padHeading = Label(page, "", 20, Accent, FontStyle.Bold, TextAnchor.MiddleLeft);
+
+        RectTransform row = Row("Controller", page, 16f);
+        row.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.UpperLeft;
+
+        // The picture.
+        var pic = new GameObject("Controller Picture", typeof(RectTransform));
+        pic.transform.SetParent(row, false);
+        var le = pic.AddComponent<LayoutElement>();
+        le.preferredWidth = le.minWidth = PadPictureWidth;
+        le.preferredHeight = le.minHeight = PadPictureHeight;
+        var body = pic.AddComponent<Image>();
+        Texture2D tex = Resources.Load<Texture2D>("Controller/ControllerBody");
+        if (tex != null) body.sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f);
+        else body.color = new Color(1f, 1f, 1f, 0f);
+        body.preserveAspect = true;
+        body.raycastTarget = false;
+
+        foreach (KeyValuePair<Controllers.Button, Vector2> spot in ControllerSpots)
+        {
+            Controllers.Button b = spot.Key;
+            bool face = b == Controllers.Button.North || b == Controllers.Button.South || b == Controllers.Button.West || b == Controllers.Button.East;
+            var go = new GameObject("Button " + b, typeof(RectTransform));
+            go.transform.SetParent(pic.transform, false);
+            var rt = (RectTransform)go.transform;
+            rt.anchorMin = rt.anchorMax = new Vector2(spot.Value.x, 1f - spot.Value.y);
+            rt.sizeDelta = face ? new Vector2(30f, 30f) : new Vector2(70f, 22f);
+            if (face)
+            {
+                var disc = go.AddComponent<Image>();
+                disc.sprite = PadShape(PadGlyph.Disc);
+                disc.raycastTarget = false;
+                padButtonImages[b] = disc;
+
+                var shapeGo = new GameObject("Shape", typeof(RectTransform));
+                shapeGo.transform.SetParent(go.transform, false);
+                var srt = (RectTransform)shapeGo.transform;
+                srt.anchorMin = srt.anchorMax = new Vector2(0.5f, 0.5f);
+                srt.sizeDelta = new Vector2(17f, 17f);
+                var shape = shapeGo.AddComponent<Image>();
+                shape.raycastTarget = false;
+                padButtonShapes[b] = shape;
+            }
+            Text letter = Label(go.transform, "", face ? 17 : 13, face ? Color.white : Soft, FontStyle.Bold, TextAnchor.MiddleCenter);
+            var lrt = (RectTransform)letter.transform;
+            lrt.anchorMin = Vector2.zero;
+            lrt.anchorMax = Vector2.one;
+            lrt.offsetMin = lrt.offsetMax = Vector2.zero;
+            // Start / Select names sit just above their little pills.
+            if (!face && b != Controllers.Button.L1 && b != Controllers.Button.R1) lrt.anchoredPosition = new Vector2(0f, 17f);
+            padButtonLetters[b] = letter;
+        }
+
+        // What each button does.
+        RectTransform col = CardColumn("Controller Buttons", row, 330f, 4f, 6f, new Color(0f, 0f, 0f, 0f));
+        padLegend = Label(col, "", 19, Soft, FontStyle.Normal, TextAnchor.UpperLeft);
+        padLegend.lineSpacing = 1.15f;
+        padHint = Label(col, "", 16, Muted, FontStyle.Italic, TextAnchor.UpperLeft);
+
+        refreshers.Add(() => ShowController(Controllers.Kind));
+    }
+
+    private void ShowController(ControllerKind kind)
+    {
+        if (padLegend == null) return;
+        bool none = kind == ControllerKind.None;
+        ControllerKind look = none ? ControllerKind.Generic : kind;
+        shownPadKind = kind;
+
+        padHeading.text = none ? "CONTROLLERS" : Controllers.Name(kind).ToUpperInvariant() + " CONNECTED";
+        System.Func<Controllers.Button, string> n = b => "<color=#FFD152>" + Controllers.ButtonName(b, look) + "</color>";
+        padLegend.text =
+            "<b>Hop</b>   left stick or D-pad\n" +
+            "<b>Tongue</b>   " + n(Controllers.Button.South) + "\n" +
+            "<b>Dodge hop</b>   " + n(Controllers.Button.East) + " or " + n(Controllers.Button.West) + "\n" +
+            "<b>Laser</b>   " + n(Controllers.Button.North) + ", " + n(Controllers.Button.L1) + " or " + n(Controllers.Button.R1) + "\n" +
+            "<b>Pause</b>   " + n(Controllers.Button.Start) + "\n" +
+            "<b>Menus</b>   " + n(Controllers.Button.South) + " picks, " + n(Controllers.Button.East) + " goes back";
+        padHint.text = none ? NoControllerHint() : "Any controller works: Xbox, PlayStation, Switch, and most others.";
+
+        foreach (KeyValuePair<Controllers.Button, Text> pair in padButtonLetters)
+        {
+            Controllers.Button b = pair.Key;
+            Image disc;
+            bool face = padButtonImages.TryGetValue(b, out disc);
+            string label = Controllers.ButtonName(b, look);
+            if (!face)
+            {
+                pair.Value.text = label;
+                continue;
+            }
+            PadGlyph glyph = look == ControllerKind.PlayStation ? PlayStationGlyph(b) : PadGlyph.Disc;
+            Image shape = padButtonShapes[b];
+            shape.enabled = glyph != PadGlyph.Disc;
+            if (shape.enabled)
+            {
+                shape.sprite = PadShape(glyph);
+                shape.color = PadButtonColor(b, look);
+            }
+            pair.Value.text = glyph == PadGlyph.Disc ? label : "";
+            pair.Value.color = look == ControllerKind.Xbox ? PadButtonColor(b, look) : Color.white;
+            disc.color = new Color(0.12f, 0.15f, 0.12f, 1f);
+        }
+    }
+
+    private static string NoControllerHint()
+    {
+        if (KeyBindings.IsTV) return "Pair one in Settings > Remotes and Devices > Bluetooth on your Apple TV.";
+        if (KeyBindings.AppleLayout || Application.platform == RuntimePlatform.Android)
+            return "Pair one in your device's Bluetooth settings, then come back here.";
+        if (Application.platform == RuntimePlatform.WebGLPlayer)
+            return "Connect one to your computer, then press any button on it (browsers only show a controller after a press).";
+        return "Plug one in or pair it in your computer's Bluetooth settings.";
+    }
+
+    // Each brand's own button colours (the letters for Xbox, the shapes for PlayStation).
+    private static Color PadButtonColor(Controllers.Button b, ControllerKind kind)
+    {
+        if (kind == ControllerKind.Xbox)
+        {
+            switch (b)
+            {
+                case Controllers.Button.South: return new Color(0.42f, 0.80f, 0.30f);
+                case Controllers.Button.East: return new Color(0.93f, 0.32f, 0.27f);
+                case Controllers.Button.West: return new Color(0.27f, 0.58f, 0.95f);
+                default: return new Color(1f, 0.80f, 0.20f);
+            }
+        }
+        if (kind == ControllerKind.PlayStation)
+        {
+            switch (b)
+            {
+                case Controllers.Button.South: return new Color(0.49f, 0.68f, 0.98f);
+                case Controllers.Button.East: return new Color(0.98f, 0.42f, 0.45f);
+                case Controllers.Button.West: return new Color(0.95f, 0.55f, 0.85f);
+                default: return new Color(0.30f, 0.85f, 0.70f);
+            }
+        }
+        return Color.white;
+    }
+
+    // ---------------------------------------------------------------- plugging in and out
+
+    private void OnControllerChanged(ControllerKind kind, bool connected)
+    {
+        if (this == null || toastText == null) return;
+        if (connected)
+        {
+            Toast(Controllers.Name(kind) + " connected");
+        }
+        else if (GameState.Current != null && GameState.Current.IsPlaying && !menuPanel.activeSelf && !ClockMode.Active)
+        {
+            // Lost the controller mid-round (switched off, flat battery, out of range): pause
+            // so the bird doesn't get a free lunch.
+            OpenMenu(true);
+            Toast("Controller disconnected - paused");
+        }
+        else
+        {
+            Toast("Controller disconnected");
+        }
+        RefreshAll();
+    }
+
+    // ---------------------------------------------------------------- shapes
+
+    private enum PadGlyph { Disc, Cross, Ring, Square, Triangle }
+
+    private static PadGlyph PlayStationGlyph(Controllers.Button b)
+    {
+        switch (b)
+        {
+            case Controllers.Button.South: return PadGlyph.Cross;
+            case Controllers.Button.East: return PadGlyph.Ring;
+            case Controllers.Button.West: return PadGlyph.Square;
+            default: return PadGlyph.Triangle;
+        }
+    }
+
+    private static readonly Dictionary<PadGlyph, Sprite> padShapes = new Dictionary<PadGlyph, Sprite>();
+
+    // Small white shapes, drawn once from distance fields so their edges are smooth.
+    private static Sprite PadShape(PadGlyph glyph)
+    {
+        Sprite cached;
+        if (padShapes.TryGetValue(glyph, out cached) && cached != null) return cached;
+        const int n = 64;
+        var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+        var px = new Color32[n * n];
+        const float line = 0.13f; // stroke width, as a fraction of the size
+        for (int y = 0; y < n; y++)
+        {
+            for (int x = 0; x < n; x++)
+            {
+                // -1..1 across the picture, y up.
+                float u = (x + 0.5f) / n * 2f - 1f, v = (y + 0.5f) / n * 2f - 1f;
+                float d; // distance outside the shape (negative inside), in -1..1 units
+                switch (glyph)
+                {
+                    case PadGlyph.Cross:
+                        float a = Mathf.Abs(u - v) * 0.7071f, b2 = Mathf.Abs(u + v) * 0.7071f;
+                        float len = Mathf.Max(Mathf.Abs(u), Mathf.Abs(v)) - 0.78f;
+                        d = Mathf.Max(Mathf.Min(a, b2) - line, len);
+                        break;
+                    case PadGlyph.Ring:
+                        d = Mathf.Abs(Mathf.Sqrt(u * u + v * v) - 0.72f) - line;
+                        break;
+                    case PadGlyph.Square:
+                        d = Mathf.Abs(Mathf.Max(Mathf.Abs(u), Mathf.Abs(v)) - 0.66f) - line;
+                        break;
+                    case PadGlyph.Triangle:
+                        // Equilateral triangle pointing up, centred.
+                        float k = 1.7320508f, r = 0.88f, tu = Mathf.Abs(u), tv = v + 0.16f;
+                        float edge = Mathf.Max(tu * k * 0.5f + tv * 0.5f, -tv) - r * 0.5f;
+                        d = Mathf.Abs(edge) - line * 0.85f;
+                        break;
+                    default:
+                        d = Mathf.Sqrt(u * u + v * v) - 0.96f;
+                        break;
+                }
+                float alpha = Mathf.Clamp01(0.5f - d * n * 0.5f);
+                px[y * n + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(alpha * 255f));
+            }
+        }
+        tex.SetPixels32(px);
+        tex.Apply();
+        Sprite s = Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), 100f);
+        padShapes[glyph] = s;
+        return s;
+    }
+}

@@ -20,6 +20,12 @@ using System.Reflection;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
+using UnityEngine.InputSystem.DualShock;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.InputSystem.Switch;
+using UnityEngine.InputSystem.XInput;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
@@ -91,6 +97,84 @@ namespace FrogsNLogs.Tests
             return System.Enum.Parse(GameType(typeName), value);
         }
 
+        // ---------- virtual game controllers (Nov 2026) ----------
+
+        private static readonly System.Collections.Generic.List<InputDevice> addedPads = new System.Collections.Generic.List<InputDevice>();
+        private static InputSettings savedInputSettings;
+
+        // Plug in a pretend controller. Batch mode has no focused window, so controllers are
+        // told to work regardless of focus (as they do in the real game window).
+        private static T PlugIn<T>() where T : InputDevice
+        {
+            if (savedInputSettings == null)
+            {
+                savedInputSettings = InputSystem.settings;
+                InputSettings s = Object.Instantiate(savedInputSettings);
+                s.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+#if UNITY_EDITOR
+                s.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+#endif
+                InputSystem.settings = s;
+            }
+            T pad = InputSystem.AddDevice<T>();
+            addedPads.Add(pad);
+            return pad;
+        }
+
+        private static void Unplug(InputDevice pad)
+        {
+            InputSystem.RemoveDevice(pad);
+            addedPads.Remove(pad);
+        }
+
+        // Press (or let go of) a button; the game sees it on the next frame.
+        private static void PadButton(Gamepad pad, ButtonControl button, bool down)
+        {
+            InputEventPtr e;
+            using (StateEvent.From(pad, out e))
+            {
+                button.WriteValueIntoEvent(down ? 1f : 0f, e);
+                InputSystem.QueueEvent(e);
+            }
+        }
+
+        private static IEnumerator Tap(Gamepad pad, ButtonControl button)
+        {
+            PadButton(pad, button, true);
+            yield return null;
+            yield return null;
+            PadButton(pad, button, false);
+            yield return null;
+        }
+
+        private static void PadStick(Gamepad pad, Vector2 value)
+        {
+            InputEventPtr e;
+            using (StateEvent.From(pad, out e))
+            {
+                pad.leftStick.WriteValueIntoEvent(value, e);
+                InputSystem.QueueEvent(e);
+            }
+        }
+
+        private static string ShownControllerKind()
+        {
+            object ui = GetStaticProp("FrogsUI", "Instance");
+            return ui.GetType().GetProperty("ShownControllerKind").GetValue(ui).ToString();
+        }
+
+        private static bool IsPlaying()
+        {
+            Component state = FindOne("GameState");
+            return (bool)state.GetType().GetProperty("IsPlaying").GetValue(state);
+        }
+
+        private static bool MenuOpen()
+        {
+            object ui = GetStaticProp("FrogsUI", "Instance");
+            return ((GameObject)GetField(ui, "menuPanel")).activeSelf;
+        }
+
         // Fresh settings for every test, so one test's choices never leak into the next.
         [SetUp]
         public void ResetSettings()
@@ -104,6 +188,9 @@ namespace FrogsNLogs.Tests
         [TearDown]
         public void CleanUp()
         {
+            foreach (InputDevice pad in addedPads) if (pad.added) InputSystem.RemoveDevice(pad);
+            addedPads.Clear();
+            if (savedInputSettings != null) { InputSystem.settings = savedInputSettings; savedInputSettings = null; }
             SetStaticField("KeyBindings", "PretendTV", false);
             Time.timeScale = 1f;
             AudioListener.pause = false;
@@ -1523,10 +1610,11 @@ namespace FrogsNLogs.Tests
             yield return null;
             Assert.IsTrue(ButtonShowing("Back"), "The settings menu opened");
             Assert.AreEqual("Back", FocusedLabel(), "Back is highlighted in the menu");
-            Assert.IsFalse(ButtonShowing("Controls"), "No keyboard-remapping tab on a TV");
+            // Controls is there for the controller picture (no keyboard keys on a TV).
+            Assert.IsTrue(ButtonShowing("Controls"), "Controls tab (controller picture) on a TV");
 
             // Up into the tabs and over to Sound; the slider moves with left/right.
-            string[] tabNames = { "Shop", "Sound", "Graphics", "Extras", "Cheats", "Game" };
+            string[] tabNames = { "Shop", "Sound", "Graphics", "Controls", "Extras", "Cheats", "Game" };
             for (int i = 0; i < 20 && !tabNames.Contains(FocusedLabel()); i++)
             {
                 if (!TvMove(0f, 1f)) break;
@@ -1628,6 +1716,120 @@ namespace FrogsNLogs.Tests
             Assert.IsTrue(TvBack(), "Back resumes");
             yield return null;
             Assert.AreEqual(1f, Time.timeScale, 0.01f, "Game running again");
+        }
+
+        // Nov 2026: Bluetooth / USB controllers on every version, read through Unity's Input System.
+        [UnityTest, Timeout(90000)]
+        public IEnumerator T36_ControllerPlaysTheWholeGame()
+        {
+            yield return LoadLevel();
+            Assert.AreEqual("None", ShownControllerKind(), "No controller to begin with");
+
+            var pad = PlugIn<XInputController>();
+            yield return null;
+            yield return null;
+            string text = AllVisibleText();
+            StringAssert.Contains("Xbox controller connected", text, "A toast says which controller was found");
+            StringAssert.Contains("XBOX CONTROLLER", text, "The title screen explains the controller");
+            StringAssert.Contains("Tongue:  A", text);
+
+            // A starts a round.
+            yield return Tap(pad, pad.buttonSouth);
+            for (int i = 0; i < 5 && !IsPlaying(); i++) yield return null;
+            Assert.IsTrue(IsPlaying(), "The bottom button (A) starts a round");
+
+            // The left stick steers.
+            PadStick(pad, new Vector2(1f, 0f));
+            yield return null;
+            yield return null;
+            var move = (Vector3)GameType("KeyBindings").GetMethod("KeyboardMove").Invoke(null, null);
+            Assert.Greater(move.x, 0.5f, "Stick right hops right");
+            PadStick(pad, Vector2.zero);
+            yield return null;
+
+            // Menu pauses, B goes back to the game.
+            yield return Tap(pad, pad.startButton);
+            Assert.IsTrue(MenuOpen(), "Start / Menu pauses");
+            Assert.AreEqual(0f, Time.timeScale, 0.01f, "Paused");
+            yield return Tap(pad, pad.buttonEast);
+            Assert.IsFalse(MenuOpen(), "B closes the pause menu");
+            Assert.AreEqual(1f, Time.timeScale, 0.01f, "Game running again");
+
+            // Switching the controller off mid-round pauses the game.
+            Unplug(pad);
+            yield return null;
+            yield return null;
+            Assert.IsTrue(MenuOpen(), "Losing the controller pauses");
+            StringAssert.Contains("Controller disconnected", AllVisibleText());
+            Assert.AreEqual("None", ShownControllerKind(), "Back to no controller");
+        }
+
+        [UnityTest, Timeout(120000)]
+        public IEnumerator T37_ControlsPageShowsTheConnectedController()
+        {
+            yield return LoadLevel();
+            object ui = GetStaticProp("FrogsUI", "Instance");
+            ui.GetType().GetMethod("OpenMenu").Invoke(ui, new object[] { false });
+            ui.GetType().GetMethod("ShowTab", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(ui, new object[] { "Controls" });
+            yield return null;
+            yield return null;
+
+            StringAssert.Contains("CONTROLLERS", AllVisibleText(), "Heading with no controller");
+            StringAssert.Contains("Bluetooth", AllVisibleText(), "How to connect one");
+            yield return Screenshot("30-controller-none");
+
+            // Each kind: the right name, the right button names, a picture.
+            var kinds = new (Func<InputDevice> plug, string kind, string heading, string tongue, string dodge, string shot)[]
+            {
+                (() => PlugIn<XInputController>(), "Xbox", "XBOX CONTROLLER CONNECTED", "A", "B", "31-controller-xbox"),
+                (() => PlugIn<DualShock4GamepadHID>(), "PlayStation", "PLAYSTATION CONTROLLER CONNECTED", "Cross", "Circle", "32-controller-playstation"),
+                (() => PlugIn<SwitchProControllerHID>(), "Switch", "SWITCH CONTROLLER CONNECTED", "B", "A", "33-controller-switch"),
+                (() => PlugIn<Gamepad>(), "Generic", "GAME CONTROLLER CONNECTED", "A", "B", "34-controller-other"),
+            };
+            foreach (var k in kinds)
+            {
+                InputDevice pad = k.plug();
+                yield return null;
+                yield return null;
+                Assert.AreEqual(k.kind, ShownControllerKind(), "Detected " + pad.GetType().Name);
+                string text = AllVisibleText();
+                StringAssert.Contains(k.heading, text);
+                StringAssert.Contains("<b>Tongue</b>   <color=#FFD152>" + k.tongue + "</color>", text, k.kind + " tongue button");
+                StringAssert.Contains("<b>Dodge hop</b>   <color=#FFD152>" + k.dodge + "</color>", text, k.kind + " dodge button");
+                yield return Screenshot(k.shot);
+                Unplug(pad);
+                yield return null;
+                yield return null;
+            }
+            Assert.AreEqual("None", ShownControllerKind(), "Unplugged: back to the 'no controller' page");
+            Assert.IsTrue(MenuOpen(), "Unplugging outside a round leaves the menu open");
+        }
+
+        [UnityTest, Timeout(90000)]
+        public IEnumerator T38_ControllerDrivesTheMenus()
+        {
+            yield return LoadLevel();
+            var pad = PlugIn<DualShock4GamepadHID>();
+            yield return null;
+
+            // Pushing the stick on the title screen brings up the gold highlight on PLAY.
+            PadStick(pad, new Vector2(0f, -1f));
+            yield return null;
+            yield return null;
+            PadStick(pad, Vector2.zero);
+            yield return null;
+            Assert.IsNotNull(FocusedLabel(), "The highlight appears");
+            while (FocusedLabel() != "Settings" && TvMove(1f, 0f)) { }
+            while (FocusedLabel() != "Settings" && TvMove(-1f, 0f)) { }
+            Assert.AreEqual("Settings", FocusedLabel());
+
+            // Cross presses the highlighted button, Circle goes back.
+            yield return Tap(pad, pad.buttonSouth);
+            Assert.IsTrue(MenuOpen(), "Cross opened Settings");
+            Assert.IsFalse(IsPlaying(), "...without starting a round");
+            yield return Tap(pad, pad.buttonEast);
+            Assert.IsFalse(MenuOpen(), "Circle closed it");
+            Assert.AreEqual("Settings", FocusedLabel(), "Highlight back on Settings");
         }
     }
 }

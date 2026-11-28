@@ -122,6 +122,7 @@ public partial class FrogsUI : MonoBehaviour
         FrogEffects.Announce += Toast;
         LevelManager.LevelChanged += OnLevelChanged;
         LevelManager.Finished += OnSurvivedTheNight;
+        Controllers.Changed += OnControllerChanged;
     }
 
     void OnDestroy()
@@ -134,6 +135,7 @@ public partial class FrogsUI : MonoBehaviour
         FrogEffects.Announce -= Toast;
         LevelManager.LevelChanged -= OnLevelChanged;
         LevelManager.Finished -= OnSurvivedTheNight;
+        Controllers.Changed -= OnControllerChanged;
         if (Instance == this) Instance = null;
         // Never leave the game frozen if the level unloads while paused.
         Time.timeScale = 1f;
@@ -334,15 +336,30 @@ public partial class FrogsUI : MonoBehaviour
             // Nov 2026: Apple TV.
             ControlsBox(how, "SIRI REMOTE",
                 "Hop:  swipe and hold\nTongue:  click     Dodge:  Play/Pause\nPause:  Menu or Back");
-            ControlsBox(how, "GAME CONTROLLER",
-                "Hop:  left stick\nTongue:  A     Dodge:  B or X\nLaser:  Y     Pause:  Menu");
+            // Follows the controller that's connected (Controllers.cs).
+            Text[] pad = ControlsBox(how, "GAME CONTROLLER", Controllers.HowToPlay(ControllerKind.Generic));
+            refreshers.Add(() =>
+            {
+                ControllerKind k = Controllers.Kind;
+                pad[0].text = k == ControllerKind.None ? "GAME CONTROLLER" : Controllers.Name(k).ToUpperInvariant();
+                pad[1].text = Controllers.HowToPlay(k == ControllerKind.None ? ControllerKind.Generic : k);
+            });
         }
         else
         {
             ControlsBox(how, "KEYBOARD",
                 "Move:  W A S D  or  arrow keys\nTongue:  E     Dodge hop:  Shift\nStart:  Space     Pause:  Esc or P");
-            ControlsBox(how, "TOUCH & MOUSE",
-                "Move:  hold where you want to hop\nTONGUE and DODGE buttons\nStart:  tap Play     Pause:  II");
+            // With a controller connected, its buttons take the second box.
+            const string touchHeading = "TOUCH & MOUSE";
+            const string touchBody = "Move:  hold where you want to hop\nTONGUE and DODGE buttons\nStart:  tap Play     Pause:  II";
+            Text[] second = ControlsBox(how, touchHeading, touchBody);
+            refreshers.Add(() =>
+            {
+                ControllerKind k = Controllers.Kind;
+                bool pad = k != ControllerKind.None;
+                second[0].text = pad ? Controllers.Name(k).ToUpperInvariant() : touchHeading;
+                second[1].text = pad ? Controllers.HowToPlay(k) : touchBody;
+            });
         }
         // Phones held upright: stack the two boxes so everything can be bigger.
         refreshers.Add(() => SetRowVertical(how, ScreenLayout.IsPortrait));
@@ -509,11 +526,14 @@ public partial class FrogsUI : MonoBehaviour
         return starSprite;
     }
 
-    private void ControlsBox(RectTransform parent, string heading, string body)
+    private Text[] ControlsBox(RectTransform parent, string heading, string body)
     {
         RectTransform box = CardColumn(heading, parent, 340f, 14f, 6f, new Color(1f, 1f, 1f, 0.06f));
-        Label(box, heading, 18, Accent, FontStyle.Bold, TextAnchor.MiddleLeft);
-        Label(box, body, 19, Soft, FontStyle.Normal, TextAnchor.UpperLeft);
+        return new[]
+        {
+            Label(box, heading, 18, Accent, FontStyle.Bold, TextAnchor.MiddleLeft),
+            Label(box, body, 19, Soft, FontStyle.Normal, TextAnchor.UpperLeft),
+        };
     }
 
     private void ShowTitle(bool show)
@@ -884,8 +904,6 @@ public partial class FrogsUI : MonoBehaviour
             string captured = name;
             Button b = MakeButton(tabRow, name, 19, () => ShowTab(captured), 103f, 50f);
             tabButtons[name] = b.GetComponent<Image>();
-            // Key remapping is for keyboards; Apple TV has the remote and controllers instead.
-            if (name == "Controls" && KeyBindings.IsTV) b.gameObject.SetActive(false);
         }
 
         // Fixed-height content area so the menu doesn't jump around between tabs.
@@ -1097,6 +1115,12 @@ public partial class FrogsUI : MonoBehaviour
         RectTransform rt = page.GetComponent<RectTransform>();
         var v = page.GetComponent<VerticalLayoutGroup>();
         v.spacing = 6f;
+
+        // Nov 2026: game controllers - a picture of the one that's connected (FrogsUIController.cs).
+        BuildControllerSection(rt);
+        // Key remapping is for keyboards; Apple TV has the remote and controllers instead.
+        if (KeyBindings.IsTV) return page;
+        Label(rt, "KEYBOARD", 20, Accent, FontStyle.Bold, TextAnchor.MiddleLeft);
 
         foreach (string action in KeyBindings.Actions)
         {
