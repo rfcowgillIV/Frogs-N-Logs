@@ -76,7 +76,7 @@ public static class Controllers
 
         // Otherwise go by the names the device reports. Web browsers add the USB vendor
         // number: 054c Sony, 057e Nintendo, 045e Microsoft.
-        InputDeviceDescription d = device.description;
+        var d = device.description; // (an InputDeviceDescription)
         string text = (device.GetType().Name + " " + device.layout + " " + d.product + " " + d.manufacturer + " " + d.interfaceName)
             .ToLowerInvariant();
         if (text.Contains("dualsense") || text.Contains("dualshock") || text.Contains("playstation") || text.Contains("sony")
