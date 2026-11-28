@@ -1,7 +1,9 @@
-# TEMPORARY: Android-only diagnosis (branch app-tests, not for merging)
+# TEMPORARY: Apple TV simulator check of a test build (branch app-tests, not for merging)
+# App tests (added Nov 2026)
 #
 # Downloads the newest app release and actually runs each app on a real machine of that kind
-# (free GitHub runners): a Windows PC, an Apple-silicon Mac, Linux, and an Android emulator.
+# (free GitHub runners): a Windows PC, an Apple-silicon Mac, Linux, an Android emulator, and
+# (Nov 2026) the Apple TV simulator on a Mac.
 # For each one it waits for the title screen, takes a screenshot, presses Space to start a
 # round, takes another, and checks the game's log for crashes.
 # Screenshots and logs go to the "app-test-screenshots" branch so they're easy to look at.
@@ -23,72 +25,61 @@ on:
     branches: [ "app-tests" ]
 
 permissions:
-  contents: write
+  contents: read
+  actions: read
 
 env:
   APP_ID: com.freddietindlecowgill.frogsnlogs
 
 jobs:
-  pick:
-    runs-on: ubuntu-latest
-    outputs:
-      tag: ${{ steps.t.outputs.tag }}
-    steps:
-      - id: t
-        env:
-          GH_TOKEN: ${{ github.token }}
-          INPUT_TAG: ${{ github.event.inputs.tag }}
-        run: |
-          tag="$INPUT_TAG"
-          [ -n "$tag" ] || tag=$(gh release list -R "$GITHUB_REPOSITORY" --limit 1 --json tagName --jq '.[0].tagName')
-          [ -n "$tag" ] || { echo "::error::No release to test yet"; exit 1; }
-          echo "Testing $tag"; echo "tag=$tag" >> "$GITHUB_OUTPUT"
-
-  android:
-    needs: pick
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
+  tvos:
+    runs-on: macos-latest
+    timeout-minutes: 45
     steps:
       - name: Download
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          mkdir out
-          cat > android-test.sh <<'SH'
-          set -x
-          for tag in v1.3.0 v1.2.0; do
-            gh release download "$tag" -R "$GITHUB_REPOSITORY" -p 'Frogs-N-Logs-Android.apk' -O app-$tag.apk --clobber || true
-          done
-          for tag in v1.3.0 v1.2.0; do
-            adb logcat -c || true
-            adb uninstall "$APP_ID" || true
-            adb install -r app-$tag.apk
-            adb shell monkey -p "$APP_ID" -c android.intent.category.LAUNCHER 1
-            sleep 45
-            adb exec-out screencap -p > out/$tag-title.png
-            adb logcat -d > out/$tag-logcat-full.txt || true
-            adb shell dumpsys activity exit-info "$APP_ID" > out/$tag-exit-info.txt || true
-            adb shell getprop > out/$tag-getprop.txt || true
-            adb shell dumpsys meminfo > out/$tag-meminfo.txt || true
-            if adb shell pidof "$APP_ID"; then echo "$tag alive=true" >> out/result.txt; else echo "$tag alive=false" >> out/result.txt; fi
-          done
-          cat out/result.txt
-          SH
-          chmod +x android-test.sh
-      - name: Enable KVM (fast emulator)
+          mkdir out app
+          gh run download 46166962480 -R "$GITHUB_REPOSITORY" -n apps-tvos -D .
+          unzip -q Frogs-N-Logs-AppleTV-Simulator.zip -d app
+      - name: Run on the Apple TV simulator
+        if: env.skip != '1'
         run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-      - name: Run on an Android emulator (Android 14, 64-bit)
-        env: { GH_TOKEN: "${{ github.token }}" }
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 34
-          target: google_apis
-          arch: x86_64
-          profile: pixel_6
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          disable-animations: true
-          script: ./android-test.sh
+          set -x
+          runtime=$(xcrun simctl list runtimes -j | jq -r '[.runtimes[] | select(.platform == "tvOS" and .isAvailable)] | last | .identifier // empty')
+          if [ -z "$runtime" ]; then
+            sudo xcodebuild -downloadPlatform tvOS
+            runtime=$(xcrun simctl list runtimes -j | jq -r '[.runtimes[] | select(.platform == "tvOS" and .isAvailable)] | last | .identifier // empty')
+          fi
+          [ -n "$runtime" ] || { echo "::error::No Apple TV simulator available"; exit 1; }
+          devtype=$(xcrun simctl list devicetypes -j | jq -r '[.devicetypes[] | select(.productFamily == "Apple TV")] | last | .identifier')
+          udid=$(xcrun simctl create "Frogs TV" "$devtype" "$runtime")
+          xcrun simctl boot "$udid"
+          xcrun simctl bootstatus "$udid" -b
+          sleep 30
+          app=$(ls -d app/*.app | head -1)
+          xcrun simctl install "$udid" "$app"
+          sleep 5
+          xcrun simctl io "$udid" screenshot out/tvos-0-home.png || true
+          running() { xcrun simctl spawn "$udid" launchctl list | awk -v id="$APP_ID" 'index($3, id) && $1 ~ /^[0-9]+$/ {found=1} END {exit !found}'; }
+
+          xcrun simctl launch "$udid" "$APP_ID"
+          sleep 60
+          xcrun simctl io "$udid" screenshot out/tvos-1-title.png
+          alive=false; running && alive=true
+
+          xcrun simctl terminate "$udid" "$APP_ID" || true
+          sleep 3
+          SIMCTL_CHILD_FROGS_AUTOSTART=1 xcrun simctl launch "$udid" "$APP_ID"
+          sleep 45
+          xcrun simctl io "$udid" screenshot out/tvos-2-playing.png
+          alive2=false; running && alive2=true
+
+          xcrun simctl spawn "$udid" log show --last 4m --style compact \
+            --predicate 'process CONTAINS[c] "frogs" OR eventMessage CONTAINS[c] "unity"' > out/tvos-log.txt 2>&1 || true
+          echo "alive=$alive alive-playing=$alive2" > out/tvos-result.txt
+          cat out/tvos-result.txt
+          [ "$alive" = true ] && [ "$alive2" = true ]
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: android-diag, path: out }
+        with: { name: tvos, path: out }
