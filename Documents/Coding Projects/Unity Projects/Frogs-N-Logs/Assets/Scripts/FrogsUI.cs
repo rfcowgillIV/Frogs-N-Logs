@@ -175,15 +175,12 @@ public partial class FrogsUI : MonoBehaviour
             // "Open as clock": a spare screen goes straight into clock mode.
             if (GameSettings.ClockAtStart && !ClockMode.ExitedThisSession) StartCoroutine(EnterClockSoon());
             // The app tests (no keyboard or remote) can ask for a round to start by itself.
-            else if (System.Environment.GetEnvironmentVariable("FROGS_AUTOSTART") == "1" && !autoStarted) StartCoroutine(AutoStartSoon());
+            else if (System.Environment.GetEnvironmentVariable("FROGS_AUTOSTART") == "1") StartCoroutine(AutoStartSoon());
         }
     }
 
-    private static bool autoStarted;
-
     private System.Collections.IEnumerator AutoStartSoon()
     {
-        autoStarted = true;
         yield return new WaitForSecondsRealtime(4f);
         if (GameState.Current != null && !GameState.Current.HasStarted) GameState.Current.RequestStart();
     }
@@ -322,6 +319,7 @@ public partial class FrogsUI : MonoBehaviour
     {
         titlePanel = Panel("Title Screen", root, new Color(0f, 0f, 0f, 0.45f));
         Stretch(titlePanel);
+        Backdrop(titlePanel); // the dimming covers the TV-safe margin too
 
         RectTransform card = CardColumn("Title Card", titlePanel.transform, 760f, 22f, 18f);
 
@@ -335,9 +333,9 @@ public partial class FrogsUI : MonoBehaviour
         {
             // Nov 2026: Apple TV.
             ControlsBox(how, "SIRI REMOTE",
-                "Hop:  swipe and hold the touch surface\nTongue:  click     Dodge hop:  Play/Pause\nPause:  Menu or Back");
+                "Hop:  swipe and hold\nTongue:  click     Dodge:  Play/Pause\nPause:  Menu or Back");
             ControlsBox(how, "GAME CONTROLLER",
-                "Hop:  left stick\nTongue:  A     Dodge hop:  B or X\nLaser:  Y     Pause:  Menu");
+                "Hop:  left stick\nTongue:  A     Dodge:  B or X\nLaser:  Y     Pause:  Menu");
         }
         else
         {
@@ -718,6 +716,7 @@ public partial class FrogsUI : MonoBehaviour
     {
         creditsPanel = Panel("Credits", root, new Color(0.03f, 0.06f, 0.03f, 0.92f));
         Stretch(creditsPanel);
+        Backdrop(creditsPanel); // the dimming covers the TV-safe margin too
 
         creditsHeading = Label(creditsPanel.transform, "", 40, Gold, FontStyle.Bold, TextAnchor.MiddleCenter);
         Destroy(creditsHeading.GetComponent<LayoutElement>());
@@ -858,6 +857,7 @@ public partial class FrogsUI : MonoBehaviour
     {
         menuPanel = Panel("Pause Menu", root, new Color(0f, 0f, 0f, 0.55f));
         Stretch(menuPanel);
+        Backdrop(menuPanel); // the dimming covers the TV-safe margin too
         RectTransform card = CardColumn("Menu Card", menuPanel.transform, 820f, 22f, 14f);
 
         menuTitle = Label(card, "Paused", 46, Accent, FontStyle.Bold, TextAnchor.MiddleCenter);
@@ -1377,6 +1377,22 @@ public partial class FrogsUI : MonoBehaviour
         rt.anchorMax = Vector2.one;
         rt.offsetMin = Vector2.zero;
         rt.offsetMax = Vector2.zero;
+    }
+
+    // Move a menu's dimmed background onto its own layer that covers the whole screen (the
+    // menu's buttons stay inside the safe area). FullScreenBackdrop.cs.
+    private static void Backdrop(GameObject panel)
+    {
+        Image img = panel.GetComponent<Image>();
+        if (img == null) return;
+        var go = new GameObject("Backdrop", typeof(RectTransform));
+        go.transform.SetParent(panel.transform, false);
+        go.transform.SetAsFirstSibling();
+        Image back = go.AddComponent<Image>();
+        back.color = img.color;
+        back.raycastTarget = false;
+        go.AddComponent<FullScreenBackdrop>();
+        img.color = new Color(0f, 0f, 0f, 0f); // still catches taps, just no longer drawn
     }
 
     private GameObject Panel(string name, Transform parent, Color color)

@@ -45,6 +45,7 @@ public partial class FrogsUI
 
         GameObject dim = Panel("Clock Night Dim", clockPanel.transform, new Color(0f, 0f, 0f, 0f));
         Stretch(dim);
+        dim.AddComponent<FullScreenBackdrop>();
         clockDim = dim.GetComponent<Image>();
         clockDim.raycastTarget = false;
 

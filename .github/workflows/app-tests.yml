@@ -237,8 +237,10 @@ jobs:
 
           xcrun simctl terminate "$udid" "$APP_ID" || true
           sleep 3
+          # Nobody steers in the test, so the bird catches the frog after a while and the game goes
+          # back to the title: take the picture soon after the round starts (about 4 s in).
           SIMCTL_CHILD_FROGS_AUTOSTART=1 xcrun simctl launch "$udid" "$APP_ID"
-          sleep 45
+          sleep 16
           xcrun simctl io "$udid" screenshot out/tvos-2-playing.png
           alive2=false; running && alive2=true
 
