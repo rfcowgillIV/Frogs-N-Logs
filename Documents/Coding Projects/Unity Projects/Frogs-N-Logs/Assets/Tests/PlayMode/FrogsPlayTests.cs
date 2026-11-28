@@ -163,6 +163,14 @@ namespace FrogsNLogs.Tests
             return ui.GetType().GetProperty("ShownControllerKind").GetValue(ui).ToString();
         }
 
+        // The button names shown for an action on the Controls page.
+        private static string PadLabel(string action)
+        {
+            GameObject row = GameObject.Find("Pad " + action);
+            Assert.IsNotNull(row, "No controller button row for " + action);
+            return row.GetComponentInChildren<Text>().text;
+        }
+
         private static bool IsPlaying()
         {
             Component state = FindOne("GameState");
@@ -1781,10 +1789,10 @@ namespace FrogsNLogs.Tests
             // Each kind: the right name, the right button names, a picture.
             var kinds = new (Func<InputDevice> plug, string kind, string heading, string tongue, string dodge, string shot)[]
             {
-                (() => PlugIn<XInputController>(), "Xbox", "XBOX CONTROLLER CONNECTED", "A", "B", "31-controller-xbox"),
-                (() => PlugIn<DualShock4GamepadHID>(), "PlayStation", "PLAYSTATION CONTROLLER CONNECTED", "Cross", "Circle", "32-controller-playstation"),
-                (() => PlugIn<SwitchProControllerHID>(), "Switch", "SWITCH CONTROLLER CONNECTED", "B", "A", "33-controller-switch"),
-                (() => PlugIn<Gamepad>(), "Generic", "GAME CONTROLLER CONNECTED", "A", "B", "34-controller-other"),
+                (() => PlugIn<XInputController>(), "Xbox", "XBOX CONTROLLER CONNECTED", "A", "B or X", "31-controller-xbox"),
+                (() => PlugIn<DualShock4GamepadHID>(), "PlayStation", "PLAYSTATION CONTROLLER CONNECTED", "Cross", "Circle or Square", "32-controller-playstation"),
+                (() => PlugIn<SwitchProControllerHID>(), "Switch", "SWITCH CONTROLLER CONNECTED", "B", "A or Y", "33-controller-switch"),
+                (() => PlugIn<Gamepad>(), "Generic", "GAME CONTROLLER CONNECTED", "A", "B or X", "34-controller-other"),
             };
             foreach (var k in kinds)
             {
@@ -1794,8 +1802,8 @@ namespace FrogsNLogs.Tests
                 Assert.AreEqual(k.kind, ShownControllerKind(), "Detected " + pad.GetType().Name);
                 string text = AllVisibleText();
                 StringAssert.Contains(k.heading, text);
-                StringAssert.Contains("<b>Tongue</b>   <color=#FFD152>" + k.tongue + "</color>", text, k.kind + " tongue button");
-                StringAssert.Contains("<b>Dodge hop</b>   <color=#FFD152>" + k.dodge + "</color>", text, k.kind + " dodge button");
+                Assert.AreEqual(k.tongue, PadLabel("tongue"), k.kind + " tongue button");
+                Assert.AreEqual(k.dodge, PadLabel("dodge"), k.kind + " dodge buttons");
                 yield return Screenshot(k.shot);
                 Unplug(pad);
                 yield return null;
@@ -1830,6 +1838,149 @@ namespace FrogsNLogs.Tests
             yield return Tap(pad, pad.buttonEast);
             Assert.IsFalse(MenuOpen(), "Circle closed it");
             Assert.AreEqual("Settings", FocusedLabel(), "Highlight back on Settings");
+        }
+
+        // Nov 2026: rumble, and changing which controller button does what.
+        [UnityTest, Timeout(90000)]
+        public IEnumerator T39_ControllerRumbleAndButtonChanges()
+        {
+            yield return LoadLevel();
+            var pad = PlugIn<XInputController>();
+            object ui = GetStaticProp("FrogsUI", "Instance");
+            ui.GetType().GetMethod("OpenMenu").Invoke(ui, new object[] { false });
+            ui.GetType().GetMethod("ShowTab", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(ui, new object[] { "Controls" });
+            yield return null;
+            Assert.AreEqual("A", PadLabel("tongue"));
+            Assert.AreEqual("Y, LB or RB", PadLabel("laser"));
+
+            // Tongue: press its button, then RB on the controller.
+            GameObject.Find("Pad tongue").GetComponent<Button>().onClick.Invoke();
+            yield return null;
+            Assert.AreEqual("tongue", ui.GetType().GetProperty("PadCapturingAction").GetValue(ui), "Waiting for a button");
+            Assert.AreEqual("Press a button...", PadLabel("tongue"));
+            yield return new WaitForSecondsRealtime(0.3f);
+            yield return Tap(pad, pad.rightShoulder);
+            Assert.IsNull(ui.GetType().GetProperty("PadCapturingAction").GetValue(ui), "Done waiting");
+            Assert.AreEqual("RB", PadLabel("tongue"), "Tongue is on RB now");
+            Assert.AreEqual("Y or LB", PadLabel("laser"), "...so the laser gave RB up");
+            Assert.IsTrue(Object.FindObjectsByType<Text>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                .Any(t => t.text.Contains("Tongue:  RB")), "The title's how-to-play follows");
+            yield return Screenshot("35-controller-buttons-changed");
+
+            FindButton("Reset buttons").onClick.Invoke();
+            yield return null;
+            Assert.AreEqual("A", PadLabel("tongue"), "Reset puts A back");
+            Assert.AreEqual("Y, LB or RB", PadLabel("laser"));
+
+            // Rumble: eating a fly gives a little buzz, unless it's switched off.
+            Call(ui, "CloseMenu");
+            yield return StartGame();
+            yield return null;
+            int before = (int)GetStaticProp("Controllers", "RumbleCount");
+            Type score = GameType("ScoreCounter");
+            FieldInfo scoreField = score.GetField("score", BindingFlags.Public | BindingFlags.Static);
+            scoreField.SetValue(null, (int)scoreField.GetValue(null) + 1);
+            yield return null;
+            yield return null;
+            Assert.Greater((int)GetStaticProp("Controllers", "RumbleCount"), before, "A fly makes the controller buzz");
+
+            SetStaticProp("GameSettings", "Rumble", false);
+            before = (int)GetStaticProp("Controllers", "RumbleCount");
+            scoreField.SetValue(null, (int)scoreField.GetValue(null) + 1);
+            yield return null;
+            yield return null;
+            Assert.AreEqual(before, (int)GetStaticProp("Controllers", "RumbleCount"), "No buzz with rumble off");
+        }
+
+        // Nov 2026: bigger text, high contrast and a calmer screen.
+        [UnityTest, Timeout(90000)]
+        public IEnumerator T40_AccessibilityOptions()
+        {
+            yield return LoadLevel();
+            Text tagline = Object.FindObjectsByType<Text>(FindObjectsSortMode.None).First(t => t.text.StartsWith("Eat the flies."));
+            int normal = tagline.fontSize;
+
+            SetStaticProp("GameSettings", "TextSize", 2);
+            yield return null;
+            Assert.Greater(tagline.fontSize, normal, "Title text grows");
+            Assert.LessOrEqual(tagline.fontSize, Mathf.RoundToInt(normal * 1.1f), "...a little, so the title still fits");
+            yield return Screenshot("36-text-largest-title");
+
+            object ui = GetStaticProp("FrogsUI", "Instance");
+            ui.GetType().GetMethod("OpenMenu").Invoke(ui, new object[] { false });
+            ui.GetType().GetMethod("ShowTab", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(ui, new object[] { "Graphics" });
+            yield return null;
+            Text heading = Object.FindObjectsByType<Text>(FindObjectsSortMode.None).First(t => t.text == "ACCESSIBILITY");
+            Assert.AreEqual(25, heading.fontSize, "Menu text is 1.4x with Largest");
+            yield return Screenshot("37-text-largest-menu");
+
+            SetStaticProp("GameSettings", "TextSize", 0);
+            yield return null;
+            Assert.AreEqual(normal, tagline.fontSize, "Back to normal");
+            Assert.AreEqual(18, heading.fontSize);
+
+            // High contrast: rings around flies and under dangers while playing.
+            SetStaticProp("GameSettings", "HighContrast", true);
+            Call(ui, "CloseMenu");
+            yield return StartGame();
+            for (int i = 0; i < 10; i++) yield return null;
+            Assert.Greater((int)GetStaticProp("HighContrastMarkers", "FliesMarked"), 0, "Flies get gold rings");
+            Assert.Greater((int)GetStaticProp("HighContrastMarkers", "DangersMarked"), 0, "The bird gets a red ring");
+            yield return Screenshot("38-high-contrast");
+
+            // Calmer screen: no shake.
+            SetStaticProp("GameSettings", "ReduceMotion", true);
+            Component director = FindOne("GameDirector");
+            director.GetType().GetMethod("Shake").Invoke(director, new object[] { 1f });
+            Assert.IsNull(GetField(director, "shakeCamera"), "No camera shake with a calmer screen");
+        }
+
+        // Nov 2026: save codes carry progress to another device.
+        [UnityTest, Timeout(60000)]
+        public IEnumerator T41_SaveCodeMovesProgress()
+        {
+            yield return LoadLevel();
+            // "Device A": some progress.
+            PlayerPrefs.SetInt("FNL.wallet", 123);
+            PlayerPrefs.SetInt("FNL.best.1", 40);
+            PlayerPrefs.SetInt("FNL.reached.Medium", 4);
+            PlayerPrefs.SetInt("FNL.stars2.Medium", 3);
+            PlayerPrefs.SetInt("FNL.shop.speed", 2);
+            PlayerPrefs.SetInt("FNL.shop.skin.gold", 1);
+            PlayerPrefs.SetString("FNL.skin", "skin.gold");
+            PlayerPrefs.SetInt("FNL.ach.first", 1);
+            PlayerPrefs.Save();
+
+            object ui = GetStaticProp("FrogsUI", "Instance");
+            ui.GetType().GetMethod("OpenMenu").Invoke(ui, new object[] { false });
+            ui.GetType().GetMethod("ShowTab", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(ui, new object[] { "Game" });
+            yield return null;
+            FindButton("Copy save code").onClick.Invoke();
+            yield return null;
+            string code = (string)ui.GetType().GetProperty("ShownSaveCode").GetValue(ui);
+            StringAssert.StartsWith("FROG-", code, "A save code shows");
+            Assert.Less(code.Length, 160, "Short enough to type");
+            yield return Screenshot("39-save-code");
+
+            // "Device B": a fresh game, but with a fuller wallet of its own.
+            PlayerPrefs.DeleteAll();
+            PlayerPrefs.SetInt("FNL.wallet", 500);
+            PlayerPrefs.SetInt("FNL.best.1", 10);
+            PlayerPrefs.Save();
+
+            MethodInfo load = ui.GetType().GetMethod("LoadSaveCode", new[] { typeof(string) });
+            string typo = code.Substring(0, 12) + (code[12] == 'A' ? 'B' : 'A') + code.Substring(13);
+            Assert.IsFalse((bool)load.Invoke(ui, new object[] { typo }), "A typo is caught");
+            Assert.AreEqual(10, PlayerPrefs.GetInt("FNL.best.1"), "...and changes nothing");
+
+            Assert.IsTrue((bool)load.Invoke(ui, new object[] { code.ToLowerInvariant() }), "The code loads (any letter case)");
+            Assert.AreEqual(500, PlayerPrefs.GetInt("FNL.wallet"), "Keeps the bigger wallet");
+            Assert.AreEqual(40, PlayerPrefs.GetInt("FNL.best.1"), "Brings the better best score");
+            Assert.AreEqual(4, PlayerPrefs.GetInt("FNL.reached.Medium"), "Levels reached come along");
+            Assert.AreEqual(3, PlayerPrefs.GetInt("FNL.stars2.Medium"), "Stars come along");
+            Assert.AreEqual(2, PlayerPrefs.GetInt("FNL.shop.speed"), "Shop upgrades come along");
+            Assert.AreEqual("skin.gold", PlayerPrefs.GetString("FNL.skin"), "The golden frog is worn");
+            Assert.AreEqual(1, PlayerPrefs.GetInt("FNL.ach.first"), "Achievements come along");
         }
     }
 }
