@@ -5,8 +5,8 @@ using UnityEngine.UI;
 // FrogsUIAccess (added Nov 2026): accessibility options, in Settings > Graphics.
 //
 //   Text size       Normal, Large or Largest, for the menus, the score and the messages.
-//                   Buttons shrink their own label back down if it wouldn't fit, and the
-//                   title screen grows a little less so it still fits on the screen.
+//                   Button labels grow a little less (they have a fixed size), and so does
+//                   the title screen, so everything still fits.
 //   High contrast   Solid menu backgrounds with brighter text, and bright rings in the pond:
 //                   gold around every fly, red under the bird, snakes and other dangers
 //                   (HighContrastMarkers.cs).
@@ -30,6 +30,8 @@ public partial class FrogsUI
     private readonly Dictionary<Image, Color> backdropLooks = new Dictionary<Image, Color>();
     private float appliedTextScale = 1f;
     private bool appliedContrast;
+
+    public const float ButtonTextScaleCap = 1.15f;
 
     private static readonly Color ContrastSoft = Color.white;
     private static readonly Color ContrastMuted = new Color(0.86f, 0.90f, 0.84f, 1f);
@@ -87,11 +89,11 @@ public partial class FrogsUI
 
             // The title card has to fit on one screen, so it grows less.
             float s = titlePanel != null && t.transform.IsChildOf(titlePanel.transform) ? Mathf.Min(scale, 1.1f) : scale;
-            bool onButton = t.GetComponentInParent<Button>() != null;
+            // Buttons have a fixed size, so their labels grow less (at most 15%): enough to read
+            // more easily without spilling out of the button.
+            if (t.GetComponentInParent<Button>(true) != null) s = Mathf.Min(s, ButtonTextScaleCap);
             if (s <= 1.001f)
             {
-                ShrinkToFit fit = t.GetComponent<ShrinkToFit>();
-                if (fit != null) fit.enabled = false;
                 t.fontSize = look.size;
                 t.resizeTextForBestFit = look.bestFit;
                 t.resizeTextMinSize = look.min;
@@ -103,18 +105,6 @@ public partial class FrogsUI
             {
                 t.resizeTextMaxSize = Mathf.RoundToInt(look.max * s);
                 t.fontSize = Mathf.RoundToInt(look.size * s);
-            }
-            else if (onButton)
-            {
-                // Grow, but never spill out of the button (ShrinkToFit steps it down to fit).
-                t.resizeTextForBestFit = false;
-                t.horizontalOverflow = HorizontalWrapMode.Overflow;
-                t.fontSize = Mathf.RoundToInt(look.size * s);
-                ShrinkToFit fit = t.GetComponent<ShrinkToFit>();
-                if (fit == null) fit = t.gameObject.AddComponent<ShrinkToFit>();
-                fit.enabled = true;
-                fit.wanted = t.fontSize;
-                fit.smallest = Mathf.Max(10, Mathf.RoundToInt(look.size * 0.6f));
             }
             else
             {
