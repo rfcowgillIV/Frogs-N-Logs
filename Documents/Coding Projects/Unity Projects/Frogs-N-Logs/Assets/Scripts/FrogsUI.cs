@@ -524,9 +524,25 @@ public partial class FrogsUI : MonoBehaviour
         {
             Graphic g = counter.GetComponent<Graphic>();
             if (g != null) g.enabled = !show;
+            if (KeyBindings.IsTV) PlaceScoreForTV(counter, g);
         }
         hud.SetActive(!show && GameState.Current != null && GameState.Current.IsPlaying);
         GameState.MenuOpen = show && menuPanel.activeSelf;
+    }
+
+    // Apple TV: the "0 Flies" counter sat half behind the mini map and outside the TV-safe
+    // margin, so on TV it moves to the bottom-right corner (free there: no touch buttons).
+    private static void PlaceScoreForTV(ScoreCounter counter, Graphic g)
+    {
+        var rt = counter.transform as RectTransform;
+        if (rt == null) return;
+        Canvas canvas = counter.GetComponentInParent<Canvas>();
+        Vector2 size = canvas != null ? ((RectTransform)canvas.rootCanvas.transform).rect.size : new Vector2(1920f, 1080f);
+        rt.anchorMin = rt.anchorMax = new Vector2(1f, 0f);
+        rt.pivot = new Vector2(1f, 0f);
+        rt.anchoredPosition = new Vector2(-(size.x * 80f / 1920f + 16f), size.y * 60f / 1080f + 8f);
+        var text = g as Text;
+        if (text != null) text.alignment = TextAnchor.LowerRight;
     }
 
     // ---------------------------------------------------------------- HUD

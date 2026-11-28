@@ -1574,6 +1574,34 @@ namespace FrogsNLogs.Tests
                 Assert.IsFalse(ButtonShowing(touchButton), touchButton + " button shouldn't show on a TV");
             }
             Assert.IsNull(FocusedLabel(), "No highlight while playing");
+
+            // The fly counter mustn't hide behind the mini map (it did on the Apple TV simulator).
+            yield return new WaitForSecondsRealtime(0.5f);
+            GameObject map = GameObject.Find("Mini Map");
+            Component counter = FindOne("ScoreCounter");
+            if (map != null && map.GetComponent<Image>().enabled && counter != null)
+            {
+                Rect a = ScreenRectOf((RectTransform)map.transform), b = ScreenRectOf((RectTransform)counter.transform);
+                // On a TV the text sits in the box's bottom-right corner; measure just the text.
+                Text t = counter.GetComponent<Text>();
+                if (t != null)
+                {
+                    Rect box = ((RectTransform)counter.transform).rect;
+                    float sx = b.width / Mathf.Max(1f, box.width), sy = b.height / Mathf.Max(1f, box.height);
+                    b = Rect.MinMaxRect(b.xMax - t.preferredWidth * sx, b.yMin, b.xMax, b.yMin + t.preferredHeight * sy);
+                }
+                Assert.IsFalse(a.Overlaps(b), "Fly counter " + b + " overlaps the mini map " + a);
+            }
+        }
+
+        private static Rect ScreenRectOf(RectTransform rt)
+        {
+            var c = new Vector3[4];
+            rt.GetWorldCorners(c);
+            Canvas canvas = rt.GetComponentInParent<Canvas>();
+            Camera cam = canvas != null && canvas.rootCanvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.rootCanvas.worldCamera : null;
+            Vector2 lo = RectTransformUtility.WorldToScreenPoint(cam, c[0]), hi = RectTransformUtility.WorldToScreenPoint(cam, c[2]);
+            return Rect.MinMaxRect(lo.x, lo.y, hi.x, hi.y);
         }
 
         [UnityTest, Timeout(60000)]
