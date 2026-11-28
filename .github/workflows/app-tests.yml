@@ -40,7 +40,7 @@ jobs:
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           mkdir out app
-          gh run download 46166962480 -R "$GITHUB_REPOSITORY" -n apps-tvos -D .
+          gh run download 46178225218 -R "$GITHUB_REPOSITORY" -n apps-tvos -D .
           unzip -q Frogs-N-Logs-AppleTV-Simulator.zip -d app
       - name: Run on the Apple TV simulator
         if: env.skip != '1'
@@ -71,7 +71,7 @@ jobs:
           xcrun simctl terminate "$udid" "$APP_ID" || true
           sleep 3
           SIMCTL_CHILD_FROGS_AUTOSTART=1 xcrun simctl launch "$udid" "$APP_ID"
-          sleep 45
+          sleep 16
           xcrun simctl io "$udid" screenshot out/tvos-2-playing.png
           alive2=false; running && alive2=true
 
