@@ -36,10 +36,14 @@ failed=""
 for target in $targets; do
   echo "::group::Unity build: $target"
   mkdir -p "apps/$target"
+  # Open the project already on the right platform, so the scripts are compiled for it
+  # before the build starts (switching and building in one go fails with "script class
+  # layout is incompatible between the editor and the player").
+  case "$target" in tvos|tvos-sim) build_target=tvOS ;; ios) build_target=iOS ;; *) build_target=OSXUniversal ;; esac
   FROGS_APP_TARGET="$target" FROGS_APP_PATH="$PWD/apps/$target" \
     "$unity" -batchmode -nographics -accept-apiupdate \
       -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD" \
-      -projectPath "$PWD/$PROJECT_PATH" \
+      -projectPath "$PWD/$PROJECT_PATH" -buildTarget "$build_target" \
       -executeMethod FrogsNLogs.EditorTools.AppBuilds.Build \
       -logFile "unity-logs/build-$target.log"
   code=$?
