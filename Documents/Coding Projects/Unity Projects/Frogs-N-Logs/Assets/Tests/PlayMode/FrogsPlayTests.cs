@@ -1925,11 +1925,14 @@ namespace FrogsNLogs.Tests
             Assert.AreEqual(normal, tagline.fontSize, "Back to normal");
             Assert.AreEqual(18, heading.fontSize);
 
-            // High contrast: rings around flies and under dangers while playing.
-            SetStaticProp("GameSettings", "HighContrast", true);
+            // High contrast: rings around flies and under dangers while playing. A picture just
+            // before switching it on, to compare.
             Call(ui, "CloseMenu");
             yield return StartGame();
             yield return new WaitForSeconds(3f); // let the pond finish building before the picture
+            yield return Screenshot("38a-before-high-contrast");
+            SetStaticProp("GameSettings", "HighContrast", true);
+            yield return new WaitForSeconds(0.5f);
             Assert.Greater((int)GetStaticProp("HighContrastMarkers", "FliesMarked"), 0, "Flies get gold rings");
             Assert.Greater((int)GetStaticProp("HighContrastMarkers", "DangersMarked"), 0, "The bird gets a red ring");
             yield return Screenshot("38-high-contrast");
