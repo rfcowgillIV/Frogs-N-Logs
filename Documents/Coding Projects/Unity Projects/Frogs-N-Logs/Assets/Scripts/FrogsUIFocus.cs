@@ -13,6 +13,8 @@ using UnityEngine.UI;
 //
 // On Apple TV this is always on. Everywhere else it switches on when a controller moves
 // around a menu, and hides again as soon as the mouse moves or the screen is tapped.
+// Controllers are read through the Input System (Controllers.cs), so the buttons are the same
+// on every platform: the bottom button presses, the right button goes back.
 //
 // It's a hop, skip and a jump between buttons.
 public partial class FrogsUI
@@ -120,7 +122,11 @@ public partial class FrogsUI
         }
         lastMousePosition = Input.mousePosition;
         KeyBindings.MenuFocusActive = focusOn && scope != null;
-        if (!KeyBindings.AppleLayout && EventSystem.current != null) EventSystem.current.sendNavigationEvents = !focusOn;
+        // Unity's own menu navigation also reads controllers the old way, with each platform's own
+        // button numbers, so it stands aside while a controller is connected (the highlight here
+        // does the job, with the right buttons).
+        if (!KeyBindings.AppleLayout && EventSystem.current != null)
+            EventSystem.current.sendNavigationEvents = !focusOn && !Controllers.Connected;
 
 #if UNITY_TVOS && !UNITY_EDITOR
         // Apple's rule: Menu on the main screen goes back to the Apple TV home screen; anywhere
@@ -159,7 +165,7 @@ public partial class FrogsUI
             FocusMove(dir);
         }
 
-        if (!consumed && Input.GetKeyDown(KeyBindings.SubmitButton)) FocusSubmit();
+        if (!consumed && KeyBindings.SubmitPressed()) FocusSubmit();
 
         DrawFocusRing();
         return consumed;

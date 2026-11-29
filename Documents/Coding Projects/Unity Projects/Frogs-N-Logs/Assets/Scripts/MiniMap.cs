@@ -153,7 +153,7 @@ public class MiniMap : MonoBehaviour
         caption.text = levels != null ? levels.LevelName : "";
 
         used = 0;
-        GameObject player = GameObject.FindWithTag("Player");
+        GameObject player = SceneRefs.Player;
         if (GameSettings.MapFlies)
         {
             foreach (GameObject fly in FlySpawner.ActiveFlies)
@@ -189,7 +189,7 @@ public class MiniMap : MonoBehaviour
             if (GroundHunter.Active != null) Dot(GroundHunter.Active.transform.position, SnakeColor, 11f, false, 0f);
             foreach (StrikeZone zone in FindObjectsByType<StrikeZone>(FindObjectsSortMode.None))
                 if (!zone.Struck) Dot(zone.transform.position, new Color(1f, 1f, 1f, 0.8f), 14f, false, 0f);
-            BirdMovement bird = FindFirstObjectByType<BirdMovement>();
+            BirdMovement bird = SceneRefs.Bird;
             if (bird != null) Dot(bird.transform.position, BirdIsDizzy() ? new Color(1f, 0.7f, 0.7f) : BirdColor, 12f, false, 0f);
         }
         if (GameSettings.MapHelper && HelperBuddy.Current != null)

@@ -119,6 +119,40 @@ public static class GameSettings
         Save();
     }
 
+    // ---- Nov 2026: controllers (Controllers.cs) ----
+    // Rumble on the controller when you eat a fly, the bird swoops close or the frog is caught.
+    public static bool Rumble { get { return Flag("rumble", true); } set { SetFlag("rumble", value); } }
+
+    // Controller buttons for each action, as a bit mask of Controllers.Button (-1 = default).
+    public static int GetPadButtons(string action) { return GetInt("pad." + action, -1); }
+    public static void SetPadButtons(string action, int mask) { SetInt("pad." + action, mask); }
+    public static void ClearPadButtons(string action)
+    {
+        PlayerPrefs.DeleteKey(Prefix + "pad." + action);
+        Save();
+    }
+
+    // Controller picture colours, per kind of controller (ControllerSkins.cs).
+    public static string GetText(string key, string fallback) { return PlayerPrefs.GetString(Prefix + key, fallback); }
+    public static void SetText(string key, string value)
+    {
+        PlayerPrefs.SetString(Prefix + key, value);
+        Save();
+    }
+
+    // ---- Nov 2026: accessibility ----
+    // Text size: 0 normal, 1 large, 2 largest (menus, HUD and messages).
+    public static int TextSize
+    {
+        get { return Mathf.Clamp(GetInt("a11y.text", 0), 0, 2); }
+        set { SetInt("a11y.text", Mathf.Clamp(value, 0, 2)); }
+    }
+    public static float TextScale { get { return TextSize == 2 ? 1.4f : TextSize == 1 ? 1.2f : 1f; } }
+    // High contrast: solid menus with brighter text, and bright rings that mark flies and dangers.
+    public static bool HighContrast { get { return Flag("a11y.contrast", false); } set { SetFlag("a11y.contrast", value); } }
+    // Calmer screen: no camera shake and no lightning flashes.
+    public static bool ReduceMotion { get { return Flag("a11y.motion", false); } set { SetFlag("a11y.motion", value); } }
+
     // ---- storage helpers ----
     private static int GetInt(string key, int fallback) { return PlayerPrefs.GetInt(Prefix + key, fallback); }
     private static float GetFloat(string key, float fallback) { return Mathf.Clamp01(PlayerPrefs.GetFloat(Prefix + key, fallback)); }

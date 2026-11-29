@@ -47,7 +47,7 @@ public class HelperBuddy : MonoBehaviour
         }
         if (want && Current == null)
         {
-            GameObject player = GameObject.FindWithTag("Player");
+            GameObject player = SceneRefs.Player;
             if (player == null) return;
             var go = new GameObject("Helper Buddy");
             Current = go.AddComponent<HelperBuddy>();
@@ -240,7 +240,7 @@ public class HelperBuddy : MonoBehaviour
         float radius = Shop.HelperGuardRadius;
         Transform best = null;
         float bestD = radius;
-        BirdMovement bird = FindFirstObjectByType<BirdMovement>();
+        BirdMovement bird = SceneRefs.Bird;
         if (bird != null && !BirdMovement.IsStunned)
         {
             float d = Flat(bird.transform.position - frog.position).magnitude;

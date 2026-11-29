@@ -1,4 +1,6 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 // KeyBindings (added Nov 2026): keyboard controls players can change in Pause > Controls.
 //
@@ -6,16 +8,16 @@ using UnityEngine;
 // as well, so nobody can lock themselves out by remapping. Start is always Space/Enter
 // and Escape always pauses for the same reason.
 //
-// Gamepads work too (Nov 2026): left stick moves, A starts (and dodge-hops while playing),
-// B flicks the tongue, X fires the laser, Start pauses.
+// Game controllers (Nov 2026): read through Unity's Input System, the same buttons on every
+// version of the game and every kind of controller, and changeable in Settings > Controls
+// (see Controllers.cs): left stick or D-pad
+// hops, the bottom button (A / Cross) flicks the tongue, the right or left button dodge-hops,
+// the top button or a shoulder fires the laser, Start / Menu / Options pauses.
 //
-// Apple TV, iPhone and iPad (Nov 2026): Apple numbers controller buttons differently, so
-// those use Apple's layout (see AppleButton below):
-//   Siri Remote:  swipe and hold on the touch surface to hop, click to flick the tongue,
-//                 Play/Pause to dodge-hop, Menu (or Back) to pause. Laser eyes zap by
-//                 themselves when the bird swoops close, since the remote has no spare button.
-//   Controllers:  left stick moves, A tongue, B or X dodge-hop, Y or a shoulder button fires
-//                 the laser, Menu pauses.
+// Apple TV's Siri Remote isn't a controller to the Input System, so it still uses Apple's
+// joystick numbering here (see AppleButton below): swipe and hold on the touch surface to
+// hop, click to flick the tongue, Play/Pause to dodge-hop, Menu (or Back) to pause. Laser
+// eyes zap by themselves when the bird swoops close, since the remote has no spare button.
 //
 // Have it your way: frogs don't judge your keyboard layout.
 public static class KeyBindings
@@ -100,6 +102,7 @@ public static class KeyBindings
     // Movement on the ground plane from the keyboard: x = right, z = up the screen.
     public static Vector3 KeyboardMove()
     {
+        if (Typing()) return Vector3.zero;
         float x = 0f;
         float z = 0f;
         if (Input.GetKey(Get(Right)) || Input.GetKey(KeyCode.RightArrow)) x += 1f;
@@ -108,10 +111,25 @@ public static class KeyBindings
         if (Input.GetKey(Get(Down)) || Input.GetKey(KeyCode.DownArrow)) z -= 1f;
         Vector3 keys = new Vector3(x, 0f, z);
 
-        // Gamepad left stick (analog, so a gentle push means a gentle hop).
-        Vector3 stick = new Vector3(SafeAxis("Gamepad X"), 0f, SafeAxis("Gamepad Y"));
+        // Controller stick / D-pad (analog, so a gentle push means a gentle hop), or the
+        // Siri Remote's touch surface.
+        Vector2 pad = PadMove();
+        Vector3 stick = new Vector3(pad.x, 0f, pad.y);
         if (stick.sqrMagnitude > keys.sqrMagnitude) return Vector3.ClampMagnitude(stick, 1f);
         return keys;
+    }
+
+    // Controllers through the Input System; on Apple devices also the remote's touch surface
+    // (an old-style joystick axis).
+    private static Vector2 PadMove()
+    {
+        Vector2 pad = Controllers.Stick();
+        if (AppleLayout)
+        {
+            Vector2 remote = new Vector2(SafeAxis("Gamepad X"), SafeAxis("Gamepad Y"));
+            if (remote.sqrMagnitude > pad.sqrMagnitude) pad = remote;
+        }
+        return pad;
     }
 
     private static bool axesMissing;
@@ -129,7 +147,8 @@ public static class KeyBindings
     public static bool PretendTV;
     public static bool IsTV { get { return PretendTV || Application.platform == RuntimePlatform.tvOS; } }
 
-    // iPhone, iPad and Apple TV report controller buttons with Apple's numbers.
+    // iPhone, iPad and Apple TV report the Siri Remote (and controllers, the old way) with
+    // Apple's joystick numbers.
     public static bool AppleLayout
     {
         get
@@ -156,24 +175,30 @@ public static class KeyBindings
         public const KeyCode X = KeyCode.JoystickButton15;
     }
 
-    // The button that presses the highlighted menu button (Siri Remote click / gamepad A).
-    public static KeyCode SubmitButton { get { return AppleLayout ? AppleButton.A : KeyCode.JoystickButton0; } }
-    // The controller button that goes back / closes a menu (Siri Remote Menu / gamepad B).
+    // Presses the highlighted menu button (Siri Remote click / controller bottom button).
+    public static bool SubmitPressed()
+    {
+        bool remote = AppleLayout && Input.GetKeyDown(AppleButton.A);
+        return Controllers.Down(Controllers.Button.South) || remote;
+    }
+
+    // Goes back / closes a menu (Siri Remote Menu / controller right button).
     // (Esc is handled by each menu itself, as before.)
     public static bool BackPressed()
     {
-        if (AppleLayout) return Input.GetKeyDown(AppleButton.Menu) || Input.GetKeyDown(AppleButton.B);
-        return Input.GetKeyDown(KeyCode.JoystickButton1);
+        bool remote = AppleLayout && (Input.GetKeyDown(AppleButton.Menu) || Input.GetKeyDown(AppleButton.B));
+        return Controllers.Down(Controllers.Button.East) || remote;
     }
 
-    // A Y / shoulder button was pressed at some point, so this is a full controller, not just
-    // the Siri Remote (the remote doesn't have them). Used to switch off the automatic laser.
-    public static bool FullControllerSeen { get; private set; }
+    // A real controller is (or was) connected, not just the Siri Remote: then the laser waits
+    // for a button instead of zapping by itself.
+    private static bool laserButtonSeen;
+    public static bool FullControllerSeen { get { return laserButtonSeen || Controllers.Connected; } }
 
     private static bool Pressed(KeyCode key)
     {
         if (!Input.GetKeyDown(key)) return false;
-        if (AppleLayout && (key == AppleButton.Y || key == AppleButton.L1 || key == AppleButton.R1)) FullControllerSeen = true;
+        if (AppleLayout && (key == AppleButton.Y || key == AppleButton.L1 || key == AppleButton.R1)) laserButtonSeen = true;
         return true;
     }
 
@@ -183,46 +208,52 @@ public static class KeyBindings
 
     public static bool StartPressed()
     {
+        if (Typing()) return false;
         if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)) return true;
         if (MenuFocusActive) return false;
-        return Pressed(SubmitButton);
+        return SubmitPressed();
     }
 
     public static bool PausePressed()
     {
+        if (Typing()) return false;
         if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(Get(Pause))) return true;
-        if (AppleLayout) return Pressed(AppleButton.Menu);
-        return Input.GetKeyDown(KeyCode.JoystickButton7) || Input.GetKeyDown(KeyCode.JoystickButton9);
+        if (Controllers.ActionDown(Pause)) return true;
+        return AppleLayout && Pressed(AppleButton.Menu);
     }
 
     public static bool LaserPressed()
     {
+        if (Typing()) return false;
         if (Input.GetKeyDown(Get(Laser))) return true;
-        if (AppleLayout) return Pressed(AppleButton.Y) || Pressed(AppleButton.L1) || Pressed(AppleButton.R1);
-        return Input.GetKeyDown(KeyCode.JoystickButton2);
+        if (Controllers.ActionDown(Laser)) return true;
+        return AppleLayout && !Controllers.Connected && (Pressed(AppleButton.Y) || Pressed(AppleButton.L1) || Pressed(AppleButton.R1));
     }
 
-    // Nov 2026: tongue flick (E, gamepad B) and dodge hop (Shift, gamepad A while playing).
-    // Apple: remote click / A flicks the tongue; Play/Pause, X or B dodge-hops.
+    // Nov 2026: tongue flick (E, controller bottom button, remote click) and dodge hop
+    // (Shift, controller right or left button, remote Play/Pause).
     public static bool TonguePressed()
     {
+        if (Typing()) return false;
         if (Input.GetKeyDown(Get(Tongue))) return true;
-        if (AppleLayout) return Pressed(AppleButton.A);
-        return Input.GetKeyDown(KeyCode.JoystickButton1);
+        if (Controllers.ActionDown(Tongue)) return true;
+        return AppleLayout && !Controllers.Connected && Pressed(AppleButton.A);
     }
 
     public static bool DodgePressed()
     {
+        if (Typing()) return false;
         if (Input.GetKeyDown(Get(DodgeHop)) || Input.GetKeyDown(KeyCode.RightShift)) return true;
-        if (AppleLayout) return Pressed(AppleButton.X) || Pressed(AppleButton.B);
-        return Input.GetKeyDown(KeyCode.JoystickButton0);
+        if (Controllers.ActionDown(DodgeHop)) return true;
+        return AppleLayout && !Controllers.Connected && (Pressed(AppleButton.X) || Pressed(AppleButton.B));
     }
 
     // Menu navigation from the remote's touch surface, a stick or a D-pad: -1, 0 or +1 on
     // each axis, repeating while held (FrogsUIFocus.cs).
     public static Vector2 NavigationHeld()
     {
-        float x = SafeAxis("Gamepad X"), y = SafeAxis("Gamepad Y");
+        Vector2 pad = PadMove();
+        float x = pad.x, y = pad.y;
         if (AppleLayout)
         {
             if (Input.GetKey(AppleButton.DpadRight)) x = 1f;
@@ -231,6 +262,17 @@ public static class KeyBindings
             if (Input.GetKey(AppleButton.DpadDown)) y = -1f;
         }
         return new Vector2(x, y);
+    }
+
+    // True while a text box has the keyboard (e.g. typing a save code), so letters don't also
+    // hop, pause or fire the laser.
+    public static bool Typing()
+    {
+        EventSystem es = EventSystem.current;
+        GameObject selected = es != null ? es.currentSelectedGameObject : null;
+        if (selected == null) return false;
+        InputField field = selected.GetComponent<InputField>();
+        return field != null && field.isFocused;
     }
 
     public static string KeyName(KeyCode key)

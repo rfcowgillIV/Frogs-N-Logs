@@ -290,6 +290,16 @@ jobs:
             HEAD:playtest-screenshots
           ls -1 *.png
 
+      # The branch only holds the latest run's pictures, so each run also keeps its own copy
+      # (Actions > the run > Artifacts) for two weeks.
+      - name: Keep this run's screenshots
+        if: always() && hashFiles('playtest-screenshots/*.png') != ''
+        uses: actions/upload-artifact@v6
+        with:
+          name: playtest-screenshots
+          path: playtest-screenshots/*.png
+          retention-days: 14
+
       - name: Web build results
         if: always() && steps.unity.outcome == 'success' && hashFiles('unity-logs/web.code') != ''
         run: |

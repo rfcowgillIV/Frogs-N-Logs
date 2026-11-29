@@ -211,7 +211,7 @@ public partial class FrogsUI
                 else { ExitClock(); return; }
             }
             else if (settled && !clockOptions.activeSelf
-                     && (Input.GetKeyDown(KeyBindings.SubmitButton) || Mathf.Abs(nav.x) > 0.6f || Mathf.Abs(nav.y) > 0.6f))
+                     && (KeyBindings.SubmitPressed() || Mathf.Abs(nav.x) > 0.6f || Mathf.Abs(nav.y) > 0.6f))
             {
                 ShowClockOptions(true);
             }

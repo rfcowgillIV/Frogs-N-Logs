@@ -1,0 +1,394 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
+using UnityEngine.InputSystem.DualShock;
+using UnityEngine.InputSystem.XInput;
+#endif
+
+public enum ControllerKind { None, Xbox, PlayStation, Switch, Generic }
+
+// Controllers (added Nov 2026): game controllers on every version of the game, read through
+// Unity's Input System, which knows the Xbox, PlayStation, Switch and Apple (MFi) controller
+// layouts on each platform. Buttons are by position, so every controller plays the same:
+//
+//   bottom button (A / Cross / Switch B)       tongue, start a round, press a menu button
+//   right button  (B / Circle / Switch A)      dodge hop, back out of a menu
+//   left button   (X / Square / Switch Y)      dodge hop
+//   top button and shoulders (Y / Triangle)    laser (from the shop)
+//   Start / Menu / Options / +                 pause
+//   left stick or D-pad                        hop / move around menus
+//
+// Players can change which button does what (Settings > Controls), like the keyboard keys;
+// moving and pressing / backing out of menus stay fixed so nobody can lock themselves out.
+// Controllers with motors rumble when a fly is eaten, the bird swoops close or the frog is
+// caught (switch it off in Settings > Controls).
+//
+// The game works out which kind of controller is in use so the Controls page can show the
+// right picture and button names. The Siri Remote isn't a controller here: Apple TV's remote
+// still goes through KeyBindings' Apple layout.
+//
+// Pairing happens in the device's own Bluetooth settings; once paired, the game just sees it.
+//
+// Xbox, PlayStation and Switch are trademarks of their owners; the game only names them so
+// players can tell which buttons to press.
+//
+// A frog with a controller: finally, the thumbs to match the tongue.
+public static class Controllers
+{
+    public enum Button { South, East, West, North, Start, Select, L1, R1 }
+
+    // (kind, connected) whenever a controller is plugged in, paired, switched off or unplugged.
+    public static event Action<ControllerKind, bool> Changed;
+
+    // The controller kind the play tests pretend is connected (None = use the real one).
+    public static ControllerKind PretendKind;
+
+    public static bool Connected
+    {
+        get
+        {
+            if (PretendKind != ControllerKind.None) return true;
+#if ENABLE_INPUT_SYSTEM
+            return Gamepad.current != null;
+#else
+            return false;
+#endif
+        }
+    }
+
+    // The controller played with most recently.
+    public static ControllerKind Kind
+    {
+        get
+        {
+            if (PretendKind != ControllerKind.None) return PretendKind;
+#if ENABLE_INPUT_SYSTEM
+            return KindOf(Gamepad.current);
+#else
+            return ControllerKind.None;
+#endif
+        }
+    }
+
+#if ENABLE_INPUT_SYSTEM
+    public static ControllerKind KindOf(InputDevice device)
+    {
+        if (device == null) return ControllerKind.None;
+        if (device is DualShockGamepad) return ControllerKind.PlayStation;
+        if (device is XInputController) return ControllerKind.Xbox;
+
+        // Otherwise go by the names the device reports. Web browsers add the USB vendor
+        // number: 054c Sony, 057e Nintendo, 045e Microsoft.
+        var d = device.description; // (an InputDeviceDescription)
+        string text = (device.GetType().Name + " " + device.layout + " " + d.product + " " + d.manufacturer + " " + d.interfaceName)
+            .ToLowerInvariant();
+        if (text.Contains("dualsense") || text.Contains("dualshock") || text.Contains("playstation") || text.Contains("sony")
+            || text.Contains("054c")) return ControllerKind.PlayStation;
+        if (text.Contains("switch") || text.Contains("pro controller") || text.Contains("joy-con") || text.Contains("nintendo")
+            || text.Contains("057e")) return ControllerKind.Switch;
+        if (text.Contains("xbox") || text.Contains("xinput") || text.Contains("microsoft") || text.Contains("045e"))
+            return ControllerKind.Xbox;
+        return ControllerKind.Generic;
+    }
+
+    private static ButtonControl Control(Gamepad pad, Button b)
+    {
+        switch (b)
+        {
+            case Button.South: return pad.buttonSouth;
+            case Button.East: return pad.buttonEast;
+            case Button.West: return pad.buttonWest;
+            case Button.North: return pad.buttonNorth;
+            case Button.Start: return pad.startButton;
+            case Button.Select: return pad.selectButton;
+            case Button.L1: return pad.leftShoulder;
+            default: return pad.rightShoulder;
+        }
+    }
+#endif
+
+    // Pressed this frame on any connected controller (two players can share the pond).
+    public static bool Down(Button b)
+    {
+#if ENABLE_INPUT_SYSTEM
+        foreach (Gamepad pad in Gamepad.all)
+        {
+            ButtonControl c = Control(pad, b);
+            if (c != null && c.wasPressedThisFrame) return true;
+        }
+#endif
+        return false;
+    }
+
+    // Left stick or D-pad, whichever is pushed further (-1..1 each way; y = up).
+    public static Vector2 Stick()
+    {
+        Vector2 best = Vector2.zero;
+#if ENABLE_INPUT_SYSTEM
+        foreach (Gamepad pad in Gamepad.all)
+        {
+            Vector2 s = pad.leftStick.ReadValue();
+            if (s.magnitude < 0.2f) s = Vector2.zero; // a resting stick drifts a little
+            Vector2 d = pad.dpad.ReadValue();
+            if (d.sqrMagnitude > s.sqrMagnitude) s = d;
+            if (s.sqrMagnitude > best.sqrMagnitude) best = s;
+        }
+#endif
+        return Vector2.ClampMagnitude(best, 1f);
+    }
+
+    // ---------------------------------------------------------------- names
+
+    public static string Name(ControllerKind kind)
+    {
+        switch (kind)
+        {
+            case ControllerKind.Xbox: return "Xbox controller";
+            case ControllerKind.PlayStation: return "PlayStation controller";
+            case ControllerKind.Switch: return "Switch controller";
+            default: return "Game controller";
+        }
+    }
+
+    // What's printed on the button in that position.
+    public static string ButtonName(Button b, ControllerKind kind)
+    {
+        switch (kind)
+        {
+            case ControllerKind.PlayStation:
+                switch (b)
+                {
+                    case Button.South: return "Cross";
+                    case Button.East: return "Circle";
+                    case Button.West: return "Square";
+                    case Button.North: return "Triangle";
+                    case Button.Start: return "Options";
+                    case Button.Select: return "Share";
+                    case Button.L1: return "L1";
+                    default: return "R1";
+                }
+            case ControllerKind.Switch:
+                switch (b)
+                {
+                    case Button.South: return "B";
+                    case Button.East: return "A";
+                    case Button.West: return "Y";
+                    case Button.North: return "X";
+                    case Button.Start: return "+";
+                    case Button.Select: return "−"; // minus sign
+                    case Button.L1: return "L";
+                    default: return "R";
+                }
+            case ControllerKind.Xbox:
+                switch (b)
+                {
+                    case Button.South: return "A";
+                    case Button.East: return "B";
+                    case Button.West: return "X";
+                    case Button.North: return "Y";
+                    case Button.Start: return "Menu";
+                    case Button.Select: return "View";
+                    case Button.L1: return "LB";
+                    default: return "RB";
+                }
+            default:
+                switch (b)
+                {
+                    case Button.South: return "A";
+                    case Button.East: return "B";
+                    case Button.West: return "X";
+                    case Button.North: return "Y";
+                    // Apple's controllers call it Menu; most others say Start.
+                    case Button.Start: return KeyBindings.AppleLayout ? "Menu" : "Start";
+                    case Button.Select: return KeyBindings.AppleLayout ? "Options" : "Select";
+                    case Button.L1: return "L1";
+                    default: return "R1";
+                }
+        }
+    }
+
+    // The short "how to play" for the title screen.
+    public static string HowToPlay(ControllerKind kind)
+    {
+        return "Hop:  left stick\nTongue:  " + ActionButtonNames(KeyBindings.Tongue, kind, 1)
+               + "     Dodge:  " + ActionButtonNames(KeyBindings.DodgeHop, kind, 2)
+               + "\nLaser:  " + ActionButtonNames(KeyBindings.Laser, kind, 1)
+               + "     Pause:  " + ActionButtonNames(KeyBindings.Pause, kind, 1);
+    }
+
+    // ---------------------------------------------------------------- which button does what
+
+    // The actions a controller button can be changed for (moving is always the stick / D-pad).
+    public static readonly string[] Actions = { KeyBindings.Tongue, KeyBindings.DodgeHop, KeyBindings.Laser, KeyBindings.Pause };
+
+    private static int Bit(Button b) { return 1 << (int)b; }
+
+    public static int DefaultMask(string action)
+    {
+        switch (action)
+        {
+            case KeyBindings.Tongue: return Bit(Button.South);
+            case KeyBindings.DodgeHop: return Bit(Button.East) | Bit(Button.West);
+            case KeyBindings.Laser: return Bit(Button.North) | Bit(Button.L1) | Bit(Button.R1);
+            case KeyBindings.Pause: return Bit(Button.Start) | Bit(Button.Select);
+            default: return 0;
+        }
+    }
+
+    public static int Mask(string action)
+    {
+        int m = GameSettings.GetPadButtons(action);
+        return m <= 0 ? DefaultMask(action) : m;
+    }
+
+    public static List<Button> ButtonsFor(string action)
+    {
+        var list = new List<Button>();
+        int m = Mask(action);
+        foreach (Button b in (Button[])Enum.GetValues(typeof(Button)))
+        {
+            if ((m & Bit(b)) != 0) list.Add(b);
+        }
+        return list;
+    }
+
+    // "B or X", "Y, LB or RB" (at most `max` names; 0 = all).
+    public static string ActionButtonNames(string action, ControllerKind kind, int max = 0)
+    {
+        List<Button> buttons = ButtonsFor(action);
+        if (max > 0 && buttons.Count > max) buttons = buttons.GetRange(0, max);
+        var names = new List<string>();
+        foreach (Button b in buttons) names.Add(ButtonName(b, kind));
+        if (names.Count <= 1) return names.Count == 1 ? names[0] : "-";
+        return string.Join(", ", names.GetRange(0, names.Count - 1).ToArray()) + " or " + names[names.Count - 1];
+    }
+
+    public static bool ActionDown(string action)
+    {
+        int m = Mask(action);
+        foreach (Button b in (Button[])Enum.GetValues(typeof(Button)))
+        {
+            if ((m & Bit(b)) != 0 && Down(b)) return true;
+        }
+        return false;
+    }
+
+    // Give an action one button. Another action that used it gives it up (and if that leaves it
+    // with none, it takes this action's old buttons, like swapping keys).
+    public static void Assign(string action, Button button)
+    {
+        int old = Mask(action);
+        int bit = Bit(button);
+        foreach (string other in Actions)
+        {
+            if (other == action) continue;
+            int m = Mask(other);
+            if ((m & bit) == 0) continue;
+            m &= ~bit;
+            if (m == 0) m = old & ~bit;
+            if (m != 0) GameSettings.SetPadButtons(other, m);
+        }
+        GameSettings.SetPadButtons(action, bit);
+    }
+
+    public static void ResetButtons()
+    {
+        foreach (string action in Actions) GameSettings.ClearPadButtons(action);
+    }
+
+    // Whichever controller button was just pressed (for changing a button), if any.
+    public static bool AnyButtonDown(out Button pressed)
+    {
+        foreach (Button b in (Button[])Enum.GetValues(typeof(Button)))
+        {
+            if (Down(b)) { pressed = b; return true; }
+        }
+        pressed = Button.South;
+        return false;
+    }
+
+    // ---------------------------------------------------------------- rumble
+
+    // For the play tests: how many rumbles were asked for, and the strongest recent one.
+    public static int RumbleCount { get; private set; }
+    public static float LastRumble { get; private set; }
+    private static float rumbleUntil;
+    private static bool rumbling;
+
+    // Buzz every connected controller: low = the big heavy motor, high = the small quick one.
+    public static void Rumble(float low, float high, float seconds)
+    {
+        if (!GameSettings.Rumble) return;
+        RumbleCount++;
+        LastRumble = Mathf.Max(low, high);
+#if ENABLE_INPUT_SYSTEM
+        if (Gamepad.all.Count == 0) return;
+        foreach (Gamepad pad in Gamepad.all) pad.SetMotorSpeeds(Mathf.Clamp01(low), Mathf.Clamp01(high));
+        rumbleUntil = Mathf.Max(rumbleUntil, Time.unscaledTime + seconds);
+        rumbling = true;
+        RumbleStopper.Ensure();
+#endif
+    }
+
+    public static void StopRumble()
+    {
+#if ENABLE_INPUT_SYSTEM
+        if (!rumbling) return;
+        rumbling = false;
+        rumbleUntil = 0f;
+        foreach (Gamepad pad in Gamepad.all) pad.ResetHaptics();
+#endif
+    }
+
+    // Stops the motors when the buzz is over, when the game pauses and when the app is hidden.
+    private class RumbleStopper : MonoBehaviour
+    {
+        private static RumbleStopper instance;
+
+        public static void Ensure()
+        {
+            if (instance != null) return;
+            var go = new GameObject("Rumble") { hideFlags = HideFlags.HideAndDontSave };
+            DontDestroyOnLoad(go);
+            instance = go.AddComponent<RumbleStopper>();
+        }
+
+        void Update()
+        {
+            if (rumbling && (Time.unscaledTime >= rumbleUntil || Time.timeScale == 0f || !GameSettings.Rumble)) StopRumble();
+        }
+
+        void OnApplicationPause(bool paused) { if (paused) StopRumble(); }
+        void OnApplicationFocus(bool focused) { if (!focused) StopRumble(); }
+        void OnDestroy() { StopRumble(); if (instance == this) instance = null; }
+    }
+
+    // ---------------------------------------------------------------- plugging in and out
+
+#if ENABLE_INPUT_SYSTEM
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void Init()
+    {
+        Changed = null;
+        PretendKind = ControllerKind.None;
+        RumbleCount = 0;
+        rumbling = false;
+        InputSystem.onDeviceChange -= OnDeviceChange;
+        InputSystem.onDeviceChange += OnDeviceChange;
+    }
+
+    private static void OnDeviceChange(InputDevice device, InputDeviceChange change)
+    {
+        if (!(device is Gamepad)) return;
+        bool on;
+        if (change == InputDeviceChange.Added || change == InputDeviceChange.Reconnected) on = true;
+        else if (change == InputDeviceChange.Removed || change == InputDeviceChange.Disconnected) on = false;
+        else return;
+        Action<ControllerKind, bool> handler = Changed;
+        if (handler != null) handler(KindOf(device), on);
+    }
+#endif
+}

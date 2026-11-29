@@ -66,8 +66,8 @@ public class Weather : MonoBehaviour
         if (!Raining) return;
         if (Time.time >= stormEnds) { EndStorm(); return; }
 
-        // Darker sky, with the odd lightning flash.
-        if (Random.value < Time.deltaTime * 0.25f) flash = 1f;
+        // Darker sky, with the odd lightning flash (not with Settings > Accessibility > Calmer screen).
+        if (!GameSettings.ReduceMotion && Random.value < Time.deltaTime * 0.25f) flash = 1f;
         flash = Mathf.Max(0f, flash - Time.deltaTime * 5f);
         SetExposure(-0.35f + flash * 1.6f);
     }

@@ -60,7 +60,9 @@ namespace FrogsNLogs.EditorTools
         {
             // Apple TV home-screen art (Nov 2026): kept full size and uncompressed (the Top Shelf
             // banners are up to 4640 px wide, and odd sizes mustn't be rounded to powers of two).
-            if (assetPath.Replace('\\', '/').Contains("/Art/Icon/TV/"))
+            // The controller picture on the Controls page follows the same rules, but compressed.
+            string unixPath = assetPath.Replace('\\', '/');
+            if (unixPath.Contains("/Art/Icon/TV/") || unixPath.Contains("/Resources/Controller/"))
             {
                 var art = (TextureImporter)assetImporter;
                 art.textureType = TextureImporterType.Default;
@@ -68,7 +70,8 @@ namespace FrogsNLogs.EditorTools
                 art.npotScale = TextureImporterNPOTScale.None;
                 art.maxTextureSize = 8192;
                 art.mipmapEnabled = false;
-                art.textureCompression = TextureImporterCompression.Uncompressed;
+                art.textureCompression = unixPath.Contains("/Resources/Controller/")
+                    ? TextureImporterCompression.CompressedHQ : TextureImporterCompression.Uncompressed;
                 art.alphaIsTransparency = art.DoesSourceTextureHaveAlpha();
                 return;
             }

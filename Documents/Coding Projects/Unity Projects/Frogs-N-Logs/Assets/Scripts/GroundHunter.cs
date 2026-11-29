@@ -84,7 +84,7 @@ public class GroundHunter : MonoBehaviour
     {
         if (frog == null)
         {
-            GameObject p = GameObject.FindWithTag("Player");
+            GameObject p = SceneRefs.Player;
             if (p == null) return;
             frog = p.transform;
         }

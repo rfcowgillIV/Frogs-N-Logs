@@ -78,7 +78,7 @@ jobs:
           if ($alive) { Stop-Process -Id $p.Id -Force }
           "alive=$alive" | Out-File out\windows-result.txt
           if (-not $alive) { Write-Output "::error::The Windows app closed by itself (crash?)"; exit 1 }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with: { name: windows, path: out }
 
@@ -107,7 +107,7 @@ jobs:
           screencapture -x out/mac-2-playing.png || true
           if kill -0 $pid 2>/dev/null; then echo "alive=true" > out/mac-result.txt; kill $pid; else
             echo "alive=false" > out/mac-result.txt; echo "::error::The Mac app closed by itself (crash?)"; exit 1; fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with: { name: mac, path: out }
 
@@ -137,7 +137,7 @@ jobs:
           SH
           chmod +x run.sh app/Frogs-N-Logs.x86_64
           xvfb-run -a -s "-screen 0 1280x720x24" ./run.sh || { echo "::error::The Linux app closed by itself (crash?)"; exit 1; }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with: { name: linux, path: out }
 
@@ -187,7 +187,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
           script: ./android-test.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with: { name: android, path: out }
 
@@ -249,7 +249,7 @@ jobs:
           echo "alive=$alive alive-playing=$alive2" > out/tvos-result.txt
           cat out/tvos-result.txt
           [ "$alive" = true ] && [ "$alive2" = true ]
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with: { name: tvos, path: out }
 
@@ -258,7 +258,7 @@ jobs:
     if: always() && needs.pick.result == 'success'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with: { path: results }
       - name: Save screenshots to the app-test-screenshots branch
         run: |

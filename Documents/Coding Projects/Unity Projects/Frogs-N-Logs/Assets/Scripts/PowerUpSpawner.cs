@@ -60,7 +60,7 @@ public class PowerUpSpawner : MonoBehaviour
 
     public static bool FindSpot(out Vector3 position)
     {
-        GameObject frog = GameObject.FindWithTag("Player");
+        GameObject frog = SceneRefs.Player;
         for (int attempt = 0; attempt < 20; attempt++)
         {
             float area = Mathf.Max(Area, PlayArea.Inner(6f)); // the pond grows each level
@@ -145,7 +145,7 @@ public class PowerUpSpawner : MonoBehaviour
 
     private GameObject MakeGoldenFly(Vector3 position)
     {
-        FlySpawner spawner = FindFirstObjectByType<FlySpawner>();
+        FlySpawner spawner = SceneRefs.FlySpawner;
         GameObject prefab = spawner != null ? spawner.FlyPrefab : null;
         GameObject go;
         if (prefab != null)

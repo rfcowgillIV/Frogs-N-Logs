@@ -35,7 +35,7 @@ public class BossOwl : MonoBehaviour
     {
         if (Active != null) return;
         Active = this;
-        GameObject p = GameObject.FindWithTag("Player");
+        GameObject p = SceneRefs.Player;
         frog = p != null ? p.transform : null;
         endAt = Time.time + Duration;
         nextDive = Time.time + 2.5f;
