@@ -25,6 +25,7 @@ public class CharacterVisual : MonoBehaviour
     private NavMeshAgent agent;
     private PlayerMovement frogMovement;
     private Vector3 baseLocalPosition;
+    private Vector3 baseLocalScale = Vector3.one;
     private Vector3 lastPosition;
     private float smoothedSpeed;
 
@@ -90,6 +91,7 @@ public class CharacterVisual : MonoBehaviour
             Visual.position += shift;
         }
         baseLocalPosition = Visual.localPosition;
+        baseLocalScale = Visual.localScale;
 
         // Hide the 2017 model (its game logic keeps running untouched).
         foreach (Renderer r in GetComponentsInChildren<Renderer>(true))
@@ -167,10 +169,13 @@ public class CharacterVisual : MonoBehaviour
         if (moving) Play(moveClip, Mathf.Clamp(smoothedSpeed / 3.5f, 0.8f, 2f));
         else Play(idleClip, 1f);
 
-        // The frog's jump lifts the model (its body stays on the ground).
+        // The frog's jump lifts the model (its body stays on the ground), and the frog grows a
+        // little toward the top so the jump reads clearly from the camera high above.
         if (frogMovement != null)
         {
-            Visual.localPosition = baseLocalPosition + Vector3.up * PlayerMovement.JumpLift / Mathf.Max(transform.lossyScale.y, 0.0001f);
+            float lift = PlayerMovement.JumpLift;
+            Visual.localPosition = baseLocalPosition + Vector3.up * lift / Mathf.Max(transform.lossyScale.y, 0.0001f);
+            Visual.localScale = baseLocalScale * (1f + 0.15f * lift / PlayerMovement.JumpHeight);
         }
         // The eagle bobs gently while it flies.
         else if (hover > 0f)
