@@ -430,14 +430,11 @@ public static class Controllers
     }
 
 #if ENABLE_INPUT_SYSTEM
-    // Xbox (XInput) and PlayStation controllers have their own rumble in the Input System;
-    // for anything else, ask the device whether it understands a rumble request.
+    // Xbox (XInput) and PlayStation controllers have rumble in the Input System on Windows,
+    // Mac and Linux; for other controllers there it doesn't (e.g. Switch controllers).
     private static bool InputSystemCanRumble(Gamepad pad)
     {
-        if (pad == null) return false;
-        if (pad is XInputController || pad is DualShockGamepad) return true;
-        var cmd = UnityEngine.InputSystem.LowLevel.DualMotorRumbleCommand.Create(0f, 0f);
-        return pad.ExecuteCommand(ref cmd) >= 0;
+        return pad is XInputController || pad is DualShockGamepad;
     }
 #endif
 
