@@ -2,7 +2,21 @@
 // Unity's Input System can't rumble in a browser, so this uses the browser's own Gamepad API
 // "dual-rumble" effect (Chrome, Edge, Firefox and Safari, including Safari on iPad).
 // Safari has vibrationActuator but no effects list, so having an actuator is enough.
+//
+// Also the phone's own vibration for PhoneVibration.cs: navigator.vibrate, on touch screens
+// only (Chrome and Firefox on Android have it; Safari on iPhone doesn't offer it to pages).
 mergeInto(LibraryManager.library, {
+  FrogsCanVibrate: function () {
+    try {
+      return (typeof navigator.vibrate === "function" && navigator.maxTouchPoints > 0) ? 1 : 0;
+    } catch (e) {}
+    return 0;
+  },
+
+  FrogsVibrate: function (milliseconds) {
+    try { navigator.vibrate(milliseconds); } catch (e) {}
+  },
+
   FrogsPadCanRumble: function () {
     try {
       var pads = navigator.getGamepads ? navigator.getGamepads() : [];

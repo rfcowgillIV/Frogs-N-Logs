@@ -2170,5 +2170,61 @@ namespace FrogsNLogs.Tests
             pretend.SetValue(null, null);
             SetStaticProp("GameSettings", "RumbleStyle", 1);
         }
+
+        // Nov 2026: the phone itself vibrates, when it can and no controller is connected.
+        [UnityTest, Timeout(90000)]
+        public IEnumerator T45_PhoneVibration()
+        {
+            yield return LoadLevel();
+            FieldInfo pretend = GameType("PhoneVibration").GetField("PretendSupported", BindingFlags.Public | BindingFlags.Static);
+            MethodInfo rumble = GameType("Controllers").GetMethod("Rumble");
+            Func<int> count = () => (int)GetStaticProp("PhoneVibration", "Count");
+            object ui = GetStaticProp("FrogsUI", "Instance");
+            ui.GetType().GetMethod("OpenMenu").Invoke(ui, new object[] { false });
+            ui.GetType().GetMethod("ShowTab", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(ui, new object[] { "Controls" });
+
+            pretend.SetValue(null, false);
+            Call(ui, "RefreshAll");
+            yield return null;
+            Assert.IsNull(GameObject.Find("Vibrate Row"), "No vibration switch on devices that can't vibrate");
+            int before = count();
+            rumble.Invoke(null, new object[] { 0.5f, 0.5f, 0.2f });
+            Assert.AreEqual(before, count(), "...and no buzz");
+
+            pretend.SetValue(null, true);
+            Call(ui, "RefreshAll");
+            yield return null;
+            Assert.IsNotNull(GameObject.Find("Vibrate Row"), "Phones that can vibrate get the switch");
+            yield return Screenshot("47-phone-vibration");
+            before = count();
+            rumble.Invoke(null, new object[] { 0.5f, 0.5f, 0.2f });
+            Assert.AreEqual(before + 1, count(), "A rumble moment buzzes the phone");
+
+            var pad = PlugIn<XInputController>();
+            yield return null;
+            before = count();
+            rumble.Invoke(null, new object[] { 0.5f, 0.5f, 0.2f });
+            Assert.AreEqual(before, count(), "With a controller connected, the controller rumbles instead");
+            Unplug(pad);
+            yield return null;
+
+            SetStaticProp("GameSettings", "PhoneVibrate", false);
+            before = count();
+            rumble.Invoke(null, new object[] { 0.5f, 0.5f, 0.2f });
+            Assert.AreEqual(before, count(), "Switched off: no buzz");
+            SetStaticProp("GameSettings", "PhoneVibrate", true);
+
+            // Eating a fly buzzes the phone.
+            Call(ui, "CloseMenu");
+            yield return StartGame();
+            yield return null;
+            before = count();
+            FieldInfo scoreField = GameType("ScoreCounter").GetField("score", BindingFlags.Public | BindingFlags.Static);
+            scoreField.SetValue(null, (int)scoreField.GetValue(null) + 1);
+            yield return null;
+            yield return null;
+            Assert.Greater(count(), before, "A fly buzzes the phone");
+            pretend.SetValue(null, null);
+        }
     }
 }

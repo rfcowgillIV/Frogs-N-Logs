@@ -446,6 +446,8 @@ public static class Controllers
     // "high" is the bigger number).
     public static void Rumble(float low, float high, float seconds)
     {
+        // Playing on a phone with no controller: the phone itself buzzes (PhoneVibration.cs).
+        if (!Connected) PhoneVibration.Play(Mathf.Max(low, high), seconds);
         if (!GameSettings.Rumble) return;
         RumbleCount++;
         LastRumble = Mathf.Max(low, high);

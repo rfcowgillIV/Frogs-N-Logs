@@ -158,6 +158,24 @@ public partial class FrogsUI
             refreshers.Add(() => SetSelected(img, GameSettings.RumbleStyle == captured));
         }
         refreshers.Add(ShowRumbleSupport);
+
+        // Nov 2026: the phone vibrates too (only shown on devices that can).
+        const string vibrateLabel = "Vibrate the phone (when no controller is connected)";
+        ToggleRow(page, vibrateLabel, () => GameSettings.PhoneVibrate, on =>
+        {
+            GameSettings.PhoneVibrate = on;
+            if (on) PhoneVibration.Play(0.6f, 0.15f); // a little buzz to show it's on
+        });
+        Transform vibrateRow = page.Find(vibrateLabel);
+        if (vibrateRow != null)
+        {
+            vibrateRow.name = "Vibrate Row";
+            refreshers.Add(() =>
+            {
+                bool show = PhoneVibration.Supported;
+                if (vibrateRow.gameObject.activeSelf != show) vibrateRow.gameObject.SetActive(show);
+            });
+        }
         RectTransform bottom = Row("Controller Bottom", page, 12f);
         Label(bottom, "Press a button above, then the controller button you want for it.", 17, Muted, FontStyle.Italic, TextAnchor.MiddleLeft)
             .GetComponent<LayoutElement>().preferredWidth = 470f;

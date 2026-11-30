@@ -221,3 +221,8 @@ controller).
 
 New play tests: T43 (jump: no cooldown, clears ground hunters, not the bird, X jumps) and T44
 (controller name clean-up, resolution names, rumble support note and style choice).
+- **Phone vibration:** with no controller connected, the phone itself buzzes at the same
+  moments (light and short for a fly). Android app (with strength on Android 8+), iPhone app
+  (Taptic Engine), and the web version on Android phones. iPads have no vibration motor and
+  Safari on iPhone doesn't let web pages vibrate, so the switch (Settings > Controls) only
+  appears where it works. New play test T45.

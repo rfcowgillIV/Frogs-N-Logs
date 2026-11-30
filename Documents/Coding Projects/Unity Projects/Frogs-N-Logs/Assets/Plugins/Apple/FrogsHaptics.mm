@@ -10,6 +10,12 @@
 //   FrogsHapticsStop()
 //
 // The Siri Remote isn't a gamepad and is skipped.
+//
+// The phone itself (iPhone only; iPads and Apple TV have no Taptic Engine), for
+// PhoneVibration.cs:
+//   FrogsPhoneHapticsSupport()  1 if this device can play haptics
+//   FrogsPhoneHapticsPlay(intensity, sharpness, seconds)  a tap, plus a short fading buzz
+//                                                         for longer moments
 #import <Foundation/Foundation.h>
 #import <GameController/GameController.h>
 #import <CoreHaptics/CoreHaptics.h>
@@ -92,3 +98,55 @@ extern "C" void FrogsHapticsStop()
         }
     }
 }
+
+#if TARGET_OS_IOS
+static CHHapticEngine *frogsPhoneEngine;
+
+extern "C" int FrogsPhoneHapticsSupport()
+{
+    if (@available(iOS 13.0, *))
+    {
+        return [CHHapticEngine capabilitiesForHardware].supportsHaptics ? 1 : 0;
+    }
+    return 0;
+}
+
+extern "C" void FrogsPhoneHapticsPlay(float intensity, float sharpness, float seconds)
+{
+    if (@available(iOS 13.0, *))
+    {
+        if (![CHHapticEngine capabilitiesForHardware].supportsHaptics) return;
+        NSError *error = nil;
+        if (frogsPhoneEngine == nil)
+        {
+            frogsPhoneEngine = [[CHHapticEngine alloc] initAndReturnError:&error];
+            if (frogsPhoneEngine == nil) return;
+            frogsPhoneEngine.playsHapticsOnly = YES;
+            frogsPhoneEngine.autoShutdownEnabled = YES;
+            __weak CHHapticEngine *weakEngine = frogsPhoneEngine;
+            frogsPhoneEngine.resetHandler = ^{ [weakEngine startAndReturnError:nil]; };
+        }
+        [frogsPhoneEngine startAndReturnError:&error];
+
+        CHHapticEventParameter *i = [[CHHapticEventParameter alloc] initWithParameterID:CHHapticEventParameterIDHapticIntensity value:intensity];
+        CHHapticEventParameter *s = [[CHHapticEventParameter alloc] initWithParameterID:CHHapticEventParameterIDHapticSharpness value:sharpness];
+        NSMutableArray *events = [NSMutableArray arrayWithObject:
+            [[CHHapticEvent alloc] initWithEventType:CHHapticEventTypeHapticTransient parameters:@[i, s] relativeTime:0]];
+        NSArray *curves = @[];
+        if (seconds > 0.12f)
+        {
+            CHHapticEventParameter *soft = [[CHHapticEventParameter alloc] initWithParameterID:CHHapticEventParameterIDHapticIntensity value:intensity * 0.7f];
+            [events addObject:[[CHHapticEvent alloc] initWithEventType:CHHapticEventTypeHapticContinuous parameters:@[soft, s]
+                                                          relativeTime:0.02 duration:seconds]];
+            CHHapticParameterCurveControlPoint *from = [[CHHapticParameterCurveControlPoint alloc] initWithRelativeTime:0 value:1.0f];
+            CHHapticParameterCurveControlPoint *to = [[CHHapticParameterCurveControlPoint alloc] initWithRelativeTime:seconds value:0.0f];
+            curves = @[[[CHHapticParameterCurve alloc] initWithParameterID:CHHapticDynamicParameterIDHapticIntensityControl
+                                                             controlPoints:@[from, to] relativeTime:0.02]];
+        }
+        CHHapticPattern *pattern = [[CHHapticPattern alloc] initWithEvents:events parameterCurves:curves error:&error];
+        if (pattern == nil) return;
+        id<CHHapticPatternPlayer> player = [frogsPhoneEngine createPlayerWithPattern:pattern error:&error];
+        [player startAtTime:CHHapticTimeImmediate error:&error];
+    }
+}
+#endif
