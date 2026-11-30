@@ -6,6 +6,7 @@
 //   Resources/Nature      - trees, plants and rocks: no animation, no colliders.
 //   */Textures, Biomes    - up to 2048 px in the desktop apps, 1024 px on the web and phones.
 //   Resources/Audio       - short sound effects: mono, loaded when the game starts.
+//   Materials/Textures/bird - the 2017 bird (only a backup look now): 512 px.
 // See CREDITS.md for who made each asset (all free: CC0 or CC BY).
 
 using UnityEditor;
@@ -17,7 +18,8 @@ namespace FrogsNLogs.EditorTools
     {
         // Bump this whenever the rules below change, so Unity re-imports everything with them.
         // 2: 4K ground in the desktop apps, 2K on phones and the web.
-        public override uint GetVersion() { return 2; }
+        // 3: the hidden 2017 bird's textures kept at 512 px.
+        public override uint GetVersion() { return 3; }
 
         private bool In(string folder)
         {
@@ -73,6 +75,23 @@ namespace FrogsNLogs.EditorTools
                 art.textureCompression = unixPath.Contains("/Resources/Controller/")
                     ? TextureImporterCompression.CompressedHQ : TextureImporterCompression.Uncompressed;
                 art.alphaIsTransparency = art.DoesSourceTextureHaveAlpha();
+                return;
+            }
+            // The 2017 bird's textures (Nov 2026): the bird now wears the eagle model
+            // (CharacterVisual.cs) and the old one only shows if the eagle ever fails to load,
+            // so its textures are kept small instead of shipping at full size.
+            if (unixPath.Contains("/Materials/Textures/bird/"))
+            {
+                var old = (TextureImporter)assetImporter;
+                old.maxTextureSize = 512;
+                foreach (string platform in new[] { "WebGL", "Android", "iPhone", "tvOS", "Standalone" })
+                {
+                    TextureImporterPlatformSettings p = old.GetPlatformTextureSettings(platform);
+                    p.overridden = true;
+                    p.maxTextureSize = 512;
+                    p.format = TextureImporterFormat.Automatic;
+                    old.SetPlatformTextureSettings(p);
+                }
                 return;
             }
             bool biome = In("Biomes");
