@@ -1787,12 +1787,12 @@ namespace FrogsNLogs.Tests
             yield return Screenshot("30-controller-none");
 
             // Each kind: the right name, the right button names, a picture.
-            var kinds = new (Func<InputDevice> plug, string kind, string heading, string tongue, string dodge, string shot)[]
+            var kinds = new (Func<InputDevice> plug, string kind, string heading, string tongue, string dodge, string jump, string shot)[]
             {
-                (() => PlugIn<XInputController>(), "Xbox", "XBOX CONTROLLER CONNECTED", "A", "B or X", "31-controller-xbox"),
-                (() => PlugIn<DualShock4GamepadHID>(), "PlayStation", "PLAYSTATION CONTROLLER CONNECTED", "Cross", "Circle or Square", "32-controller-playstation"),
-                (() => PlugIn<SwitchProControllerHID>(), "Switch", "SWITCH CONTROLLER CONNECTED", "B", "A or Y", "33-controller-switch"),
-                (() => PlugIn<Gamepad>(), "Generic", "GAME CONTROLLER CONNECTED", "A", "B or X", "34-controller-other"),
+                (() => PlugIn<XInputController>(), "Xbox", "XBOX CONTROLLER CONNECTED", "A", "B", "X", "31-controller-xbox"),
+                (() => PlugIn<DualShock4GamepadHID>(), "PlayStation", "PLAYSTATION CONTROLLER CONNECTED", "Cross", "Circle", "Square", "32-controller-playstation"),
+                (() => PlugIn<SwitchProControllerHID>(), "Switch", "SWITCH CONTROLLER CONNECTED", "B", "A", "Y", "33-controller-switch"),
+                (() => PlugIn<Gamepad>(), "Generic", "GAME CONTROLLER CONNECTED", "A", "B", "X", "34-controller-other"),
             };
             foreach (var k in kinds)
             {
@@ -1803,7 +1803,8 @@ namespace FrogsNLogs.Tests
                 string text = AllVisibleText();
                 StringAssert.Contains(k.heading, text);
                 Assert.AreEqual(k.tongue, PadLabel("tongue"), k.kind + " tongue button");
-                Assert.AreEqual(k.dodge, PadLabel("dodge"), k.kind + " dodge buttons");
+                Assert.AreEqual(k.dodge, PadLabel("dodge"), k.kind + " dodge button");
+                Assert.AreEqual(k.jump, PadLabel("jump"), k.kind + " jump button");
                 yield return Screenshot(k.shot);
                 Unplug(pad);
                 yield return null;
@@ -2037,6 +2038,137 @@ namespace FrogsNLogs.Tests
             yield return null;
             yield return null;
             Assert.Greater(shown()[0].b, 0.8f, "The PlayStation controller's custom colours were remembered");
+        }
+
+        // Nov 2026: jump, no recharge. Clears ground hunters; the bird can still grab you.
+        [UnityTest, Timeout(90000)]
+        public IEnumerator T43_JumpHasNoCooldownAndClearsGroundHunters()
+        {
+            yield return LoadLevel();
+            yield return StartGame();
+            KeepFrogSafe(0f);
+            yield return new WaitForSeconds(0.5f);
+            Component move = FindOne("PlayerMovement");
+            MethodInfo jump = move.GetType().GetMethod("Jump");
+            Func<bool> airborne = () => (bool)GetStaticProp("PlayerMovement", "Airborne");
+
+            Assert.IsTrue((bool)jump.Invoke(move, null), "The frog jumps");
+            Assert.IsTrue(airborne(), "...and is in the air");
+            Assert.IsFalse((bool)jump.Invoke(move, null), "No double jump while in the air");
+            yield return new WaitForSeconds(0.25f);
+            float lift = (float)GetStaticProp("PlayerMovement", "JumpLift");
+            Assert.Greater(lift, 1f, "Near the top of the jump the frog is over a metre up (" + lift.ToString("0.00") + ")");
+            yield return Screenshot("44-jump");
+            yield return new WaitForSeconds(0.45f);
+            Assert.IsFalse(airborne(), "Landed");
+            Assert.IsTrue((bool)jump.Invoke(move, null), "No cooldown: jump again straight away");
+            yield return new WaitForSeconds(0.65f);
+
+            // The controller's left button (X) jumps too.
+            var pad = PlugIn<XInputController>();
+            yield return null;
+            int count = (int)GetStaticProp("PlayerMovement", "JumpCount");
+            yield return Tap(pad, pad.buttonWest);
+            Assert.Greater((int)GetStaticProp("PlayerMovement", "JumpCount"), count, "X jumps");
+            Assert.IsNotNull(GameObject.Find("Jump Button"), "Touch screens get a JUMP button");
+            yield return new WaitForSeconds(0.65f);
+
+            // A snake-like ground hunter passes under a jumping frog...
+            GameObject frog = GameObject.FindWithTag("Player");
+            Component health = frog.GetComponent(GameType("PlayerHealth"));
+            var snake = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            snake.name = "Test Ground Hunter";
+            snake.tag = "Enemy";
+            Collider snakeCollider = snake.GetComponent<Collider>();
+            snakeCollider.isTrigger = true;
+            MethodInfo enter = health.GetType().GetMethod("OnTriggerEnter", BindingFlags.NonPublic | BindingFlags.Instance);
+            MethodInfo stay = health.GetType().GetMethod("OnTriggerStay", BindingFlags.NonPublic | BindingFlags.Instance);
+            FieldInfo alive = health.GetType().GetField("alive");
+            SetStaticField("FrogEffects", "InvulnerableUntil", 0f);
+            Assert.IsTrue((bool)jump.Invoke(move, null));
+            enter.Invoke(health, new object[] { snakeCollider });
+            Assert.IsTrue((bool)alive.GetValue(health), "Jumping clears a ground hunter");
+            Assert.Greater((int)GetStaticProp("PlayerHealth", "JumpedOverCount"), 0);
+            stay.Invoke(health, new object[] { snakeCollider });
+            Assert.IsTrue((bool)alive.GetValue(health), "...for as long as the frog is in the air");
+            yield return new WaitForSeconds(0.7f);
+            Assert.IsFalse(airborne());
+            // ...but landing on top of it gets the frog caught.
+            stay.Invoke(health, new object[] { snakeCollider });
+            Assert.IsFalse((bool)alive.GetValue(health), "Landing on a ground hunter gets the frog caught");
+
+            // The bird can grab a frog in mid-air.
+            alive.SetValue(health, true);
+            Assert.IsTrue((bool)jump.Invoke(move, null));
+            Collider bird = ((Component)FindOne("BirdMovement")).GetComponentsInChildren<Collider>(true)
+                .FirstOrDefault(x => x.CompareTag("Enemy"));
+            Assert.IsNotNull(bird, "The bird has a catching collider");
+            enter.Invoke(health, new object[] { bird });
+            Assert.IsFalse((bool)alive.GetValue(health), "The bird catches a jumping frog");
+            Object.Destroy(snake);
+        }
+
+        // Nov 2026: the controller's own name, the real drawing resolution, rumble support.
+        [UnityTest, Timeout(90000)]
+        public IEnumerator T44_ControllerNamesResolutionAndRumbleSupport()
+        {
+            MethodInfo clean = GameType("Controllers").GetMethod("CleanName");
+            Func<string, string> c = raw => (string)clean.Invoke(null, new object[] { raw });
+            Assert.AreEqual("DualSense Wireless Controller", c("DualSense Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 0ce6)"), "Chrome's name");
+            Assert.AreEqual("DualSense Wireless Controller", c("054c-0ce6-DualSense Wireless Controller"), "Firefox's name");
+            Assert.AreEqual("Xbox 360 Controller", c("Xbox 360 Controller (XInput STANDARD GAMEPAD)"), "Windows' name");
+            Assert.AreEqual("Cosmic Red DualSense", c("Cosmic Red DualSense"), "A name the player gave it");
+            Assert.IsNull(c(""), "Nothing useful");
+            Assert.IsNull(c("Standard Gamepad"), "Nothing useful");
+            Assert.LessOrEqual(c("A very very long controller name that keeps going and going").Length, 32, "Long names are shortened");
+
+            MethodInfo res = GameType("GraphicsManager").GetMethod("ResolutionName");
+            StringAssert.StartsWith("4K", (string)res.Invoke(null, new object[] { 3840, 2160 }));
+            Assert.AreEqual("2732 x 2048", (string)res.Invoke(null, new object[] { 2732, 2048 }), "An iPad Pro 12.9 isn't 4K");
+            StringAssert.StartsWith("1080p", (string)res.Invoke(null, new object[] { 1920, 1080 }));
+
+            yield return LoadLevel();
+            object ui = GetStaticProp("FrogsUI", "Instance");
+            ui.GetType().GetMethod("OpenMenu").Invoke(ui, new object[] { false });
+            ui.GetType().GetMethod("ShowTab", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(ui, new object[] { "Graphics" });
+            yield return null;
+            string text = AllVisibleText();
+            StringAssert.Contains("Now drawing", text, "Graphics says what it's drawing");
+            Assert.IsFalse(text.Contains("2017 look"), "No more 'the full 2017 look'");
+            yield return Screenshot("45-graphics-resolution");
+
+            Type support = GameType("Controllers+RumbleSupport");
+            FieldInfo pretend = GameType("Controllers").GetField("PretendSupport", BindingFlags.Public | BindingFlags.Static);
+            ui.GetType().GetMethod("ShowTab", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(ui, new object[] { "Controls" });
+            yield return null;
+            Func<string> note = () => (string)ui.GetType().GetProperty("ShownRumbleNote").GetValue(ui);
+            Func<bool> styleShown = () => (bool)ui.GetType().GetProperty("RumbleStyleShown").GetValue(ui);
+            StringAssert.Contains("Connect a controller", note(), "No controller yet");
+            Assert.IsFalse(styleShown());
+
+            PlugIn<DualShock4GamepadHID>();
+            pretend.SetValue(null, System.Enum.Parse(support, "Detailed"));
+            Call(ui, "RefreshAll");
+            yield return null;
+            StringAssert.Contains("detailed haptics", note());
+            Assert.IsTrue(styleShown(), "Classic / Detailed appears for controllers with detailed haptics");
+            yield return Screenshot("46-rumble-detailed");
+            GameObject.Find("Rumble Classic").GetComponent<Button>().onClick.Invoke();
+            yield return null;
+            Assert.AreEqual(0, (int)GetStaticProp("GameSettings", "RumbleStyle"), "Classic picked");
+
+            pretend.SetValue(null, System.Enum.Parse(support, "Classic"));
+            Call(ui, "RefreshAll");
+            yield return null;
+            Assert.AreEqual("This controller can rumble.", note());
+            Assert.IsFalse(styleShown(), "No style choice for a plain rumble controller");
+
+            pretend.SetValue(null, System.Enum.Parse(support, "None"));
+            Call(ui, "RefreshAll");
+            yield return null;
+            StringAssert.Contains("can't rumble", note());
+            pretend.SetValue(null, null);
+            SetStaticProp("GameSettings", "RumbleStyle", 1);
         }
     }
 }

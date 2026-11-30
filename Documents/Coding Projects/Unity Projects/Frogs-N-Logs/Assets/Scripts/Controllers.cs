@@ -16,7 +16,7 @@ public enum ControllerKind { None, Xbox, PlayStation, Switch, Generic }
 //
 //   bottom button (A / Cross / Switch B)       tongue, start a round, press a menu button
 //   right button  (B / Circle / Switch A)      dodge hop, back out of a menu
-//   left button   (X / Square / Switch Y)      dodge hop
+//   left button   (X / Square / Switch Y)      jump
 //   top button and shoulders (Y / Triangle)    laser (from the shop)
 //   Start / Menu / Options / +                 pause
 //   left stick or D-pad                        hop / move around menus
@@ -153,6 +153,60 @@ public static class Controllers
         }
     }
 
+    // Nov 2026: the controller's own name, as the device reports it, so a player sees
+    // "DualSense Wireless Controller" rather than just "PlayStation controller". On Apple
+    // devices (iPhone, iPad, Apple TV, Mac, and Safari on them) this can be the name the
+    // player gave it in Bluetooth settings, e.g. "Cosmic Red DualSense". Falls back to the
+    // kind's name when the device reports nothing useful.
+    public static string CurrentName
+    {
+        get
+        {
+            if (PretendKind != ControllerKind.None) return Name(PretendKind);
+#if ENABLE_INPUT_SYSTEM
+            return NameOf(Gamepad.current);
+#else
+            return Name(ControllerKind.None);
+#endif
+        }
+    }
+
+    // The name in the last "connected" / "disconnected" change.
+    public static string LastChangedName { get; private set; }
+
+#if ENABLE_INPUT_SYSTEM
+    public static string NameOf(InputDevice device)
+    {
+        if (device == null) return Name(ControllerKind.None);
+        return CleanName(device.description.product) ?? Name(KindOf(device));
+    }
+#endif
+
+    public const int MaxNameLength = 32;
+
+    // Tidies the name a device or browser reports, or returns null if there's nothing useful:
+    //   Chrome:   "DualSense Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 0ce6)"
+    //   Firefox:  "054c-0ce6-DualSense Wireless Controller"
+    //   Windows:  "Xbox 360 Controller (XInput STANDARD GAMEPAD)"
+    public static string CleanName(string raw)
+    {
+        if (string.IsNullOrEmpty(raw)) return null;
+        string n = raw.Trim();
+        n = System.Text.RegularExpressions.Regex.Replace(n, @"^[0-9a-fA-F]{1,4}-[0-9a-fA-F]{1,4}-", "");
+        int paren = n.IndexOf('(');
+        if (paren > 0)
+        {
+            string inside = n.Substring(paren).ToLowerInvariant();
+            if (inside.Contains("vendor") || inside.Contains("standard gamepad") || inside.Contains("xinput")) n = n.Substring(0, paren);
+        }
+        n = n.Replace('_', ' ').Trim();
+        string lower = n.ToLowerInvariant();
+        if (n.Length < 2 || lower == "gamepad" || lower == "standard gamepad" || lower == "controller" || lower == "joystick"
+            || lower == "game controller" || lower == "unknown") return null;
+        if (n.Length > MaxNameLength) n = n.Substring(0, MaxNameLength - 1).TrimEnd() + "…";
+        return n;
+    }
+
     // What's printed on the button in that position.
     public static string ButtonName(Button b, ControllerKind kind)
     {
@@ -213,8 +267,9 @@ public static class Controllers
     // The short "how to play" for the title screen.
     public static string HowToPlay(ControllerKind kind)
     {
-        return "Hop:  left stick\nTongue:  " + ActionButtonNames(KeyBindings.Tongue, kind, 1)
-               + "     Dodge:  " + ActionButtonNames(KeyBindings.DodgeHop, kind, 2)
+        return "Hop:  left stick     Jump:  " + ActionButtonNames(KeyBindings.Jump, kind, 1)
+               + "\nTongue:  " + ActionButtonNames(KeyBindings.Tongue, kind, 1)
+               + "     Dodge:  " + ActionButtonNames(KeyBindings.DodgeHop, kind, 1)
                + "\nLaser:  " + ActionButtonNames(KeyBindings.Laser, kind, 1)
                + "     Pause:  " + ActionButtonNames(KeyBindings.Pause, kind, 1);
     }
@@ -222,7 +277,7 @@ public static class Controllers
     // ---------------------------------------------------------------- which button does what
 
     // The actions a controller button can be changed for (moving is always the stick / D-pad).
-    public static readonly string[] Actions = { KeyBindings.Tongue, KeyBindings.DodgeHop, KeyBindings.Laser, KeyBindings.Pause };
+    public static readonly string[] Actions = { KeyBindings.Tongue, KeyBindings.Jump, KeyBindings.DodgeHop, KeyBindings.Laser, KeyBindings.Pause };
 
     private static int Bit(Button b) { return 1 << (int)b; }
 
@@ -231,7 +286,8 @@ public static class Controllers
         switch (action)
         {
             case KeyBindings.Tongue: return Bit(Button.South);
-            case KeyBindings.DodgeHop: return Bit(Button.East) | Bit(Button.West);
+            case KeyBindings.DodgeHop: return Bit(Button.East);
+            case KeyBindings.Jump: return Bit(Button.West);
             case KeyBindings.Laser: return Bit(Button.North) | Bit(Button.L1) | Bit(Button.R1);
             case KeyBindings.Pause: return Bit(Button.Start) | Bit(Button.Select);
             default: return 0;
@@ -241,7 +297,16 @@ public static class Controllers
     public static int Mask(string action)
     {
         int m = GameSettings.GetPadButtons(action);
-        return m <= 0 ? DefaultMask(action) : m;
+        if (m > 0) return m;
+        // Not changed: the default, minus any button the player has since given to another
+        // action (e.g. someone who set the left button to dodge before Jump existed).
+        int d = DefaultMask(action);
+        foreach (string other in Actions)
+        {
+            int saved = other == action ? 0 : GameSettings.GetPadButtons(other);
+            if (saved > 0) d &= ~saved;
+        }
+        return d != 0 ? d : DefaultMask(action);
     }
 
     public static List<Button> ButtonsFor(string action)
@@ -318,15 +383,84 @@ public static class Controllers
     private static float rumbleUntil;
     private static bool rumbling;
 
+    // Nov 2026: what the connected controller can do.
+    //   None      can't rumble here (or no controller)
+    //   Classic   two motors, a plain buzz (most controllers, and every web browser)
+    //   Detailed  fine-grained haptics: crisp taps of different sharpness (a DualSense, and
+    //             other controllers Apple's haptics support, in the iPhone, iPad and Apple TV
+    //             apps). Settings > Controls then offers Classic or Detailed.
+    // How it's sent:
+    //   Web       the browser's own gamepad rumble (Plugins/WebGL/FrogsPadRumble.jslib):
+    //             Unity's Input System can't rumble in a browser.
+    //   Apple     Apple's Game Controller haptics (Plugins/Apple/FrogsHaptics.mm): Unity's
+    //             Input System can't rumble on iPhone, iPad or Apple TV.
+    //   Others    Unity's Input System (Xbox on Windows; PlayStation on Windows, Mac and Linux).
+    // DualSense trigger effects and Switch HD Rumble's sound-like buzzing need Sony's and
+    // Nintendo's own console tools, so they aren't here.
+    public enum RumbleSupport { None, Classic, Detailed }
+
+    // The play tests pretend a controller's rumble kind.
+    public static RumbleSupport? PretendSupport;
+
+#if UNITY_WEBGL && !UNITY_EDITOR
+    [System.Runtime.InteropServices.DllImport("__Internal")] private static extern int FrogsPadCanRumble();
+    [System.Runtime.InteropServices.DllImport("__Internal")] private static extern void FrogsPadRumble(float strong, float weak, int milliseconds);
+#elif (UNITY_IOS || UNITY_TVOS) && !UNITY_EDITOR
+    [System.Runtime.InteropServices.DllImport("__Internal")] private static extern int FrogsHapticsSupport();
+    [System.Runtime.InteropServices.DllImport("__Internal")] private static extern void FrogsHapticsPlay(float intensity, float sharpness, float seconds, int detailed);
+    [System.Runtime.InteropServices.DllImport("__Internal")] private static extern void FrogsHapticsStop();
+#endif
+
+    public static RumbleSupport Support
+    {
+        get
+        {
+            if (PretendSupport.HasValue) return PretendSupport.Value;
+            if (!Connected) return RumbleSupport.None;
+#if UNITY_WEBGL && !UNITY_EDITOR
+            return FrogsPadCanRumble() != 0 ? RumbleSupport.Classic : RumbleSupport.None;
+#elif (UNITY_IOS || UNITY_TVOS) && !UNITY_EDITOR
+            return FrogsHapticsSupport() != 0 ? RumbleSupport.Detailed : RumbleSupport.None;
+#elif ENABLE_INPUT_SYSTEM
+            return InputSystemCanRumble(Gamepad.current) ? RumbleSupport.Classic : RumbleSupport.None;
+#else
+            return RumbleSupport.None;
+#endif
+        }
+    }
+
+#if ENABLE_INPUT_SYSTEM
+    // Xbox (XInput) and PlayStation controllers have their own rumble in the Input System;
+    // for anything else, ask the device whether it understands a rumble request.
+    private static bool InputSystemCanRumble(Gamepad pad)
+    {
+        if (pad == null) return false;
+        if (pad is XInputController || pad is DualShockGamepad) return true;
+        var cmd = UnityEngine.InputSystem.LowLevel.DualMotorRumbleCommand.Create(0f, 0f);
+        return pad.ExecuteCommand(ref cmd) >= 0;
+    }
+#endif
+
     // Buzz every connected controller: low = the big heavy motor, high = the small quick one.
+    // With detailed haptics, the same call becomes a crisp tap that fades (sharper when
+    // "high" is the bigger number).
     public static void Rumble(float low, float high, float seconds)
     {
         if (!GameSettings.Rumble) return;
         RumbleCount++;
         LastRumble = Mathf.Max(low, high);
-#if ENABLE_INPUT_SYSTEM
+        low = Mathf.Clamp01(low);
+        high = Mathf.Clamp01(high);
+#if UNITY_WEBGL && !UNITY_EDITOR
+        FrogsPadRumble(low, high, Mathf.RoundToInt(seconds * 1000f));
+#elif (UNITY_IOS || UNITY_TVOS) && !UNITY_EDITOR
+        bool detailed = GameSettings.RumbleStyle == 1;
+        float ratio = high / Mathf.Max(low + high, 0.001f);
+        float sharpness = detailed ? 0.35f + 0.6f * ratio : 0.15f + 0.3f * ratio;
+        FrogsHapticsPlay(Mathf.Max(low, high), sharpness, Mathf.Max(seconds, 0.05f), detailed ? 1 : 0);
+#elif ENABLE_INPUT_SYSTEM
         if (Gamepad.all.Count == 0) return;
-        foreach (Gamepad pad in Gamepad.all) pad.SetMotorSpeeds(Mathf.Clamp01(low), Mathf.Clamp01(high));
+        foreach (Gamepad pad in Gamepad.all) pad.SetMotorSpeeds(low, high);
         rumbleUntil = Mathf.Max(rumbleUntil, Time.unscaledTime + seconds);
         rumbling = true;
         RumbleStopper.Ensure();
@@ -335,7 +469,11 @@ public static class Controllers
 
     public static void StopRumble()
     {
-#if ENABLE_INPUT_SYSTEM
+#if UNITY_WEBGL && !UNITY_EDITOR
+        FrogsPadRumble(0f, 0f, 0);
+#elif (UNITY_IOS || UNITY_TVOS) && !UNITY_EDITOR
+        FrogsHapticsStop();
+#elif ENABLE_INPUT_SYSTEM
         if (!rumbling) return;
         rumbling = false;
         rumbleUntil = 0f;
@@ -376,6 +514,7 @@ public static class Controllers
         PretendKind = ControllerKind.None;
         RumbleCount = 0;
         rumbling = false;
+        PretendSupport = null;
         InputSystem.onDeviceChange -= OnDeviceChange;
         InputSystem.onDeviceChange += OnDeviceChange;
     }
@@ -387,6 +526,7 @@ public static class Controllers
         if (change == InputDeviceChange.Added || change == InputDeviceChange.Reconnected) on = true;
         else if (change == InputDeviceChange.Removed || change == InputDeviceChange.Disconnected) on = false;
         else return;
+        LastChangedName = NameOf(device);
         Action<ControllerKind, bool> handler = Changed;
         if (handler != null) handler(KindOf(device), on);
     }

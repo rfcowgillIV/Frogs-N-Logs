@@ -198,3 +198,26 @@ New play tests: T39 (changing a button with a pretend controller; rumble on and 
 (text sizes, high-contrast rings, no shake) and T41 (a save code moves progress, keeps the
 best of both and catches typos) and T42 (controller colours, custom sides, remembered per
 controller).
+
+## Round 10 (Nov 2026): jump, controller names, rumble everywhere
+
+- **Jump** (Space or J, controller left button X / Square / Switch Y, JUMP button on touch
+  screens): straight up and down with no recharge: jump again the moment you land (a press
+  just before landing is remembered). The frog sails over snakes, foxes and thin ice, but
+  landing on one still gets you caught, and the bird can grab a frog in mid-air. Dodge hop
+  moves to the right button only (B / Circle / Switch A). Changeable like the other buttons.
+- **Controller names:** the Controls page and the "connected" message show the controller's
+  own name, e.g. "DualSense Wireless Controller" instead of "PlayStation controller". On
+  Apple devices this can be the name you gave it in Bluetooth settings.
+- **Graphics resolution:** Settings > Graphics says what the game is drawing, e.g. "Now
+  drawing 2732 x 2048" (only "4K" on a 4K screen), and whether the ground is 4K (computer
+  and Apple TV apps) or 2K (web, phones, tablets).
+- **Rumble everywhere:** Unity's Input System can't rumble in web browsers or on iPhone, iPad
+  and Apple TV, so the web version now uses the browser's own gamepad rumble and the Apple
+  apps use Apple's Game Controller haptics. The Controls page says whether the connected
+  controller can rumble; with detailed haptics (DualSense and others on Apple devices) it
+  offers Rumble style: Classic (a plain buzz) or Detailed (crisp taps that fade).
+  DualSense trigger effects and Switch HD Rumble need Sony's and Nintendo's own tools.
+
+New play tests: T43 (jump: no cooldown, clears ground hunters, not the bird, X jumps) and T44
+(controller name clean-up, resolution names, rumble support note and style choice).

@@ -123,6 +123,10 @@ public static class GameSettings
     // Rumble on the controller when you eat a fly, the bird swoops close or the frog is caught.
     public static bool Rumble { get { return Flag("rumble", true); } set { SetFlag("rumble", value); } }
 
+    // Nov 2026: 0 = classic rumble, 1 = detailed haptics (crisp taps that fade), for
+    // controllers that have them (Controllers.Support). Detailed by default.
+    public static int RumbleStyle { get { return Mathf.Clamp(GetInt("rumble.style", 1), 0, 1); } set { SetInt("rumble.style", value); } }
+
     // Controller buttons for each action, as a bit mask of Controllers.Button (-1 = default).
     public static int GetPadButtons(string action) { return GetInt("pad." + action, -1); }
     public static void SetPadButtons(string action, int mask) { SetInt("pad." + action, mask); }

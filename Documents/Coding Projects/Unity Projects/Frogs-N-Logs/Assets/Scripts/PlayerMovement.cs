@@ -59,6 +59,45 @@ public class PlayerMovement : MonoBehaviour {
 	private static Vector3 dodgeDirection;
 	public static bool Dodging { get { return Time.time < dodgeUntil; } }
 
+	// ---- Nov 2026: jump ----
+	// Jump (Space or J / controller left button / JUMP button): straight up and down, no
+	// recharge: jump again the moment you land (a press just before landing is remembered).
+	// The frog sails over snakes, foxes and thin ice, but the bird can still snatch it from
+	// the air. The frog's body stays on the ground (it's pinned there for physics); only
+	// the model rises (CharacterVisual.cs).
+	public const float JumpSeconds = 0.55f;
+	public const float JumpHeight = 1.3f;
+	private const float JumpBuffer = 0.15f;
+	private static float jumpStart = -10f;
+	private static float jumpQueuedUntil;
+	public static float JumpReadyAt;
+	public static int JumpCount { get; private set; }
+	public static bool Airborne { get { return Time.time < jumpStart + JumpSeconds; } }
+
+	// How high the frog is right now (metres): a smooth arc up and back down.
+	public static float JumpLift {
+		get {
+			if (!Airborne) return 0f;
+			float t = (Time.time - jumpStart) / JumpSeconds;
+			return JumpHeight * 4f * t * (1f - t);
+		}
+	}
+
+	// Returns true if the frog left the ground (false while already in the air or stuck).
+	public bool Jump () {
+		if (!enabled || Time.timeScale == 0f || Time.time < JumpReadyAt) return false; // not while paused
+		if (Airborne) {
+			jumpQueuedUntil = Time.time + JumpBuffer; // jump again on landing
+			return false;
+		}
+		if (Stuck) return false;
+		jumpStart = Time.time;
+		jumpQueuedUntil = 0f;
+		JumpCount++;
+		AudioDirector.Play ("Bounce", 0.45f);
+		return true;
+	}
+
 	// 1 = normal grip. Lower = slippery (Winter ice): the frog takes longer to speed up,
 	// turn and stop, so it slides.
 	public static float Grip = 1f;
@@ -69,6 +108,9 @@ public class PlayerMovement : MonoBehaviour {
 		Instance = this;
 		DodgeReadyAt = 0f;
 		dodgeUntil = 0f;
+		jumpStart = -10f;
+		jumpQueuedUntil = 0f;
+		JumpReadyAt = 0f;
 		Grip = 1f;
 		StuckUntil = 0f;
 	}
@@ -115,6 +157,7 @@ public class PlayerMovement : MonoBehaviour {
 	void OnEnable () {
 		// The Start / A press that began the round shouldn't also dodge.
 		DodgeReadyAt = Mathf.Max (DodgeReadyAt, Time.time + 0.3f);
+		JumpReadyAt = Time.time + 0.3f; // ...or jump (Space starts a round too)
 	}
 
 	void OnDisable () {
@@ -163,6 +206,10 @@ public class PlayerMovement : MonoBehaviour {
 
 		if (KeyBindings.DodgePressed ()) {
 			Dodge ();
+		}
+
+		if (KeyBindings.JumpPressed () || (!Airborne && Time.time < jumpQueuedUntil)) {
+			Jump ();
 		}
 	}
 

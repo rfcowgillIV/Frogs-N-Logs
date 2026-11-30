@@ -11,8 +11,9 @@ using UnityEngine.UI;
 // Game controllers (Nov 2026): read through Unity's Input System, the same buttons on every
 // version of the game and every kind of controller, and changeable in Settings > Controls
 // (see Controllers.cs): left stick or D-pad
-// hops, the bottom button (A / Cross) flicks the tongue, the right or left button dodge-hops,
-// the top button or a shoulder fires the laser, Start / Menu / Options pauses.
+// hops, the bottom button (A / Cross) flicks the tongue, the right button dodge-hops, the
+// left button jumps, the top button or a shoulder fires the laser, Start / Menu / Options
+// pauses. On the keyboard Space jumps during a round (as well as the changeable Jump key).
 //
 // Apple TV's Siri Remote isn't a controller to the Input System, so it still uses Apple's
 // joystick numbering here (see AppleButton below): swipe and hold on the touch surface to
@@ -30,8 +31,9 @@ public static class KeyBindings
     public const string Laser = "laser";
     public const string Tongue = "tongue";
     public const string DodgeHop = "dodge";
+    public const string Jump = "jump";
 
-    public static readonly string[] Actions = { Up, Down, Left, Right, Pause, Laser, Tongue, DodgeHop };
+    public static readonly string[] Actions = { Up, Down, Left, Right, Pause, Laser, Tongue, DodgeHop, Jump };
 
     public static KeyCode DefaultFor(string action)
     {
@@ -44,6 +46,7 @@ public static class KeyBindings
             case Laser: return KeyCode.L;
             case Tongue: return KeyCode.E;
             case DodgeHop: return KeyCode.LeftShift;
+            case Jump: return KeyCode.J;
             default: return KeyCode.P;
         }
     }
@@ -59,6 +62,7 @@ public static class KeyBindings
             case Laser: return "Fire laser (shop)";
             case Tongue: return "Tongue flick";
             case DodgeHop: return "Dodge hop";
+            case Jump: return "Jump";
             default: return "Pause";
         }
     }
@@ -246,6 +250,15 @@ public static class KeyBindings
         if (Input.GetKeyDown(Get(DodgeHop)) || Input.GetKeyDown(KeyCode.RightShift)) return true;
         if (Controllers.ActionDown(DodgeHop)) return true;
         return AppleLayout && !Controllers.Connected && (Pressed(AppleButton.X) || Pressed(AppleButton.B));
+    }
+
+    // Nov 2026: jump (Space or J, controller left button). No recharge, so no remote button
+    // is spent on it: the Siri Remote keeps click = tongue and Play/Pause = dodge.
+    public static bool JumpPressed()
+    {
+        if (Typing()) return false;
+        if (Input.GetKeyDown(Get(Jump)) || Input.GetKeyDown(KeyCode.Space)) return true;
+        return Controllers.ActionDown(Jump);
     }
 
     // Menu navigation from the remote's touch surface, a stick or a D-pad: -1, 0 or +1 on

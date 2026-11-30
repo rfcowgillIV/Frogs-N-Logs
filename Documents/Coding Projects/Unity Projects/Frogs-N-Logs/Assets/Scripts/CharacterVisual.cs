@@ -167,8 +167,13 @@ public class CharacterVisual : MonoBehaviour
         if (moving) Play(moveClip, Mathf.Clamp(smoothedSpeed / 3.5f, 0.8f, 2f));
         else Play(idleClip, 1f);
 
+        // The frog's jump lifts the model (its body stays on the ground).
+        if (frogMovement != null)
+        {
+            Visual.localPosition = baseLocalPosition + Vector3.up * PlayerMovement.JumpLift / Mathf.Max(transform.lossyScale.y, 0.0001f);
+        }
         // The eagle bobs gently while it flies.
-        if (hover > 0f)
+        else if (hover > 0f)
         {
             float bob = moving ? Mathf.Sin(Time.time * 4f) * 0.12f : -hover * 0.8f;
             Visual.localPosition = Vector3.Lerp(Visual.localPosition, baseLocalPosition + Vector3.up * bob / Mathf.Max(transform.lossyScale.y, 0.0001f), 0.2f);
