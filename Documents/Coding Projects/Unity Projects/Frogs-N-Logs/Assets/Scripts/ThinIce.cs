@@ -54,7 +54,7 @@ public class ThinIce : MonoBehaviour
         if (!other.CompareTag("Player") || Broken) return;
         GameState game = GameState.Current;
         if (game == null || !game.IsPlaying) return;
-        if (PlayerMovement.Dodging) return; // leaping over it is fine
+        if (PlayerMovement.Dodging || PlayerMovement.Airborne) return; // leaping or jumping over it is fine
         standing += Time.fixedDeltaTime;
         if (standing < CrackSeconds) return;
         standing = 0f;

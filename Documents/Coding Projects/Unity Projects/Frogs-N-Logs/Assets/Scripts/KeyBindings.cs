@@ -11,8 +11,9 @@ using UnityEngine.UI;
 // Game controllers (Nov 2026): read through Unity's Input System, the same buttons on every
 // version of the game and every kind of controller, and changeable in Settings > Controls
 // (see Controllers.cs): left stick or D-pad
-// hops, the bottom button (A / Cross) flicks the tongue, the right or left button dodge-hops,
-// the top button or a shoulder fires the laser, Start / Menu / Options pauses.
+// hops, the bottom button (A / Cross) flicks the tongue, the right button dodge-hops, the
+// left button jumps, the top button or a shoulder fires the laser, Start / Menu / Options
+// pauses. On the keyboard Space jumps during a round (as well as the changeable Jump key).
 //
 // Apple TV's Siri Remote isn't a controller to the Input System, so it still uses Apple's
 // joystick numbering here (see AppleButton below): swipe and hold on the touch surface to
@@ -30,8 +31,9 @@ public static class KeyBindings
     public const string Laser = "laser";
     public const string Tongue = "tongue";
     public const string DodgeHop = "dodge";
+    public const string Jump = "jump";
 
-    public static readonly string[] Actions = { Up, Down, Left, Right, Pause, Laser, Tongue, DodgeHop };
+    public static readonly string[] Actions = { Up, Down, Left, Right, Pause, Laser, Tongue, DodgeHop, Jump };
 
     public static KeyCode DefaultFor(string action)
     {
@@ -44,6 +46,7 @@ public static class KeyBindings
             case Laser: return KeyCode.L;
             case Tongue: return KeyCode.E;
             case DodgeHop: return KeyCode.LeftShift;
+            case Jump: return KeyCode.J;
             default: return KeyCode.P;
         }
     }
@@ -59,6 +62,7 @@ public static class KeyBindings
             case Laser: return "Fire laser (shop)";
             case Tongue: return "Tongue flick";
             case DodgeHop: return "Dodge hop";
+            case Jump: return "Jump";
             default: return "Pause";
         }
     }
@@ -158,8 +162,9 @@ public static class KeyBindings
         }
     }
 
-    // Apple's numbering (Unity's iOS / tvOS game controller table). The Siri Remote's
-    // touch-surface click is A, Play/Pause is X, and Menu / Back is Menu.
+    // Apple's numbering (Unity's iOS / tvOS game controller table), for the Siri Remote only:
+    // its touch-surface click is A, Play/Pause is X, and Menu / Back is Menu. (Real
+    // controllers' other buttons come through the Input System, Controllers.cs.)
     public static class AppleButton
     {
         public const KeyCode Menu = KeyCode.JoystickButton0;
@@ -167,10 +172,6 @@ public static class KeyBindings
         public const KeyCode DpadRight = KeyCode.JoystickButton5;
         public const KeyCode DpadDown = KeyCode.JoystickButton6;
         public const KeyCode DpadLeft = KeyCode.JoystickButton7;
-        public const KeyCode L1 = KeyCode.JoystickButton8;
-        public const KeyCode R1 = KeyCode.JoystickButton9;
-        public const KeyCode Y = KeyCode.JoystickButton12;
-        public const KeyCode B = KeyCode.JoystickButton13;
         public const KeyCode A = KeyCode.JoystickButton14;
         public const KeyCode X = KeyCode.JoystickButton15;
     }
@@ -186,20 +187,17 @@ public static class KeyBindings
     // (Esc is handled by each menu itself, as before.)
     public static bool BackPressed()
     {
-        bool remote = AppleLayout && (Input.GetKeyDown(AppleButton.Menu) || Input.GetKeyDown(AppleButton.B));
+        bool remote = AppleLayout && Input.GetKeyDown(AppleButton.Menu);
         return Controllers.Down(Controllers.Button.East) || remote;
     }
 
-    // A real controller is (or was) connected, not just the Siri Remote: then the laser waits
-    // for a button instead of zapping by itself.
-    private static bool laserButtonSeen;
-    public static bool FullControllerSeen { get { return laserButtonSeen || Controllers.Connected; } }
+    // A real controller is connected, not just the Siri Remote: then the laser waits for a
+    // button instead of zapping by itself.
+    public static bool FullControllerSeen { get { return Controllers.Connected; } }
 
     private static bool Pressed(KeyCode key)
     {
-        if (!Input.GetKeyDown(key)) return false;
-        if (AppleLayout && (key == AppleButton.Y || key == AppleButton.L1 || key == AppleButton.R1)) laserButtonSeen = true;
-        return true;
+        return Input.GetKeyDown(key);
     }
 
     // Set while a menu is being driven with the remote / a gamepad (FrogsUIFocus.cs): then the
@@ -226,8 +224,7 @@ public static class KeyBindings
     {
         if (Typing()) return false;
         if (Input.GetKeyDown(Get(Laser))) return true;
-        if (Controllers.ActionDown(Laser)) return true;
-        return AppleLayout && !Controllers.Connected && (Pressed(AppleButton.Y) || Pressed(AppleButton.L1) || Pressed(AppleButton.R1));
+        return Controllers.ActionDown(Laser); // (the Siri Remote has no spare button: the laser zaps by itself)
     }
 
     // Nov 2026: tongue flick (E, controller bottom button, remote click) and dodge hop
@@ -245,7 +242,16 @@ public static class KeyBindings
         if (Typing()) return false;
         if (Input.GetKeyDown(Get(DodgeHop)) || Input.GetKeyDown(KeyCode.RightShift)) return true;
         if (Controllers.ActionDown(DodgeHop)) return true;
-        return AppleLayout && !Controllers.Connected && (Pressed(AppleButton.X) || Pressed(AppleButton.B));
+        return AppleLayout && !Controllers.Connected && Pressed(AppleButton.X); // remote Play/Pause
+    }
+
+    // Nov 2026: jump (Space or J, controller left button). No recharge, so no remote button
+    // is spent on it: the Siri Remote keeps click = tongue and Play/Pause = dodge.
+    public static bool JumpPressed()
+    {
+        if (Typing()) return false;
+        if (Input.GetKeyDown(Get(Jump)) || Input.GetKeyDown(KeyCode.Space)) return true;
+        return Controllers.ActionDown(Jump);
     }
 
     // Menu navigation from the remote's touch surface, a stick or a D-pad: -1, 0 or +1 on

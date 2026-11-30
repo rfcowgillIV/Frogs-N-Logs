@@ -34,7 +34,8 @@ public partial class FrogsUI
     private const float PadPictureWidth = 400f, PadPictureHeight = 248f;
 
     private ControllerKind shownPadKind = (ControllerKind)(-1);
-    private Text padHeading, padHint, padLegend, padMenus;
+    private Text padHeading, padHint, padLegend, padMenus, rumbleNote;
+    private RectTransform rumbleStyleRow;
     private readonly Dictionary<string, Text> padActionLabels = new Dictionary<string, Text>();
     private readonly Dictionary<string, Image> padActionImages = new Dictionary<string, Image>();
     private string padCapturingAction;
@@ -137,12 +138,76 @@ public partial class FrogsUI
             GameSettings.Rumble = on;
             if (on) Controllers.Rumble(0.3f, 0.5f, 0.2f); // a little buzz to show it's on
         });
+        // Nov 2026: what this controller can do, and (when it has fine-grained haptics, like a
+        // DualSense on an Apple device) a choice between classic rumble and detailed haptics.
+        rumbleNote = Label(page, "", 16, Muted, FontStyle.Italic, TextAnchor.MiddleLeft);
+        rumbleStyleRow = Row("Rumble Style", page, 8f);
+        Text styleName = Label(rumbleStyleRow, "Rumble style", 20, Soft, FontStyle.Normal, TextAnchor.MiddleLeft);
+        styleName.GetComponent<LayoutElement>().preferredWidth = 200f;
+        string[] styles = { "Classic", "Detailed" };
+        for (int i = 0; i < styles.Length; i++)
+        {
+            int captured = i;
+            Button b = MakeButton(rumbleStyleRow, styles[i], 20, () =>
+            {
+                GameSettings.RumbleStyle = captured;
+                Controllers.Rumble(0.35f, 0.6f, 0.25f); // feel the difference
+            }, 150f, 44f);
+            b.gameObject.name = "Rumble " + styles[i];
+            Image img = b.GetComponent<Image>();
+            refreshers.Add(() => SetSelected(img, GameSettings.RumbleStyle == captured));
+        }
+        refreshers.Add(ShowRumbleSupport);
+
+        // Nov 2026: the phone vibrates too (only shown on devices that can).
+        const string vibrateLabel = "Vibrate the phone (when no controller is connected)";
+        ToggleRow(page, vibrateLabel, () => GameSettings.PhoneVibrate, on =>
+        {
+            GameSettings.PhoneVibrate = on;
+            if (on) PhoneVibration.Play(0.6f, 0.15f); // a little buzz to show it's on
+        });
+        Transform vibrateRow = page.Find(vibrateLabel);
+        if (vibrateRow != null)
+        {
+            vibrateRow.name = "Vibrate Row";
+            refreshers.Add(() =>
+            {
+                bool show = PhoneVibration.Supported;
+                if (vibrateRow.gameObject.activeSelf != show) vibrateRow.gameObject.SetActive(show);
+            });
+        }
         RectTransform bottom = Row("Controller Bottom", page, 12f);
         Label(bottom, "Press a button above, then the controller button you want for it.", 17, Muted, FontStyle.Italic, TextAnchor.MiddleLeft)
             .GetComponent<LayoutElement>().preferredWidth = 470f;
         MakeButton(bottom, "Reset buttons", 20, () => { padCapturingAction = null; Controllers.ResetButtons(); }, 190f, 42f);
 
         refreshers.Add(() => ShowController(Controllers.Kind));
+    }
+
+    // For the play tests: what the rumble note says and whether the style choice shows.
+    public string ShownRumbleNote { get { return rumbleNote != null ? rumbleNote.text : null; } }
+    public bool RumbleStyleShown { get { return rumbleStyleRow != null && rumbleStyleRow.gameObject.activeSelf; } }
+
+    private void ShowRumbleSupport()
+    {
+        if (rumbleNote == null) return;
+        Controllers.RumbleSupport support = Controllers.Support;
+        switch (support)
+        {
+            case Controllers.RumbleSupport.Detailed:
+                rumbleNote.text = "This controller has detailed haptics: pick Classic for a plain buzz, or Detailed for crisp taps.";
+                break;
+            case Controllers.RumbleSupport.Classic:
+                rumbleNote.text = "This controller can rumble.";
+                break;
+            default:
+                rumbleNote.text = Controllers.Connected
+                    ? "This controller can't rumble here (some can't over Bluetooth, or on this device)."
+                    : "Connect a controller to see if it can rumble.";
+                break;
+        }
+        bool showStyle = support == Controllers.RumbleSupport.Detailed;
+        if (rumbleStyleRow.gameObject.activeSelf != showStyle) rumbleStyleRow.gameObject.SetActive(showStyle);
     }
 
     private Image PadLayer(Transform parent, string file)
@@ -268,6 +333,7 @@ public partial class FrogsUI
         {
             case KeyBindings.Tongue: return "Tongue";
             case KeyBindings.DodgeHop: return "Dodge hop";
+            case KeyBindings.Jump: return "Jump";
             case KeyBindings.Laser: return "Laser";
             default: return "Pause";
         }
@@ -315,7 +381,7 @@ public partial class FrogsUI
         ControllerKind look = none ? ControllerKind.Generic : kind;
         shownPadKind = kind;
 
-        padHeading.text = none ? "CONTROLLERS" : Controllers.Name(kind).ToUpperInvariant() + " CONNECTED";
+        padHeading.text = none ? "CONTROLLERS" : Controllers.CurrentName.ToUpperInvariant() + " CONNECTED";
         System.Func<Controllers.Button, string> n = b => "<color=#FFD152>" + Controllers.ButtonName(b, look) + "</color>";
         padLegend.text = "<b>Hop</b>   left stick or D-pad";
         padMenus.text = "<b>Menus</b>   " + n(Controllers.Button.South) + " picks, " + n(Controllers.Button.East) + " goes back";
@@ -396,7 +462,8 @@ public partial class FrogsUI
         if (this == null || toastText == null) return;
         if (connected)
         {
-            Toast(Controllers.Name(kind) + " connected");
+            Toast((Controllers.PretendKind != ControllerKind.None || string.IsNullOrEmpty(Controllers.LastChangedName)
+                ? Controllers.Name(kind) : Controllers.LastChangedName) + " connected");
         }
         else if (GameState.Current != null && GameState.Current.IsPlaying && !menuPanel.activeSelf && !ClockMode.Active)
         {

@@ -44,7 +44,7 @@ public partial class FrogsUI : MonoBehaviour
     private Text statusText;
     private Text toastText;
     private Button zapButton;
-    private Button dodgeButton, tongueButton;
+    private Button dodgeButton, tongueButton, jumpButton;
     private Text dodgeLabel;
     private Text zapLabel;
     private float toastUntil;
@@ -349,23 +349,23 @@ public partial class FrogsUI : MonoBehaviour
             refreshers.Add(() =>
             {
                 ControllerKind k = Controllers.Kind;
-                pad[0].text = k == ControllerKind.None ? "GAME CONTROLLER" : Controllers.Name(k).ToUpperInvariant();
+                pad[0].text = k == ControllerKind.None ? "GAME CONTROLLER" : Controllers.CurrentName.ToUpperInvariant();
                 pad[1].text = Controllers.HowToPlay(k == ControllerKind.None ? ControllerKind.Generic : k);
             });
         }
         else
         {
             ControlsBox(how, "KEYBOARD",
-                "Move:  W A S D  or  arrow keys\nTongue:  E     Dodge hop:  Shift\nStart:  Space     Pause:  Esc or P");
+                "Move:  W A S D  or  arrow keys     Jump:  Space\nTongue:  E     Dodge hop:  Shift\nStart:  Space     Pause:  Esc or P");
             // With a controller connected, its buttons take the second box.
             const string touchHeading = "TOUCH & MOUSE";
-            const string touchBody = "Move:  hold where you want to hop\nTONGUE and DODGE buttons\nStart:  tap Play     Pause:  II";
+            const string touchBody = "Move:  hold where you want to hop\nTONGUE, JUMP and DODGE buttons\nStart:  tap Play     Pause:  II";
             Text[] second = ControlsBox(how, touchHeading, touchBody);
             refreshers.Add(() =>
             {
                 ControllerKind k = Controllers.Kind;
                 bool pad = k != ControllerKind.None;
-                second[0].text = pad ? Controllers.Name(k).ToUpperInvariant() : touchHeading;
+                second[0].text = pad ? Controllers.CurrentName.ToUpperInvariant() : touchHeading;
                 second[1].text = pad ? Controllers.HowToPlay(k) : touchBody;
             });
         }
@@ -621,6 +621,18 @@ public partial class FrogsUI : MonoBehaviour
         trt.anchoredPosition = new Vector2(-150f, 24f);
         tongueButton.GetComponent<Image>().color = new Color(0.95f, 0.4f, 0.55f, 0.7f);
 
+        // Nov 2026: jump (keyboard: Space or J). No recharge, so no countdown on the button.
+        jumpButton = MakeButton(hud.GetComponent<RectTransform>(), "JUMP", 22, () =>
+        {
+            if (PlayerMovement.Instance != null) PlayerMovement.Instance.Jump();
+        }, 110f, 110f);
+        jumpButton.gameObject.name = "Jump Button";
+        var jrt = jumpButton.GetComponent<RectTransform>();
+        jrt.anchorMin = jrt.anchorMax = new Vector2(1f, 0f);
+        jrt.pivot = new Vector2(1f, 0f);
+        jrt.anchoredPosition = new Vector2(-150f, 150f);
+        jumpButton.GetComponent<Image>().color = new Color(0.45f, 0.78f, 0.3f, 0.7f);
+
         fpsText = Label(hud.GetComponent<RectTransform>(), "", 20, Soft, FontStyle.Bold, TextAnchor.LowerLeft);
         var frt = fpsText.rectTransform;
         frt.anchorMin = frt.anchorMax = new Vector2(0f, 0f);
@@ -637,6 +649,7 @@ public partial class FrogsUI : MonoBehaviour
             pause.gameObject.SetActive(false);
             dodgeButton.gameObject.SetActive(false);
             tongueButton.gameObject.SetActive(false);
+            jumpButton.gameObject.SetActive(false);
             zapButton.gameObject.SetActive(false);
         }
 
@@ -1080,9 +1093,10 @@ public partial class FrogsUI : MonoBehaviour
             refreshers.Add(() => SetSelected(img, GameSettings.Graphics == captured));
         }
         Text qualityNote = Label(rt, "", 17, Muted, FontStyle.Italic, TextAnchor.MiddleLeft);
-        refreshers.Add(() => qualityNote.text = GameSettings.Graphics == GraphicsTier.Auto
-            ? "Auto picks the best setting for your device after a few seconds of play (now: " + GraphicsManager.ActiveTier + ")."
-            : "Low is smoothest on phones and older iPads. High is the full 2017 look.");
+        refreshers.Add(() => qualityNote.text = (GameSettings.Graphics == GraphicsTier.Auto
+            ? "Auto picks the best setting for your device after a few seconds of play (now: " + GraphicsManager.ActiveTier + "). "
+            : "Low is smoothest on phones and older iPads. High draws every pixel your screen has. ")
+            + GraphicsManager.ResolutionNote());
 
         Label(rt, "FILTER", 18, Muted, FontStyle.Bold, TextAnchor.MiddleLeft);
         var gridGo = new GameObject("Filters", typeof(RectTransform));

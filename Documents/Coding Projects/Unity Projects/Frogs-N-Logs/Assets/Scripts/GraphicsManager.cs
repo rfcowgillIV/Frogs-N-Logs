@@ -144,6 +144,41 @@ public class GraphicsManager : MonoBehaviour
 #endif
     }
 
+    // Nov 2026: what the game is actually drawing, for the note under Settings > Graphics
+    // ("Now drawing 2732 x 2048", or "4K" on a 4K screen). Low and Medium draw fewer pixels
+    // and scale the picture up (menus and text stay sharp either way).
+    public static float RenderScale(GraphicsTier tier)
+    {
+        return tier == GraphicsTier.Low ? 0.7f : tier == GraphicsTier.Medium ? 0.85f : 1f;
+    }
+
+    public static string ResolutionName(int w, int h)
+    {
+        int longSide = Mathf.Max(w, h), shortSide = Mathf.Min(w, h);
+        string size = longSide + " x " + shortSide;
+        if (longSide >= 7600 && shortSide >= 4200) return "8K (" + size + ")";
+        if (longSide >= 3800 && shortSide >= 2100) return "4K (" + size + ")";
+        if (longSide >= 2540 && shortSide >= 1400 && longSide < 2600) return "1440p (" + size + ")";
+        if (longSide >= 1900 && shortSide >= 1060 && longSide < 1940) return "1080p (" + size + ")";
+        return size;
+    }
+
+    public static string ResolutionNote()
+    {
+        int w = Screen.width, h = Screen.height;
+        float scale = RenderScale(ActiveTier);
+        string drawing = ResolutionName(Mathf.RoundToInt(w * scale), Mathf.RoundToInt(h * scale));
+        string note = "Now drawing " + drawing;
+        if (scale < 0.999f) note += " (" + Mathf.RoundToInt(scale * 100f) + "% of your " + ResolutionName(w, h) + " screen)";
+        note += ".";
+        // Ground textures: 4K in the computer and Apple TV apps, 2K on phones, tablets and the
+        // web (FrogsAssetImport.cs).
+        RuntimePlatform p = Application.platform;
+        bool lightDevice = p == RuntimePlatform.WebGLPlayer || p == RuntimePlatform.Android || p == RuntimePlatform.IPhonePlayer;
+        note += lightDevice ? " 2K ground textures." : " 4K ground textures.";
+        return note;
+    }
+
     public static GraphicsTier Resolve(GraphicsTier choice)
     {
         return choice == GraphicsTier.Auto ? autoDecision : choice;
@@ -158,7 +193,7 @@ public class GraphicsManager : MonoBehaviour
         var urp = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
         if (urp != null)
         {
-            urp.renderScale = tier == GraphicsTier.Low ? 0.7f : tier == GraphicsTier.Medium ? 0.85f : 1f;
+            urp.renderScale = RenderScale(tier);
             urp.shadowDistance = tier == GraphicsTier.Low ? 0f : tier == GraphicsTier.Medium ? 35f : 60f;
             // Smoother edges on High: 4x on computers, 2x on phones and the web.
             bool lightDevice = Application.isMobilePlatform || Application.platform == RuntimePlatform.WebGLPlayer;
