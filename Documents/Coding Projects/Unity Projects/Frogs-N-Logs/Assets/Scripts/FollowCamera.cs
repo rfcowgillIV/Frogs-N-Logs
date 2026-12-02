@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 
 // The camera that follows the frog.
 //
@@ -47,6 +48,14 @@ public class FollowCamera : MonoBehaviour {
 	// For the play tests: move the camera as if the right stick were held.
 	public static Vector2? TestLook;
 
+	// The 2017 camera only ever looked down at the ground, so it never drew a sky. Looking out
+	// across the pond needs one: a soft sky blue behind everything (Classic is left untouched).
+	public static readonly Color SkyColor = new Color (0.56f, 0.74f, 0.93f);
+	private Camera cam;
+	private CameraClearFlags classicClear;
+	private Color classicBackground;
+	private bool classicStopNaN;
+
 	private Quaternion classicRotation;
 	private CameraView shownView = CameraView.Classic;
 	private float lastLookTime = -10f;
@@ -71,7 +80,26 @@ public class FollowCamera : MonoBehaviour {
 	void Awake () {
 		Instance = this;
 		classicRotation = transform.rotation;
+		cam = GetComponent<Camera> ();
+		if (cam != null) {
+			classicClear = cam.clearFlags;
+			classicBackground = cam.backgroundColor;
+			UniversalAdditionalCameraData data = cam.GetUniversalAdditionalCameraData ();
+			classicStopNaN = data != null && data.stopNaN;
+		}
 	}
+
+	// Sky behind the low views; the original settings in Classic.
+	private void ApplySky (bool classic) {
+		if (cam == null) return;
+		cam.clearFlags = classic ? classicClear : CameraClearFlags.SolidColor;
+		cam.backgroundColor = classic ? classicBackground : SkyColor;
+		UniversalAdditionalCameraData data = cam.GetUniversalAdditionalCameraData ();
+		if (data != null) data.stopNaN = classic ? classicStopNaN : true; // no black blocks from the bright sky
+	}
+
+	// For the play tests.
+	public bool DrawsSky { get { return cam != null && cam.clearFlags == CameraClearFlags.SolidColor && cam.backgroundColor == SkyColor; } }
 
 	void OnDestroy () {
 		if (Instance == this) Instance = null;
@@ -123,6 +151,7 @@ public class FollowCamera : MonoBehaviour {
 	private void SwitchTo (CameraView view) {
 		CameraView from = shownView;
 		shownView = view;
+		ApplySky (view == CameraView.Classic);
 		if (view == CameraView.Classic && from == CameraView.Classic) {
 			ShowFrog (true); // keep the classic glide in from the title screen
 			return;

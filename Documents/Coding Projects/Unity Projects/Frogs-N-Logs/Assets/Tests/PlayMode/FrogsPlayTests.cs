@@ -370,6 +370,48 @@ namespace FrogsNLogs.Tests
             }
         }
 
+        // Dec 2026: share of a camera frame that is "broken sky" (pure black or magenta-purple),
+        // which showed up when the camera first looked out across the pond. -1 if it can't render.
+        private static float BrokenSkyShare(Camera cam)
+        {
+            const int w = 320, h = 180;
+            var rt = new RenderTexture(w, h, 24);
+            try
+            {
+                var request = new UnityEngine.Rendering.RenderPipeline.StandardRequest { destination = rt };
+                if (!UnityEngine.Rendering.RenderPipeline.SupportsRenderRequest(cam, request)) return -1f;
+                UnityEngine.Rendering.RenderPipeline.SubmitRenderRequest(cam, request);
+                RenderTexture.active = rt;
+                var tex = new Texture2D(w, h, TextureFormat.RGB24, false);
+                tex.ReadPixels(new Rect(0, 0, w, h), 0, 0);
+                tex.Apply();
+                RenderTexture.active = null;
+                Color[] px = tex.GetPixels();
+                Object.Destroy(tex);
+                int bad = 0, black = 0;
+                foreach (Color c in px)
+                {
+                    bool isBlack = c.r < 0.02f && c.g < 0.02f && c.b < 0.02f;
+                    bool isPurple = c.r > 0.25f && c.b > 0.45f && c.g < 0.5f * Mathf.Min(c.r, c.b);
+                    if (isBlack) black++;
+                    if (isBlack || isPurple) bad++;
+                }
+                if (black == px.Length) return -1f; // no GPU here
+                return bad / (float)px.Length;
+            }
+            catch (Exception e)
+            {
+                Debug.Log("[Playtest] Sky check skipped: " + e.Message);
+                return -1f;
+            }
+            finally
+            {
+                RenderTexture.active = null;
+                rt.Release();
+                Object.Destroy(rt);
+            }
+        }
+
         // ---------- tests (run in name order) ----------
 
         [Test]
@@ -2383,6 +2425,9 @@ namespace FrogsNLogs.Tests
             Assert.That(dist, Is.InRange(4f, 9f), "Third person: a few metres from the frog (" + dist.ToString("0.0") + ")");
             Assert.Greater(cam.transform.position.y, frog.transform.position.y + 1f, "...and above it");
             Assert.Greater(Vector3.Dot(cam.transform.forward, (frog.transform.position - cam.transform.position).normalized), 0.8f, "...looking at it");
+            Assert.IsTrue((bool)camType.GetProperty("DrawsSky").GetValue(rig), "Third person draws a sky");
+            float broken = BrokenSkyShare(cam);
+            if (broken >= 0f) Assert.Less(broken, 0.05f, "Third person: no black / purple blocks where the sky is");
             yield return Screenshot("50-camera-third-person");
 
             // The right stick turns the camera.
@@ -2415,6 +2460,8 @@ namespace FrogsNLogs.Tests
             Vector3 turned = (Vector3)GameType("PlayerMovement").GetMethod("CameraRelative").Invoke(null, new object[] { Vector3.right });
             Assert.AreEqual(Vector3.zero, turned, "First person, following: right on the stick turns your head instead of hopping sideways");
             Assert.AreEqual(1f, (float)GetStaticProp("PlayerMovement", "SteerInput"), 0.001f);
+            broken = BrokenSkyShare(cam);
+            if (broken >= 0f) Assert.Less(broken, 0.05f, "First person: no black / purple blocks where the sky is");
             yield return Screenshot("51-camera-first-person");
 
             // Pressing the right stick in switches view: First person -> Classic.
@@ -2422,6 +2469,7 @@ namespace FrogsNLogs.Tests
             yield return new WaitForSeconds(0.3f);
             Assert.AreEqual("Classic", GetStaticProp("GameSettings", "CameraView").ToString(), "R3 switches view");
             Assert.IsFalse((bool)camType.GetProperty("FrogHidden").GetValue(rig), "The frog is back");
+            Assert.IsFalse((bool)camType.GetProperty("DrawsSky").GetValue(rig), "Classic is exactly as before");
             Assert.Greater(cam.transform.position.y - frog.transform.position.y, 8f, "Back above the pond");
 
             object ui = GetStaticProp("FrogsUI", "Instance");
