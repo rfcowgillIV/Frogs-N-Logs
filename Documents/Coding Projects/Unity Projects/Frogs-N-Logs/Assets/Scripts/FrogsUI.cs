@@ -268,6 +268,14 @@ public partial class FrogsUI : MonoBehaviour
             return;
         }
 
+        // Dec 2026: switch camera view during a round.
+        if (!menuPanel.activeSelf && GameState.Current != null && GameState.Current.IsPlaying && !ClockMode.Active
+            && KeyBindings.CameraViewPressed())
+        {
+            FollowCamera.NextView();
+            Toast("Camera: " + FollowCamera.ViewName(GameSettings.CameraView));
+        }
+
         if (!backUsed && KeyBindings.PausePressed() && !CreditsShowing)
         {
             if (menuPanel.activeSelf) CloseMenu();
@@ -359,7 +367,7 @@ public partial class FrogsUI : MonoBehaviour
         else
         {
             ControlsBox(how, "KEYBOARD",
-                "Move:  W A S D  or  arrow keys     Jump:  Space\nTongue:  E     Dodge hop:  Shift\nStart:  Space     Pause:  Esc or P");
+                "Move:  W A S D  or  arrow keys     Jump:  Space\nTongue:  E     Dodge hop:  Shift     Camera:  V\nStart:  Space     Pause:  Esc or P");
             // With a controller connected, its buttons take the second box.
             const string touchHeading = "TOUCH & MOUSE";
             const string touchBody = "Move:  hold where you want to hop\nTONGUE, JUMP and DODGE buttons\nStart:  tap Play     Pause:  II";
@@ -1296,6 +1304,25 @@ public partial class FrogsUI : MonoBehaviour
         Text diffNote = Label(rt, "", 18, Muted, FontStyle.Italic, TextAnchor.MiddleLeft);
         refreshers.Add(() => diffNote.text = DifficultyRules.Describe(GameSettings.Difficulty)
             + (GameState.Current != null && GameState.Current.IsPlaying ? ". The bird changes speed right away; fly numbers update as you eat." : "."));
+
+        // Dec 2026: camera views (FollowCamera.cs).
+        Label(rt, "CAMERA", 18, Muted, FontStyle.Bold, TextAnchor.MiddleLeft);
+        RectTransform views = Row("Camera View", rt, 8f);
+        foreach (CameraView view in new[] { CameraView.Classic, CameraView.ThirdPerson, CameraView.FirstPerson })
+        {
+            CameraView captured = view;
+            Button b = MakeButton(views, FollowCamera.ViewName(view), 22, () => GameSettings.CameraView = captured, 200f, 48f);
+            b.gameObject.name = "Camera " + view;
+            Image img = b.GetComponent<Image>();
+            refreshers.Add(() => SetSelected(img, GameSettings.CameraView == captured));
+        }
+        ToggleRow(rt, "Camera follows the frog (off: free look)", () => GameSettings.CameraFollow, on => GameSettings.CameraFollow = on);
+        Text cameraNote = Label(rt, "", 18, Muted, FontStyle.Italic, TextAnchor.MiddleLeft);
+        refreshers.Add(() => cameraNote.text = GameSettings.CameraView == CameraView.Classic
+            ? "High above the pond. Press the right stick in (or V) during a round to switch view."
+            : (KeyBindings.IsTV ? "Turn the camera with a controller's right stick; press it in to switch view."
+                : "Turn the camera with the right stick, or hold the right mouse button and move the mouse. Press the right stick in (or V) to switch view.")
+              + (GameSettings.CameraView == CameraView.FirstPerson && GameSettings.CameraFollow ? " Left / right turns your head; up / down hops." : ""));
 
         Label(rt, "BEST SCORES", 18, Muted, FontStyle.Bold, TextAnchor.MiddleLeft);
         Text bests = Label(rt, "", 24, Gold, FontStyle.Bold, TextAnchor.MiddleLeft);

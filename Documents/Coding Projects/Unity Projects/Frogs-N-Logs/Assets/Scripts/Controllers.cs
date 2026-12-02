@@ -312,7 +312,8 @@ public static class Controllers
                + "\nTongue:  " + ActionButtonNames(KeyBindings.Tongue, kind, 1)
                + "     Dodge:  " + ActionButtonNames(KeyBindings.DodgeHop, kind, 1)
                + "\nLaser:  " + ActionButtonNames(KeyBindings.Laser, kind, 1)
-               + "     Pause:  " + ActionButtonNames(KeyBindings.Pause, kind, 1);
+               + "     Pause:  " + ActionButtonNames(KeyBindings.Pause, kind, 1)
+               + "\nCamera:  right stick (press it in to switch view)";
     }
 
     // ---------------------------------------------------------------- which button does what

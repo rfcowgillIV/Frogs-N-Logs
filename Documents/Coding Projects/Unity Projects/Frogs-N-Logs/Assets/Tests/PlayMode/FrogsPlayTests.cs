@@ -2352,5 +2352,87 @@ namespace FrogsNLogs.Tests
             }
             return null;
         }
+
+        // Dec 2026: camera views - classic, third person, first person; right stick turns,
+        // pressing it switches view; hops go the way the camera faces.
+        [UnityTest, Timeout(120000)]
+        public IEnumerator T49_CameraViews()
+        {
+            yield return LoadLevel();
+            yield return StartGame();
+            KeepFrogSafe(90f);
+            Type viewType = GameType("CameraView");
+            Func<string, object> view = n => System.Enum.Parse(viewType, n);
+            Type camType = GameType("FollowCamera");
+            Component rig = (Component)camType.GetProperty("Instance").GetValue(null);
+            Assert.IsNotNull(rig, "The follow camera is there");
+            Func<float> yaw = () => (float)camType.GetProperty("Yaw").GetValue(rig);
+            Camera cam = Camera.main;
+            GameObject frog = GameObject.FindWithTag("Player");
+
+            SetStaticProp("GameSettings", "CameraView", view("Classic"));
+            yield return new WaitForSeconds(0.5f);
+            Assert.AreEqual(0f, (float)GetStaticProp("FollowCamera", "ForwardYaw"), 0.001f, "Classic: up is north, as always");
+            Assert.Greater(cam.transform.position.y - frog.transform.position.y, 8f, "Classic: high above the pond");
+
+            // Third person: behind and above the frog.
+            SetStaticProp("GameSettings", "CameraFollow", false);
+            SetStaticProp("GameSettings", "CameraView", view("ThirdPerson"));
+            yield return new WaitForSeconds(0.8f);
+            float dist = Vector3.Distance(cam.transform.position, frog.transform.position);
+            Assert.That(dist, Is.InRange(4f, 9f), "Third person: a few metres from the frog (" + dist.ToString("0.0") + ")");
+            Assert.Greater(cam.transform.position.y, frog.transform.position.y + 1f, "...and above it");
+            Assert.Greater(Vector3.Dot(cam.transform.forward, (frog.transform.position - cam.transform.position).normalized), 0.8f, "...looking at it");
+            yield return Screenshot("50-camera-third-person");
+
+            // The right stick turns the camera.
+            float before = yaw();
+            camType.GetField("TestLook", BindingFlags.Public | BindingFlags.Static).SetValue(null, (Vector2?)new Vector2(1f, 0f));
+            yield return new WaitForSeconds(0.4f);
+            camType.GetField("TestLook", BindingFlags.Public | BindingFlags.Static).SetValue(null, null);
+            Assert.Greater(Mathf.Abs(Mathf.DeltaAngle(before, yaw())), 25f, "The right stick turns the camera");
+
+            // Up on the stick hops the way the camera faces.
+            var pad = PlugIn<XInputController>();
+            yield return null;
+            float y = yaw();
+            Vector3 camForward = new Vector3(Mathf.Sin(y * Mathf.Deg2Rad), 0f, Mathf.Cos(y * Mathf.Deg2Rad));
+            Vector3 start = frog.transform.position;
+            PadStick(pad, new Vector2(0f, 1f));
+            yield return new WaitForSeconds(0.5f);
+            PadStick(pad, Vector2.zero);
+            Vector3 moved = frog.transform.position - start;
+            moved.y = 0f;
+            Assert.Greater(Vector3.Dot(moved, camForward), 0.3f, "Up on the stick hops away from the camera");
+            Assert.Less(Vector3.Cross(camForward, moved).magnitude, Vector3.Dot(moved, camForward), "...not sideways");
+
+            // First person: through the frog's eyes; the frog is hidden (its shadow stays).
+            SetStaticProp("GameSettings", "CameraFollow", true);
+            SetStaticProp("GameSettings", "CameraView", view("FirstPerson"));
+            yield return new WaitForSeconds(0.3f);
+            Assert.Less(Vector3.Distance(cam.transform.position, frog.transform.position), 1.5f, "First person: at the frog's eyes");
+            Assert.IsTrue((bool)camType.GetProperty("FrogHidden").GetValue(rig), "The frog is hidden in first person");
+            Vector3 turned = (Vector3)GameType("PlayerMovement").GetMethod("CameraRelative").Invoke(null, new object[] { Vector3.right });
+            Assert.AreEqual(Vector3.zero, turned, "First person, following: right on the stick turns your head instead of hopping sideways");
+            Assert.AreEqual(1f, (float)GetStaticProp("PlayerMovement", "SteerInput"), 0.001f);
+            yield return Screenshot("51-camera-first-person");
+
+            // Pressing the right stick in switches view: First person -> Classic.
+            yield return Tap(pad, pad.rightStickButton);
+            yield return new WaitForSeconds(0.3f);
+            Assert.AreEqual("Classic", GetStaticProp("GameSettings", "CameraView").ToString(), "R3 switches view");
+            Assert.IsFalse((bool)camType.GetProperty("FrogHidden").GetValue(rig), "The frog is back");
+            Assert.Greater(cam.transform.position.y - frog.transform.position.y, 8f, "Back above the pond");
+
+            object ui = GetStaticProp("FrogsUI", "Instance");
+            ui.GetType().GetMethod("OpenMenu").Invoke(ui, new object[] { true });
+            ui.GetType().GetMethod("ShowTab", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(ui, new object[] { "Game" });
+            yield return null;
+            Assert.IsNotNull(GameObject.Find("Camera ThirdPerson"), "Settings > Game has the camera views");
+            yield return Screenshot("52-camera-settings");
+            Call(ui, "CloseMenu");
+            SetStaticProp("GameSettings", "CameraView", view("Classic"));
+            SetStaticProp("GameSettings", "CameraFollow", true);
+        }
     }
 }

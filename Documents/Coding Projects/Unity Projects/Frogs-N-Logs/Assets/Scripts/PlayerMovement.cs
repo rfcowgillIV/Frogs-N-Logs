@@ -98,6 +98,23 @@ public class PlayerMovement : MonoBehaviour {
 		return true;
 	}
 
+	// Dec 2026: camera views (FollowCamera.cs). Up on the stick or keys hops the way the
+	// camera faces (in Classic that's north, as always). In first person with "Camera follows
+	// the frog" on, left / right turn your head instead (SteerInput) and up / down hop
+	// forward / back.
+	public static float SteerInput { get; private set; }
+
+	public static Vector3 CameraRelative (Vector3 raw) {
+		SteerInput = 0f;
+		if (raw == Vector3.zero) return raw;
+		if (FollowCamera.ActiveView == CameraView.FirstPerson && GameSettings.CameraFollow) {
+			SteerInput = raw.x;
+			raw = new Vector3 (0f, 0f, raw.z);
+		}
+		float yaw = FollowCamera.ForwardYaw;
+		return Mathf.Abs (yaw) < 0.01f ? raw : Quaternion.Euler (0f, yaw, 0f) * raw;
+	}
+
 	// 1 = normal grip. Lower = slippery (Winter ice): the frog takes longer to speed up,
 	// turn and stop, so it slides.
 	public static float Grip = 1f;
@@ -184,8 +201,9 @@ public class PlayerMovement : MonoBehaviour {
 			// Clock mode: the frog plays by itself (ClockPilot.cs).
 			movement = AutoMove;
 		} else {
-			// Keyboard (changeable in Pause > Controls; arrow keys always work too).
-			movement = KeyBindings.KeyboardMove ();
+			// Keyboard (changeable in Pause > Controls; arrow keys always work too) and
+			// controller sticks.
+			movement = CameraRelative (KeyBindings.KeyboardMove ());
 
 			// Touch & mouse: if no key is pressed, hop toward the finger/mouse while it's held
 			// (see PointerInput.cs). Keyboard always wins if both are used.

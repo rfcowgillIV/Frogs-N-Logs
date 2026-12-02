@@ -254,6 +254,19 @@ public static class KeyBindings
         return Controllers.ActionDown(Jump);
     }
 
+    // Dec 2026: switch camera view (FollowCamera.cs): the right stick pressed in, or V.
+    public static bool CameraViewPressed()
+    {
+        if (Typing()) return false;
+        if (Controllers.RightStickPressed()) return true;
+        if (!Input.GetKeyDown(KeyCode.V)) return false;
+        foreach (string a in Actions)
+        {
+            if (Get(a) == KeyCode.V) return false; // V was given to something else
+        }
+        return true;
+    }
+
     // Menu navigation from the remote's touch surface, a stick or a D-pad: -1, 0 or +1 on
     // each axis, repeating while held (FrogsUIFocus.cs).
     public static Vector2 NavigationHeld()

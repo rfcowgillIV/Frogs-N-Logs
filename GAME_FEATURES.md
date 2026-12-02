@@ -245,3 +245,9 @@ New play tests: T43 (jump: no cooldown, clears ground hunters, not the bird, X j
 
 New play tests: T46 (tabs by shoulder / trigger), T47 (jumping over logs), T48 (colour by
 name, rumble placement).
+- **Camera views:** Classic (high above, the original), Third person (behind the frog) and
+  First person (through the frog's eyes; the frog is hidden, its shadow stays). Settings >
+  Game > Camera, or press the right stick in / V during a round. The right stick (or the right
+  mouse button) turns the camera. "Camera follows the frog": in third person the camera swings
+  behind the frog; in first person left / right turns your head. Off = free look. Hops go the
+  way the camera faces. Clock mode always uses Classic. New play test T49.
