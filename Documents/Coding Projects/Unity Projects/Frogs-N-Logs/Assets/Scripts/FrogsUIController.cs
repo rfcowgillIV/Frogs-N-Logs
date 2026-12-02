@@ -467,15 +467,15 @@ public partial class FrogsUI
         if (this == null || toastText == null) return;
         if (connected)
         {
-            string connected = (Controllers.PretendKind != ControllerKind.None || string.IsNullOrEmpty(Controllers.LastChangedName)
+            string message = (Controllers.PretendKind != ControllerKind.None || string.IsNullOrEmpty(Controllers.LastChangedName)
                 ? Controllers.Name(kind) : Controllers.LastChangedName) + " connected";
             // Dec 2026: say once why it won't buzz in Safari on iPad / iPhone.
             if (Controllers.WebBlocksRumble && !webRumbleNoticeShown)
             {
                 webRumbleNoticeShown = true;
-                connected += "\n(no rumble in Safari on iPad / iPhone; the apps have it)";
+                message += "\n(no rumble in Safari on iPad / iPhone; the apps have it)";
             }
-            Toast(connected);
+            Toast(message);
         }
         else if (GameState.Current != null && GameState.Current.IsPlaying && !menuPanel.activeSelf && !ClockMode.Active)
         {
