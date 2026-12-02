@@ -256,6 +256,9 @@ public partial class FrogsUI : MonoBehaviour
         // Typing a save code: letters like P mustn't pause or close the menu.
         if (TypingInField()) return;
 
+        // Shoulder buttons / triggers flip between menu tabs (before the highlight moves).
+        UpdateTabSwitching();
+
         // Remote / controller highlight. A Back press that closed a menu isn't also a pause.
         bool backUsed = UpdateFocus();
 
@@ -920,7 +923,7 @@ public partial class FrogsUI : MonoBehaviour
         menuTitle = Label(card, "Paused", 46, Accent, FontStyle.Bold, TextAnchor.MiddleCenter);
 
         RectTransform tabRow = Row("Tabs", card, 8f);
-        foreach (string name in new[] { "Shop", "Sound", "Graphics", "Controls", "Extras", "Cheats", "Game" })
+        foreach (string name in TabOrder)
         {
             string captured = name;
             Button b = MakeButton(tabRow, name, 19, () => ShowTab(captured), 103f, 50f);
@@ -1328,6 +1331,36 @@ public partial class FrogsUI : MonoBehaviour
         });
         return page;
     }
+
+    private static readonly string[] TabOrder = { "Shop", "Sound", "Graphics", "Controls", "Extras", "Cheats", "Game" };
+
+    // Dec 2026: a controller's shoulder buttons and triggers (LB / RB, LT / RT, L1 / R1,
+    // L2 / R2) step through the menu tabs, wrapping round at the ends.
+    private void UpdateTabSwitching()
+    {
+        if (menuPanel == null || !menuPanel.activeSelf || CreditsShowing) return;
+        int step = Controllers.TabStep();
+        if (step != 0) StepTab(step);
+    }
+
+    public void StepTab(int step)
+    {
+        var visible = new List<string>();
+        foreach (string name in TabOrder)
+        {
+            Image img;
+            if (tabButtons.TryGetValue(name, out img) && img != null && img.gameObject.activeInHierarchy) visible.Add(name);
+        }
+        if (visible.Count == 0) return;
+        int i = visible.IndexOf(currentTab);
+        i = i < 0 ? 0 : (i + step % visible.Count + visible.Count) % visible.Count;
+        ShowTab(visible[i]);
+        AudioDirector.Play("Click", 0.6f);
+        if (focusOn) SetFocus(tabButtons[visible[i]].gameObject);
+    }
+
+    // For the play tests.
+    public string CurrentTab { get { return currentTab; } }
 
     private void ShowTab(string name)
     {

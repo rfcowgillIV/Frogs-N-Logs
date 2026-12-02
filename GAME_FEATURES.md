@@ -226,3 +226,22 @@ New play tests: T43 (jump: no cooldown, clears ground hunters, not the bird, X j
   (Taptic Engine), and the web version on Android phones. iPads have no vibration motor and
   Safari on iPhone doesn't let web pages vibrate, so the switch (Settings > Controls) only
   appears where it works. New play test T45.
+
+## Round 11 (Dec 2026): play-test fixes
+
+- **Rumble, findable and working on Mac:** the Rumble switch (and rumble style / phone
+  vibration) now sits right under the controller picture in Settings > Controls instead of
+  below all the colours. The Mac app uses Apple's controller haptics (FrogsHaptics.bundle,
+  built by .github/workflows/native-plugins.yml), because Unity's Input System can't rumble
+  PlayStation controllers over Bluetooth. Safari on iPad / iPhone doesn't let web pages rumble
+  controllers at all (WebKit bug 263022), so there the game says so (on the Controls page and
+  once when a controller connects) and points to the apps.
+- **Controller colour by name:** a controller with its own name (renamed in Bluetooth
+  settings) keeps its own colour, and the first time it connects the colour is guessed from
+  the name ("Cosmic Red DualSense" starts red). Maker's names share one colour per kind.
+- **Menu tabs on the shoulders:** LB / RB and LT / RT (L1 / R1, L2 / R2) step through the
+  pause and settings tabs.
+- **Jump over logs:** a jumping frog passes over rolling logs; land on one and it shoves you off.
+
+New play tests: T46 (tabs by shoulder / trigger), T47 (jumping over logs), T48 (colour by
+name, rumble placement).

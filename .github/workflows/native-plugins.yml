@@ -1,0 +1,116 @@
+# Native plugins (added Dec 2026)
+#
+# Builds the Mac version of the controller haptics plugin, FrogsHaptics.bundle, from
+# Assets/Plugins/Apple/FrogsHaptics.mm (the same source the iPhone, iPad and Apple TV apps
+# compile in Xcode), for Apple silicon and Intel Macs, and commits it to the branch at
+# Assets/Plugins/macOS/FrogsHaptics.bundle. The Mac app needs it because Unity's Input
+# System can't rumble PlayStation controllers over Bluetooth.
+#
+# Runs when FrogsHaptics.mm changes (or by hand). The committed bundle is what the Mac app
+# builds use; GitHub doesn't start other workflows for this bot commit, so push any commit
+# afterwards (or re-run the tests) to test with it.
+name: Native plugins (Mac)
+
+on:
+  workflow_dispatch:
+  push:
+    branches-ignore: [ "gh-pages", "playtest-screenshots" ]
+    paths:
+      - "Documents/Coding Projects/Unity Projects/Frogs-N-Logs/Assets/Plugins/Apple/FrogsHaptics.mm"
+      - ".github/workflows/native-plugins.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  mac-bundle:
+    runs-on: macos-15
+    timeout-minutes: 20
+    env:
+      PLUGINS: Documents/Coding Projects/Unity Projects/Frogs-N-Logs/Assets/Plugins
+    steps:
+      - name: Check out
+        uses: actions/checkout@v5
+
+      - name: Build FrogsHaptics.bundle (Apple silicon + Intel, macOS 11+)
+        run: |
+          set -e
+          B="$PLUGINS/macOS/FrogsHaptics.bundle"
+          rm -rf "$B/Contents"
+          mkdir -p "$B/Contents/MacOS"
+          xcrun clang++ -std=c++17 -ObjC++ -fobjc-arc -O2 -bundle \
+            -arch arm64 -arch x86_64 -mmacosx-version-min=11.0 \
+            -framework Foundation -framework GameController -framework CoreHaptics \
+            "$PLUGINS/Apple/FrogsHaptics.mm" -o "$B/Contents/MacOS/FrogsHaptics"
+          cat > "$B/Contents/Info.plist" <<'PLIST'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>CFBundleExecutable</key><string>FrogsHaptics</string>
+            <key>CFBundleIdentifier</key><string>com.freddietindlecowgill.frogsnlogs.haptics</string>
+            <key>CFBundleName</key><string>FrogsHaptics</string>
+            <key>CFBundlePackageType</key><string>BNDL</string>
+            <key>CFBundleShortVersionString</key><string>1.0</string>
+            <key>CFBundleVersion</key><string>1</string>
+            <key>LSMinimumSystemVersion</key><string>11.0</string>
+          </dict>
+          </plist>
+          PLIST
+          codesign --force --sign - "$B"
+          lipo -info "$B/Contents/MacOS/FrogsHaptics"
+          nm -gU "$B/Contents/MacOS/FrogsHaptics" | grep -E "FrogsHaptics(Support|Play|Stop)"
+          # Unity's import settings: load it in the Mac app only.
+          if [ ! -f "$B.meta" ]; then
+            cat > "$B.meta" <<'META'
+          fileFormatVersion: 2
+          guid: 237ba3738338456ba0790e7818af4469
+          folderAsset: yes
+          PluginImporter:
+            externalObjects: {}
+            serializedVersion: 2
+            iconMap: {}
+            executionOrder: {}
+            defineConstraints: []
+            isPreloaded: 0
+            isOverridable: 1
+            isExplicitlyReferenced: 0
+            validateReferences: 1
+            platformData:
+            - first:
+                Any: 
+              second:
+                enabled: 0
+                settings: {}
+            - first:
+                Editor: Editor
+              second:
+                enabled: 0
+                settings:
+                  DefaultValueInitialized: true
+            - first:
+                Standalone: OSXUniversal
+              second:
+                enabled: 1
+                settings:
+                  CPU: AnyCPU
+            userData: 
+            assetBundleName: 
+            assetBundleVariant: 
+          META
+          fi
+
+      - name: Commit the bundle
+        if: github.ref_type == 'branch'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A "$PLUGINS/macOS"
+          if git diff --cached --quiet; then
+            echo "FrogsHaptics.bundle is already up to date."
+          else
+            git commit -q -m "Build FrogsHaptics.bundle for the Mac app (automated)
+
+          Built from Assets/Plugins/Apple/FrogsHaptics.mm by .github/workflows/native-plugins.yml."
+            git push -q origin "HEAD:${GITHUB_REF_NAME}"
+          fi

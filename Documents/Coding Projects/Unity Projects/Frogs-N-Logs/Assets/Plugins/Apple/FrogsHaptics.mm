@@ -1,4 +1,5 @@
-// FrogsHaptics (Nov 2026): controller rumble and haptics on iPhone, iPad and Apple TV, for
+// FrogsHaptics (Nov 2026): controller rumble and haptics on iPhone, iPad, Apple TV and (Dec
+// 2026, as FrogsHaptics.bundle) Mac, for
 // Controllers.cs. Unity's Input System can't rumble there, so this uses Apple's Game
 // Controller haptics (GCController.haptics + Core Haptics), which DualSense, DualShock 4,
 // Xbox and other supported controllers have.
@@ -22,7 +23,7 @@
 
 static NSMapTable *frogsEngines; // GCController (weak) -> CHHapticEngine
 
-API_AVAILABLE(ios(14.0), tvos(14.0))
+API_AVAILABLE(ios(14.0), tvos(14.0), macos(11.0))
 static CHHapticEngine *FrogsEngineFor(GCController *c)
 {
     if (c.extendedGamepad == nil || c.haptics == nil) return nil;
@@ -43,7 +44,7 @@ static CHHapticEngine *FrogsEngineFor(GCController *c)
 
 extern "C" int FrogsHapticsSupport()
 {
-    if (@available(iOS 14.0, tvOS 14.0, *))
+    if (@available(iOS 14.0, tvOS 14.0, macOS 11.0, *))
     {
         for (GCController *c in [GCController controllers])
         {
@@ -55,7 +56,7 @@ extern "C" int FrogsHapticsSupport()
 
 extern "C" void FrogsHapticsPlay(float intensity, float sharpness, float seconds, int detailed)
 {
-    if (@available(iOS 14.0, tvOS 14.0, *))
+    if (@available(iOS 14.0, tvOS 14.0, macOS 11.0, *))
     {
         for (GCController *c in [GCController controllers])
         {
@@ -89,7 +90,7 @@ extern "C" void FrogsHapticsPlay(float intensity, float sharpness, float seconds
 
 extern "C" void FrogsHapticsStop()
 {
-    if (@available(iOS 14.0, tvOS 14.0, *))
+    if (@available(iOS 14.0, tvOS 14.0, macOS 11.0, *))
     {
         if (frogsEngines == nil) return;
         for (CHHapticEngine *engine in [[frogsEngines objectEnumerator] allObjects])

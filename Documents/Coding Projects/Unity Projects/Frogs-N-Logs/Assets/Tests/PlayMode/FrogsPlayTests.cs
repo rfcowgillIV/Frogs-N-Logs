@@ -2226,5 +2226,131 @@ namespace FrogsNLogs.Tests
             Assert.Greater(count(), before, "A fly buzzes the phone");
             pretend.SetValue(null, null);
         }
+
+        // Dec 2026: shoulder buttons and triggers step through the menu tabs.
+        [UnityTest, Timeout(90000)]
+        public IEnumerator T46_ShouldersAndTriggersSwitchMenuTabs()
+        {
+            yield return LoadLevel();
+            var pad = PlugIn<DualShock4GamepadHID>();
+            object ui = GetStaticProp("FrogsUI", "Instance");
+            ui.GetType().GetMethod("OpenMenu").Invoke(ui, new object[] { false });
+            ui.GetType().GetMethod("ShowTab", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(ui, new object[] { "Sound" });
+            yield return null;
+            Func<string> tab = () => (string)ui.GetType().GetProperty("CurrentTab").GetValue(ui);
+            yield return Tap(pad, pad.rightShoulder);
+            Assert.AreEqual("Graphics", tab(), "R1 steps right");
+            yield return Tap(pad, pad.rightTrigger);
+            Assert.AreEqual("Controls", tab(), "R2 steps right");
+            yield return Tap(pad, pad.leftTrigger);
+            Assert.AreEqual("Graphics", tab(), "L2 steps left");
+            yield return Tap(pad, pad.leftShoulder);
+            yield return Tap(pad, pad.leftShoulder);
+            Assert.AreEqual("Shop", tab(), "L1 steps left");
+            yield return Tap(pad, pad.leftShoulder);
+            Assert.AreNotEqual("Shop", tab(), "Stepping left from the first tab wraps round to the last");
+            yield return Screenshot("48-tabs-by-trigger");
+            Call(ui, "CloseMenu");
+        }
+
+        // Dec 2026: a jumping frog passes over rolling logs; on the ground they still shove it.
+        [UnityTest, Timeout(90000)]
+        public IEnumerator T47_JumpOverRollingLogs()
+        {
+            yield return LoadLevel();
+            yield return StartGame();
+            KeepFrogSafe(30f);
+            yield return new WaitForSeconds(0.3f);
+            Type logType = GameType("DriftingLog");
+            Component log = (Component)logType.GetMethod("Create").Invoke(null, new object[] { null });
+            Collider logCollider = log.GetComponent<CapsuleCollider>();
+            GameObject frog = GameObject.FindWithTag("Player");
+            Collider frogCollider = frog.GetComponentsInChildren<Collider>().First(c => !c.isTrigger);
+            Func<bool> over = () => (bool)logType.GetProperty("LettingFrogOver").GetValue(log);
+            yield return new WaitForFixedUpdate();
+            yield return new WaitForFixedUpdate();
+            Assert.IsFalse(over(), "On the ground, logs shove the frog");
+            Assert.IsFalse(Physics.GetIgnoreCollision(logCollider, frogCollider));
+
+            Component move = FindOne("PlayerMovement");
+            Assert.IsTrue((bool)move.GetType().GetMethod("Jump").Invoke(move, null));
+            yield return new WaitForFixedUpdate();
+            yield return new WaitForFixedUpdate();
+            Assert.IsTrue(over(), "In the air, the frog passes over logs");
+            Assert.IsTrue(Physics.GetIgnoreCollision(logCollider, frogCollider));
+            yield return new WaitForSeconds(0.8f);
+            Assert.IsFalse(over(), "Back on the ground, logs shove the frog again");
+            Assert.IsFalse(Physics.GetIgnoreCollision(logCollider, frogCollider));
+            Object.Destroy(log.gameObject);
+        }
+
+        // Dec 2026: controller colours per controller name, guessed from the name; rumble
+        // settings right under the controller picture.
+        [UnityTest, Timeout(90000)]
+        public IEnumerator T48_ControllerColourByNameAndRumblePlacement()
+        {
+            Type skins = GameType("ControllerSkins");
+            MethodInfo guess = skins.GetMethod("GuessFromName");
+            Func<string, string> g = n => (string)guess.Invoke(null, new object[] { n });
+            Assert.AreEqual("red", g("Cosmic Red DualSense"));
+            Assert.AreEqual("white", g("White DualSense"));
+            Assert.AreEqual("black", g("Midnight Black DualSense"));
+            Assert.AreEqual("blue", g("God of War Ragnarök DualSense"));
+            Assert.AreEqual("grey", g("Last of Us DualSense"));
+            Assert.AreEqual("gold", g("Zelda Pro Controller"));
+            Assert.AreEqual("purple", g("Galactic Purple"));
+            Assert.IsNull(g("Freddie's controller"), "No colour word, no guess");
+            Assert.IsNull(g("Bored DualSense"), "'red' inside another word doesn't count");
+
+            yield return LoadLevel();
+            Type kindType = GameType("ControllerKind");
+            object ps = System.Enum.Parse(kindType, "PlayStation");
+            SetStaticField("Controllers", "PretendKind", ps);
+            FieldInfo pretendName = skins.GetField("PretendName", BindingFlags.Public | BindingFlags.Static);
+            MethodInfo skinId = skins.GetMethod("SkinId");
+            MethodInfo choose = skins.GetMethod("Choose");
+            PlayerPrefs.DeleteKey("FNL.pad.skin.name.cosmic_red_dualsense");
+            PlayerPrefs.DeleteKey("FNL.pad.skin.name.white_dualsense");
+            choose.Invoke(null, new object[] { ps, "pond" });
+
+            pretendName.SetValue(null, "DualSense Wireless Controller");
+            Assert.AreEqual("pond", (string)skinId.Invoke(null, new object[] { ps }), "A maker's name shares the kind's colour");
+            pretendName.SetValue(null, "Cosmic Red DualSense");
+            Assert.AreEqual("red", (string)skinId.Invoke(null, new object[] { ps }), "A named controller starts with the colour in its name");
+            choose.Invoke(null, new object[] { ps, "gold" });
+            Assert.AreEqual("gold", (string)skinId.Invoke(null, new object[] { ps }), "...and keeps the colour picked for it");
+            pretendName.SetValue(null, "White DualSense");
+            Assert.AreEqual("white", (string)skinId.Invoke(null, new object[] { ps }), "Each named controller has its own colour");
+            pretendName.SetValue(null, "DualSense Wireless Controller");
+            Assert.AreEqual("pond", (string)skinId.Invoke(null, new object[] { ps }), "Picking for a named controller leaves the kind's colour alone");
+            pretendName.SetValue(null, "Cosmic Red DualSense");
+            Assert.AreEqual("gold", (string)skinId.Invoke(null, new object[] { ps }), "Remembered");
+
+            // Rumble now sits above the colour choices.
+            object ui = GetStaticProp("FrogsUI", "Instance");
+            ui.GetType().GetMethod("OpenMenu").Invoke(ui, new object[] { false });
+            ui.GetType().GetMethod("ShowTab", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(ui, new object[] { "Controls" });
+            Call(ui, "RefreshAll");
+            yield return null;
+            Transform rumble = FindTextObject("Rumble (controllers that can buzz)");
+            GameObject swatch = GameObject.Find("Swatch red");
+            Assert.IsNotNull(rumble, "The rumble switch is on the Controls page");
+            Assert.IsNotNull(swatch);
+            Assert.Greater(rumble.position.y, swatch.transform.position.y, "Rumble is above the colours, not buried under them");
+            Assert.IsFalse((bool)GetStaticProp("Controllers", "WebBlocksRumble"), "Only Safari on iPad / iPhone blocks rumble");
+            yield return Screenshot("49-controls-rumble-up-top");
+            pretendName.SetValue(null, null);
+            SetStaticField("Controllers", "PretendKind", System.Enum.Parse(kindType, "None"));
+            Call(ui, "CloseMenu");
+        }
+
+        private static Transform FindTextObject(string text)
+        {
+            foreach (Text t in Object.FindObjectsByType<Text>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+            {
+                if (t.text == text) return t.transform;
+            }
+            return null;
+        }
     }
 }
