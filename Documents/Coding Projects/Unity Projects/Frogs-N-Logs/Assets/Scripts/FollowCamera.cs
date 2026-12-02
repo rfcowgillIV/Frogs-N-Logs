@@ -170,7 +170,7 @@ public class FollowCamera : MonoBehaviour {
 		if (view == CameraView.FirstPerson) {
 			// Steering: left / right on the stick (or A / D) turns your head.
 			Yaw += PlayerMovement.SteerInput * TurnSpeed * 0.85f * Time.deltaTime;
-		} else if (PlayerMovement.CurrentSpeed > 0.5f && Time.time - lastLookTime > 1.2f) {
+		} else if (PlayerMovement.Instance != null && PlayerMovement.Instance.CurrentSpeed > 0.5f && Time.time - lastLookTime > 1.2f) {
 			// Third person: swing round behind the frog as it hops (not while you're aiming).
 			Vector3 f = player.forward;
 			f.y = 0f;
