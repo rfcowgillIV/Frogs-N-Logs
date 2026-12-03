@@ -243,6 +243,7 @@ namespace FrogsNLogs.Tests
             PlayerPrefs.SetInt("FNL.helperOn", 0);
             PlayerPrefs.SetInt("FNL.cheats", 0);
             PlayerPrefs.SetString("FNL.daily.done", DateTime.Now.ToString("yyyyMMdd"));
+            SkipTutorialAndTips();
             PlayerPrefs.Save();
 #if UNITY_EDITOR
             yield return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(
@@ -1257,9 +1258,18 @@ namespace FrogsNLogs.Tests
             PlayerPrefs.SetInt("FNL.helperOn", 0);
         }
 
+        // Dec 2026: the first-time tutorial and tips would talk over the older tests; T51 turns
+        // them back on.
+        private static void SkipTutorialAndTips()
+        {
+            PlayerPrefs.SetInt("FNL.tutorial", 1);
+            PlayerPrefs.SetInt("FNL.tips", 0);
+        }
+
         private static IEnumerator LoadLevelKeepingHelper()
         {
             PlayerPrefs.SetInt("FNL.cheats", 0);
+            SkipTutorialAndTips();
             PlayerPrefs.SetString("FNL.daily.done", DateTime.Now.ToString("yyyyMMdd"));
 #if UNITY_EDITOR
             yield return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(
@@ -1704,7 +1714,7 @@ namespace FrogsNLogs.Tests
             Assert.IsTrue(ButtonShowing("Controls"), "Controls tab (controller picture) on a TV");
 
             // Up into the tabs and over to Sound; the slider moves with left/right.
-            string[] tabNames = { "Shop", "Sound", "Graphics", "Controls", "Extras", "Cheats", "Game" };
+            string[] tabNames = { "Shop", "Sound", "Graphics", "Controls", "Extras", "Cheats", "Game", "Help" };
             for (int i = 0; i < 20 && !tabNames.Contains(FocusedLabel()); i++)
             {
                 if (!TvMove(0f, 1f)) break;
@@ -2627,6 +2637,86 @@ namespace FrogsNLogs.Tests
             shop.GetMethod("Equip").Invoke(null, new object[] { "skin.classic" });
             shop.GetMethod("Equip").Invoke(null, new object[] { "hat.none" });
             foreach (string id in used) PlayerPrefs.DeleteKey("FNL.ach." + id);
+            PlayerPrefs.Save();
+        }
+
+        [UnityTest, Timeout(120000)]
+        public IEnumerator T51_FirstTimeTutorial()
+        {
+            yield return LoadLevel();
+            PlayerPrefs.SetInt("FNL.tutorial", 0);
+            PlayerPrefs.SetInt("FNL.tutorial.step", 0);
+            PlayerPrefs.Save();
+            yield return StartGame();
+            KeepFrogSafe(60f);
+            object ui = GetStaticProp("FrogsUI", "Instance");
+            Func<string> banner = () => ((string)ui.GetType().GetProperty("TutorialText").GetValue(ui)).ToLowerInvariant();
+            Func<bool> done = () => (bool)GetStaticProp("FrogsUI", "TutorialDone");
+            yield return new WaitForSeconds(0.3f);
+
+            // 1. Hop: waits until the frog has actually hopped a few metres.
+            StringAssert.Contains("hop", banner(), "Step 1 is hopping");
+            yield return new WaitForSeconds(1.5f);
+            StringAssert.Contains("hop", banner(), "Steps wait for the player");
+            yield return Screenshot("55-tutorial-hop");
+            SetStaticField("PlayerMovement", "TestMoveOverride", (Vector3?)Vector3.forward);
+            yield return new WaitForSeconds(1.5f);
+            SetStaticField("PlayerMovement", "TestMoveOverride", null);
+            yield return new WaitForSeconds(1.2f);
+
+            // 2. Tongue.
+            StringAssert.Contains("tongue", banner(), "Step 2 is the tongue");
+            object tongue = GetStaticProp("FrogTongue", "Instance");
+            tongue.GetType().GetMethod("Flick").Invoke(tongue, null);
+            yield return new WaitForSeconds(1.2f);
+
+            // 3. Jump.
+            StringAssert.Contains("jump", banner(), "Step 3 is jumping");
+            object frog = GetStaticProp("PlayerMovement", "Instance");
+            frog.GetType().GetMethod("Jump").Invoke(frog, null);
+            yield return new WaitForSeconds(1.2f);
+
+            // 4. Dodge hop.
+            StringAssert.Contains("dodge", banner(), "Step 4 is the dodge hop");
+            frog.GetType().GetMethod("Dodge").Invoke(frog, null);
+            yield return new WaitForSeconds(0.3f);
+            StringAssert.Contains("you're ready", banner(), "The tutorial ends with where to go next");
+            yield return Screenshot("56-tutorial-done");
+            yield return new WaitForSeconds(5.5f);
+            Assert.IsTrue(done(), "Shown once: saved as done");
+            Assert.AreEqual("", banner(), "The banner goes away");
+
+            // Play it again, then Skip.
+            ui.GetType().GetMethod("RestartTutorial").Invoke(ui, null);
+            yield return new WaitForSeconds(0.3f);
+            StringAssert.Contains("hop", banner(), "Play the tutorial again starts from step 1");
+            GameObject skip = GameObject.Find("Tutorial Skip");
+            Assert.IsNotNull(skip, "A Skip button");
+            skip.GetComponent<Button>().onClick.Invoke();
+            yield return null;
+            Assert.IsTrue(done(), "Skip ends the tutorial");
+            Assert.AreEqual("", banner());
+
+            // Help tab.
+            ui.GetType().GetMethod("OpenMenu").Invoke(ui, new object[] { true });
+            ui.GetType().GetMethod("ShowTab", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(ui, new object[] { "Help" });
+            yield return null;
+            GameObject controls = GameObject.Find("Help Controls");
+            Assert.IsNotNull(controls, "Help shows the controls");
+            StringAssert.Contains("Hop", controls.GetComponent<Text>().text);
+            Assert.IsNotNull(GameObject.Find("Help Tutorial Again"), "Help can replay the tutorial");
+            yield return Screenshot("57-help-tab");
+            Call(ui, "CloseMenu");
+
+            // A one-time tip the first time logs roll in.
+            PlayerPrefs.SetInt("FNL.tips", 1);
+            PlayerPrefs.DeleteKey("FNL.tip.logs");
+            object log = GameType("DriftingLog").GetMethod("Create").Invoke(null, new object[] { null });
+            yield return new WaitForSeconds(5f);
+            Assert.AreEqual(1, PlayerPrefs.GetInt("FNL.tip.logs", 0), "The rolling-log tip shows once");
+            Object.Destroy(((Component)log).gameObject);
+
+            SkipTutorialAndTips();
             PlayerPrefs.Save();
         }
     }

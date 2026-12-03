@@ -53,11 +53,14 @@ public class FrogTongue : MonoBehaviour
     private static bool PauseLocked() { return Time.timeScale == 0f; }
 
     // Returns true if a fly was in reach.
+    public static int Flicks { get; private set; } // Dec 2026: for the tutorial (FrogsUITutorial.cs)
+
     public bool Flick()
     {
         if (Time.time < ReadyAt || Frog == null || !Frog.gameObject.activeInHierarchy) return false;
         GameState game = GameState.Current;
         if (game == null || !game.IsPlaying) return false;
+        Flicks++;
         ReadyAt = Time.time + Cooldown;
 
         FlyPickUp best = null;
