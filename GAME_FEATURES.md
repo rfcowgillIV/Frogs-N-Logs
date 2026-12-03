@@ -286,3 +286,15 @@ opens them, and the achievements list (Pause > Game) shows each one's reward.
   Games ids. Nothing is sent until each platform's account is set up; then all achievements
   already earned are sent at sign-in (`PlatformAchievements.cs`). PlayStation and Xbox
   trophies need console versions of the game.
+
+## Round 13 (Dec 2026): tutorial, tips and Help
+
+- **First-time tutorial:** the first round teaches one move at a time in a banner at the top
+  (hop → tongue → jump → dodge-hop → "You're ready!"). Each step waits until it's done. The
+  words match what's in your hands: keyboard keys (including changed ones), your controller's
+  button names, the touch buttons (which pulse), or the Siri Remote. Skip button; shown once;
+  carries on next round if the bird wins mid-tutorial.
+- **One-time tips** after the tutorial: jump over rolling logs (the first time they appear),
+  an affordable shop item, camera views, clock mode. Help > "Show tips" turns them off.
+- **Help tab** in the menu: how to play, controls for your device, hazards, power-ups,
+  "Play the tutorial again" and "Skip the tutorial".

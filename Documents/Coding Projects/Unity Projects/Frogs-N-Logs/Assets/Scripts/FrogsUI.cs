@@ -283,6 +283,7 @@ public partial class FrogsUI : MonoBehaviour
         }
 
         UpdateHudText();
+        UpdateTutorial(); // Dec 2026: first-time tutorial + tips (FrogsUITutorial.cs)
         UpdateCredits();
 
         if (fpsText != null)
@@ -316,6 +317,7 @@ public partial class FrogsUI : MonoBehaviour
 
     private void OnRoundStarted()
     {
+        CountRoundForTips();
         ShowTitle(false);
         hud.SetActive(!ClockMode.Active);
         gameOverPanel.SetActive(false);
@@ -934,7 +936,7 @@ public partial class FrogsUI : MonoBehaviour
         foreach (string name in TabOrder)
         {
             string captured = name;
-            Button b = MakeButton(tabRow, name, 19, () => ShowTab(captured), 103f, 50f);
+            Button b = MakeButton(tabRow, name, 18, () => ShowTab(captured), 90f, 50f); // Dec 2026: 8 tabs (Help)
             tabButtons[name] = b.GetComponent<Image>();
         }
 
@@ -952,6 +954,7 @@ public partial class FrogsUI : MonoBehaviour
         tabs["Extras"] = BuildExtrasTab(content.transform);
         tabs["Cheats"] = BuildCheatsTab(content.transform);
         tabs["Game"] = BuildGameTab(content.transform);
+        tabs["Help"] = BuildHelpTab(content.transform);
 
         RectTransform bottom = Row("Menu Buttons", card, 14f);
         resumeButton = MakeButton(bottom, "Resume", 26, CloseMenu, 220f, 64f);
@@ -1441,7 +1444,7 @@ public partial class FrogsUI : MonoBehaviour
         return page;
     }
 
-    private static readonly string[] TabOrder = { "Shop", "Sound", "Graphics", "Controls", "Extras", "Cheats", "Game" };
+    private static readonly string[] TabOrder = { "Shop", "Sound", "Graphics", "Controls", "Extras", "Cheats", "Game", "Help" };
 
     // Dec 2026: a controller's shoulder buttons and triggers (LB / RB, LT / RT, L1 / R1,
     // L2 / R2) step through the menu tabs, wrapping round at the ends.

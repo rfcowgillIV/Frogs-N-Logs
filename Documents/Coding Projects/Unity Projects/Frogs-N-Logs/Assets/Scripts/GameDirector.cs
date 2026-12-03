@@ -5,7 +5,7 @@ using UnityEngine;
 //  - frog speed = shop upgrades x speed-boost power-up
 //  - shield bubble, fly magnet, laser eyes, skins and hats (see Shop.cs)
 //  - fly wallet: every fly you eat is also added to your shop money
-//  - achievements, the first-time tutorial, screen shake and a "ribbit"
+//  - achievements, screen shake and a "ribbit" (the first-time tutorial is in FrogsUITutorial.cs)
 // Lives next to the menus (FrogsUI) and the level, hazard and power-up spawners.
 public class GameDirector : MonoBehaviour
 {
@@ -28,9 +28,6 @@ public class GameDirector : MonoBehaviour
     private GameObject hat;
     private string appliedHat;
 
-    // ---- tutorial ----
-    private readonly Queue<string> tutorialSteps = new Queue<string>();
-    private float nextTutorialStep;
 
     // ---- effects ----
     private AudioSource voice;
@@ -96,33 +93,11 @@ public class GameDirector : MonoBehaviour
         HelperBuddy.Refresh();
         HelperBuddy.ResetRound();
         PlayRibbit(1f);
-        if (PlayerPrefs.GetInt("FNL.tutorial", 0) == 0)
-        {
-            tutorialSteps.Clear();
-            if (KeyBindings.IsTV)
-            {
-                tutorialSteps.Enqueue("Swipe and hold on the remote to hop");
-                tutorialSteps.Enqueue("Eat flies to score - click to flick your tongue");
-                tutorialSteps.Enqueue("Watch out for the bird! Play/Pause dodge-hops");
-                tutorialSteps.Enqueue("Press Menu to pause and visit the Shop");
-            }
-            else
-            {
-                tutorialSteps.Enqueue(Controllers.Connected ? "Use the left stick to hop"
-                    : IsTouch() ? "Hold your finger where you want to hop" : "Use W A S D or the arrow keys to hop");
-                tutorialSteps.Enqueue("Eat flies to score - and to fill your fly wallet");
-                tutorialSteps.Enqueue("Watch out for the bird!");
-                tutorialSteps.Enqueue("Pause (Esc or II) to visit the Shop");
-            }
-            nextTutorialStep = Time.time + 0.8f;
-        }
+        // Dec 2026: the first-time tutorial is now step by step (FrogsUITutorial.cs).
     }
 
     private void OnRoundEnded(int score, bool newBest)
     {
-        tutorialSteps.Clear();
-        PlayerPrefs.SetInt("FNL.tutorial", 1);
-        PlayerPrefs.Save();
         AudioDirector.Play("Croak", 0.8f);
         AudioDirector.Play("GameOver", 0.7f);
         Shake(0.45f);
@@ -148,11 +123,6 @@ public class GameDirector : MonoBehaviour
             if (item != null) reward = item.name;
         }
         FrogEffects.Say("Achievement: " + name + "!" + (reward != null ? "\nUnlocked: " + reward + " (Shop > Rewards)" : ""));
-    }
-
-    private static bool IsTouch()
-    {
-        return !KeyBindings.IsTV && (Application.isMobilePlatform || Input.touchSupported);
     }
 
     // ---------------------------------------------------------------- per frame
@@ -188,7 +158,6 @@ public class GameDirector : MonoBehaviour
             UpdateMagnet();
             UpdateSwoopRumble();
             if (KeyBindings.LaserPressed() || AutoZapDue()) FireLaser();
-            UpdateTutorial();
         }
 
         if (beam != null && beam.enabled && Time.time > beamUntil) beam.enabled = false;
@@ -260,13 +229,6 @@ public class GameDirector : MonoBehaviour
         if (Camera.main == null) return;
         shakeCamera = Camera.main.transform;
         shakeUntil = Time.time + seconds;
-    }
-
-    private void UpdateTutorial()
-    {
-        if (tutorialSteps.Count == 0 || Time.time < nextTutorialStep) return;
-        FrogEffects.Say(tutorialSteps.Dequeue());
-        nextTutorialStep = Time.time + 3.2f;
     }
 
     // ---------------------------------------------------------------- shield bubble

@@ -58,6 +58,7 @@ public class PlayerMovement : MonoBehaviour {
 	private static float dodgeUntil;
 	private static Vector3 dodgeDirection;
 	public static bool Dodging { get { return Time.time < dodgeUntil; } }
+	public static int DodgeCount { get; private set; } // Dec 2026: for the tutorial
 
 	// ---- Nov 2026: jump ----
 	// Jump (Space or J / controller left button / JUMP button): straight up and down, no
@@ -156,6 +157,7 @@ public class PlayerMovement : MonoBehaviour {
 		dodgeDirection = dir.normalized;
 		dodgeUntil = Time.time + DodgeSeconds;
 		DodgeReadyAt = Time.time + DodgeCooldown;
+		DodgeCount++;
 		// Can't be caught mid-leap (and for a moment after landing).
 		FrogEffects.InvulnerableUntil = Mathf.Max (FrogEffects.InvulnerableUntil, Time.time + DodgeSeconds + 0.15f);
 		velocity = dodgeDirection * hopSpeed * SpeedMultiplier;
