@@ -1020,10 +1020,13 @@ public partial class FrogsUI : MonoBehaviour
         grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
         grid.constraintCount = 2;
         grid.childAlignment = TextAnchor.UpperCenter;
-        gridGo.AddComponent<LayoutElement>().preferredHeight = Mathf.CeilToInt(Shop.Items.Length / 2f) * 57f;
+        int bought = 0;
+        foreach (Shop.Item item in Shop.Items) if (!item.IsReward) bought++;
+        gridGo.AddComponent<LayoutElement>().preferredHeight = Mathf.CeilToInt(bought / 2f) * 57f;
 
         foreach (Shop.Item item in Shop.Items)
         {
+            if (item.IsReward) continue; // Dec 2026: rewards have their own section below
             Shop.Item captured = item;
             var cell = new GameObject(item.name, typeof(RectTransform));
             cell.transform.SetParent(gridGo.transform, false);
@@ -1069,7 +1072,84 @@ public partial class FrogsUI : MonoBehaviour
                 buyText.color = affordable ? Soft : Muted * 0.8f;
             });
         }
+        BuildRewardsSection(rt);
         return page;
+    }
+
+    // Dec 2026: rewards unlocked by achievements (Rewards.cs). Free once earned; locked ones
+    // say which achievement opens them. Abilities have an On / Off switch.
+    private void BuildRewardsSection(RectTransform rt)
+    {
+        Text title = Label(rt, "", 20, Accent, FontStyle.Bold, TextAnchor.MiddleLeft);
+        title.gameObject.name = "Rewards Title";
+        refreshers.Add(() =>
+        {
+            int earned = 0, total = 0;
+            foreach (Shop.Item i in Shop.Items) { if (!i.IsReward) continue; total++; if (Shop.Owns(i.id)) earned++; }
+            title.text = "REWARDS  " + earned + " / " + total + "   <size=15><color=#9EB394>every achievement unlocks one</color></size>";
+        });
+
+        var gridGo = new GameObject("Reward Items", typeof(RectTransform));
+        gridGo.transform.SetParent(rt, false);
+        var grid = gridGo.AddComponent<GridLayoutGroup>();
+        grid.cellSize = new Vector2(370f, 60f);
+        grid.spacing = new Vector2(10f, 5f);
+        grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+        grid.constraintCount = 2;
+        grid.childAlignment = TextAnchor.UpperCenter;
+        int count = 0;
+        foreach (Shop.Item item in Shop.Items) if (item.IsReward) count++;
+        gridGo.AddComponent<LayoutElement>().preferredHeight = Mathf.CeilToInt(count / 2f) * 65f;
+
+        foreach (Shop.Item item in Shop.Items)
+        {
+            if (!item.IsReward) continue;
+            Shop.Item captured = item;
+            bool ability = item.group == "ability";
+            var cell = new GameObject("Reward " + item.name, typeof(RectTransform));
+            cell.transform.SetParent(gridGo.transform, false);
+            cell.AddComponent<Image>().color = new Color(1f, 1f, 1f, 0.05f);
+            var h = cell.AddComponent<HorizontalLayoutGroup>();
+            h.padding = new RectOffset(10, 6, 4, 4);
+            h.spacing = 8f;
+            h.childAlignment = TextAnchor.MiddleLeft;
+            h.childControlWidth = true;
+            h.childControlHeight = true;
+            h.childForceExpandWidth = false;
+            h.childForceExpandHeight = true;
+
+            Text label = Label(cell.transform, "", 18, Soft, FontStyle.Normal, TextAnchor.MiddleLeft);
+            label.GetComponent<LayoutElement>().preferredWidth = 220f;
+            label.GetComponent<LayoutElement>().flexibleWidth = 1f;
+            Button button = MakeButton(cell.transform, "", 18, () =>
+            {
+                if (!Shop.Owns(captured.id))
+                {
+                    Toast("Unlock it with \"" + Rewards.AchievementName(captured.unlockedBy) + "\": " + Rewards.AchievementGoal(captured.unlockedBy));
+                    return;
+                }
+                if (ability) Rewards.SetEnabled(captured.id, !Rewards.Enabled(captured.id));
+                else Shop.Equip(captured.id);
+            }, 124f, 0f);
+            button.gameObject.name = "Reward Button " + captured.id;
+            Text buttonText = button.GetComponentInChildren<Text>();
+            Image buttonImage = button.GetComponent<Image>();
+
+            refreshers.Add(() =>
+            {
+                bool owned = Shop.Owns(captured.id);
+                string kind = ability ? "ability" : captured.group == "skin" ? "skin" : "hat";
+                string detail = owned ? captured.description
+                    : "Unlock: " + Rewards.AchievementName(captured.unlockedBy) + " - " + Rewards.AchievementGoal(captured.unlockedBy);
+                label.text = "<b>" + captured.name + "</b> <size=14><color=#9EB394>(" + kind + ")</color></size>\n<size=14><color="
+                             + (owned ? "#9EB394" : "#E8C35A") + ">" + detail + "</color></size>";
+                if (!owned) buttonText.text = "Locked";
+                else if (ability) buttonText.text = Rewards.Enabled(captured.id) ? "On" : "Off";
+                else buttonText.text = Shop.IsEquipped(captured.id) ? "Wearing" : "Wear";
+                SetSelected(buttonImage, owned && (ability ? Rewards.Enabled(captured.id) : Shop.IsEquipped(captured.id)));
+                buttonText.color = owned ? Soft : Muted * 0.8f;
+            });
+        }
     }
 
     private GameObject BuildSoundTab(Transform parent)
@@ -1349,8 +1429,10 @@ public partial class FrogsUI : MonoBehaviour
             {
                 string[] a = Achievements.All[i];
                 bool has = Achievements.Has(a[0]);
+                Shop.Item reward = Rewards.ForAchievement(a[0]);
                 string line = (has ? "<color=#FFD152>+ " + a[1] + "</color>" : "<color=#9EB394>- " + a[1] + "</color>")
-                              + "  <size=14><color=#9EB394>" + a[2] + "</color></size>\n";
+                              + "  <size=14><color=#9EB394>" + a[2]
+                              + (reward != null ? "  (reward: " + reward.name + ")" : "") + "</color></size>\n";
                 if (i % 2 == 0) left += line; else right += line;
             }
             achLeft.text = left.TrimEnd();

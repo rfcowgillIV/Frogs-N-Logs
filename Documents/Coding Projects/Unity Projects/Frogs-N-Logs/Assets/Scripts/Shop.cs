@@ -28,6 +28,8 @@ public static class Shop
         public int[] costs;      // one cost per level
         public string group;     // "upgrade", "skin" or "hat"
         public Color tint;       // skins only
+        public string unlockedBy; // Dec 2026: rewards - the achievement that unlocks it (free, can't be bought)
+        public bool IsReward { get { return !string.IsNullOrEmpty(unlockedBy); } }
     }
 
     public static readonly Item[] Items =
@@ -50,6 +52,24 @@ public static class Shop
         new Item { id = "helper.wolf", name = "Shadow the wolf", description = "Scares predators longer", costs = new[] { 180 }, group = "helper" },
         new Item { id = "helper.training", name = "Buddy training", description = "Helper recovers faster", costs = new[] { 30, 60, 120 }, group = "upgrade" },
         new Item { id = "helper.guard", name = "Guard zone", description = "Helper guards a bigger area", costs = new[] { 25, 55, 100 }, group = "upgrade" },
+        // Dec 2026: rewards, unlocked by achievements (Rewards.cs). Always add new items at the
+        // end: save codes store items in this order.
+        new Item { id = "skin.lime", name = "Lime frog", description = "Zesty and bright", costs = new int[0], group = "skin", tint = new Color(0.75f, 1.35f, 0.3f), unlockedBy = "first" },
+        new Item { id = "skin.swamp", name = "Swamp frog", description = "Mossy and muddy", costs = new int[0], group = "skin", tint = new Color(0.55f, 0.62f, 0.32f), unlockedBy = "swamp" },
+        new Item { id = "skin.glow", name = "Glow frog", description = "Lights up the night", costs = new int[0], group = "skin", tint = new Color(0.55f, 1.7f, 1.25f), unlockedBy = "night" },
+        new Item { id = "skin.sunset", name = "Sunset frog", description = "Orange like the evening sky", costs = new int[0], group = "skin", tint = new Color(1.45f, 0.7f, 0.3f), unlockedBy = "daily" },
+        new Item { id = "skin.lily", name = "Lily frog", description = "Soft petal pink and white", costs = new int[0], group = "skin", tint = new Color(1.35f, 1.05f, 1.2f), unlockedBy = "lake" },
+        new Item { id = "skin.ice", name = "Ice frog", description = "Frosty blue", costs = new int[0], group = "skin", tint = new Color(0.8f, 1.15f, 1.5f), unlockedBy = "winter" },
+        new Item { id = "hat.beanie", name = "Beanie", description = "Cosy knit with a pom-pom", costs = new int[0], group = "hat", unlockedBy = "dizzy" },
+        new Item { id = "hat.flowers", name = "Flower crown", description = "Fresh from the lily pads", costs = new int[0], group = "hat", unlockedBy = "shopper" },
+        new Item { id = "hat.halo", name = "Halo", description = "A golden glow above your head", costs = new int[0], group = "hat", unlockedBy = "golden" },
+        new Item { id = "hat.stars", name = "Star crown", description = "For the frog who beat the owl", costs = new int[0], group = "hat", unlockedBy = "survived" },
+        new Item { id = Rewards.LuckyFlies, name = "Lucky flies", description = "Golden flies turn up more often", costs = new int[0], group = "ability", unlockedBy = "fiend" },
+        new Item { id = Rewards.QuickDodge, name = "Quick dodge", description = "Dodge hop recharges in 1.6 s (not 2.5)", costs = new int[0], group = "ability", unlockedBy = "survivor" },
+        new Item { id = Rewards.ComboKeeper, name = "Combo keeper", description = "4 s to keep a combo going (not 2.5)", costs = new int[0], group = "ability", unlockedBy = "combo" },
+        new Item { id = Rewards.SuperJump, name = "Super jump", description = "Jump higher and stay up longer", costs = new int[0], group = "ability", unlockedBy = "allstars" },
+        new Item { id = Rewards.LongTongue, name = "Long tongue", description = "Tongue reaches 7.5 m (not 5)", costs = new int[0], group = "ability", unlockedBy = "tongue" },
+        new Item { id = Rewards.StickyTongue, name = "Sticky tongue", description = "One flick can catch two flies", costs = new int[0], group = "ability", unlockedBy = "buddy" },
     };
 
     // ---- wallet ----
@@ -71,6 +91,7 @@ public static class Shop
     public static int LevelOf(string id)
     {
         Item item = Find(id);
+        if (item != null && item.IsReward) return Achievements.Has(item.unlockedBy) ? 1 : 0; // rewards: earned, not bought
         if (item != null && item.costs.Length == 0) return 1; // free items are always owned
         return PlayerPrefs.GetInt("FNL.shop." + id, 0);
     }
@@ -207,6 +228,7 @@ public static class Achievements
         if (ClockMode.Active) return; // the clock plays itself, so it earns nothing
         PlayerPrefs.SetInt("FNL.ach." + id, 1);
         PlayerPrefs.Save();
+        PlatformAchievements.Report(id); // Game Center etc. once switched on (PlatformAchievements.cs)
         foreach (string[] a in All)
         {
             if (a[0] == id && Unlocked != null) Unlocked(a[1]);

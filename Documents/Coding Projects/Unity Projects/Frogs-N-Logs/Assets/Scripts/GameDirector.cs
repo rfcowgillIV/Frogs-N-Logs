@@ -139,7 +139,15 @@ public class GameDirector : MonoBehaviour
 
     private void OnAchievement(string name)
     {
-        FrogEffects.Say("Achievement: " + name + "!");
+        // Dec 2026: every achievement unlocks a reward (Rewards.cs).
+        string reward = null;
+        foreach (string[] a in Achievements.All)
+        {
+            if (a[1] != name) continue;
+            Shop.Item item = Rewards.ForAchievement(a[0]);
+            if (item != null) reward = item.name;
+        }
+        FrogEffects.Say("Achievement: " + name + "!" + (reward != null ? "\nUnlocked: " + reward + " (Shop > Rewards)" : ""));
     }
 
     private static bool IsTouch()
@@ -190,7 +198,7 @@ public class GameDirector : MonoBehaviour
 
     // Eat flies quickly one after another for a combo: x3 = +1 bonus fly, x5 = +2, x8 and
     // every few after that = +3. The bonus counts towards your score and your wallet.
-    public const float ComboWindow = 2.5f;
+    public static float ComboWindow { get { return Rewards.ComboWindow; } } // 2.5 s (Combo keeper reward: 4 s)
     private int combo;
     private float lastFlyTime = -10f;
     public int Combo { get { return combo; } }
@@ -471,6 +479,55 @@ public class GameDirector : MonoBehaviour
             Piece(root, PrimitiveType.Cylinder, new Vector3(0f, 0.45f * size, 0f), new Vector3(0.85f, 0.45f, 0.85f) * size, black);
             Piece(root, PrimitiveType.Cylinder, new Vector3(0f, 0.12f * size, 0f), new Vector3(0.87f, 0.08f, 0.87f) * size, new Color(0.75f, 0.1f, 0.15f));
         }
+        else if (id == "hat.beanie")
+        {
+            // Dec 2026 rewards (Rewards.cs): a knit beanie with a pom-pom.
+            Color knit = new Color(0.85f, 0.25f, 0.3f);
+            Piece(root, PrimitiveType.Sphere, new Vector3(0f, 0.1f * size, 0f), new Vector3(1.05f, 0.7f, 1.05f) * size, knit);
+            Piece(root, PrimitiveType.Cylinder, new Vector3(0f, 0.03f * size, 0f), new Vector3(1.1f, 0.1f, 1.1f) * size, new Color(0.95f, 0.92f, 0.85f));
+            Piece(root, PrimitiveType.Sphere, new Vector3(0f, 0.48f * size, 0f), Vector3.one * 0.32f * size, new Color(0.95f, 0.92f, 0.85f));
+        }
+        else if (id == "hat.flowers")
+        {
+            Color leaf = new Color(0.3f, 0.65f, 0.25f);
+            Color[] petals = { new Color(1f, 0.55f, 0.75f), new Color(1f, 0.95f, 0.5f), new Color(0.75f, 0.6f, 1f), Color.white };
+            Piece(root, PrimitiveType.Cylinder, new Vector3(0f, 0.06f * size, 0f), new Vector3(1f, 0.05f, 1f) * size, leaf);
+            for (int i = 0; i < 8; i++)
+            {
+                float a = i * Mathf.PI * 2f / 8f;
+                Vector3 p = new Vector3(Mathf.Cos(a) * 0.48f, 0.12f, Mathf.Sin(a) * 0.48f) * size;
+                Piece(root, PrimitiveType.Sphere, p, new Vector3(0.24f, 0.14f, 0.24f) * size, petals[i % petals.Length]);
+                Piece(root, PrimitiveType.Sphere, p + Vector3.up * 0.05f * size, Vector3.one * 0.08f * size, new Color(1f, 0.8f, 0.2f));
+            }
+        }
+        else if (id == "hat.halo")
+        {
+            // A ring of glowing beads floating above the head.
+            Color glow = new Color(1f, 0.85f, 0.35f);
+            for (int i = 0; i < 14; i++)
+            {
+                float a = i * Mathf.PI * 2f / 14f;
+                Vector3 p = new Vector3(Mathf.Cos(a) * 0.42f, 0.55f, Mathf.Sin(a) * 0.42f) * size;
+                Piece(root, PrimitiveType.Sphere, p, Vector3.one * 0.16f * size, glow);
+            }
+            foreach (Renderer r in root.GetComponentsInChildren<Renderer>())
+                r.sharedMaterial = PowerUpSpawner.Glow(new Color(1f, 0.85f, 0.35f, 1f), 1.2f);
+        }
+        else if (id == "hat.stars")
+        {
+            // A silver band with five gold star points.
+            Color silver = new Color(0.8f, 0.85f, 0.95f);
+            Color gold = new Color(1f, 0.8f, 0.2f);
+            Piece(root, PrimitiveType.Cylinder, new Vector3(0f, 0.1f * size, 0f), new Vector3(1f, 0.12f, 1f) * size, silver);
+            for (int i = 0; i < 5; i++)
+            {
+                float a = i * Mathf.PI * 2f / 5f;
+                Vector3 p = new Vector3(Mathf.Cos(a) * 0.45f, 0.36f, Mathf.Sin(a) * 0.45f) * size;
+                GameObject point = PieceObject(root, PrimitiveType.Cube, p, new Vector3(0.2f, 0.2f, 0.06f) * size, gold);
+                point.transform.localRotation = Quaternion.Euler(0f, -a * Mathf.Rad2Deg + 90f, 45f);
+                Piece(root, PrimitiveType.Sphere, p + Vector3.up * 0.16f * size, Vector3.one * 0.1f * size, gold);
+            }
+        }
         else
         {
             Color gold = new Color(1f, 0.78f, 0.2f);
@@ -488,6 +545,11 @@ public class GameDirector : MonoBehaviour
 
     private static void Piece(GameObject parent, PrimitiveType type, Vector3 localPos, Vector3 scale, Color color)
     {
+        PieceObject(parent, type, localPos, scale, color);
+    }
+
+    private static GameObject PieceObject(GameObject parent, PrimitiveType type, Vector3 localPos, Vector3 scale, Color color)
+    {
         var go = GameObject.CreatePrimitive(type);
         Destroy(go.GetComponent<Collider>());
         go.transform.SetParent(parent.transform, false);
@@ -495,6 +557,7 @@ public class GameDirector : MonoBehaviour
         go.transform.localScale = scale;
         go.GetComponent<Renderer>().sharedMaterial = SnakeHazard.Toon(color, 0.6f);
         go.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        return go;
     }
 
     private static Transform FindChild(Transform root, string nameEndsWith)
