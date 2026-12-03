@@ -251,3 +251,38 @@ name, rumble placement).
   mouse button) turns the camera. "Camera follows the frog": in third person the camera swings
   behind the frog; in first person left / right turns your head. Off = free look. Hops go the
   way the camera faces. Clock mode always uses Classic. New play test T49.
+
+## Round 12 (Dec 2026): trophy rewards
+
+Every achievement now unlocks a reward, so there's always something to play for. Rewards are
+free once earned and live in **Pause > Shop > Rewards**; locked ones say which achievement
+opens them, and the achievements list (Pause > Game) shows each one's reward.
+
+| Achievement | Reward |
+|---|---|
+| First bite | Lime frog (skin) |
+| Swamp thing | Swamp frog (skin) |
+| Night owl | Glow frog (skin) |
+| Daily hopper | Sunset frog (skin) |
+| Lily hopper | Lily frog (skin) |
+| Snow frog | Ice frog (skin) |
+| Dizzy bird | Beanie (hat) |
+| Shopper | Flower crown (hat) |
+| Golden touch | Halo (hat) |
+| Owl dodger | Star crown (hat) |
+| Fly fiend | Lucky flies: golden flies turn up more often |
+| Survivor | Quick dodge: dodge hop recharges in 1.6 s instead of 2.5 |
+| Combo king | Combo keeper: 4 s to keep a combo going instead of 2.5 |
+| Star frog | Super jump: jump higher and stay up longer |
+| Long tongue | Long tongue: the tongue reaches 7.5 m instead of 5 |
+| Best buddy | Sticky tongue: one flick can catch two flies |
+
+- Each ability has its own On / Off switch, for playing the classic way.
+- Anyone who already has an achievement gets its reward straight away, and rewards travel
+  with save codes.
+- Clock mode always plays the classic game (no abilities).
+- **Platform trophies:** every achievement has a Game Center id
+  (`com.rfcowgilliv.frogsnlogs.<id>`) and a Steam id (`ACH_<ID>`), with room for Google Play
+  Games ids. Nothing is sent until each platform's account is set up; then all achievements
+  already earned are sent at sign-in (`PlatformAchievements.cs`). PlayStation and Xbox
+  trophies need console versions of the game.

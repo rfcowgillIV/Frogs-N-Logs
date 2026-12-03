@@ -7,13 +7,15 @@ public class FrogTongue : MonoBehaviour
 {
     public static FrogTongue Instance { get; private set; }
 
-    public const float Range = 5f;
+    public static float Range { get { return Rewards.TongueRange; } } // 5 m (Long tongue reward: 7.5 m)
     public const float Cooldown = 0.7f;
     public float ReadyAt { get; private set; }
 
     private Transform frog;
     private LineRenderer line;
     private FlyPickUp target;
+    public static int SecondCatches; // for the play tests
+    private FlyPickUp secondTarget; // Sticky tongue reward: a second fly caught on the same flick
     private Vector3 targetPoint;
     private float flickStart = -10f;
     private const float OutSeconds = 0.09f, BackSeconds = 0.12f;
@@ -72,6 +74,23 @@ public class FrogTongue : MonoBehaviour
             if (d < bestD) { bestD = d; best = pickup; }
         }
 
+        // Sticky tongue: the next-closest fly in reach comes along too.
+        secondTarget = null;
+        if (best != null && Rewards.StickyTongueOn)
+        {
+            float secondD = Range;
+            foreach (GameObject fly in FlySpawner.ActiveFlies)
+            {
+                if (fly == null || !fly.activeInHierarchy) continue;
+                FlyKind kind = fly.GetComponent<FlyKind>();
+                if (kind != null && kind.Kind == FlyKind.Type.Bee) continue;
+                FlyPickUp pickup = fly.GetComponentInChildren<FlyPickUp>();
+                if (pickup == null || pickup == best) continue;
+                float d = Vector3.Distance(Flat(pickup.transform.position), Flat(Frog.position));
+                if (d < secondD) { secondD = d; secondTarget = pickup; }
+            }
+        }
+
         AudioDirector.Play("Tongue", 0.8f);
         target = best;
         targetPoint = best != null ? best.transform.position : mouth + Frog.forward * 2f;
@@ -117,6 +136,8 @@ public class FrogTongue : MonoBehaviour
         // Got it at full stretch.
         if (t >= OutSeconds && target != null)
         {
+            if (secondTarget != null && secondTarget.gameObject.activeInHierarchy && secondTarget.Eat()) SecondCatches++;
+            secondTarget = null;
             if (target.Eat())
             {
                 int caught = PlayerPrefs.GetInt("FNL.tongueCatches", 0) + 1;

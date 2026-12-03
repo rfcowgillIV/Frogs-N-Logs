@@ -2524,5 +2524,110 @@ namespace FrogsNLogs.Tests
             SetStaticProp("GameSettings", "CameraView", view("Classic"));
             SetStaticProp("GameSettings", "CameraFollow", true);
         }
+
+        [UnityTest, Timeout(120000)]
+        public IEnumerator T50_TrophyRewards()
+        {
+            yield return LoadLevel();
+            Type ach = GameType("Achievements");
+            Type shop = GameType("Shop");
+            Type rewards = GameType("Rewards");
+            Func<string, bool> owns = id => (bool)shop.GetMethod("Owns").Invoke(null, new object[] { id });
+            Action<string> unlock = id => ach.GetMethod("Unlock").Invoke(null, new object[] { id });
+            Func<string, float> value = prop => (float)GetStaticProp("Rewards", prop);
+            string[] used = { "first", "tongue", "survivor", "combo", "allstars", "fiend", "buddy", "dizzy" };
+            foreach (string id in used) PlayerPrefs.DeleteKey("FNL.ach." + id);
+            foreach (string id in new[] { "ability.longtongue", "ability.quickdodge", "ability.lucky", "ability.superjump", "ability.combokeeper", "ability.sticky" })
+                PlayerPrefs.DeleteKey("FNL.ability." + id);
+
+            // Every achievement unlocks exactly one reward, all different.
+            var seen = new System.Collections.Generic.HashSet<string>();
+            foreach (string[] a in (string[][])ach.GetField("All").GetValue(null))
+            {
+                object item = rewards.GetMethod("ForAchievement").Invoke(null, new object[] { a[0] });
+                Assert.IsNotNull(item, "Achievement '" + a[1] + "' unlocks a reward");
+                string itemId = (string)item.GetType().GetField("id").GetValue(item);
+                Assert.IsTrue(seen.Add(itemId), "Each reward is unlocked by one achievement: " + itemId);
+            }
+            Assert.AreEqual(16, seen.Count, "16 rewards");
+
+            // Locked until earned, and can't be bought.
+            Assert.IsFalse(owns("skin.lime"), "Lime frog starts locked");
+            Assert.IsFalse((bool)shop.GetMethod("TryBuy").Invoke(null, new object[] { "skin.lime" }), "Rewards can't be bought");
+            Assert.AreEqual(5f, value("TongueRange"), 0.001f, "Normal tongue: 5 m");
+            Assert.AreEqual(2.5f, value("DodgeCooldown"), 0.001f);
+            Assert.AreEqual(2.5f, value("ComboWindow"), 0.001f);
+            Assert.AreEqual(1.3f, value("JumpHeight"), 0.001f);
+            Assert.AreEqual(0.45f, value("GoldenFlyShare"), 0.001f);
+
+            // Earning achievements unlocks them.
+            foreach (string id in used) unlock(id);
+            Assert.IsTrue(owns("skin.lime"), "First bite unlocks the Lime frog");
+            Assert.IsTrue(owns("hat.beanie"), "Dizzy bird unlocks the Beanie");
+            Assert.AreEqual(7.5f, (float)GetStaticProp("FrogTongue", "Range"), 0.001f, "Long tongue: the tongue reaches 7.5 m");
+            Assert.AreEqual(1.6f, (float)GetStaticProp("PlayerMovement", "DodgeCooldown"), 0.001f, "Quick dodge: 1.6 s recharge");
+            Assert.AreEqual(4f, (float)GetStaticProp("GameDirector", "ComboWindow"), 0.001f, "Combo keeper: 4 s");
+            Assert.AreEqual(1.9f, (float)GetStaticProp("PlayerMovement", "JumpHeight"), 0.001f, "Super jump: higher");
+            Assert.AreEqual(0.7f, (float)GetStaticProp("PlayerMovement", "JumpSeconds"), 0.001f, "...and longer");
+            Assert.AreEqual(0.65f, value("GoldenFlyShare"), 0.001f, "Lucky flies: more golden flies");
+            Assert.IsTrue((bool)GetStaticProp("Rewards", "StickyTongueOn"), "Sticky tongue is on");
+
+            // Each ability can be switched off (and back on).
+            rewards.GetMethod("SetEnabled").Invoke(null, new object[] { "ability.longtongue", false });
+            Assert.AreEqual(5f, (float)GetStaticProp("FrogTongue", "Range"), 0.001f, "Long tongue switched off: back to 5 m");
+            rewards.GetMethod("SetEnabled").Invoke(null, new object[] { "ability.longtongue", true });
+            Assert.AreEqual(7.5f, (float)GetStaticProp("FrogTongue", "Range"), 0.001f);
+
+            // Trophy ids for the platforms (not switched on yet).
+            Type platform = GameType("PlatformAchievements");
+            Assert.AreEqual("com.rfcowgilliv.frogsnlogs.first", platform.GetMethod("AppleId").Invoke(null, new object[] { "first" }));
+            Assert.AreEqual("ACH_FIRST", platform.GetMethod("SteamId").Invoke(null, new object[] { "first" }));
+            Assert.IsFalse((bool)GetStaticProp("PlatformAchievements", "Enabled"), "Nothing sent to a platform until it's set up");
+
+            // Wear the new skin and hat in a round.
+            yield return StartGame();
+            KeepFrogSafe(30f);
+            shop.GetMethod("Equip").Invoke(null, new object[] { "skin.lime" });
+            shop.GetMethod("Equip").Invoke(null, new object[] { "hat.beanie" });
+            Assert.AreEqual("skin.lime", GetStaticProp("Shop", "EquippedSkin"));
+            yield return new WaitForSeconds(0.5f);
+            Assert.IsNotNull(GameObject.Find("Frog Hat"), "The Beanie is on the frog");
+            foreach (string hat in new[] { "hat.flowers", "hat.halo", "hat.stars" })
+            {
+                PlayerPrefs.SetString("FNL.hat", hat); // (wearing them all, earned or not, just to build each one)
+                shop.GetMethod("NotifyChanged").Invoke(null, null);
+                yield return new WaitForSeconds(0.2f);
+                GameObject built = GameObject.Find("Frog Hat");
+                Assert.IsNotNull(built, hat + " builds");
+                Assert.Greater(built.GetComponentsInChildren<Renderer>().Length, 3, hat + " has its pieces");
+            }
+            PlayerPrefs.SetString("FNL.hat", "hat.beanie");
+            shop.GetMethod("NotifyChanged").Invoke(null, null);
+            yield return Screenshot("53-reward-skin-and-hat");
+
+            // The shop lists the rewards, with what unlocks the locked ones.
+            object ui = GetStaticProp("FrogsUI", "Instance");
+            ui.GetType().GetMethod("OpenMenu").Invoke(ui, new object[] { true });
+            ui.GetType().GetMethod("ShowTab", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(ui, new object[] { "Shop" });
+            yield return null;
+            GameObject title = GameObject.Find("Rewards Title");
+            Assert.IsNotNull(title, "Shop has a Rewards section");
+            StringAssert.Contains("REWARDS", title.GetComponent<Text>().text);
+            Assert.IsNotNull(GameObject.Find("Reward Button ability.sticky"), "Sticky tongue is listed");
+            GameObject lily = GameObject.Find("Reward Lily frog");
+            Assert.IsNotNull(lily, "Lily frog is listed");
+            if (!owns("skin.lily")) StringAssert.Contains("Unlock: Lily hopper", lily.GetComponentInChildren<Text>().text, "Locked rewards say which achievement opens them");
+            ScrollRect scroll = title.GetComponentInParent<ScrollRect>();
+            if (scroll != null) { Canvas.ForceUpdateCanvases(); scroll.verticalNormalizedPosition = 0f; }
+            yield return null;
+            yield return Screenshot("54-shop-rewards");
+            Call(ui, "CloseMenu");
+
+            // Tidy up for any later tests.
+            shop.GetMethod("Equip").Invoke(null, new object[] { "skin.classic" });
+            shop.GetMethod("Equip").Invoke(null, new object[] { "hat.none" });
+            foreach (string id in used) PlayerPrefs.DeleteKey("FNL.ach." + id);
+            PlayerPrefs.Save();
+        }
     }
 }

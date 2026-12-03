@@ -53,7 +53,7 @@ public class PlayerMovement : MonoBehaviour {
 	// while leaping. Recharges in a couple of seconds.
 	public const float DodgeSpeed = 18f;
 	public const float DodgeSeconds = 0.22f;
-	public const float DodgeCooldown = 2.5f;
+	public static float DodgeCooldown { get { return Rewards.DodgeCooldown; } } // 2.5 s (Quick dodge reward: 1.6 s)
 	public static float DodgeReadyAt;
 	private static float dodgeUntil;
 	private static Vector3 dodgeDirection;
@@ -65,8 +65,9 @@ public class PlayerMovement : MonoBehaviour {
 	// The frog sails over snakes, foxes and thin ice, but the bird can still snatch it from
 	// the air. The frog's body stays on the ground (it's pinned there for physics); only
 	// the model rises (CharacterVisual.cs).
-	public const float JumpSeconds = 0.55f;
-	public const float JumpHeight = 1.3f;
+	// 0.55 s and 1.3 m (Super jump reward: 0.7 s and 1.9 m).
+	public static float JumpSeconds { get { return Rewards.JumpSeconds; } }
+	public static float JumpHeight { get { return Rewards.JumpHeight; } }
 	private const float JumpBuffer = 0.15f;
 	private static float jumpStart = -10f;
 	private static float jumpQueuedUntil;

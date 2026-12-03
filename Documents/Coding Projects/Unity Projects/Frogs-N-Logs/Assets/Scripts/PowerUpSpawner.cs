@@ -34,7 +34,9 @@ public class PowerUpSpawner : MonoBehaviour
         if (active.Count >= 2) return;
 
         float roll = UnityEngine.Random.value;
-        PowerUpType type = roll < 0.45f ? PowerUpType.GoldenFly : roll < 0.75f ? PowerUpType.SpeedBoost : PowerUpType.Shield;
+        // Golden 45%, speed 30%, shield 25% (Lucky flies reward: more golden, the rest split the same way).
+        float golden = Rewards.GoldenFlyShare;
+        PowerUpType type = roll < golden ? PowerUpType.GoldenFly : roll < golden + (1f - golden) * (30f / 55f) ? PowerUpType.SpeedBoost : PowerUpType.Shield;
         if (type == PowerUpType.Shield && FrogEffects.ShieldActive) type = PowerUpType.SpeedBoost;
         Spawn(type);
     }
