@@ -391,10 +391,8 @@ namespace FrogsNLogs.Tests
                 int bad = 0, black = 0;
                 foreach (Color c in px)
                 {
-                    bool isBlack = c.r < 0.02f && c.g < 0.02f && c.b < 0.02f;
-                    bool isPurple = c.r > 0.25f && c.b > 0.45f && c.g < 0.5f * Mathf.Min(c.r, c.b);
-                    if (isBlack) black++;
-                    if (isBlack || isPurple) bad++;
+                    if (c.r < 0.005f && c.g < 0.005f && c.b < 0.005f) black++;
+                    if (IsBrokenSkyPixel(c)) bad++;
                 }
                 if (black == px.Length) return -1f; // no GPU here
                 return bad / (float)px.Length;
@@ -409,6 +407,48 @@ namespace FrogsNLogs.Tests
                 RenderTexture.active = null;
                 rt.Release();
                 Object.Destroy(rt);
+            }
+        }
+
+        private static bool IsBrokenSkyPixel(Color c)
+        {
+            bool dark = Mathf.Max(c.r, Mathf.Max(c.g, c.b)) < 0.08f;
+            bool magenta = c.r > 0.2f && c.r > c.g * 1.8f && c.b > c.g * 1.2f;
+            return dark || magenta;
+        }
+
+        // Dec 2026: finds what draws the blocks: hides each visible thing in turn and logs the
+        // ones that make the blocks go away.
+        private static void DiagnoseView(Camera cam, string label)
+        {
+            try
+            {
+                float baseShare = BrokenSkyShare(cam);
+                Debug.Log("[Playtest] VIEW " + label + ": broken " + baseShare.ToString("0.000") + " cam " + cam.transform.position + " rot " + cam.transform.eulerAngles
+                    + " near " + cam.nearClipPlane + " far " + cam.farClipPlane + " clear " + cam.clearFlags + " fov " + cam.fieldOfView);
+                if (baseShare < 0.03f) return;
+                Plane[] planes = GeometryUtility.CalculateFrustumPlanes(cam);
+                foreach (Renderer r in Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+                {
+                    if (r == null || !r.enabled || !r.gameObject.activeInHierarchy) continue;
+                    Bounds b = r.bounds;
+                    string path = r.name;
+                    for (Transform t = r.transform.parent; t != null; t = t.parent) path = t.name + "/" + path;
+                    string kind = r.GetType().Name + " " + (r.sharedMaterial != null ? r.sharedMaterial.name + "/" + (r.sharedMaterial.shader != null ? r.sharedMaterial.shader.name : "?") : "no material") + " layer " + r.gameObject.layer;
+                    if (b.Contains(cam.transform.position) || b.size.magnitude > 80f)
+                        Debug.Log("[Playtest] VIEW big/around camera: " + path + " " + kind + " bounds " + b);
+                    if (!GeometryUtility.TestPlanesAABB(planes, b)) continue;
+                    r.enabled = false;
+                    float share = BrokenSkyShare(cam);
+                    r.enabled = true;
+                    if (share >= 0f && share < baseShare - 0.02f)
+                        Debug.Log("[Playtest] VIEW CULPRIT " + label + ": " + path + " " + kind + " -> broken " + share.ToString("0.000") + " bounds " + b);
+                }
+                Debug.Log("[Playtest] VIEW " + label + " done");
+            }
+            catch (Exception e)
+            {
+                Debug.Log("[Playtest] VIEW diagnose failed: " + e);
             }
         }
 
@@ -2426,9 +2466,10 @@ namespace FrogsNLogs.Tests
             Assert.Greater(cam.transform.position.y, frog.transform.position.y + 1f, "...and above it");
             Assert.Greater(Vector3.Dot(cam.transform.forward, (frog.transform.position - cam.transform.position).normalized), 0.8f, "...looking at it");
             Assert.IsTrue((bool)camType.GetProperty("DrawsSky").GetValue(rig), "Third person draws a sky");
+            yield return Screenshot("50-camera-third-person");
+            DiagnoseView(cam, "third person");
             float broken = BrokenSkyShare(cam);
             if (broken >= 0f) Assert.Less(broken, 0.05f, "Third person: no black / purple blocks where the sky is");
-            yield return Screenshot("50-camera-third-person");
 
             // The right stick turns the camera.
             float before = yaw();
@@ -2460,9 +2501,10 @@ namespace FrogsNLogs.Tests
             Vector3 turned = (Vector3)GameType("PlayerMovement").GetMethod("CameraRelative").Invoke(null, new object[] { Vector3.right });
             Assert.AreEqual(Vector3.zero, turned, "First person, following: right on the stick turns your head instead of hopping sideways");
             Assert.AreEqual(1f, (float)GetStaticProp("PlayerMovement", "SteerInput"), 0.001f);
+            yield return Screenshot("51-camera-first-person");
+            DiagnoseView(cam, "first person");
             broken = BrokenSkyShare(cam);
             if (broken >= 0f) Assert.Less(broken, 0.05f, "First person: no black / purple blocks where the sky is");
-            yield return Screenshot("51-camera-first-person");
 
             // Pressing the right stick in switches view: First person -> Classic.
             yield return Tap(pad, pad.rightStickButton);
