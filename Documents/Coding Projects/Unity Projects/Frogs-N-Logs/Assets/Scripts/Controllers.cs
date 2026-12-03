@@ -123,6 +123,47 @@ public static class Controllers
         return false;
     }
 
+    // Dec 2026: menu tabs. The left shoulder button or trigger steps left (-1), the right one
+    // steps right (+1); 0 if neither was pressed this frame.
+    public static int TabStep()
+    {
+#if ENABLE_INPUT_SYSTEM
+        foreach (Gamepad pad in Gamepad.all)
+        {
+            if (pad.leftShoulder.wasPressedThisFrame || pad.leftTrigger.wasPressedThisFrame) return -1;
+            if (pad.rightShoulder.wasPressedThisFrame || pad.rightTrigger.wasPressedThisFrame) return 1;
+        }
+#endif
+        return 0;
+    }
+
+    // Dec 2026: the right stick (-1..1 each way; y = up), for turning the camera.
+    public static Vector2 RightStick()
+    {
+        Vector2 best = Vector2.zero;
+#if ENABLE_INPUT_SYSTEM
+        foreach (Gamepad pad in Gamepad.all)
+        {
+            Vector2 s = pad.rightStick.ReadValue();
+            if (s.magnitude < 0.2f) s = Vector2.zero;
+            if (s.sqrMagnitude > best.sqrMagnitude) best = s;
+        }
+#endif
+        return Vector2.ClampMagnitude(best, 1f);
+    }
+
+    // Dec 2026: the right stick pressed in (R3), which switches camera view.
+    public static bool RightStickPressed()
+    {
+#if ENABLE_INPUT_SYSTEM
+        foreach (Gamepad pad in Gamepad.all)
+        {
+            if (pad.rightStickButton.wasPressedThisFrame) return true;
+        }
+#endif
+        return false;
+    }
+
     // Left stick or D-pad, whichever is pushed further (-1..1 each way; y = up).
     public static Vector2 Stick()
     {
@@ -271,7 +312,8 @@ public static class Controllers
                + "\nTongue:  " + ActionButtonNames(KeyBindings.Tongue, kind, 1)
                + "     Dodge:  " + ActionButtonNames(KeyBindings.DodgeHop, kind, 1)
                + "\nLaser:  " + ActionButtonNames(KeyBindings.Laser, kind, 1)
-               + "     Pause:  " + ActionButtonNames(KeyBindings.Pause, kind, 1);
+               + "     Pause:  " + ActionButtonNames(KeyBindings.Pause, kind, 1)
+               + "\nCamera:  right stick (press it in to switch view)";
     }
 
     // ---------------------------------------------------------------- which button does what
@@ -405,11 +447,61 @@ public static class Controllers
 #if UNITY_WEBGL && !UNITY_EDITOR
     [System.Runtime.InteropServices.DllImport("__Internal")] private static extern int FrogsPadCanRumble();
     [System.Runtime.InteropServices.DllImport("__Internal")] private static extern void FrogsPadRumble(float strong, float weak, int milliseconds);
-#elif (UNITY_IOS || UNITY_TVOS) && !UNITY_EDITOR
-    [System.Runtime.InteropServices.DllImport("__Internal")] private static extern int FrogsHapticsSupport();
-    [System.Runtime.InteropServices.DllImport("__Internal")] private static extern void FrogsHapticsPlay(float intensity, float sharpness, float seconds, int detailed);
-    [System.Runtime.InteropServices.DllImport("__Internal")] private static extern void FrogsHapticsStop();
+    [System.Runtime.InteropServices.DllImport("__Internal")] private static extern int FrogsIsAppleMobileWeb();
 #endif
+
+#if (UNITY_IOS || UNITY_TVOS || UNITY_STANDALONE_OSX) && !UNITY_EDITOR
+    // Apple's Game Controller haptics (Plugins/Apple/FrogsHaptics.mm): built into the app on
+    // iPhone, iPad and Apple TV; a FrogsHaptics.bundle in the Mac app (Plugins/macOS, built by
+    // .github/workflows/native-plugins.yml). Dec 2026: the Mac app uses it too, because the
+    // Input System can't rumble PlayStation controllers over Bluetooth (a known Unity bug).
+#if UNITY_STANDALONE_OSX
+    private const string HapticsLib = "FrogsHaptics";
+#else
+    private const string HapticsLib = "__Internal";
+#endif
+    [System.Runtime.InteropServices.DllImport(HapticsLib)] private static extern int FrogsHapticsSupport();
+    [System.Runtime.InteropServices.DllImport(HapticsLib)] private static extern void FrogsHapticsPlay(float intensity, float sharpness, float seconds, int detailed);
+    [System.Runtime.InteropServices.DllImport(HapticsLib)] private static extern void FrogsHapticsStop();
+    private static bool appleHapticsMissing; // the Mac bundle didn't load: use the Input System
+
+    private static bool AppleHapticsSupport()
+    {
+        if (appleHapticsMissing) return false;
+        try { return FrogsHapticsSupport() != 0; }
+        catch (System.Exception) { appleHapticsMissing = true; return false; }
+    }
+
+    private static bool AppleHapticsPlay(float low, float high, float seconds)
+    {
+        if (appleHapticsMissing) return false;
+        bool detailed = GameSettings.RumbleStyle == 1;
+        float ratio = high / Mathf.Max(low + high, 0.001f);
+        float sharpness = detailed ? 0.35f + 0.6f * ratio : 0.15f + 0.3f * ratio;
+        try { FrogsHapticsPlay(Mathf.Max(low, high), sharpness, Mathf.Max(seconds, 0.05f), detailed ? 1 : 0); return true; }
+        catch (System.Exception) { appleHapticsMissing = true; return false; }
+    }
+
+    private static void AppleHapticsStop()
+    {
+        if (appleHapticsMissing) return;
+        try { FrogsHapticsStop(); }
+        catch (System.Exception) { appleHapticsMissing = true; }
+    }
+#endif
+
+    // On the web, why a controller can't rumble (Safari on iPad / iPhone doesn't allow it).
+    public static bool WebBlocksRumble
+    {
+        get
+        {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            return FrogsIsAppleMobileWeb() != 0;
+#else
+            return false;
+#endif
+        }
+    }
 
     public static RumbleSupport Support
     {
@@ -420,7 +512,10 @@ public static class Controllers
 #if UNITY_WEBGL && !UNITY_EDITOR
             return FrogsPadCanRumble() != 0 ? RumbleSupport.Classic : RumbleSupport.None;
 #elif (UNITY_IOS || UNITY_TVOS) && !UNITY_EDITOR
-            return FrogsHapticsSupport() != 0 ? RumbleSupport.Detailed : RumbleSupport.None;
+            return AppleHapticsSupport() ? RumbleSupport.Detailed : RumbleSupport.None;
+#elif UNITY_STANDALONE_OSX && !UNITY_EDITOR
+            if (AppleHapticsSupport()) return RumbleSupport.Detailed;
+            return appleHapticsMissing && InputSystemCanRumble(Gamepad.current) ? RumbleSupport.Classic : RumbleSupport.None;
 #elif ENABLE_INPUT_SYSTEM
             return InputSystemCanRumble(Gamepad.current) ? RumbleSupport.Classic : RumbleSupport.None;
 #else
@@ -452,12 +547,11 @@ public static class Controllers
         high = Mathf.Clamp01(high);
 #if UNITY_WEBGL && !UNITY_EDITOR
         FrogsPadRumble(low, high, Mathf.RoundToInt(seconds * 1000f));
-#elif (UNITY_IOS || UNITY_TVOS) && !UNITY_EDITOR
-        bool detailed = GameSettings.RumbleStyle == 1;
-        float ratio = high / Mathf.Max(low + high, 0.001f);
-        float sharpness = detailed ? 0.35f + 0.6f * ratio : 0.15f + 0.3f * ratio;
-        FrogsHapticsPlay(Mathf.Max(low, high), sharpness, Mathf.Max(seconds, 0.05f), detailed ? 1 : 0);
-#elif ENABLE_INPUT_SYSTEM
+        return;
+#elif (UNITY_IOS || UNITY_TVOS || UNITY_STANDALONE_OSX) && !UNITY_EDITOR
+        if (AppleHapticsPlay(low, high, seconds)) return;
+#endif
+#if ENABLE_INPUT_SYSTEM && !(UNITY_WEBGL && !UNITY_EDITOR)
         if (Gamepad.all.Count == 0) return;
         foreach (Gamepad pad in Gamepad.all) pad.SetMotorSpeeds(low, high);
         rumbleUntil = Mathf.Max(rumbleUntil, Time.unscaledTime + seconds);
@@ -470,9 +564,10 @@ public static class Controllers
     {
 #if UNITY_WEBGL && !UNITY_EDITOR
         FrogsPadRumble(0f, 0f, 0);
-#elif (UNITY_IOS || UNITY_TVOS) && !UNITY_EDITOR
-        FrogsHapticsStop();
-#elif ENABLE_INPUT_SYSTEM
+#elif (UNITY_IOS || UNITY_TVOS || UNITY_STANDALONE_OSX) && !UNITY_EDITOR
+        AppleHapticsStop();
+#endif
+#if ENABLE_INPUT_SYSTEM && !(UNITY_WEBGL && !UNITY_EDITOR)
         if (!rumbling) return;
         rumbling = false;
         rumbleUntil = 0f;
@@ -511,6 +606,7 @@ public static class Controllers
     {
         Changed = null;
         PretendKind = ControllerKind.None;
+        ControllerSkins.PretendName = null;
         RumbleCount = 0;
         rumbling = false;
         PretendSupport = null;

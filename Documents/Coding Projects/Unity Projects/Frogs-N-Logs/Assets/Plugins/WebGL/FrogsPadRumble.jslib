@@ -13,6 +13,17 @@ mergeInto(LibraryManager.library, {
     return 0;
   },
 
+  // Safari on iPad and iPhone has no controller rumble for web pages (WebKit bug 263022).
+  // iPads in desktop mode say "Macintosh", so a touch screen gives them away.
+  FrogsIsAppleMobileWeb: function () {
+    try {
+      var ua = navigator.userAgent || "";
+      if (/iPad|iPhone|iPod/.test(ua)) return 1;
+      if (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) return 1;
+    } catch (e) {}
+    return 0;
+  },
+
   FrogsVibrate: function (milliseconds) {
     try { navigator.vibrate(milliseconds); } catch (e) {}
   },

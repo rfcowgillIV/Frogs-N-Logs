@@ -256,6 +256,9 @@ public partial class FrogsUI : MonoBehaviour
         // Typing a save code: letters like P mustn't pause or close the menu.
         if (TypingInField()) return;
 
+        // Shoulder buttons / triggers flip between menu tabs (before the highlight moves).
+        UpdateTabSwitching();
+
         // Remote / controller highlight. A Back press that closed a menu isn't also a pause.
         bool backUsed = UpdateFocus();
 
@@ -263,6 +266,14 @@ public partial class FrogsUI : MonoBehaviour
         {
             UpdateClock();
             return;
+        }
+
+        // Dec 2026: switch camera view during a round.
+        if (!menuPanel.activeSelf && GameState.Current != null && GameState.Current.IsPlaying && !ClockMode.Active
+            && KeyBindings.CameraViewPressed())
+        {
+            FollowCamera.NextView();
+            Toast("Camera: " + FollowCamera.ViewName(GameSettings.CameraView));
         }
 
         if (!backUsed && KeyBindings.PausePressed() && !CreditsShowing)
@@ -356,7 +367,7 @@ public partial class FrogsUI : MonoBehaviour
         else
         {
             ControlsBox(how, "KEYBOARD",
-                "Move:  W A S D  or  arrow keys     Jump:  Space\nTongue:  E     Dodge hop:  Shift\nStart:  Space     Pause:  Esc or P");
+                "Move:  W A S D  or  arrow keys     Jump:  Space\nTongue:  E     Dodge hop:  Shift     Camera:  V\nStart:  Space     Pause:  Esc or P");
             // With a controller connected, its buttons take the second box.
             const string touchHeading = "TOUCH & MOUSE";
             const string touchBody = "Move:  hold where you want to hop\nTONGUE, JUMP and DODGE buttons\nStart:  tap Play     Pause:  II";
@@ -920,7 +931,7 @@ public partial class FrogsUI : MonoBehaviour
         menuTitle = Label(card, "Paused", 46, Accent, FontStyle.Bold, TextAnchor.MiddleCenter);
 
         RectTransform tabRow = Row("Tabs", card, 8f);
-        foreach (string name in new[] { "Shop", "Sound", "Graphics", "Controls", "Extras", "Cheats", "Game" })
+        foreach (string name in TabOrder)
         {
             string captured = name;
             Button b = MakeButton(tabRow, name, 19, () => ShowTab(captured), 103f, 50f);
@@ -1294,6 +1305,25 @@ public partial class FrogsUI : MonoBehaviour
         refreshers.Add(() => diffNote.text = DifficultyRules.Describe(GameSettings.Difficulty)
             + (GameState.Current != null && GameState.Current.IsPlaying ? ". The bird changes speed right away; fly numbers update as you eat." : "."));
 
+        // Dec 2026: camera views (FollowCamera.cs).
+        Label(rt, "CAMERA", 18, Muted, FontStyle.Bold, TextAnchor.MiddleLeft);
+        RectTransform views = Row("Camera View", rt, 8f);
+        foreach (CameraView view in new[] { CameraView.Classic, CameraView.ThirdPerson, CameraView.FirstPerson })
+        {
+            CameraView captured = view;
+            Button b = MakeButton(views, FollowCamera.ViewName(view), 22, () => GameSettings.CameraView = captured, 200f, 48f);
+            b.gameObject.name = "Camera " + view;
+            Image img = b.GetComponent<Image>();
+            refreshers.Add(() => SetSelected(img, GameSettings.CameraView == captured));
+        }
+        ToggleRow(rt, "Camera follows the frog (off: free look)", () => GameSettings.CameraFollow, on => GameSettings.CameraFollow = on);
+        Text cameraNote = Label(rt, "", 18, Muted, FontStyle.Italic, TextAnchor.MiddleLeft);
+        refreshers.Add(() => cameraNote.text = GameSettings.CameraView == CameraView.Classic
+            ? "High above the pond. Press the right stick in (or V) during a round to switch view."
+            : (KeyBindings.IsTV ? "Turn the camera with a controller's right stick; press it in to switch view."
+                : "Turn the camera with the right stick, or hold the right mouse button and move the mouse. Press the right stick in (or V) to switch view.")
+              + (GameSettings.CameraView == CameraView.FirstPerson && GameSettings.CameraFollow ? " Left / right turns your head; up / down hops." : ""));
+
         Label(rt, "BEST SCORES", 18, Muted, FontStyle.Bold, TextAnchor.MiddleLeft);
         Text bests = Label(rt, "", 24, Gold, FontStyle.Bold, TextAnchor.MiddleLeft);
         refreshers.Add(() => bests.text =
@@ -1328,6 +1358,36 @@ public partial class FrogsUI : MonoBehaviour
         });
         return page;
     }
+
+    private static readonly string[] TabOrder = { "Shop", "Sound", "Graphics", "Controls", "Extras", "Cheats", "Game" };
+
+    // Dec 2026: a controller's shoulder buttons and triggers (LB / RB, LT / RT, L1 / R1,
+    // L2 / R2) step through the menu tabs, wrapping round at the ends.
+    private void UpdateTabSwitching()
+    {
+        if (menuPanel == null || !menuPanel.activeSelf || CreditsShowing) return;
+        int step = Controllers.TabStep();
+        if (step != 0) StepTab(step);
+    }
+
+    public void StepTab(int step)
+    {
+        var visible = new List<string>();
+        foreach (string name in TabOrder)
+        {
+            Image img;
+            if (tabButtons.TryGetValue(name, out img) && img != null && img.gameObject.activeInHierarchy) visible.Add(name);
+        }
+        if (visible.Count == 0) return;
+        int i = visible.IndexOf(currentTab);
+        i = i < 0 ? 0 : (i + step % visible.Count + visible.Count) % visible.Count;
+        ShowTab(visible[i]);
+        AudioDirector.Play("Click", 0.6f);
+        if (focusOn) SetFocus(tabButtons[visible[i]].gameObject);
+    }
+
+    // For the play tests.
+    public string CurrentTab { get { return currentTab; } }
 
     private void ShowTab(string name)
     {

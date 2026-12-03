@@ -36,6 +36,7 @@ public partial class FrogsUI
     private ControllerKind shownPadKind = (ControllerKind)(-1);
     private Text padHeading, padHint, padLegend, padMenus, rumbleNote;
     private RectTransform rumbleStyleRow;
+    private bool webRumbleNoticeShown;
     private readonly Dictionary<string, Text> padActionLabels = new Dictionary<string, Text>();
     private readonly Dictionary<string, Image> padActionImages = new Dictionary<string, Image>();
     private string padCapturingAction;
@@ -131,8 +132,14 @@ public partial class FrogsUI
         padMenus = Label(col, "", 17, Soft, FontStyle.Normal, TextAnchor.UpperLeft);
         padHint = Label(col, "", 16, Muted, FontStyle.Italic, TextAnchor.UpperLeft);
 
-        BuildPadColours(page);
+        RectTransform bottom = Row("Controller Bottom", page, 12f);
+        Label(bottom, "Press a button above, then the controller button you want for it.", 17, Muted, FontStyle.Italic, TextAnchor.MiddleLeft)
+            .GetComponent<LayoutElement>().preferredWidth = 470f;
+        MakeButton(bottom, "Reset buttons", 20, () => { padCapturingAction = null; Controllers.ResetButtons(); }, 190f, 42f);
 
+        // Dec 2026: rumble sits right under the picture (it used to be below all the colours,
+        // where it was easy to miss).
+        Label(page, "RUMBLE & VIBRATION", 18, Muted, FontStyle.Bold, TextAnchor.MiddleLeft);
         ToggleRow(page, "Rumble (controllers that can buzz)", () => GameSettings.Rumble, on =>
         {
             GameSettings.Rumble = on;
@@ -176,10 +183,8 @@ public partial class FrogsUI
                 if (vibrateRow.gameObject.activeSelf != show) vibrateRow.gameObject.SetActive(show);
             });
         }
-        RectTransform bottom = Row("Controller Bottom", page, 12f);
-        Label(bottom, "Press a button above, then the controller button you want for it.", 17, Muted, FontStyle.Italic, TextAnchor.MiddleLeft)
-            .GetComponent<LayoutElement>().preferredWidth = 470f;
-        MakeButton(bottom, "Reset buttons", 20, () => { padCapturingAction = null; Controllers.ResetButtons(); }, 190f, 42f);
+
+        BuildPadColours(page);
 
         refreshers.Add(() => ShowController(Controllers.Kind));
     }
@@ -201,9 +206,9 @@ public partial class FrogsUI
                 rumbleNote.text = "This controller can rumble.";
                 break;
             default:
-                rumbleNote.text = Controllers.Connected
-                    ? "This controller can't rumble here (some can't over Bluetooth, or on this device)."
-                    : "Connect a controller to see if it can rumble.";
+                rumbleNote.text = !Controllers.Connected ? "Connect a controller to see if it can rumble."
+                    : Controllers.WebBlocksRumble ? "No rumble in Safari on iPad and iPhone: Apple doesn't let web pages rumble controllers there yet (that goes for every iPad / iPhone browser). The Frogs-N-Logs apps, and browsers on a Mac or PC, can rumble."
+                    : "This controller can't rumble here (some can't over Bluetooth, or on this device).";
                 break;
         }
         bool showStyle = support == Controllers.RumbleSupport.Detailed;
@@ -462,8 +467,15 @@ public partial class FrogsUI
         if (this == null || toastText == null) return;
         if (connected)
         {
-            Toast((Controllers.PretendKind != ControllerKind.None || string.IsNullOrEmpty(Controllers.LastChangedName)
-                ? Controllers.Name(kind) : Controllers.LastChangedName) + " connected");
+            string message = (Controllers.PretendKind != ControllerKind.None || string.IsNullOrEmpty(Controllers.LastChangedName)
+                ? Controllers.Name(kind) : Controllers.LastChangedName) + " connected";
+            // Dec 2026: say once why it won't buzz in Safari on iPad / iPhone.
+            if (Controllers.WebBlocksRumble && !webRumbleNoticeShown)
+            {
+                webRumbleNoticeShown = true;
+                message += "\n(no rumble in Safari on iPad / iPhone; the apps have it)";
+            }
+            Toast(message);
         }
         else if (GameState.Current != null && GameState.Current.IsPlaying && !menuPanel.activeSelf && !ClockMode.Active)
         {

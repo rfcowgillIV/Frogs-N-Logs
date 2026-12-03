@@ -123,6 +123,14 @@ public static class GameSettings
     // Rumble on the controller when you eat a fly, the bird swoops close or the frog is caught.
     public static bool Rumble { get { return Flag("rumble", true); } set { SetFlag("rumble", value); } }
 
+    // Dec 2026: camera view (FollowCamera.cs) and whether the camera follows the frog round.
+    public static CameraView CameraView
+    {
+        get { return (CameraView)Mathf.Clamp(GetInt("camera.view", 0), 0, 2); }
+        set { SetInt("camera.view", (int)value); }
+    }
+    public static bool CameraFollow { get { return Flag("camera.follow", true); } set { SetFlag("camera.follow", value); } }
+
     // Nov 2026: the phone itself vibrates too, while no controller is connected (PhoneVibration.cs).
     public static bool PhoneVibrate { get { return Flag("vibrate", true); } set { SetFlag("vibrate", value); } }
 
