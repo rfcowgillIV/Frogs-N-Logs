@@ -1,0 +1,399 @@
+12-04 04:22:48.491     0     0 I dyndbg  : Ignore empty _ddebug table in a CONFIG_DYNAMIC_DEBUG_CORE build
+12-04 04:22:53.691     0     0 I init    : linkerconfig generated /linkerconfig with mounted APEX modules info
+12-04 04:22:57.257     0     0 I init    : linkerconfig generated /linkerconfig with mounted APEX modules info
+12-04 04:22:59.535   465   465 I libc    : malloc_limit: Allocation limit enabled, max size 134217728 bytes
+12-04 04:22:59.670   464   464 I libc    : malloc_limit: Allocation limit enabled, max size 519075420 bytes
+12-04 04:23:00.362   338   338 W zygote64: Core platform API violation: Llibcore/io/Memory;->peekLong(JZ)J from Lcom/android/framework/protobuf/UnsafeUtil; using reflection
+12-04 04:23:00.362   338   338 W zygote64: Core platform API violation: Llibcore/io/Memory;->pokeLong(JJZ)V from Lcom/android/framework/protobuf/UnsafeUtil; using reflection
+12-04 04:23:00.362   338   338 W zygote64: Core platform API violation: Llibcore/io/Memory;->pokeInt(JIZ)V from Lcom/android/framework/protobuf/UnsafeUtil; using reflection
+12-04 04:23:00.362   338   338 W zygote64: Core platform API violation: Llibcore/io/Memory;->peekInt(JZ)I from Lcom/android/framework/protobuf/UnsafeUtil; using reflection
+12-04 04:23:00.362   338   338 W zygote64: Core platform API violation: Llibcore/io/Memory;->pokeByte(JB)V from Lcom/android/framework/protobuf/UnsafeUtil; using reflection
+12-04 04:23:00.362   338   338 W zygote64: Core platform API violation: Llibcore/io/Memory;->peekByte(J)B from Lcom/android/framework/protobuf/UnsafeUtil; using reflection
+12-04 04:23:00.362   338   338 W zygote64: Core platform API violation: Llibcore/io/Memory;->pokeByteArray(J[BII)V from Lcom/android/framework/protobuf/UnsafeUtil; using reflection
+12-04 04:23:00.362   338   338 W zygote64: Core platform API violation: Llibcore/io/Memory;->peekByteArray(J[BII)V from Lcom/android/framework/protobuf/UnsafeUtil; using reflection
+12-04 04:23:02.400   523   523 D CompatConfig: Found a config file: /apex/com.android.art/etc/compatconfig/libcore-platform-compat-config.xml
+12-04 04:23:02.481   523   550 W SystemConfig: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-04 04:23:02.481   523   550 W SystemConfig: 	at libcore.io.Linux.open(Native Method)
+12-04 04:23:02.481   523   550 W SystemConfig: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-04 04:23:02.481   523   550 W SystemConfig: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-04 04:23:02.481   523   550 W SystemConfig: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-04 04:23:09.279   523   523 E ArtService: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-04 04:23:09.279   523   523 E ArtService: 	at libcore.io.Linux.open(Native Method)
+12-04 04:23:09.279   523   523 E ArtService: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-04 04:23:09.279   523   523 E ArtService: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-04 04:23:09.279   523   523 E ArtService: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-04 04:23:18.472   523   523 I ContentCaptureHelper: Setting logging level to DEBUG
+12-04 04:23:18.704   523   523 W system_server: Core platform API violation: Llibcore/io/Memory;->pokeByte(JB)V from Landroid/net/connectivity/com/google/protobuf/UnsafeUtil; using reflection
+12-04 04:23:18.704   523   523 W system_server: Core platform API violation: Llibcore/io/Memory;->peekByte(J)B from Landroid/net/connectivity/com/google/protobuf/UnsafeUtil; using reflection
+12-04 04:23:18.928   523   523 E AppIdleHistory: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-04 04:23:18.928   523   523 E AppIdleHistory: 	at libcore.io.Linux.open(Native Method)
+12-04 04:23:18.928   523   523 E AppIdleHistory: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-04 04:23:18.928   523   523 E AppIdleHistory: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-04 04:23:18.928   523   523 E AppIdleHistory: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-04 04:23:18.967   523   762 W FileUtils: 	at libcore.io.Linux.chmod(Native Method)
+12-04 04:23:18.967   523   762 W FileUtils: 	at libcore.io.ForwardingOs.chmod(ForwardingOs.java:165)
+12-04 04:23:18.967   523   762 W FileUtils: 	at libcore.io.BlockGuardOs.chmod(BlockGuardOs.java:83)
+12-04 04:23:19.237   352   380 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_avcdec.so
+12-04 04:23:19.241   352   380 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_hevcdec.so
+12-04 04:23:19.242   352   380 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_vp8dec.so
+12-04 04:23:19.244   352   380 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_vp9dec.so
+12-04 04:23:19.401   352   380 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_avcdec.so
+12-04 04:23:19.403   352   352 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_hevcdec.so
+12-04 04:23:19.404   352   352 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_vp8dec.so
+12-04 04:23:19.405   352   352 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_vp9dec.so
+12-04 04:23:19.931   966   966 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-04 04:23:21.591  1300  1336 W oadcastreceiver: Core platform API violation: Llibcore/io/Memory;->pokeByte(JB)V from Lcom/google/protobuf/UnsafeUtil; using reflection
+12-04 04:23:21.591  1300  1336 W oadcastreceiver: Core platform API violation: Llibcore/io/Memory;->peekByte(J)B from Lcom/google/protobuf/UnsafeUtil; using reflection
+12-04 04:23:21.704  1034  1034 I a2dp_vendor_ldac_decoder: packages/modules/Bluetooth/system/stack/a2dp/a2dp_vendor_ldac_decoder.cc:130 A2DP_VendorLoadDecoderLdac: A2DP_VendorLoadDecoderLdac: cannot open LDAC decoder library libldacBT_bco.so: dlopen failed: library "libldacBT_bco.so" not found
+12-04 04:23:21.704  1034  1034 I a2dp_vendor_ldac_decoder: packages/modules/Bluetooth/system/stack/a2dp/a2dp_vendor_ldac_decoder.cc:130 A2DP_VendorLoadDecoderLdac: A2DP_VendorLoadDecoderLdac: cannot open LDAC decoder library libldacBT_bco.so: dlopen failed: library "libldacBT_bco.so" not found
+12-04 04:23:21.704  1034  1034 I a2dp_vendor_ldac_decoder: packages/modules/Bluetooth/system/stack/a2dp/a2dp_vendor_ldac_decoder.cc:130 A2DP_VendorLoadDecoderLdac: A2DP_VendorLoadDecoderLdac: cannot open LDAC decoder library libldacBT_bco.so: dlopen failed: library "libldacBT_bco.so" not found
+12-04 04:23:21.704  1034  1034 I a2dp_vendor_ldac_decoder: packages/modules/Bluetooth/system/stack/a2dp/a2dp_vendor_ldac_decoder.cc:130 A2DP_VendorLoadDecoderLdac: A2DP_VendorLoadDecoderLdac: cannot open LDAC decoder library libldacBT_bco.so: dlopen failed: library "libldacBT_bco.so" not found
+12-04 04:23:21.705  1034  1034 I a2dp_vendor_ldac_decoder: packages/modules/Bluetooth/system/stack/a2dp/a2dp_vendor_ldac_decoder.cc:130 A2DP_VendorLoadDecoderLdac: A2DP_VendorLoadDecoderLdac: cannot open LDAC decoder library libldacBT_bco.so: dlopen failed: library "libldacBT_bco.so" not found
+12-04 04:23:21.705  1034  1034 I a2dp_vendor_ldac_decoder: packages/modules/Bluetooth/system/stack/a2dp/a2dp_vendor_ldac_decoder.cc:130 A2DP_VendorLoadDecoderLdac: A2DP_VendorLoadDecoderLdac: cannot open LDAC decoder library libldacBT_bco.so: dlopen failed: library "libldacBT_bco.so" not found
+12-04 04:23:25.036   523   762 W FileUtils: 	at libcore.io.Linux.chmod(Native Method)
+12-04 04:23:25.036   523   762 W FileUtils: 	at libcore.io.ForwardingOs.chmod(ForwardingOs.java:165)
+12-04 04:23:25.036   523   762 W FileUtils: 	at libcore.io.BlockGuardOs.chmod(BlockGuardOs.java:83)
+12-04 04:23:25.044   523   762 W FileUtils: 	at libcore.io.Linux.chmod(Native Method)
+12-04 04:23:25.044   523   762 W FileUtils: 	at libcore.io.ForwardingOs.chmod(ForwardingOs.java:165)
+12-04 04:23:25.044   523   762 W FileUtils: 	at libcore.io.BlockGuardOs.chmod(BlockGuardOs.java:83)
+12-04 04:23:25.259   523  1694 W system_server: Core platform API violation: Llibcore/io/Memory;->pokeByte(JB)V from Lcom/android/server/appsearch/protobuf/UnsafeUtil; using reflection
+12-04 04:23:25.259   523  1694 W system_server: Core platform API violation: Llibcore/io/Memory;->peekByte(J)B from Lcom/android/server/appsearch/protobuf/UnsafeUtil; using reflection
+12-04 04:23:25.624  1576  1692 W DataFileManager: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-04 04:23:25.624  1576  1692 W DataFileManager: 	at libcore.io.Linux.open(Native Method)
+12-04 04:23:25.624  1576  1692 W DataFileManager: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-04 04:23:25.624  1576  1692 W DataFileManager: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-04 04:23:25.624  1576  1692 W DataFileManager: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-04 04:23:25.624  1576  1692 W DataFileManager: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-04 04:23:26.341   352   882 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_hevcdec.so
+12-04 04:23:27.497  2064  2064 I UserRestrictionsPolicyHandler: Build type DEBUG = true
+12-04 04:23:30.503  1684  2286 W SnapshotHandler: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-04 04:23:30.503  1684  2286 W SnapshotHandler: 	at libcore.io.Linux.open(Native Method)
+12-04 04:23:30.503  1684  2286 W SnapshotHandler: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-04 04:23:30.503  1684  2286 W SnapshotHandler: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-04 04:23:30.503  1684  2286 W SnapshotHandler: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-04 04:23:30.503  1684  2286 W SnapshotHandler: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-04 04:23:31.729  1684  1969 W SnapshotHandler: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-04 04:23:31.729  1684  1969 W SnapshotHandler: 	at libcore.io.Linux.open(Native Method)
+12-04 04:23:31.729  1684  1969 W SnapshotHandler: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-04 04:23:31.729  1684  1969 W SnapshotHandler: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-04 04:23:31.729  1684  1969 W SnapshotHandler: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-04 04:23:31.729  1684  1969 W SnapshotHandler: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-04 04:23:32.992  1777  2450 D StrictMode: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:269)
+12-04 04:23:32.992  1777  2450 D StrictMode: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-04 04:23:32.992  1777  2450 D StrictMode: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-04 04:23:32.996  1777  2450 D StrictMode: 	at libcore.io.BlockGuardOs.fstat(BlockGuardOs.java:194)
+12-04 04:23:32.996  1777  2450 D StrictMode: 	at libcore.io.ForwardingOs.fstat(ForwardingOs.java:261)
+12-04 04:23:32.996  1777  2450 D StrictMode: 	at libcore.io.IoBridge.open(IoBridge.java:563)
+12-04 04:23:32.998  1777  2450 D StrictMode: 	at libcore.io.BlockGuardOs.read(BlockGuardOs.java:324)
+12-04 04:23:32.998  1777  2450 D StrictMode: 	at libcore.io.ForwardingOs.read(ForwardingOs.java:613)
+12-04 04:23:32.998  1777  2450 D StrictMode: 	at libcore.io.IoBridge.read(IoBridge.java:604)
+12-04 04:23:33.818   523   762 W system_server: Core platform API violation: Llibcore/io/Memory;->pokeByte(JB)V from Lcom/android/wifi/x/com/google/protobuf/UnsafeUtil; using reflection
+12-04 04:23:33.818   523   762 W system_server: Core platform API violation: Llibcore/io/Memory;->peekByte(J)B from Lcom/android/wifi/x/com/google/protobuf/UnsafeUtil; using reflection
+12-04 04:23:38.800   148   148 I libc    : Requested dump for pid 148 (binder:148_2)
+12-04 04:23:38.950   157   157 I libc    : Requested dump for pid 157 (binder:157_2)
+12-04 04:23:39.059   336   336 I libc    : Requested dump for pid 336 (binder:336_2)
+12-04 04:23:39.341   337   337 I libc    : Requested dump for pid 337 (binder:337_3)
+12-04 04:23:39.499   399   399 I libc    : Requested dump for pid 399 (audioserver)
+12-04 04:23:39.631  1777  2450 D StrictMode: 	at libcore.io.BlockGuardOs.access(BlockGuardOs.java:74)
+12-04 04:23:39.631  1777  2450 D StrictMode: 	at libcore.io.ForwardingOs.access(ForwardingOs.java:128)
+12-04 04:23:39.631  1777  2450 D StrictMode: 	at libcore.io.BlockGuardOs.access(BlockGuardOs.java:74)
+12-04 04:23:39.631  1777  2450 D StrictMode: 	at libcore.io.ForwardingOs.access(ForwardingOs.java:128)
+12-04 04:23:39.631  1777  2450 D StrictMode: 	at libcore.io.BlockGuardOs.rename(BlockGuardOs.java:372)
+12-04 04:23:39.631  1777  2450 D StrictMode: 	at libcore.io.ForwardingOs.rename(ForwardingOs.java:698)
+12-04 04:23:39.631  1777  2450 D StrictMode: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:269)
+12-04 04:23:39.631  1777  2450 D StrictMode: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-04 04:23:39.631  1777  2450 D StrictMode: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-04 04:23:39.631  1777  2450 D StrictMode: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:272)
+12-04 04:23:39.631  1777  2450 D StrictMode: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-04 04:23:39.631  1777  2450 D StrictMode: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-04 04:23:39.632  1777  2450 D StrictMode: 	at libcore.io.BlockGuardOs.fstat(BlockGuardOs.java:194)
+12-04 04:23:39.632  1777  2450 D StrictMode: 	at libcore.io.ForwardingOs.fstat(ForwardingOs.java:261)
+12-04 04:23:39.632  1777  2450 D StrictMode: 	at libcore.io.IoBridge.open(IoBridge.java:563)
+12-04 04:23:39.636  1777  2450 D StrictMode: 	at libcore.io.BlockGuardOs.write(BlockGuardOs.java:447)
+12-04 04:23:39.636  1777  2450 D StrictMode: 	at libcore.io.ForwardingOs.write(ForwardingOs.java:943)
+12-04 04:23:39.636  1777  2450 D StrictMode: 	at libcore.io.IoBridge.write(IoBridge.java:646)
+12-04 04:23:39.642  1777  2450 D StrictMode: 	at libcore.io.BlockGuardOs.chmod(BlockGuardOs.java:81)
+12-04 04:23:39.642  1777  2450 D StrictMode: 	at libcore.io.ForwardingOs.chmod(ForwardingOs.java:165)
+12-04 04:23:39.642  1777  2450 D StrictMode: 	at libcore.io.BlockGuardOs.stat(BlockGuardOs.java:419)
+12-04 04:23:39.642  1777  2450 D StrictMode: 	at libcore.io.ForwardingOs.stat(ForwardingOs.java:846)
+12-04 04:23:39.642  1777  2450 D StrictMode: 	at libcore.io.BlockGuardOs.remove(BlockGuardOs.java:365)
+12-04 04:23:39.642  1777  2450 D StrictMode: 	at libcore.io.ForwardingOs.remove(ForwardingOs.java:673)
+12-04 04:23:40.322   402   402 I libc    : Requested dump for pid 402 (surfaceflinger)
+12-04 04:23:40.423   424   424 I libc    : Requested dump for pid 424 (drmserver)
+12-04 04:23:40.646   445   445 I libc    : Requested dump for pid 445 (binder:445_2)
+12-04 04:23:40.804   465   465 I libc    : Requested dump for pid 465 (mediametrics)
+12-04 04:23:41.937   468   468 I libc    : Requested dump for pid 468 (mediaserver)
+12-04 04:23:43.022  1155  1155 I libc    : Requested dump for pid 1155 (droid.bluetooth)
+12-04 04:23:45.583   523  1741 W system_server: Core platform API violation: Llibcore/io/Memory;->pokeByte(JB)V from Lcom/android/permission/jarjar/com/google/protobuf/UnsafeUtil; using reflection
+12-04 04:23:45.583   523  1741 W system_server: Core platform API violation: Llibcore/io/Memory;->peekByte(J)B from Lcom/android/permission/jarjar/com/google/protobuf/UnsafeUtil; using reflection
+12-04 04:23:45.599  1034  2849 W droid.bluetooth: Core platform API violation: Llibcore/io/Memory;->pokeByte(JB)V from Lcom/google/protobuf/UnsafeUtil; using reflection
+12-04 04:23:45.600  1034  2849 W droid.bluetooth: Core platform API violation: Llibcore/io/Memory;->peekByte(J)B from Lcom/google/protobuf/UnsafeUtil; using reflection
+12-04 04:23:47.840   398   398 W WVCdm   : [oemcrypto_adapter_dynamic.cpp(864):Initialize] Could not load oemcrypto from path liboemcrypto.so.  dlopen failed: library "liboemcrypto.so" not found
+12-04 04:23:48.335  1522  3321 W libc    : Access denied finding property "ro.hardware.chipname"
+12-04 04:23:48.823  1813  2377 D StrictMode: 	at libcore.io.BlockGuardOs.access(BlockGuardOs.java:74)
+12-04 04:23:48.823  1813  2377 D StrictMode: 	at libcore.io.ForwardingOs.access(ForwardingOs.java:128)
+12-04 04:23:48.824  1813  2377 D StrictMode: 	at libcore.io.BlockGuardOs.access(BlockGuardOs.java:74)
+12-04 04:23:48.824  1813  2377 D StrictMode: 	at libcore.io.ForwardingOs.access(ForwardingOs.java:128)
+12-04 04:23:48.824  1813  2377 D StrictMode: 	at libcore.io.BlockGuardOs.access(BlockGuardOs.java:74)
+12-04 04:23:48.824  1813  2377 D StrictMode: 	at libcore.io.ForwardingOs.access(ForwardingOs.java:128)
+12-04 04:23:49.433  1777  1777 W SnapshotHandler: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-04 04:23:49.433  1777  1777 W SnapshotHandler: 	at libcore.io.Linux.open(Native Method)
+12-04 04:23:49.433  1777  1777 W SnapshotHandler: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-04 04:23:49.433  1777  1777 W SnapshotHandler: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-04 04:23:49.433  1777  1777 W SnapshotHandler: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-04 04:23:49.433  1777  1777 W SnapshotHandler: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-04 04:23:49.502  1777  2706 W SnapshotHandler: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-04 04:23:49.502  1777  2706 W SnapshotHandler: 	at libcore.io.Linux.open(Native Method)
+12-04 04:23:49.502  1777  2706 W SnapshotHandler: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-04 04:23:49.502  1777  2706 W SnapshotHandler: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-04 04:23:49.502  1777  2706 W SnapshotHandler: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-04 04:23:49.502  1777  2706 W SnapshotHandler: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-04 04:23:49.911  1060  1079 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:23:49.938  1060  1079 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:23:50.104  1060  1079 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:23:50.107  3395  3448 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-04 04:23:50.110  3395  3448 W libc    : Access denied finding property "service.adb.tls.port"
+12-04 04:23:51.040  1060  1079 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:23:51.193   523  2232 W FileUtils: 	at libcore.io.Linux.chmod(Native Method)
+12-04 04:23:51.193   523  2232 W FileUtils: 	at libcore.io.ForwardingOs.chmod(ForwardingOs.java:165)
+12-04 04:23:51.193   523  2232 W FileUtils: 	at libcore.io.BlockGuardOs.chmod(BlockGuardOs.java:83)
+12-04 04:23:51.216  1060  1079 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:23:51.245  1060  1079 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:23:51.361  1060  1079 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:23:51.869   841  3227 W ssioncontroller: Core platform API violation: Llibcore/io/Memory;->pokeByte(JB)V from Lcom/google/protobuf/UnsafeUtil; using reflection
+12-04 04:23:51.870   841  3227 W ssioncontroller: Core platform API violation: Llibcore/io/Memory;->peekByte(J)B from Lcom/google/protobuf/UnsafeUtil; using reflection
+12-04 04:23:53.603  1813  2377 D StrictMode: 	at libcore.io.BlockGuardOs.access(BlockGuardOs.java:74)
+12-04 04:23:53.603  1813  2377 D StrictMode: 	at libcore.io.ForwardingOs.access(ForwardingOs.java:128)
+12-04 04:23:53.603  1813  2377 D StrictMode: 	at libcore.io.BlockGuardOs.statvfs(BlockGuardOs.java:426)
+12-04 04:23:53.603  1813  2377 D StrictMode: 	at libcore.io.ForwardingOs.statvfs(ForwardingOs.java:852)
+12-04 04:23:54.271  3395  3448 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-04 04:23:54.271  3395  3448 W libc    : Access denied finding property "service.adb.tls.port"
+12-04 04:23:55.417  3395  3432 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-04 04:23:55.418  3395  3432 W libc    : Access denied finding property "service.adb.tls.port"
+12-04 04:23:55.543  3395  3909 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-04 04:23:55.543  3395  3909 W libc    : Access denied finding property "service.adb.tls.port"
+12-04 04:23:56.481  3395  3432 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-04 04:23:56.481  3395  3432 W libc    : Access denied finding property "service.adb.tls.port"
+12-04 04:23:57.189  1442  3354 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-04 04:23:57.189  1442  3354 I SemanticLocation: 	at libcore.io.Linux.open(Native Method)
+12-04 04:23:57.189  1442  3354 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-04 04:23:57.189  1442  3354 I SemanticLocation: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-04 04:23:57.189  1442  3354 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-04 04:23:57.189  1442  3354 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-04 04:23:57.281  1442  3354 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-04 04:23:57.281  1442  3354 I SemanticLocation: 	at libcore.io.Linux.open(Native Method)
+12-04 04:23:57.281  1442  3354 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-04 04:23:57.281  1442  3354 I SemanticLocation: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-04 04:23:57.281  1442  3354 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-04 04:23:57.281  1442  3354 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-04 04:23:57.359  3395  3432 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-04 04:23:57.363  3395  3432 W libc    : Access denied finding property "service.adb.tls.port"
+12-04 04:23:57.482  1442  3354 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-04 04:23:57.482  1442  3354 I SemanticLocation: 	at libcore.io.Linux.open(Native Method)
+12-04 04:23:57.482  1442  3354 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-04 04:23:57.482  1442  3354 I SemanticLocation: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-04 04:23:57.482  1442  3354 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-04 04:23:57.482  1442  3354 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-04 04:23:58.014  3395  3432 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-04 04:23:58.018  3395  3432 W libc    : Access denied finding property "service.adb.tls.port"
+12-04 04:23:58.844  1522  3237 W libc    : Access denied finding property "ro.hardware.chipname"
+12-04 04:23:59.501  1442  3354 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-04 04:23:59.501  1442  3354 I SemanticLocation: 	at libcore.io.Linux.open(Native Method)
+12-04 04:23:59.501  1442  3354 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-04 04:23:59.501  1442  3354 I SemanticLocation: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-04 04:23:59.501  1442  3354 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-04 04:23:59.501  1442  3354 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-04 04:23:59.718  1442  3354 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-04 04:23:59.718  1442  3354 I SemanticLocation: 	at libcore.io.Linux.open(Native Method)
+12-04 04:23:59.718  1442  3354 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-04 04:23:59.718  1442  3354 I SemanticLocation: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-04 04:23:59.718  1442  3354 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-04 04:23:59.718  1442  3354 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-04 04:23:59.776  3395  3448 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-04 04:23:59.776  3395  3448 W libc    : Access denied finding property "service.adb.tls.port"
+12-04 04:24:00.181   523  1937 E RecoverySnapshotStorage: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-04 04:24:00.181   523  1937 E RecoverySnapshotStorage: 	at libcore.io.Linux.open(Native Method)
+12-04 04:24:00.181   523  1937 E RecoverySnapshotStorage: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-04 04:24:00.181   523  1937 E RecoverySnapshotStorage: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-04 04:24:00.181   523  1937 E RecoverySnapshotStorage: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-04 04:24:00.475   523   915 E RecoverySnapshotStorage: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-04 04:24:00.475   523   915 E RecoverySnapshotStorage: 	at libcore.io.Linux.open(Native Method)
+12-04 04:24:00.475   523   915 E RecoverySnapshotStorage: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-04 04:24:00.475   523   915 E RecoverySnapshotStorage: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-04 04:24:00.475   523   915 E RecoverySnapshotStorage: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-04 04:24:00.683  3395  3448 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-04 04:24:00.690  3395  3448 W libc    : Access denied finding property "service.adb.tls.port"
+12-04 04:24:02.164   523  2569 E RecoverySnapshotStorage: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-04 04:24:02.164   523  2569 E RecoverySnapshotStorage: 	at libcore.io.Linux.open(Native Method)
+12-04 04:24:02.164   523  2569 E RecoverySnapshotStorage: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-04 04:24:02.164   523  2569 E RecoverySnapshotStorage: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-04 04:24:02.164   523  2569 E RecoverySnapshotStorage: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-04 04:24:02.471  3395  4674 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-04 04:24:02.475  3395  4674 W libc    : Access denied finding property "service.adb.tls.port"
+12-04 04:24:03.923  1060  1079 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:24:04.118  1060  1079 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:24:04.119  1060  1079 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:24:09.568  3395  3460 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-04 04:24:09.568  3395  3460 W libc    : Access denied finding property "service.adb.tls.port"
+12-04 04:24:18.871  1060  1078 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:24:18.877  1060  1094 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:24:18.890  1060  1094 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:24:18.908  1060  1078 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:24:18.989  1060  1078 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:24:19.170  1060  1094 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:24:19.171  1060  1094 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:24:19.619  1060  1094 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:24:19.710  1060  1094 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:24:19.802  1060  1078 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:24:19.802  1060  1078 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:24:19.978  1060  1078 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:24:20.765  1060  1078 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:24:23.350  1060  1094 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:24:23.361  1060  1079 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:24:23.371  1060  1094 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:24:23.385  1060  1079 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:24:23.466  1060  1079 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:24:23.473  1060  1094 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:24:23.473  1060  1094 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:24:23.533  1060  1094 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:24:23.568  1060  1079 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:24:23.568  1060  1079 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:24:23.575  1060  1094 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:24:23.687  1060  1079 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:24:24.312  1060  1079 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:24:25.348  3395  3460 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-04 04:24:25.348  3395  3460 W libc    : Access denied finding property "service.adb.tls.port"
+12-04 04:24:33.497  1060  1094 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:24:33.499  1060  4144 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:24:33.506  1060  1094 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:24:33.545  1060  4144 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:24:33.604  1060  4144 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:24:33.806  1060  1094 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:24:33.818  1060  1094 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:24:34.110  1060  4144 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:24:34.110  1060  4144 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:24:34.211  1060  1094 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:24:34.375  1060  1094 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:24:34.388  1060  4144 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:24:34.922  1060  4144 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:24:38.027  5634  5684 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-04 04:24:38.027  5634  5684 I SemanticLocation: 	at libcore.io.Linux.open(Native Method)
+12-04 04:24:38.027  5634  5684 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-04 04:24:38.027  5634  5684 I SemanticLocation: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-04 04:24:38.027  5634  5684 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-04 04:24:38.027  5634  5684 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-04 04:24:38.230  5708  5804 W libc    : Access denied finding property "ro.hardware.chipname"
+12-04 04:24:38.351  5634  5832 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-04 04:24:38.351  5634  5832 I SemanticLocation: 	at libcore.io.Linux.open(Native Method)
+12-04 04:24:38.351  5634  5832 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-04 04:24:38.351  5634  5832 I SemanticLocation: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-04 04:24:38.351  5634  5832 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-04 04:24:38.351  5634  5832 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-04 04:24:38.455  3395  4634 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-04 04:24:38.455  3395  4634 W libc    : Access denied finding property "service.adb.tls.port"
+12-04 04:24:44.875   523  2285 E RecoverySnapshotStorage: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-04 04:24:44.875   523  2285 E RecoverySnapshotStorage: 	at libcore.io.Linux.open(Native Method)
+12-04 04:24:44.875   523  2285 E RecoverySnapshotStorage: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-04 04:24:44.875   523  2285 E RecoverySnapshotStorage: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-04 04:24:44.875   523  2285 E RecoverySnapshotStorage: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-04 04:24:45.354  3395  4634 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-04 04:24:45.356  3395  4634 W libc    : Access denied finding property "service.adb.tls.port"
+12-04 04:24:45.389  5708  5937 W libc    : Access denied finding property "ro.hardware.chipname"
+12-04 04:24:45.948  5634  5833 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-04 04:24:45.948  5634  5833 I SemanticLocation: 	at libcore.io.Linux.open(Native Method)
+12-04 04:24:45.948  5634  5833 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-04 04:24:45.948  5634  5833 I SemanticLocation: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-04 04:24:45.948  5634  5833 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-04 04:24:45.948  5634  5833 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-04 04:24:45.977  5634  5833 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-04 04:24:45.977  5634  5833 I SemanticLocation: 	at libcore.io.Linux.open(Native Method)
+12-04 04:24:45.977  5634  5833 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-04 04:24:45.977  5634  5833 I SemanticLocation: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-04 04:24:45.977  5634  5833 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-04 04:24:45.977  5634  5833 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-04 04:24:46.712  3395  4634 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-04 04:24:46.716  3395  4634 W libc    : Access denied finding property "service.adb.tls.port"
+12-04 04:24:55.890  1060  1078 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:24:55.899  1060  1094 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:24:55.909  1060  1078 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:24:55.992  1060  1078 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:24:55.992  1060  1078 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:24:56.030  1060  1078 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:24:56.075  1060  1094 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:24:56.091  1060  1078 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:24:56.184  1060  1094 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:24:56.293  1060  1094 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:24:56.293  1060  1094 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:24:56.378  1060  1094 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:24:56.897  1060  1094 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-04 04:25:07.241  6281  6281 W ziparchive: Unable to open '/data/app/~~Q6MtBcPDs_EWxld6CUXC0g==/com.freddietindlecowgill.frogsnlogs-q7vcv4yPucurPtACWCvYUQ==/base.dm': No such file or directory
+12-04 04:25:07.241  6281  6281 W ziparchive: Unable to open '/data/app/~~Q6MtBcPDs_EWxld6CUXC0g==/com.freddietindlecowgill.frogsnlogs-q7vcv4yPucurPtACWCvYUQ==/base.dm': No such file or directory
+12-04 04:25:07.250  6281  6283 I artd    : Running dex2oat: /apex/com.android.art/bin/art_exec --drop-capabilities --set-task-profile=Dex2OatBootComplete --set-priority=background --keep-fds=7:8:9:10 -- /apex/com.android.art/bin/dex2oat64 --zip-fd=7 --zip-location=/data/app/~~Q6MtBcPDs_EWxld6CUXC0g==/com.freddietindlecowgill.frogsnlogs-q7vcv4yPucurPtACWCvYUQ==/base.apk --oat-fd=8 --oat-location=/data/app/~~Q6MtBcPDs_EWxld6CUXC0g==/com.freddietindlecowgill.frogsnlogs-q7vcv4yPucurPtACWCvYUQ==/oat/x86_64/base.odex --output-vdex-fd=9 --swap-fd=10 --class-loader-context=PCL[] --classpath-dir=/data/app/~~Q6MtBcPDs_EWxld6CUXC0g==/com.freddietindlecowgill.frogsnlogs-q7vcv4yPucurPtACWCvYUQ== --instruction-set=x86_64 --instruction-set-features=default --instruction-set-variant=x86_64 --compiler-filter=verify --compilation-reason=install --compact-dex-level=none --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --runtime-arg -Xtarget-sdk-version:36 --runtime-arg -Xhidden-api-policy:enabled --runtime-arg -Xms64m --runtime-arg -Xmx512m --comments=app-version-name:1.6.0,app-version-code:18,art-version:340818082
+12-04 04:25:07.250  6281  6283 I artd    : Opened FDs: 7:/data/app/~~Q6MtBcPDs_EWxld6CUXC0g==/com.freddietindlecowgill.frogsnlogs-q7vcv4yPucurPtACWCvYUQ==/base.apk 8:/data/app/~~Q6MtBcPDs_EWxld6CUXC0g==/com.freddietindlecowgill.frogsnlogs-q7vcv4yPucurPtACWCvYUQ==/oat/x86_64/base.odex.pEz3BV.tmp 9:/data/app/~~Q6MtBcPDs_EWxld6CUXC0g==/com.freddietindlecowgill.frogsnlogs-q7vcv4yPucurPtACWCvYUQ==/oat/x86_64/base.vdex.M2tFSk.tmp 10:/data/app/~~Q6MtBcPDs_EWxld6CUXC0g==/com.freddietindlecowgill.frogsnlogs-q7vcv4yPucurPtACWCvYUQ==/oat/x86_64/base.odex.swap.t3Sl3F.tmp 
+12-04 04:25:07.299  6284  6284 W dex2oat64: /apex/com.android.art/bin/dex2oat64 --zip-fd=7 --zip-location=/data/app/~~Q6MtBcPDs_EWxld6CUXC0g==/com.freddietindlecowgill.frogsnlogs-q7vcv4yPucurPtACWCvYUQ==/base.apk --oat-fd=8 --oat-location=/data/app/~~Q6MtBcPDs_EWxld6CUXC0g==/com.freddietindlecowgill.frogsnlogs-q7vcv4yPucurPtACWCvYUQ==/oat/x86_64/base.odex --output-vdex-fd=9 --swap-fd=10 --class-loader-context=PCL[] --classpath-dir=/data/app/~~Q6MtBcPDs_EWxld6CUXC0g==/com.freddietindlecowgill.frogsnlogs-q7vcv4yPucurPtACWCvYUQ== --instruction-set=x86_64 --instruction-set-features=default --instruction-set-variant=x86_64 --compiler-filter=verify --compilation-reason=install --compact-dex-level=none --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --runtime-arg -Xtarget-sdk-version:36 --runtime-arg -Xhidden-api-policy:enabled --runtime-arg -Xms64m --runtime-arg -Xmx512m --comments=app-version-name:1.6.0,app-version-code:18,art-version:340818082
+12-04 04:25:07.300  6284  6284 I dex2oat64: /apex/com.android.art/bin/dex2oat64 --output-vdex-fd=9 --class-loader-context=PCL[] --classpath-dir=/data/app/~~Q6MtBcPDs_EWxld6CUXC0g==/com.freddietindlecowgill.frogsnlogs-q7vcv4yPucurPtACWCvYUQ== --compiler-filter=verify --compilation-reason=install --compact-dex-level=none --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --comments=app-version-name:1.6.0,app-version-code:18,art-version:340818082
+12-04 04:25:07.399   523   578 I ArtService: Dexopt result: [packageName = com.freddietindlecowgill.frogsnlogs] DexContainerFileDexoptResult{dexContainerFile=/data/app/~~Q6MtBcPDs_EWxld6CUXC0g==/com.freddietindlecowgill.frogsnlogs-q7vcv4yPucurPtACWCvYUQ==/base.apk, primaryAbi=true, abi=x86_64, actualCompilerFilter=verify, status=PERFORMED, dex2oatWallTimeMillis=155, dex2oatCpuTimeMillis=60, sizeBytes=204428, sizeBeforeBytes=0}
+12-04 04:25:07.401   523   578 V BackupManagerService: [UserID:0] restoreAtInstall pkg=com.freddietindlecowgill.frogsnlogs token=1 restoreSet=0
+12-04 04:25:07.460  1058  1058 D CarrierSvcBindHelper: onPackageAdded: com.freddietindlecowgill.frogsnlogs
+12-04 04:25:07.463  1058  1360 D ImsResolver: maybeAddedImsService, packageName: com.freddietindlecowgill.frogsnlogs
+12-04 04:25:07.476   841  6290 E BackupHelper: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-04 04:25:07.476   841  6290 E BackupHelper: 	at libcore.io.Linux.open(Native Method)
+12-04 04:25:07.476   841  6290 E BackupHelper: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-04 04:25:07.476   841  6290 E BackupHelper: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-04 04:25:07.476   841  6290 E BackupHelper: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-04 04:25:07.476   841  6290 E BackupHelper: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-04 04:25:07.496   523   523 V GameManagerService_GamePackageConfiguration: No android.game_mode_config meta-data found for package com.freddietindlecowgill.frogsnlogs
+12-04 04:25:07.499   523   810 I SdkSandboxManager: No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10192, mPackageName='com.freddietindlecowgill.frogsnlogs, mAppProcessToken='null'}
+12-04 04:25:07.510   523   523 V GameManagerService: Package configuration not found for com.freddietindlecowgill.frogsnlogs
+12-04 04:25:07.545   841   841 I SafetyLabelChangedBroadcastReceiver: received broadcast packageName: com.freddietindlecowgill.frogsnlogs, current user: UserHandle{0}, packageChangeEvent: NEW_INSTALL, intent user: UserHandle{0}
+12-04 04:25:07.558  1058  1058 D CarrierSvcBindHelper: onPackageModified: com.freddietindlecowgill.frogsnlogs
+12-04 04:25:07.618  1058  1360 D ImsResolver: maybeAddedImsService, packageName: com.freddietindlecowgill.frogsnlogs
+12-04 04:25:07.674  6291  6291 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-04 04:25:07.678  6291  6291 I AndroidRuntime: Using default boot image
+12-04 04:25:07.678  6291  6291 I AndroidRuntime: Leaving lock profiling enabled
+12-04 04:25:07.752  1664  1664 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.freddietindlecowgill.frogsnlogs], userId:[0], reason:[package is added.].
+12-04 04:25:07.903  6291  6291 W libc    : Access denied finding property "ro.product.name_for_attestation"
+12-04 04:25:07.903  6291  6291 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+12-04 04:25:07.905  6291  6291 W libc    : Access denied finding property "ro.product.model_for_attestation"
+12-04 04:25:07.907  6291  6291 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+12-04 04:25:07.908  1664  1664 I AiAiEcho: AppFetcherImpl onPackageChanged com.freddietindlecowgill.frogsnlogs.
+12-04 04:25:07.909  1664  3165 I AiAiEcho: AppIndexer Package:[com.freddietindlecowgill.frogsnlogs] UserProfile:[0] Enabled:[true].
+12-04 04:25:07.909  1664  3165 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.freddietindlecowgill.frogsnlogs], userId:[0], reason:[package is updated.].
+12-04 04:25:07.914  6291  6291 W Monkey  : args: [-p, com.freddietindlecowgill.frogsnlogs, -c, android.intent.category.LAUNCHER, 1]
+12-04 04:25:07.914  6291  6291 W Monkey  :  arg: "com.freddietindlecowgill.frogsnlogs"
+12-04 04:25:07.914  6291  6291 W Monkey  : data="com.freddietindlecowgill.frogsnlogs"
+12-04 04:25:08.091   840   871 V WindowManagerShell: Transition requested: android.os.BinderProxy@5755dd1 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.freddietindlecowgill.frogsnlogs/com.unity3d.player.UnityPlayerActivity } baseActivity=ComponentInfo{com.freddietindlecowgill.frogsnlogs/com.unity3d.player.UnityPlayerActivity} topActivity=ComponentInfo{com.freddietindlecowgill.frogsnlogs/com.unity3d.player.UnityPlayerActivity} origActivity=null realActivity=ComponentInfo{com.freddietindlecowgill.frogsnlogs/com.unity3d.player.UnityPlayerActivity} numActivities=1 lastActiveTime=140088 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=400 minHeight=300 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@634d036} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{bb14b37 com.unity3d.player.UnityPlayerActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-04 04:25:08.094   523  2606 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.freddietindlecowgill.frogsnlogs/com.unity3d.player.UnityPlayerActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-04 04:25:08.166  5634  6310 I ProximityAuth: [RecentAppsMediator] Package added: (user=UserHandle{0}) com.freddietindlecowgill.frogsnlogs
+12-04 04:25:08.198   523   556 I ActivityManager: Start proc 6315:com.freddietindlecowgill.frogsnlogs/u0a192 for next-top-activity {com.freddietindlecowgill.frogsnlogs/com.unity3d.player.UnityPlayerActivity}
+12-04 04:25:08.200  6291  6291 I AndroidRuntime: VM exiting with result code 0.
+12-04 04:25:08.228  6315  6315 I gill.frogsnlogs: Using CollectorTypeCC GC.
+12-04 04:25:08.233  6315  6315 W gill.frogsnlogs: Unexpected CPU variant for x86: x86_64.
+12-04 04:25:08.233  6315  6315 W gill.frogsnlogs: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-04 04:25:08.237  6315  6315 E gill.frogsnlogs: Not starting debugger since process cannot load the jdwp agent.
+12-04 04:25:08.382  6315  6315 V GraphicsEnvironment: ANGLE GameManagerService for com.freddietindlecowgill.frogsnlogs: false
+12-04 04:25:08.382  6315  6315 V GraphicsEnvironment: com.freddietindlecowgill.frogsnlogs is not listed in per-application setting
+12-04 04:25:08.607  5708  6264 I BlockstoreStorage: Clearing Blockstore Data for package com.freddietindlecowgill.frogsnlogs [CONTEXT service_id=258 ]
+12-04 04:25:08.781   523   543 V WindowManager: Sent Transition #8 createdAt=12-04 04:25:08.056 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.freddietindlecowgill.frogsnlogs/com.unity3d.player.UnityPlayerActivity } baseActivity=ComponentInfo{com.freddietindlecowgill.frogsnlogs/com.unity3d.player.UnityPlayerActivity} topActivity=ComponentInfo{com.freddietindlecowgill.frogsnlogs/com.unity3d.player.UnityPlayerActivity} origActivity=null realActivity=ComponentInfo{com.freddietindlecowgill.frogsnlogs/com.unity3d.player.UnityPlayerActivity} numActivities=1 lastActiveTime=140088 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=400 minHeight=300 defaultMinSize=220 token=WCT{RemoteToken{ecb2f1d Task{eb0f87e #8 type=standard A=10192:com.freddietindlecowgill.frogsnlogs}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{24c1592 com.unity3d.player.UnityPlayerActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-04 04:25:08.782   523   543 V WindowManager:     info={id=8 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{ecb2f1d Task{eb0f87e #8 type=standard A=10192:com.freddietindlecowgill.frogsnlogs}}} m=OPEN f=NONE leash=Surface(name=Task=8)/@0x1515865 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{9e3db63 Task{169dee6 #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x6d49c23 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-04 04:25:09.167  6315  6315 V Unity   : Context Type: ActivityOrService
+12-04 04:25:09.187   523   537 D CoreBackPreview: Window{a4b6797 u0 com.freddietindlecowgill.frogsnlogs/com.unity3d.player.UnityPlayerActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@32249a2, mPriority=-1, mIsAnimationCallback=false}
+12-04 04:25:09.187   523   537 D CoreBackPreview: Window{a4b6797 u0 com.freddietindlecowgill.frogsnlogs/com.unity3d.player.UnityPlayerActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@d54e633, mPriority=1, mIsAnimationCallback=false}
+12-04 04:25:09.358   523   543 I ActivityTaskManager: Displayed com.freddietindlecowgill.frogsnlogs/com.unity3d.player.UnityPlayerActivity for user 0: +1s342ms
+12-04 04:25:09.526   523  1741 W InputManager-JNI: Input channel object '798619a Splash Screen com.freddietindlecowgill.frogsnlogs (client)' was disposed without first being removed with the input manager!
+12-04 04:25:09.768  1104  1104 I ContentCaptureHelper: Setting logging level to DEBUG
+12-04 04:25:38.739  5708  6410 W libc    : Access denied finding property "ro.hardware.chipname"
+12-04 04:25:38.943  3395  6397 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-04 04:25:38.943  3395  6397 W libc    : Access denied finding property "service.adb.tls.port"
+12-04 04:25:39.025  5634  6394 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-04 04:25:39.025  5634  6394 I SemanticLocation: 	at libcore.io.Linux.open(Native Method)
+12-04 04:25:39.025  5634  6394 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-04 04:25:39.025  5634  6394 I SemanticLocation: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-04 04:25:39.025  5634  6394 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-04 04:25:39.025  5634  6394 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-04 04:25:39.082  5634  6394 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-04 04:25:39.082  5634  6394 I SemanticLocation: 	at libcore.io.Linux.open(Native Method)
+12-04 04:25:39.082  5634  6394 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-04 04:25:39.082  5634  6394 I SemanticLocation: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-04 04:25:39.082  5634  6394 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-04 04:25:39.082  5634  6394 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:560)
