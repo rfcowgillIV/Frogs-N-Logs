@@ -188,7 +188,7 @@ public partial class FrogsUI
         {
             if (Controllers.Connected) return InputKind.Controller;
             if (KeyBindings.IsTV) return InputKind.Remote;
-            if (Application.isMobilePlatform || Input.touchSupported) return InputKind.Touch;
+            if (TouchScreen.Present) return InputKind.Touch;
             return InputKind.Keyboard;
         }
     }

@@ -237,10 +237,20 @@ public class GraphicsManager : MonoBehaviour
             terrain.detailObjectDistance = d[1] * scale;
             terrain.detailObjectDensity = Mathf.Clamp01(d[2] * (tier == GraphicsTier.Low ? 0.5f : tier == GraphicsTier.Medium ? 0.8f : 1f));
             terrain.basemapDistance = d[3] * scale;
-            terrain.drawInstanced = true;
+            // Instanced drawing only works with Unity's own terrain shaders. The levels draw their
+            // ground with the cartoon shader (Biome.cs), which needs it off: with it on, the web
+            // version showed the Pond's ground as flat grey (Dec 2026).
+            terrain.drawInstanced = UsesTerrainShader(terrain);
         }
 
         // Fewer decorative plants on Low (see SceneDressing.cs).
         SceneDressing.ApplyTier(tier);
+    }
+
+    // True when the terrain is drawn by one of Unity's terrain shaders (not the cartoon ground).
+    public static bool UsesTerrainShader(Terrain terrain)
+    {
+        Material m = terrain != null ? terrain.materialTemplate : null;
+        return m == null || m.shader == null || m.shader.name.Contains("Terrain");
     }
 }

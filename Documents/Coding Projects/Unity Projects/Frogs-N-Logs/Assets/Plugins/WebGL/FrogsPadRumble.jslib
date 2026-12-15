@@ -6,6 +6,16 @@
 // Also the phone's own vibration for PhoneVibration.cs: navigator.vibrate, on touch screens
 // only (Chrome and Firefox on Android have it; Safari on iPhone doesn't offer it to pages).
 mergeInto(LibraryManager.library, {
+  // Dec 2026: does this device have a touch screen? (Unity's own answer is "yes" in every
+  // browser, even on an iMac, so the tutorial asked computer players to use their finger.)
+  FrogsHasTouchScreen: function () {
+    try {
+      if (navigator.maxTouchPoints > 0) return 1;
+      if (window.matchMedia && window.matchMedia("(any-pointer: coarse)").matches) return 1;
+    } catch (e) {}
+    return 0;
+  },
+
   FrogsCanVibrate: function () {
     try {
       return (typeof navigator.vibrate === "function" && navigator.maxTouchPoints > 0) ? 1 : 0;

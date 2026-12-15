@@ -298,3 +298,15 @@ opens them, and the achievements list (Pause > Game) shows each one's reward.
   an affordable shop item, camera views, clock mode. Help > "Show tips" turns them off.
 - **Help tab** in the menu: how to play, controls for your device, hazards, power-ups,
   "Play the tutorial again" and "Skip the tutorial".
+
+## Round 14 (Dec 2026): web fixes before itch.io
+
+- **The Pond's grass on the web:** the first level's ground showed as flat grey in browsers
+  (later levels were fine). Applying the graphics settings switched the ground to Unity's
+  instanced terrain drawing, which the cartoon ground shader can't do. Instancing now stays off
+  whenever the ground uses the cartoon shader (`GraphicsManager.UsesTerrainShader`).
+- **Tutorial words on computers:** Unity says "touch supported" in every browser, so the web
+  tutorial told iMac players to "hold your finger". The web version now asks the browser
+  whether there's really a touch screen (`TouchScreen.cs`, `FrogsHasTouchScreen` in the web
+  plugin); a real tap still switches to the touch words.
+- Test T52.

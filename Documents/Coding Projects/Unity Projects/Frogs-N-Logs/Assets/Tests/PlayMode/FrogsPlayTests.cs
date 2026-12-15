@@ -2719,5 +2719,57 @@ namespace FrogsNLogs.Tests
             SkipTutorialAndTips();
             PlayerPrefs.Save();
         }
+
+        // ---------- Dec 2026: web fixes found while putting the game on itch.io ----------
+
+        // The Pond's ground was flat grey in the web version: the graphics settings switched
+        // the terrain to instanced drawing, which the cartoon ground shader can't do. And the
+        // tutorial told computer players to "hold your finger" (browsers all claim touch).
+        [UnityTest]
+        public IEnumerator T52_WebGroundAndTouchWords()
+        {
+            yield return LoadLevel();
+            Terrain terrain = Terrain.activeTerrain;
+            Assert.IsNotNull(terrain, "The pond has a terrain");
+            Assert.IsNotNull(terrain.materialTemplate, "The Pond has its ground material");
+            StringAssert.StartsWith("Ground ", terrain.materialTemplate.name, "The Pond uses the high-res cartoon ground");
+
+            // Applying the graphics settings (as the game does at start and when the Auto tier
+            // decides) must not turn on instanced drawing for the cartoon ground.
+            object graphics = GetStaticProp("GraphicsManager", "Instance");
+            Assert.IsNotNull(graphics, "Graphics manager");
+            graphics.GetType().GetMethod("Apply").Invoke(graphics, null);
+            yield return null;
+            Assert.IsFalse(terrain.drawInstanced, "Cartoon ground is drawn without terrain instancing");
+            StringAssert.StartsWith("Ground ", terrain.materialTemplate.name, "Still the cartoon ground after Apply");
+            yield return Screenshot("58-pond-ground-after-graphics");
+
+            // Tutorial words follow the real device.
+            PlayerPrefs.SetInt("FNL.tutorial", 0);
+            PlayerPrefs.SetInt("FNL.tutorial.step", 0);
+            yield return StartGame();
+            KeepFrogSafe(30f);
+            object ui = GetStaticProp("FrogsUI", "Instance");
+            Func<string> banner = () => ((string)ui.GetType().GetProperty("TutorialText").GetValue(ui)).ToLowerInvariant();
+            try
+            {
+                SetStaticField("TouchScreen", "PretendPresent", (bool?)false);
+                ui.GetType().GetMethod("RestartTutorial").Invoke(ui, null);
+                yield return new WaitForSeconds(0.3f);
+                StringAssert.DoesNotContain("finger", banner(), "No touch screen: keyboard words");
+                StringAssert.Contains("arrow keys", banner(), "No touch screen: keyboard words");
+
+                SetStaticField("TouchScreen", "PretendPresent", (bool?)true);
+                ui.GetType().GetMethod("RestartTutorial").Invoke(ui, null);
+                yield return new WaitForSeconds(0.3f);
+                StringAssert.Contains("finger", banner(), "Touch screen: touch words");
+            }
+            finally
+            {
+                SetStaticField("TouchScreen", "PretendPresent", null);
+            }
+            SkipTutorialAndTips();
+            PlayerPrefs.Save();
+        }
     }
 }
