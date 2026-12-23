@@ -151,7 +151,9 @@ public class SnakeHazard : MonoBehaviour
     {
         GameObject player = SceneRefs.Player;
         if (player != null) frog = player.transform;
-        trail.Add(transform.position);
+        // Start stretched out in a gentle curve, not bunched up in a ball.
+        for (float d = 0f; d < Segments * SegmentSpacing + 0.3f; d += 0.06f)
+            trail.Add(transform.position + Vector3.up * 0.3f - transform.forward * d + transform.right * Mathf.Sin(d * 1.6f) * 0.35f);
     }
 
     void OnDestroy()

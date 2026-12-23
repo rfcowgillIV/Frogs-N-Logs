@@ -77,7 +77,7 @@ def eye(side):
         up=np.array((0,1,0)); c=mix(c,H('16120f'),smooth(.66,.60,a))
         D2=D+np.array((-.18*side+.12,.36,0)); D2/=np.linalg.norm(D2); c=mix(c,H('ffffff'),smooth(.26,.20,np.arccos(np.clip(N@D2,-1,1))))
         D3=D+np.array((.10,-.26,0)); D3/=np.linalg.norm(D3); return mix(c,H('ffffff'),smooth(.12,.08,np.arccos(np.clip(N@D3,-1,1))))
-    return mesh(f,C-.15,C+.15,.0115,col)
+    return mesh(f,C-.15,C+.15,.0062,col)
 def toes(p,c,d,r,l):
     o=None
     for a in(-.55,0,.55):

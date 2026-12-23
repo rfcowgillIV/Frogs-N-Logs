@@ -6,8 +6,8 @@ Shader "Frogs/ToonWater"
 {
     Properties
     {
-        _ShallowColor ("Shallow", Color) = (0.42, 0.80, 0.78, 0.50)
-        _DeepColor ("Deep", Color) = (0.07, 0.42, 0.52, 0.90)
+        _ShallowColor ("Shallow", Color) = (0.30, 0.86, 0.80, 0.50)
+        _DeepColor ("Deep", Color) = (0.02, 0.44, 0.60, 0.93)
         _RippleColor ("Ripples", Color) = (0.88, 0.97, 1, 0.9)
         _RippleScale ("Ripple size", Float) = 1.3
         _Speed ("Speed", Float) = 0.6
@@ -67,7 +67,7 @@ Shader "Frogs/ToonWater"
                     float d = length(g + o - f);
                     if (d < a) { b = a; a = d; } else if (d < b) b = d;
                 }
-                return 1.0 - smoothstep(0.02, 0.16, b - a);
+                return 1.0 - smoothstep(0.0, 0.11, b - a);
             }
 
             half4 frag (Varyings i) : SV_Target
@@ -101,8 +101,8 @@ Shader "Frogs/ToonWater"
                              * smoothstep(0.35, 0.10, length(frac(xz * 3.3) - 0.5)) * fine;
                 half3 v = GetWorldSpaceNormalizeViewDir(i.positionWS);
                 half sky = pow(1.0 - saturate(v.y), 3.0) * 0.45;
-                col.rgb = lerp(col.rgb, half3(0.70, 0.88, 0.95), sky);
-                half glint = saturate(net * 0.20 * (0.4 + 0.6 * deep) + foam * 0.75 + ring * 0.55 + sparkle);
+                col.rgb = lerp(col.rgb, half3(0.60, 0.86, 0.95), sky * 0.7);
+                half glint = saturate(net * 0.13 * (0.4 + 0.6 * deep) + foam * 0.75 + ring * 0.55 + sparkle);
                 col.rgb = lerp(col.rgb, _RippleColor.rgb, glint);
                 col.a = saturate(lerp(col.a * 0.75, col.a, deep) + glint * 0.35 + sky * 0.3);
                 col.a *= smoothstep(-0.002, 0.012, depth + wob * 0.15);      // no hard edge on the bank

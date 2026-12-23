@@ -123,7 +123,7 @@ Shader "Frogs/Toon"
                         float above = i.positionWS.y - _FrogsHeightRange.z;
                         float rough = StoryNoise(xz * 2.6) * 0.10 + StoryNoise(xz * 7.0) * 0.05;
                         half bank = 1.0 - smoothstep(0.016, 0.042, above + (rough - 0.07) * 0.16);
-                        half worn = smoothstep(0.78, 0.86, StoryNoise(xz * 0.16 + 31.7) + rough * 0.5) * 0.8;
+                        half worn = smoothstep(0.84, 0.95, StoryNoise(xz * 0.21 + 31.7) + rough) * 0.55;
                         half pebble = 0.80 + 0.36 * StoryNoise(xz * 9.0);
                         half amount = saturate(max(bank, worn)) * _FrogsShore.a;
                         tex.rgb = lerp(tex.rgb, _FrogsShore.rgb * pebble, amount * _Painterly);

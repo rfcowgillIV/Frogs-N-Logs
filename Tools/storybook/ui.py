@@ -14,7 +14,7 @@ C=lambda s:np.array([int(s[i:i+2],16)/255 for i in(0,2,4)])
 def lerp(a,b,t): t=np.asarray(t)[...,None]; return a*(1-t)+b*t
 # --- big panel (9-slice, border 72): planks inside a round carved frame with vines at the corners
 S=384; d=rr(S,S,46,6); g=grain(S,S,1,1.3); planks=(np.arange(S)//64); base=np.zeros((S,S,3)); tone=np.array([.0,.10,-.05,.06,-.03,.08])[planks][:,None]
-base=lerp(np.tile(C('4a2c17'),(S,S,1)),np.tile(C('6b4224'),(S,S,1)),np.clip(g*.75+tone,0,1)); seam=np.minimum(np.arange(S)%64,63-np.arange(S)%64)[:,None]*np.ones((1,S)); base=lerp(base,np.tile(C('24130a'),(S,S,1)),sm(2.2,.2,seam)*.85); base*=1+.10*sm(5,2.5,seam)[...,None]*(np.arange(S)%64<8)[:,None,None]
+base=lerp(np.tile(C('4a2c17'),(S,S,1)),np.tile(C('6b4224'),(S,S,1)),np.clip(g*.75+tone,0,1)); seam=np.minimum(np.arange(S)%64,63-np.arange(S)%64)[:,None]*np.ones((1,S)); base=lerp(base,np.tile(C('24130a'),(S,S,1)),sm(2.0,.2,seam)*.45); base*=1+.10*sm(5,2.5,seam)[...,None]*(np.arange(S)%64<8)[:,None,None]
 fr=sm(-27,-25,d); fg=grain(S,S,9,.9); a=np.arctan2(*(np.mgrid[0:S,0:S]-S/2)); bev=np.clip(1-np.abs((d+13)/13),0,1)
 frame=lerp(np.tile(C('7d4b25'),(S,S,1)),np.tile(C('c58646'),(S,S,1)),np.clip(.18+.62*np.sqrt(bev)*.9+.35*(fg-.5),0,1)); yy=(np.mgrid[0:S,0:S][0]/S); frame*=(1.10-.22*yy)[...,None]
 rgb=lerp(base*(1-.38*sm(-52,-25,d))[...,None],frame,fr); rgb=lerp(rgb,np.tile(C('2a160b'),(S,S,1)),np.maximum(sm(-4,-1.5,d),sm(2.6,.6,np.abs(d+26))))

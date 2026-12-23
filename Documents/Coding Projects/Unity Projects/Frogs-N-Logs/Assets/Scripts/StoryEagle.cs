@@ -65,6 +65,6 @@ public class StoryEagle : MonoBehaviour
         float size = Mathf.Lerp(4.6f, 3.0f, closeness) * (1f + 0.03f * Mathf.Sin(Time.time * 4f));
         Vector3 s = transform.lossyScale;
         shadow.localScale = Vector3.one * size / Mathf.Max(Mathf.Abs(s.x), 0.0001f);
-        ink.SetColor("_BaseColor", new Color(0.03f, 0.05f, 0.05f, Mathf.Lerp(0.34f, 0.60f, closeness)));
+        ink.SetColor("_BaseColor", new Color(0.03f, 0.05f, 0.05f, Mathf.Lerp(0.48f, 0.72f, closeness)));
     }
 }

@@ -2830,9 +2830,12 @@ namespace FrogsNLogs.Tests
             yield return Screenshot("61-story-pond");
             SetStaticField("Storybook", "SoftFocus", true);
             Vector3 p = f.position;
+            Assert.IsNotNull(GameObject.Find("Eagle Shadow"));
+            dog0.SetActive(false);
             yield return CloseUp("62-story-frog", p + f.forward * 3.4f + f.right * 1.8f + Vector3.up * 1.6f, p + Vector3.up * 0.5f);
-            Transform dog = ((Component)GetStaticProp("HelperBuddy", "Current")).transform;
-            yield return CloseUp("63-story-dog", dog.position + dog.forward * 3.4f + dog.right * 2f + Vector3.up * 1.7f, dog.position + Vector3.up * 0.6f);
+            dog0.SetActive(true);
+            Transform dog = dog0.transform;
+            yield return CloseUp("63-story-dog", dog.position + dog.forward * 3f - f.right * 2.6f + Vector3.up * 1.5f, dog.position + Vector3.up * 0.6f);
             Component fly = FindOne("FlyKind");
             yield return CloseUp("64-story-fly", fly.transform.position + new Vector3(1.2f, 1.6f, -1.8f), fly.transform.position);
             object log = GameType("DriftingLog").GetMethod("Create").Invoke(null, new object[] { null });
@@ -2877,6 +2880,10 @@ namespace FrogsNLogs.Tests
                 yield return new WaitForSeconds(3.2f);
                 yield return Screenshot((69 + level) + "-story-" + worlds[level - 2]);
             }
+            // The Great Owl, all of it on screen.
+            SetStaticField("ScoreCounter", "score", 400);
+            yield return new WaitForSeconds(7f);
+            yield return Screenshot("76-story-owl");
             SetStaticField("Storybook", "SoftFocus", true);
             SetStaticProp("GameSettings", "HelperOn", false);
             SetStaticProp("GameSettings", "Graphics", Enum("GraphicsTier", "Auto"));

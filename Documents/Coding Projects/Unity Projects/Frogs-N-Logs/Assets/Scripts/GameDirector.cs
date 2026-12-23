@@ -448,7 +448,13 @@ public class GameDirector : MonoBehaviour
         {
             GameObject cap = StoryModel.Build("AcornCap", root.transform, 0.15f);
             if (cap != null) cap.transform.localScale = Vector3.one * (head != null ? head.lossyScale.x : 1f);
-            if (cap != null) cap.transform.localRotation = Quaternion.Euler(-7f, 0f, 0f);
+            if (cap != null)
+            {
+                // Pushed back on his head, clear of his eyes.
+                cap.transform.localPosition = new Vector3(0f, 0.05f, -0.24f) * (head != null ? head.lossyScale.x : 1f);
+                cap.transform.localScale *= 0.86f;
+                cap.transform.localRotation = Quaternion.Euler(-12f, 0f, 0f);
+            }
         }
         else if (id == "hat.top")
         {

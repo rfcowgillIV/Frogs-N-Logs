@@ -53,10 +53,15 @@ public class BossOwl : MonoBehaviour
             foreach (Renderer r in owl.GetComponentsInChildren<Renderer>(true))
             {
                 Stylizer.ToToon(r);
+                StoryModel.AddInk(r);
                 block.SetColor("_Recolor", new Color(0.96f, 0.97f, 1f, 0.9f));
                 r.SetPropertyBlock(block);
             }
-            owl.transform.localScale *= 1.8f;
+            // Dec 2026: a fixed 5.5 m across. (It used to be so big that only a wing tip fitted on
+            // the screen.)
+            Bounds b = new Bounds(owl.transform.position, Vector3.zero);
+            foreach (Renderer r in owl.GetComponentsInChildren<Renderer>()) b.Encapsulate(r.bounds);
+            owl.transform.localScale *= 5.5f / Mathf.Max(Mathf.Max(b.size.x, b.size.z), 0.01f);
             Animation anim = owl.GetComponentInChildren<Animation>();
             if (anim != null)
             {

@@ -143,7 +143,7 @@ public class Biome : MonoBehaviour
         SetGround("Biomes/Ground_Lake", new Color(0.95f, 1f, 0.92f), 36f);
         RaiseWater(0.2f);   // ankle-deep: the frog wades rather than disappears
         // Clear blue lake water (less see-through, so the grass under it doesn't turn it green).
-        TintWater(new Color(0.36f, 0.74f, 0.98f, 0.72f), new Color(0.10f, 0.40f, 0.86f, 0.88f));
+        TintWater(new Color(0.20f, 0.74f, 0.86f, 0.55f), new Color(0.04f, 0.36f, 0.74f, 0.92f));
         // Lily pads on the water: dry ground to hop across (and a few flowers).
         int placed = 0;
         for (int i = 0; i < 400 && placed < 46; i++)
@@ -160,7 +160,7 @@ public class Biome : MonoBehaviour
 
     private void BuildAutumn()
     {
-        SetGround("Biomes/Ground_Autumn", Color.white, 30f);
+        SetGround("Biomes/Ground_Autumn", new Color(0.72f, 0.70f, 0.68f), 30f);
         foreach (Material m in SceneDressing.Leaves) Recolor(m, new Color(1f, 0.48f, 0.12f), 0.92f);
         foreach (Material m in SceneDressing.Plants) Recolor(m, new Color(0.95f, 0.72f, 0.3f), 0.6f);
         for (int i = 0; i < 22; i++) LeafPile.Create(Spot(4f), levelRoot.transform);
@@ -256,7 +256,7 @@ public class Biome : MonoBehaviour
     private void FreezeWater()
     {
         Texture2D ice = Resources.Load<Texture2D>("Biomes/Ice");
-        Material m = new Material(Stylizer.Toon(ice, new Color(0.82f, 0.94f, 1f), 0f, false, 0.9f)) { name = "Ice", hideFlags = HideFlags.DontSave };
+        Material m = new Material(Stylizer.Toon(ice, new Color(1.7f, 1.85f, 1.9f), 0f, false, 0.9f)) { name = "Ice", hideFlags = HideFlags.DontSave };
         m.SetTextureScale("_BaseMap", new Vector2(40f, 40f));
         m.SetFloat("_RimStrength", 0.5f);
         foreach (Renderer r in water) if (r != null) r.sharedMaterial = m;
