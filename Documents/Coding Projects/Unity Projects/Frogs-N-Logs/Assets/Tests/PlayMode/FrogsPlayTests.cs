@@ -3293,6 +3293,8 @@ namespace FrogsNLogs.Tests
                 int eaten = 0, last = Score(), lost = 0, hits = 0;
                 bool wasSafe = false;
                 float until = Time.time + 40f, nextJump = 0f, farthest = 0f;
+                float checkAt = Time.time + 2f, roundUntil = 0f, side = 1f;
+                Vector3 checkedPlace = f.position;
                 Vector3 from = f.position;
                 KeepFrogSafe(3000f); // (it never looks up: the eagle would have it in seconds)
                 Time.timeScale = 1.6f;
@@ -3345,6 +3347,13 @@ namespace FrogsNLogs.Tests
                     }
                     if (level == 10 && (float)Ask(world, "Water") < 0.35f) want = new Vector3(-3f, 0f, 7f) - p; // off for a drink
                     if (level == 13 && Time.time > nextJump && (float)Ask(world, "Depth") < 1.2f) { Tell(mover, "Jump"); nextJump = Time.time + 0.6f; }
+                    // Up against a tree or a rock? Go round it.
+                    if (Time.time > checkAt)
+                    {
+                        if (!hops && Vector3.Distance(p, checkedPlace) < 0.7f) { roundUntil = Time.time + 0.9f; side = -side; }
+                        checkedPlace = p; checkAt = Time.time + 1.1f;
+                    }
+                    if (Time.time < roundUntil) want = Quaternion.Euler(0f, 95f * side, 0f) * want;
                     SetStaticField("PlayerMovement", "TestMoveOverride", (Vector3?)(want.sqrMagnitude > 0.04f ? want.normalized : Vector3.zero));
                     bool safe = Time.time < (float)GameType("FrogEffects").GetField("InvulnerableUntil", BindingFlags.Public | BindingFlags.Static).GetValue(null) - 0.7f;
                     if (safe && !wasSafe) hits++;

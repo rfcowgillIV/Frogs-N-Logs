@@ -49,7 +49,7 @@ public class WorldUnderPond : World
         MeterName = "Air";
         MeterColor = new Color(0.62f, 0.93f, 1f);
         Meter = 1f;
-        PlayerMovement.Grip = 0.16f; // everything's slow and floaty
+        PlayerMovement.Grip = 0.24f; // everything's slow and floaty
         string[] rocks = { "Rock_Medium_1", "Rock_Medium_2", "Rock_Medium_3" };
         for (int i = 0; i < 26; i++) Plant(rocks[i % 3], Range(-35f, 35f), Range(-28f, 28f), Range(0.7f, 1.5f), i % 2 == 0);
         for (int i = 0; i < 54; i++)
@@ -138,7 +138,7 @@ public class WorldUnderPond : World
 
     protected override void Tick(float dt)
     {
-        PlayerMovement.Grip = 0.16f;
+        PlayerMovement.Grip = 0.24f;
         SpeedFactor = 1.05f;
         // Up with every kick, then slowly down again.
         rise += (kick - 0.75f) * dt;
