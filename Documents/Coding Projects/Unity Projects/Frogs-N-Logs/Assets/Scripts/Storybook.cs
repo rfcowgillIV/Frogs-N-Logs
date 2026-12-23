@@ -45,7 +45,7 @@ public class Storybook : MonoBehaviour
                 skyTop = C(0x7E9C7C), skyLow = C(0xAEBE92), cloud = C(0xCDD8B0, 0.7f), mote = C(0xF2F7B0, 0.6f) };
             case 3: return new World { low = C(0x2A5230), high = C(0x5E9A58), dry = C(0x86A878), shore = C(0x7D6C52, 0.9f), beam = C(0xA9C4FF, 0.07f), height = 1f, wind = 0.8f, dapple = 0.6f, pollen = 7f,
                 skyTop = C(0x0A1436), skyLow = C(0x2C4272), cloud = C(0x44568A, 0.45f), mote = C(0xD8FF6A, 0.95f) };
-            case 5: return new World { low = C(0x6E4A1E), high = C(0xB98434), dry = C(0xA84E26), shore = C(0x8A5F3A, 0.9f), beam = C(0xFFD9A0, 0.13f), height = 0.8f, wind = 1.3f, dapple = 0.9f, pollen = 8f,
+            case 5: return new World { low = C(0x5E5420), high = C(0xB08A36), dry = C(0xB85426), shore = C(0x8A5F3A, 0.9f), beam = C(0xFFD9A0, 0.13f), height = 0.8f, wind = 1.3f, dapple = 0.9f, pollen = 8f,
                 skyTop = C(0xE59A50), skyLow = C(0xFFDFA6), cloud = C(0xFFF0D4, 0.9f), mote = C(0xFFD98A, 0.7f) };
             case 6: return new World { low = C(0xB4C8E0), high = C(0xF4F9FF), dry = C(0xDCE8F6), shore = C(0xCFD8E4, 0.35f), beam = C(0xE4EEFF, 0.05f), height = 0.5f, wind = 0.7f, dapple = 0.3f, pollen = 0f,
                 skyTop = C(0x9DBCE4), skyLow = C(0xE9F2FC), cloud = C(0xFFFFFF, 0.85f), mote = C(0xFFFFFF, 0.6f) };
@@ -209,6 +209,7 @@ public class Storybook : MonoBehaviour
     {
         if (Instance == null) return;
         StoryGrass.ApplyTier(tier);
+        StoryModel.OutlineScenery(tier == GraphicsTier.High);
         // The meadow replaces the 2017 grass tufts.
         foreach (Terrain t in Terrain.activeTerrains) t.detailObjectDistance = 0f;
         bool pretty = tier != GraphicsTier.Low;

@@ -135,7 +135,24 @@ public static class StoryModel
         m.SetFloat("_RimStrength", 0.14f);
         m.SetFloat("_RecolorGain", kind == "rocks" ? 4.5f : 2.7f);
         inked[key] = m;
+        OutlineScenery(sceneryOutlined);
         return m;
+    }
+
+    // On High the scenery gets a fine ink line as well (a second pass for every tree and rock).
+    private static bool sceneryOutlined;
+
+    public static void OutlineScenery(bool on)
+    {
+        sceneryOutlined = on;
+        if (inkShader == null) inkShader = Resources.Load<Shader>("FrogsToonInk");
+        Shader wanted = on ? inkShader : Resources.Load<Shader>("FrogsToon");
+        foreach (KeyValuePair<string, Material> pair in inked)
+        {
+            if (pair.Value == null || !pair.Key.StartsWith("scenery|") || pair.Value.shader == wanted) continue;
+            pair.Value.shader = wanted;
+            pair.Value.SetFloat("_InkWidth", 0.8f);
+        }
     }
 
     // One flat colour with an ink outline.

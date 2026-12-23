@@ -13,9 +13,15 @@ title screen, and it rolls when you beat the Great Owl at the end of the Winter 
 
 | What | Asset | Author | Source |
 |---|---|---|---|
-| Frog (animated) | "Frog low poly animated 3d model" | methodical pixel | OpenGameArt.org |
-| Eagle, and the helper buddies: dog, cat, wolf (animated) | "Animal Pack Vol. 2" | Quaternius | quaternius.com |
-| Trees (incl. twisted and dead trees), bushes, ferns, reeds, flowers, mushrooms, rocks, grass | "Stylized Nature MegaKit" | Quaternius | quaternius.com |
+| Flowers, ferns, clover, pebbles | "Stylized Nature MegaKit" | Quaternius | quaternius.com |
+
+Everything else in the Storybook look (Dec 2026) - the frog, eagle, owl, dog, cat, wolf, fox, snake,
+flies, log, trees, rocks, bushes, mushrooms, reeds, lily pads, the wooden menus and the logo - was
+sculpted and drawn in code for this game by Claude (Anthropic): see `tools/storybook/`. The logo's
+lettering starts from the font Titan One by Rodrigo Fuenzalida (SIL Open Font License).
+
+Used until version 1.6: "Frog low poly animated 3d model" by methodical pixel (OpenGameArt.org) and
+"Animal Pack Vol. 2" by Quaternius (quaternius.com), both CC0.
 
 ## Textures (CC0)
 

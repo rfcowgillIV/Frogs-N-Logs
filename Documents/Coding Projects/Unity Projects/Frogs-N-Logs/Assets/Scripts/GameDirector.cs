@@ -438,7 +438,8 @@ public class GameDirector : MonoBehaviour
         {
             head = storybook.HatSpot;
             top = head.position;
-            size = 0.62f * head.lossyScale.x;
+            size = 0.47f * head.lossyScale.x;
+            top += head.rotation * new Vector3(0f, id == "hat.halo" ? 0.02f : -0.03f, -0.17f) * head.lossyScale.x; // behind his eyes
         }
 
         var root = new GameObject("Frog Hat");
@@ -451,7 +452,7 @@ public class GameDirector : MonoBehaviour
             if (cap != null)
             {
                 // Pushed back on his head, clear of his eyes.
-                cap.transform.localPosition = new Vector3(0f, -0.045f, -0.20f) * (head != null ? head.lossyScale.x : 1f);
+                cap.transform.localPosition = new Vector3(0f, -0.015f, -0.03f) * (head != null ? head.lossyScale.x : 1f);
                 cap.transform.localScale *= 0.86f;
                 cap.transform.localRotation = Quaternion.Euler(-12f, 0f, 0f);
             }
@@ -539,7 +540,7 @@ public class GameDirector : MonoBehaviour
         go.transform.SetParent(parent.transform, false);
         go.transform.localPosition = localPos;
         go.transform.localScale = scale;
-        go.GetComponent<Renderer>().sharedMaterial = SnakeHazard.Toon(color, 0.6f);
+        go.GetComponent<Renderer>().sharedMaterial = StoryModel.Inked(color, 0.5f); // (with an ink outline, like the frog)
         go.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         return go;
     }

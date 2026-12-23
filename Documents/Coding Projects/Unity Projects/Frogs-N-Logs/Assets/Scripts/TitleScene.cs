@@ -84,8 +84,8 @@ public class TitleScene : MonoBehaviour
         forward = forward.sqrMagnitude > 0.01f ? forward.normalized : Vector3.forward;
         Vector3 toCamera = Quaternion.Euler(0f, 14f + 2.5f * Mathf.Sin(Time.unscaledTime * 0.25f), 0f) * forward;
         Vector3 side = Vector3.Cross(Vector3.up, forward);
-        Vector3 subject = f.position + Vector3.up * 0.52f - side * (pair ? 0.55f : 0f);
-        Vector3 at = subject + toCamera * distance + Vector3.up * (0.16f * distance);
+        Vector3 subject = f.position + Vector3.up * 0.56f - side * (pair ? 0.55f : 0f);
+        Vector3 at = subject + toCamera * distance + Vector3.up * (0.085f * distance);
         at.y = Mathf.Max(at.y, PowerUpSpawner.GroundHeight(at) + 0.35f);
         transform.position = at;
         // Turn away from the frog just enough to put him in the middle of the free space.

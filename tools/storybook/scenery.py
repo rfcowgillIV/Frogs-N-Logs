@@ -79,14 +79,14 @@ bare('Night2',[((0,.6,0),(-.1,1.6,0),.27,.19),((-.1,1.6,0),(-.75,2.1,.1),.14,.09
 def rock(name,B,sd,planes):
     def f(p):
         d=blobs(p,B,.10)
-        for n,o in planes: n=np.array(n,float); n/=np.linalg.norm(n); d=su(np.maximum(d,p@n-o),np.maximum(d,p@n-o),.001)
-        d=d-.045*(noise(p,2.2,sd)-.5)-.015*(noise(p,7,sd+2)-.5); return np.maximum(d,-p[...,1]-.05)
-    moss=lambda v,N: smooth(.42,.62,N[:,1]*.72+.55*(noise(v,2.6,sd+5)-.35)+.12*smooth(.3,1.0,v[:,1]))
+        for n,o in planes: n=np.array(n,float); n/=np.linalg.norm(n); d=np.maximum(d,p@n-o)
+        w=puffs(p*np.array((1,1.5,1)),1.5,sd); return np.maximum(d-.075*(w-.45)-.02*(noise(p,6,sd+2)-.5),-p[...,1]-.05)     # chunky, as if chipped by hand
+    moss=lambda v,N: smooth(.36,.52,N[:,1]*.62+.62*(noise(v,2.4,sd+5)-.30)+.10*smooth(.3,1.0,v[:,1]))
     st={}
     def c(v,N):
-        x=mix(base(v,'8c919c'),H('646a78'),smooth(.35,.75,noise(v,1.8,sd+1))*.8+smooth(.1,-.6,N[:,1])*.3); x=mix(x,H('b9bdc4'),smooth(.6,.85,noise(v,3.4,sd+4))*.6); x=mix(x,H('4a4f5c'),smooth(.035,.012,np.abs(noise(v,2.1,sd+9)-.5))*.55)
-        m=moss(v,N); st['m']=m; return mix(x,mix(base(v,'5f8f2c'),H('9cc044'),noise(v,6,sd)),m)
-    P=np.array([[b[0][i]+s*b[1][i] for i in range(3)] for b in B for s in(-1,1)]); m=mesh(f,np.minimum(P.min(0)-.1,(9,-.06,9)),P.max(0)+.12,.075,c); MASKS[name]=lambda v,c_: st['m']; save(name,[('Rock',(0,0,0),m)])
+        q=v*np.array((1,1.5,1)); u=puffs(q,1.5,sd); x=mix(base(v,'7f8492'),H('585d6e'),smooth(.55,.15,u)*.85+smooth(.1,-.6,N[:,1])*.35); x=mix(x,H('a9adb6'),smooth(.62,.85,u)*.65); x=mix(x,H('8d7f74'),smooth(.58,.72,noise(v,1.6,sd+4))*.55); x=mix(x,H('3f4352'),smooth(.030,.010,np.abs(noise(v*np.array((1,.7,1)),2.6,sd+9)-.5))*.6)
+        lich=smooth(.70,.76,noise(v,5.5,sd+12)); x=mix(x,H('b8bd8a'),lich*.55); m=moss(v,N); st['m']=m; return mix(x,mix(base(v,'53852a'),H('9cc644'),smooth(.3,.75,noise(v,5,sd)*.6+.4*noise(v,12,sd+1))),m)
+    P=np.array([[b[0][i]+s*b[1][i] for i in range(3)] for b in B for s in(-1,1)]); m=mesh(f,np.minimum(P.min(0)-.14,(9,-.06,9)),P.max(0)+.16,.058,c); MASKS[name]=lambda v,c_: st['m']; save(name,[('Rock',(0,0,0),m)])
 rock('Rock1',[((0,.45,0),(.95,.70,.75)),((.65,.25,.3),(.55,.45,.5)),((-.7,.2,-.1),(.5,.4,.5))],1,[((.3,1,.2),.92),((1,.35,.2),1.02),((-.8,.5,.6),.80),((0,.2,1),.72)])
 rock('Rock2',[((0,.65,0),(.70,.95,.62)),((.5,.25,.2),(.5,.45,.45))],2,[((-.25,1,.1),1.30),((1,.4,0),.78),((-1,.3,.2),.62),((.2,.25,1),.60),((0,.2,-1),.52)])
 rock('Rock3',[((0,.30,0),(1.0,.48,.85)),((-.35,.45,.1),(.55,.45,.5))],3,[((.1,1,0),.66),((1,.5,.3),.92),((-.6,.4,.8),.86)])

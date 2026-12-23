@@ -22,17 +22,23 @@ grain_w=nz(60,260,5)*46+nz(150,150,6)*30
 def wood(rotx=0): 
     g=.5+.5*np.sin((Y+grain_w)*.115); f=nz(5,130,8); return .6*g+.4*f
 WG=wood(); MN=nz(26,30,11); BN=nz(70,70,12)
-ROW1=[('F',362,8,-0),('R',672,4,18),('O',1032,0,-16),('G',1392,-4,14),('S',1700,-8,0)]
+ROW1=[('F',362,8,-0),('R',676,4,18),('O',1034,0,0),('G',1400,-4,14),('S',1700,-8,0)]
 ROW2=[('L',470,5,0),('O',828,2,-14),('G',1212,-2,10),('S',1564,-6,-6)]
 L1=[(c,letter(c,x,395+dy,500,r),x,395+dy) for c,x,r,dy in ROW1]; L2=[(c,letter(c,x,962+dy,560,r),x,962+dy) for c,x,r,dy in ROW2]
 allm=np.maximum.reduce([m for _,m,_,_ in L1+L2]); sh=gf(np.roll(np.roll((edt(allm<.5)<34).astype(np.float32),26,0),8,1),14); over(C('160b05'),sh*.55)
 def green(ch,m,x,y):
     di,do=dist(m); over(C('23330f'),sm(33,30,do)); over(C('f4f7c9'),sm(17,14.5,do)); over(C('2d5a16'),sm(7,5,do)); t=np.clip((Y-y+190)/380,0,1); c=mix(np.broadcast_to(C('bdf052'),(H,W,3)),C('4c9d24'),t)
     c=mix(c,C('3f8a20'),sm(.60,.68,BN)*sm(12,30,di)*.55); s=light(di,46,5); c=c*(.60+.62*s)[...,None]; gl=sm(16,24,di)*sm(50,36,di)*sm(.86,1.02,s); c=mix(c,C('fbffe0'),gl*.75); over(c,m)
-def eyes(x,y):
+def face(x,y):   # the "O" in FROGS is the frog himself
+    ang=np.arctan2(Y-y,X-x); head=np.hypot((X-x)/205,(Y-y-12)/178); blob=np.minimum((head-1)*178,np.minimum(np.hypot(X-x-92,Y-y+128)-86,np.hypot(X-x+92,Y-y+128)-86)); blob=gf(blob,9)
+    m=sm(1.5,-1.5,blob); di,do=dist(m); over(C('23330f'),sm(33,30,do)); over(C('f4f7c9'),sm(17,14.5,do)); over(C('2d5a16'),sm(7,5,do)); t=np.clip((Y-y+200)/380,0,1); c=mix(np.broadcast_to(C('c4f45a'),(H,W,3)),C('55a828'),t)
+    jaw=sm(-6,10,(Y-y-34)-.0016*0*(X-x)**2+34*((X-x)/170)**2*1.0); mouth_y=y+66-46*((X-x)/170)**2; belly=sm(-2,6,Y-mouth_y); c=mix(c,C('f6f2bb'),belly*sm(6,16,di)); s_=light(di,52,5); c=c*(.62+.58*s_)[...,None]
+    ln=np.abs(Y-mouth_y); c=mix(c,C('24420f'),sm(9,5,ln)*sm(172,164,np.abs(X-x))); 
     for s in(-1,1):
-        ex,ey=x+s*88,y-178; r=np.hypot(X-ex,Y-ey); over(C('23330f'),sm(105,102,r)); over(C('f4f7c9'),sm(89,86.5,r)); over(C('2d5a16'),sm(79,77,r)); over(mix(np.broadcast_to(C('b4ea4e'),(H,W,3)),C('5fb02a'),sm(ey-70,ey+80,Y)),sm(73,71,r))
-        r2=np.hypot(X-ex-s*2,Y-ey+4); over(C('fffbe6'),sm(56,54,r2)); over(C('f6b626'),sm(48,46,r2)); r3=np.hypot(X-ex,Y-ey-0); over(C('17110d'),sm(33,31,r3)); over(C('ffffff'),sm(12,10,np.hypot(X-ex+11,Y-ey+13))); over(C('ffffff'),sm(6,4.5,np.hypot(X-ex-11,Y-ey-12))*.9)
+        c=mix(c,C('ff9d7c'),sm(40,16,np.hypot(X-x-s*138,(Y-y-22)*1.25))*.85); c=mix(c,C('24420f'),sm(9,6,np.hypot(X-x-s*20,Y-y+8)))
+    over(c,m)
+    for s in(-1,1):
+        ex,ey=x+s*92,y-130; r=np.hypot(X-ex,Y-ey); over(C('2d5a16'),sm(70,67,r)); over(C('fffbe6'),sm(64,62,r)); over(C('f6b626'),sm(54,52,r)); px_,py_=ex-s*8,ey+6; r3=np.hypot(X-px_,Y-py_); over(C('17110d'),sm(38,36,r3)); over(C('ffffff'),sm(14,12,np.hypot(X-px_+12,Y-py_+15))); over(C('ffffff'),sm(7,5.5,np.hypot(X-px_-12,Y-py_-13))*.9)
 def timber(ch,m,x,y):
     di,do=dist(m); over(C('23110a'),sm(33,30,do)); over(C('f3d9a4'),sm(17,14.5,do)); over(C('3a1e10'),sm(7,5,do)); g=WG.copy()
     if ch=='O': r=np.hypot((X-x)*1.0,(Y-y)*.92); g=.5+.5*np.sin(r*.20+2.2*BN+.9*np.sin(np.arctan2(Y-y,X-x)*3))
@@ -41,8 +47,9 @@ def timber(ch,m,x,y):
     for j in range(H): run=np.where(ins[j],run+1,0); dep[j]=run
     first=np.cumsum(np.diff(ins.astype(np.int8),axis=0,prepend=0)>0,axis=0); mo=(first==1)*ins*sm(-6,6,(24+62*MN+18*np.sin(X*.05))-dep); mo=gf(mo.astype(np.float32),1.6)*m; ml=mix(np.broadcast_to(C('5b942a'),(H,W,3)),C('b5dc55'),sm(.35,.8,nz(9,9,21))*sm(50,6,dep)); over(mix(np.broadcast_to(C('35611b'),(H,W,3)),ml,sm(.55,.75,mo)),sm(.25,.5,mo))
 for a in L2: timber(*a)
-for a in L1: green(*a)
-eyes(1032,395-16)
+for a in L1:
+    if a[0]!='O': green(*a)
+face(1034,405)
 # "N" on a lily pad, between the two words
 px,py=1010,684; r=np.hypot(X-px,(Y-py)*1.02); a=np.arctan2(Y-py,X-px); cut=np.abs(np.angle(np.exp(1j*(a+.75)))); R=112+4*np.sin(a*9); pad=sm(2,-2,np.maximum(r-R,(.16-cut)*r)); di,do=dist(pad); over(C('23330f'),sm(25,22,do)); over(C('f4f7c9'),sm(12,10,do)); over(C('2d5a16'),sm(5,3,do))
 v=sm(.10,.03,np.abs(((a/(2*np.pi)*11+.3)%1)-.5)*(r/60)); c=mix(np.broadcast_to(C('4a9a33'),(H,W,3)),C('86c94c'),sm(20,110,r)); c=mix(c,C('b8e277'),v*sm(20,40,r)*.8); over(c*(.72+.42*light(di,20,4))[...,None],pad)

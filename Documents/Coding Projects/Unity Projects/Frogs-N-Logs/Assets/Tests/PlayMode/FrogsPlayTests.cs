@@ -2817,6 +2817,8 @@ namespace FrogsNLogs.Tests
             SetStaticField("Storybook", "SoftFocus", false); // (it would blur the menus in these pictures)
             yield return null;
             for (int i = 0; i < 20; i++) yield return null;
+            yield return Screenshot("59-story-title-first");
+            yield return new WaitForSeconds(3f);
             yield return Screenshot("60-story-title");
 
             yield return StartGame();

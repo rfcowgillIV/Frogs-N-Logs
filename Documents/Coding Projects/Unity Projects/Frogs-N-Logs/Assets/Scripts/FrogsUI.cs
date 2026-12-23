@@ -495,7 +495,7 @@ public partial class FrogsUI : MonoBehaviour
         if (titlePanel == null || !titlePanel.activeSelf || titleCard == null) return;
         Vector2 screen = root.rect.size;
         if (screen.x < 1f || screen.y < 1f) return;
-        const float shape = 592f / 900f; // the logo's height for its width
+        const float shape = 562f / 900f; // the logo's height for its width
         bool portrait = ScreenLayout.IsPortrait;
         float fit = titleCard.localScale.x, cardWidth = titleCard.rect.width * fit, cardHeight = titleCard.rect.height * fit;
         if (portrait)

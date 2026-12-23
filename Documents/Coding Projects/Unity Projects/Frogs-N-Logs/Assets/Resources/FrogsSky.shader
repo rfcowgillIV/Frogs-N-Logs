@@ -45,7 +45,7 @@ Shader "Frogs/Sky"
                 float2 cell = float2(around * 26.0, d.y * 40.0), id = floor(cell);
                 float star = step(0.93, StoryHash(id)) * smoothstep(0.16, 0.02, length(frac(cell) - 0.5)) * (0.6 + 0.4 * sin(_Time.y * 2.0 + StoryHash(id + 5.0) * 6.28));
                 col += star * _FrogsSkyNight.x * (1.0 - cloud) * smoothstep(0.03, 0.2, up);
-                float m = distance(d, normalize(float3(-0.45, 0.42, 0.79)));
+                float m = distance(d, normalize(float3(-0.40, 0.30, 0.86)));
                 col = lerp(col, half3(1.0, 0.97, 0.84), smoothstep(0.105, 0.098, m) * _FrogsSkyNight.y);
                 col += half3(0.45, 0.52, 0.70) * saturate(1.0 - m * 2.2) * saturate(1.0 - m * 2.2) * 0.55 * _FrogsSkyNight.y;
                 return half4(max(col, 0.0), 1);

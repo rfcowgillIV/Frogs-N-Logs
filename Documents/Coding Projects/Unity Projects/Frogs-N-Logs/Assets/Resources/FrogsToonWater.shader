@@ -85,7 +85,8 @@ Shader "Frogs/ToonWater"
 
                 float px = length(fwidth(xz)) * 1.3;                       // metres per pixel
                 half fine = saturate(1.5 - px * 9.0);                      // fade detail far away
-                half net = Net(xz * _RippleScale * 0.75 + wob * 3.0, t * 1.4) * fine;
+                half net = Net(xz * _RippleScale * 0.75 + wob * 3.0, t * 1.4) * fine
+                         * smoothstep(0.30, 0.78, StoryNoise(xz * 0.55 + t * 0.22)); // comes and goes, like light through leaves
                 half foam = 1.0 - smoothstep(0.006, 0.016, abs(depth - 0.020 + wob * 0.35));
                 // rings around whatever is splashing about
                 half ring = 0.0;
