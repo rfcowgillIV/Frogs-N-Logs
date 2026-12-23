@@ -11,6 +11,7 @@ using UnityEngine;
 // The grass is always greener on the other side of the mower.
 public class WorldBackyard : World
 {
+    public override string HidingIn { get { return "Hidden in the tall grass"; } }
     protected override Vector2 Size { get { return new Vector2(33f, 26f); } }
     protected override Vector3 StartSpot { get { return new Vector3(PathX(-20f), 0f, -20f); } }
 

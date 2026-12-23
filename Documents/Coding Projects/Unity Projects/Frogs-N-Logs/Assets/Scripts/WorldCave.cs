@@ -67,7 +67,16 @@ public class WorldCave : World
             var at = new GameObject("Glowworms").transform;
             at.SetParent(transform, false);
             at.position = new Vector3(x, Storybook.HeightAt(x, z) + 3.1f, z);
-            if (g != null) { g.transform.SetParent(at, false); g.transform.localScale = Vector3.one * 1.3f; }
+            if (g != null)
+            {
+                g.transform.SetParent(at, false);
+                g.transform.localScale = Vector3.one * 1.3f;
+                foreach (Renderer r in g.GetComponentsInChildren<Renderer>())
+                {
+                    r.sharedMaterials = new[] { PowerUpSpawner.Glow(new Color(0.40f, 0.90f, 0.78f, 0.55f), 1.0f) };
+                    r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                }
+            }
             for (int k = 0; k < 7; k++)
                 WorldBits.Ball(at, new Vector3(Range(-1.2f, 1.2f), Range(-1.5f, 0.1f), Range(-1f, 1f)), Range(0.13f, 0.22f), PowerUpSpawner.Glow(new Color(0.55f, 1f, 0.86f, 0.95f), 1.6f));
             AddLamp(at, Vector3.down * 2.6f, Range(5.5f, 7.5f), new Color(0.30f, 0.85f, 0.75f));

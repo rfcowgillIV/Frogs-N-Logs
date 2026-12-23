@@ -9,6 +9,7 @@ using UnityEngine;
 //   Drains      sit on one for a moment and whoosh: out of another one, somewhere else
 public class WorldStreet : World
 {
+    public override string HidingIn { get { return "Under an umbrella"; } }
     protected override Vector2 Size { get { return new Vector2(42f, 17f); } }
     protected override Vector3 StartSpot { get { return new Vector3(-30f, 0f, -11f); } }
 

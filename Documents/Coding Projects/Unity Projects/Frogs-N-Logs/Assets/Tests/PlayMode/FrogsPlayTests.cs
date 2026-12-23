@@ -3263,6 +3263,104 @@ namespace FrogsNLogs.Tests
             Debug.Log("[Playtest] NOT RIGHT: " + what);
         }
 
+        // A robot plays 40 seconds of every place in Chapter 2 (nearest fly, hopping from log to log
+        // and leaf to leaf, running from anything about to strike), to see that flies can really be
+        // caught there and that nothing breaks during ordinary play.
+        [UnityTest, Timeout(1200000)]
+        public IEnumerator T55_ChapterTwoRobot()
+        {
+            yield return LoadLevel();
+            SetStaticProp("GameSettings", "Graphics", Enum("GraphicsTier", "Low"));
+            SetStaticProp("GameSettings", "Difficulty", Enum("Difficulty", "Medium"));
+            SetStaticField("World", "Quick", true);
+            yield return StartGame();
+            Transform f = GameObject.FindWithTag("Player").transform;
+            object mover = GetStaticProp("PlayerMovement", "Instance");
+            Type platform = GameType("Platform"), zoneType = GameType("StrikeZone");
+            var platforms = (System.Collections.IList)platform.GetField("All", BindingFlags.Public | BindingFlags.Static).GetValue(null);
+            var flies = (System.Collections.Generic.List<GameObject>)GameType("FlySpawner").GetField("ActiveFlies", BindingFlags.Public | BindingFlags.Static).GetValue(null);
+            wants.Clear();
+            for (int level = 7; level <= 13; level++)
+            {
+                yield return GoTo(level);
+                object world = Place();
+                bool hops = level == 7 || level == 11;
+                int eaten = 0, last = Score(), lost = 0, hits = 0;
+                bool wasSafe = false;
+                float until = Time.time + 40f, nextJump = 0f, farthest = 0f;
+                Vector3 from = f.position;
+                Time.timeScale = 1.6f;
+                while (Time.time < until && Place() == world)
+                {
+                    Vector3 p = f.position, want = Vector3.zero;
+                    p.y = 0f;
+                    farthest = Mathf.Max(farthest, Vector3.Distance(from, f.position));
+                    float best = 999f;
+                    GameObject fly = null;
+                    foreach (GameObject g in flies)
+                    {
+                        if (g == null) continue;
+                        Vector3 d = g.transform.position - p; d.y = 0f;
+                        if (d.magnitude < best) { best = d.magnitude; fly = g; }
+                    }
+                    Vector3 goal = fly != null ? fly.transform.position : Vector3.zero;
+                    goal.y = 0f;
+                    want = goal - p;
+                    if (hops)
+                    {
+                        // The next platform on the way (or the one he's on).
+                        var on = (Component)platform.GetMethod("Under").Invoke(null, new object[] { f.position });
+                        Component to = null;
+                        float cost = 999f;
+                        foreach (Component c in platforms)
+                        {
+                            if (c == null || c == on || !(bool)platform.GetField("Solid").GetValue(c)) continue;
+                            Vector3 d = c.transform.position - p; d.y = 0f;
+                            Vector2 half = (Vector2)platform.GetField("Half").GetValue(c);
+                            float reach = d.magnitude - Mathf.Min(half.x, half.y);
+                            if (reach > 3.4f) continue;
+                            Vector3 rest = goal - c.transform.position; rest.y = 0f;
+                            if (rest.magnitude + reach * 0.5f < cost) { cost = rest.magnitude + reach * 0.5f; to = c; }
+                        }
+                        bool here = on != null && best < 1.6f;
+                        if (!here && to != null)
+                        {
+                            want = to.transform.position - p; want.y = 0f;
+                            bool edge = on == null || !(bool)platform.GetMethod("Holds").Invoke(on, new object[] { f.position + want.normalized * 0.7f, 0f });
+                            if (edge && Time.time > nextJump) { Tell(mover, "Jump"); nextJump = Time.time + 0.8f; }
+                        }
+                        else if (on == null && level == 7) want = goal - p;
+                    }
+                    foreach (Object o in Object.FindObjectsByType(zoneType, FindObjectsSortMode.None))
+                    {
+                        var z = (Component)o;
+                        Vector3 away = p - z.transform.position; away.y = 0f;
+                        if (away.magnitude < (float)Ask(z, "Radius") + 0.6f && !hops) want = away.sqrMagnitude > 0.01f ? away : Vector3.right;
+                    }
+                    if (level == 10 && (float)Ask(world, "Water") < 0.35f) want = new Vector3(-3f, 0f, 7f) - p; // off for a drink
+                    if (level == 13 && Time.time > nextJump && (float)Ask(world, "Depth") < 1.2f) { Tell(mover, "Jump"); nextJump = Time.time + 0.6f; }
+                    SetStaticField("PlayerMovement", "TestMoveOverride", (Vector3?)(want.sqrMagnitude > 0.04f ? want.normalized : Vector3.zero));
+                    bool safe = Time.time < (float)GameType("FrogEffects").GetField("InvulnerableUntil", BindingFlags.Public | BindingFlags.Static).GetValue(null) - 0.7f;
+                    if (safe && !wasSafe) hits++;
+                    wasSafe = safe;
+                    if (Score() > last) eaten += Score() - last; else if (Score() < last) lost += last - Score();
+                    last = Score();
+                    if (!(bool)Ask(GetStaticProp("GameState", "Current"), "IsPlaying")) break;
+                    yield return null;
+                }
+                Time.timeScale = 1f;
+                SetStaticField("PlayerMovement", "TestMoveOverride", null);
+                Debug.Log("[Playtest] ROBOT level " + level + ": ate " + eaten + ", lost " + lost + ", knocks " + hits + ", went " + farthest.ToString("0") + " m, " + (Place() == world ? "still there" : "moved on"));
+                Want(eaten >= 3, "Flies should be catchable at level " + level + " (the robot ate " + eaten + ")");
+                Want(farthest > 5f, "The frog should be able to get about at level " + level);
+                yield return Screenshot("R" + level.ToString("00") + "-robot");
+                if (!(bool)Ask(GetStaticProp("GameState", "Current"), "IsPlaying")) { yield return LoadLevel(); yield return StartGame(); f = GameObject.FindWithTag("Player").transform; mover = GetStaticProp("PlayerMovement", "Instance"); }
+            }
+            SetStaticField("World", "Quick", false);
+            SetStaticProp("GameSettings", "Graphics", Enum("GraphicsTier", "Auto"));
+            Assert.IsEmpty(string.Join("\n", wants.ToArray()), "Something in Chapter 2 isn't right");
+        }
+
         private static object Platformed(Transform frog) { return GameType("Platform").GetMethod("Under").Invoke(null, new object[] { frog.position }); }
     }
 }

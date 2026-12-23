@@ -462,7 +462,7 @@ public partial class FrogsUI : MonoBehaviour
                 WorldStyle place = WorldStyles.For(level);
                 string called = place != null ? place.shortName : shortNames[level - 1];
                 t.fontSize = place != null ? 13 : 16;
-                t.text = open ? level + (place != null ? " " : "  ") + called : level + (place != null ? " (locked)" : "  (locked)");
+                t.text = open ? level + (place != null ? " " : "  ") + called : level + (place != null ? "" : "  (locked)");
                 t.color = open ? Soft : Muted;
                 SetSelected(img, LevelProgress.StartLevel == level);
                 int got = LevelProgress.Stars(level);
@@ -878,14 +878,14 @@ public partial class FrogsUI : MonoBehaviour
             else if (levels.BossActive && BossOwl.Active != null) goalText = "     Survive the Great Owl: " + Mathf.CeilToInt(BossOwl.Active.SecondsLeft) + "s";
             else if (goal > 0) goalText = "     " + ScoreCounter.score + " / " + goal + " flies to " + next;
             else goalText = "     Bonus round: how long can you last?";
-            levelText.text = "Level " + levels.Level + " · " + levels.LevelName + (ScreenLayout.IsPortrait ? "\n" + goalText.Trim() : goalText);
+            levelText.text = (World.Active is BossTurtle ? "Home at Last?" : "Level " + levels.Level + " · " + levels.LevelName) + (ScreenLayout.IsPortrait ? "\n" + goalText.Trim() : goalText);
         }
 
         string status = "";
         if (FrogEffects.Boosted) status += "Speed boost " + Mathf.CeilToInt(FrogEffects.BoostSecondsLeft) + "s   ";
         if (FrogEffects.ShieldActive) status += "Lily-pad shield up   ";
         if (BirdMovement.IsStunned && BossOwl.Active == null) status += "Bird is dizzy!   ";
-        if (HidingSpot.FrogHidden) status += "Hidden in the reeds " + Mathf.CeilToInt(HidingSpot.HiddenSecondsLeft) + "s   ";
+        if (HidingSpot.FrogHidden) status += (World.Active != null ? World.Active.HidingIn : "Hidden in the reeds") + " " + Mathf.CeilToInt(HidingSpot.HiddenSecondsLeft) + "s   ";
         if (PlayerMovement.Stuck) status += "Stuck in the ice!   ";
         if (FlyKind.StungUntil > Time.time) status += "Stung!   ";
         if (Weather.Raining) status += "Rainstorm   ";

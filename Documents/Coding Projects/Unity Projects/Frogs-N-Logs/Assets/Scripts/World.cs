@@ -170,6 +170,11 @@ public abstract class World : MonoBehaviour
         PlayerMovement.Grip = 1f;
         PlayerMovement.EndGlide();
         lamps.Clear();
+        // A clean page: no dark, no river, no road painted on the ground, nothing mown.
+        Shader.SetGlobalVector("_FrogsGloom", Vector4.zero);
+        Shader.SetGlobalVector("_FrogsFlow", Vector4.zero);
+        Shader.SetGlobalFloat("_FrogsPaintOn", 0f);
+        Shader.SetGlobalFloat("_FrogsMownOn", 0f);
     }
 
     protected virtual void OnDestroy()
@@ -179,10 +184,6 @@ public abstract class World : MonoBehaviour
         Arriving = false;
         ResetShared();
         EagleAway = false;
-        Shader.SetGlobalVector("_FrogsGloom", Vector4.zero);
-        Shader.SetGlobalVector("_FrogsFlow", Vector4.zero);
-        Shader.SetGlobalFloat("_FrogsPaintOn", 0f);
-        Shader.SetGlobalFloat("_FrogsMownOn", 0f);
         hiddenRenderers.Clear();
         hiddenColliders.Clear();
     }
@@ -352,6 +353,9 @@ public abstract class World : MonoBehaviour
     void LateUpdate() { PushLamps(); }
 
     // ------------------------------------------------------------ falling
+
+    // What the frog is hiding in here.
+    public virtual string HidingIn { get { return "Hidden in the reeds"; } }
 
     protected virtual int FallCost { get { return 2; } }
     protected virtual string FallText { get { return "Whoops! -" + FallCost + " flies"; } }

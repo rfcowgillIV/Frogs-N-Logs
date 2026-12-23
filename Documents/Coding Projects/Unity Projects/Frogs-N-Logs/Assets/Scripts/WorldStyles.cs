@@ -139,15 +139,15 @@ public static class WorldStyles
                 ground = "Worlds/Ground_Lawn", tiling = 26f, fog = C(0x2A2A5C), fogDensity = 0.004f, ambient = C(0x9CA4E0), sun = C(0xB8C4FF), sunStrength = 0.75f,
                 saturation = 14f, grassLow = C(0x2A5230), grassHigh = C(0x5E9A58), grassHeight = 0.7f, dapple = 0f, motes = 10f, mote = C(0xFFE08A, 0.9f), beam = C(0xFFFFFF, 0f),
                 skyTop = C(0x10163E), skyLow = C(0x6A4A8C), cloud = C(0x54508C, 0.5f), stars = true,
-                gloom = new Color(0.40f, 0.42f, 0.72f, 0.9f),
+                gloom = new Color(0.56f, 0.56f, 0.86f, 0.9f), shore = C(0x5A4A3C, 0.35f),
             };
             default: return new WorldStyle // the Snapping Turtle, on the pond at sunrise
             {
                 shortName = "Home", music = "VolatileReaction", bird = 0f,
                 hint = "The pond! At last! Everything is quiet...\nthat big mossy island looks like a nice place for a rest.",
-                ground = "Biomes/Ground_Lake", groundTint = new Color(1f, 1f, 0.92f), tiling = 36f, fog = C(0xFFD9BE), fogDensity = 0.004f, sun = C(0xFFD9A0), sunStrength = 1f, ambient = C(0xA0A8E0),
+                ground = "Biomes/Ground_Lake", groundTint = new Color(1f, 1f, 0.92f), tiling = 36f, fog = C(0xFFD9BE), fogDensity = 0.002f, sun = C(0xFFE2B8), sunStrength = 1.12f, saturation = 14f, ambient = C(0xA0A8E0),
                 tint = new Color(1.03f, 0.99f, 0.96f), skyTop = C(0x6C8FD8), skyLow = C(0xFFD0A8), cloud = C(0xFFE4D8, 0.9f), beam = C(0xFFD9A0, 0.12f), dapple = 0.4f,
-                shallow = new Color(0.30f, 0.80f, 0.82f, 0.6f), deep = new Color(0.04f, 0.40f, 0.62f, 0.95f),
+                shallow = new Color(0.34f, 0.88f, 0.96f, 0.6f), deep = new Color(0.02f, 0.46f, 0.80f, 0.95f),
             };
         }
     }

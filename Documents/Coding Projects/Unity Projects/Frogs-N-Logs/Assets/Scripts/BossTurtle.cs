@@ -57,10 +57,10 @@ public class BossTurtle : World
         {
             switch (mood)
             {
-                case Mood.Asleep: return "Home! Have a rest on the island";
+                case Mood.Asleep: return "Have a rest on the island!";
                 case Mood.Waking: return "That's no island...";
                 case Mood.Leaving: return "You did it!";
-                default: return "Trick it into biting the logs: " + LogsEaten + " / " + LogsNeeded;
+                default: return "Make it bite the logs! " + LogsEaten + " / " + LogsNeeded;
             }
         }
     }

@@ -216,7 +216,12 @@ public partial class FrogsUI
             }, i == 1 ? 230f : 310f, 34f);
             b.gameObject.name = "Chapter " + i;
             Image img = b.GetComponent<Image>();
-            refreshers.Add(() => SetSelected(img, ChapterShown == chapter));
+            Text called = b.GetComponentInChildren<Text>();
+            refreshers.Add(() =>
+            {
+                SetSelected(img, ChapterShown == chapter);
+                if (chapter == 2) called.text = LevelProgress.IsUnlocked(WorldStyles.River) ? "Chapter 2: The Long Way Home" : "Chapter 2 (beat the Great Owl)";
+            });
         }
     }
 
