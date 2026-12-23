@@ -164,7 +164,7 @@ public class Biome : MonoBehaviour
     private void BuildAutumn()
     {
         SetGround("Biomes/Ground_Autumn", new Color(0.72f, 0.70f, 0.68f), 30f);
-        TintWater(new Color(0.30f, 0.80f, 1.0f, 0.60f), new Color(0.03f, 0.36f, 0.72f, 0.95f)); // cool water sets off the warm leaves
+        TintWater(new Color(0.22f, 0.86f, 1.0f, 0.62f), new Color(0f, 0.42f, 0.95f, 0.96f)); // cool water sets off the warm leaves
         foreach (Material m in SceneDressing.Leaves) Recolor(m, new Color(1f, 0.48f, 0.12f), 0.92f);
         foreach (Material m in SceneDressing.Plants) Recolor(m, new Color(0.95f, 0.72f, 0.3f), 0.6f);
         foreach (Material m in SceneDressing.Mosses) Recolor(m, new Color(0.85f, 0.55f, 0.18f), 0.7f);

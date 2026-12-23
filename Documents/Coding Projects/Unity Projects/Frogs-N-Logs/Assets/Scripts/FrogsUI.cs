@@ -738,6 +738,35 @@ public partial class FrogsUI : MonoBehaviour
         toastText.gameObject.SetActive(false);
     }
 
+    // Dec 2026: on a phone held upright the level goes on two lines, between the pause button
+    // and the fly sign; the status goes under it, left of the map.
+    private int hudPortrait = -1;
+
+    // Announcements go above the middle of the screen, but never under the tutorial board.
+    private float ToastHeight()
+    {
+        if (tutorialBanner == null || !tutorialBanner.activeSelf) return 150f;
+        var board = tutorialBanner.GetComponent<RectTransform>();
+        float under = root.rect.height * 0.5f + board.anchoredPosition.y - board.sizeDelta.y - 40f;
+        return Mathf.Min(150f, under);
+    }
+
+    private void ArrangeHud()
+    {
+        int portrait = ScreenLayout.IsPortrait ? 1 : 0;
+        if (portrait == hudPortrait) return;
+        hudPortrait = portrait;
+        PlaceHudLine(levelText.rectTransform, portrait == 1, -46f, 68f, -22f, 34f);
+        PlaceHudLine(statusText.rectTransform, portrait == 1, -112f, 56f, -58f, 30f);
+    }
+
+    private static void PlaceHudLine(RectTransform rt, bool portrait, float tallY, float tallHeight, float wideY, float wideHeight)
+    {
+        const float left = 100f, right = 212f;
+        rt.anchoredPosition = portrait ? new Vector2((left - right) * 0.5f, tallY) : new Vector2(0f, wideY);
+        rt.sizeDelta = portrait ? new Vector2(-(left + right), tallHeight) : new Vector2(-200f, wideHeight);
+    }
+
     // Dec 2026: how many flies you've eaten, on a wooden sign hanging by the map.
     private Text flySignText;
 
@@ -799,6 +828,7 @@ public partial class FrogsUI : MonoBehaviour
     {
         if (toastText == null || ClockMode.Active) return;
         toastText.text = message;
+        toastText.rectTransform.anchoredPosition = new Vector2(0f, ToastHeight());
         toastText.color = Gold;
         toastText.gameObject.SetActive(true);
         toastUntil = Time.unscaledTime + 2.2f;
@@ -823,6 +853,7 @@ public partial class FrogsUI : MonoBehaviour
             }
         }
         if (!hud.activeSelf || levelText == null) return;
+        ArrangeHud();
         if (flySignText != null) flySignText.text = ScoreCounter.score.ToString();
 
         LevelManager levels = LevelManager.Instance;
@@ -834,7 +865,7 @@ public partial class FrogsUI : MonoBehaviour
             if (levels.BossActive && BossOwl.Active != null) goalText = "     Survive the Great Owl: " + Mathf.CeilToInt(BossOwl.Active.SecondsLeft) + "s";
             else if (goal > 0) goalText = "     " + ScoreCounter.score + " / " + goal + " flies to " + next;
             else goalText = "     Bonus round: how long can you last?";
-            levelText.text = "Level " + levels.Level + " · " + levels.LevelName + goalText;
+            levelText.text = "Level " + levels.Level + " · " + levels.LevelName + (ScreenLayout.IsPortrait ? "\n" + goalText.Trim() : goalText);
         }
 
         string status = "";

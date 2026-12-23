@@ -262,7 +262,16 @@ namespace FrogsNLogs.Tests
             yield return null;
         }
 
-        // Nov 2026: a phone held upright (720 x 1280), menus laid out for portrait.
+        // Where a part of the screen is, measured inside its parent.
+        private static Rect On(RectTransform parent, string child)
+        {
+            var rt = (RectTransform)parent.Find(child);
+            Assert.IsNotNull(rt, child + " is missing");
+            Bounds b = RectTransformUtility.CalculateRelativeRectTransformBounds(parent, rt);
+            return new Rect(b.min.x, b.min.y, b.size.x, b.size.y);
+        }
+
+        // Nov 2026: a phone held upright (720 x 1558, like an iPhone), menus laid out for portrait.
         private static IEnumerator PortraitScreenshot(string name)
         {
             yield return null;
@@ -270,7 +279,7 @@ namespace FrogsNLogs.Tests
             GameObject uiGo = GameObject.Find("Frogs UI Canvas");
             if (cam == null || uiGo == null) yield break;
             Canvas ui = uiGo.GetComponent<Canvas>();
-            var rt = new RenderTexture(720, 1280, 24);
+            var rt = new RenderTexture(720, 1558, 24);
             RenderTexture previous = cam.targetTexture;
             ui.renderMode = RenderMode.ScreenSpaceCamera;
             ui.worldCamera = cam;
@@ -287,8 +296,8 @@ namespace FrogsNLogs.Tests
                 Canvas.ForceUpdateCanvases();
                 cam.Render();
                 RenderTexture.active = rt;
-                var tex = new Texture2D(720, 1280, TextureFormat.RGB24, false);
-                tex.ReadPixels(new Rect(0, 0, 720, 1280), 0, 0);
+                var tex = new Texture2D(720, 1558, TextureFormat.RGB24, false);
+                tex.ReadPixels(new Rect(0, 0, 720, 1558), 0, 0);
                 tex.Apply();
                 RenderTexture.active = null;
                 File.WriteAllBytes(Path.Combine(dir, name + ".png"), tex.EncodeToPNG());
@@ -1159,6 +1168,11 @@ namespace FrogsNLogs.Tests
 
                 yield return StartGame();
                 yield return new WaitForSeconds(1f);
+                // Dec 2026: the level text stays clear of the pause button and the fly sign.
+                RectTransform hudRoot = GameObject.Find("HUD").GetComponent<RectTransform>();
+                Rect level = On(hudRoot, "Level"), sign = On(hudRoot, "Fly Sign"), status = On(hudRoot, "Status");
+                Assert.IsFalse(level.Overlaps(sign), "The level text runs into the fly sign: " + level + " / " + sign);
+                Assert.IsFalse(level.Overlaps(status), "The level text runs into the status line: " + level + " / " + status);
                 yield return PortraitScreenshot("16-portrait-playing");
             }
             finally

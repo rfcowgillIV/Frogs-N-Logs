@@ -337,6 +337,8 @@ opens them, and the achievements list (Pause > Game) shows each one's reward.
   glows are round, and frozen ponds look like ice.
 - **Water in browsers:** the 2017 `GameQuality.cs` switched the water off at the lowest quality
   level, which the web version uses, so its ponds were dry. It stays on now.
+- **Phones held upright:** the level text has its own two lines between the pause button and the
+  fly sign, and the tutorial board sits under the mini map (they used to overlap).
 - **Smaller:** the old character, tree and rock models (about 20 MB of source files) are gone.
 - **Preview:** https://rfcowgilliv.github.io/Frogs-N-Logs/storybook/ (its own folder: the live
   game isn't touched). Put `[look]` in a commit message for pictures only, no web build.

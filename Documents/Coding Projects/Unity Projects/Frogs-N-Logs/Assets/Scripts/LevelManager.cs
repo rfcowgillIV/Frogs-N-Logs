@@ -291,7 +291,7 @@ public class LevelManager : MonoBehaviour
             l.fog = true;
             l.fogMode = FogMode.Exponential;
             l.fogColor = new Color(0.85f, 0.66f, 0.42f);
-            l.fogDensity = 0.010f;
+            l.fogDensity = 0.005f; // (Dec 2026: was 0.010, which turned everything orange)
             l.ambient = Color.Lerp(day.ambient, new Color(0.8f, 0.62f, 0.4f), 0.45f);
             l.ambientIntensity = day.ambientIntensity;
             l.sunColor = new Color(1f, 0.82f, 0.55f);

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 // TitleScene (added Dec 2026): the start screen. The camera sits low in the grass so the frog
@@ -14,7 +15,8 @@ public class TitleScene : MonoBehaviour
 
     private Camera cam;
     private Quaternion from;
-    private float fromFov, startedAt = -1f;
+    private float fromFov, sweep = -1f;
+    private readonly List<GameObject> hidden = new List<GameObject>();
     private bool posed;
 
     void Awake()
@@ -36,14 +38,16 @@ public class TitleScene : MonoBehaviour
         }
         Showing = false;
         if (!posed) { enabled = false; return; } // (Restart goes straight into a round)
-        if (startedAt < 0f)
+        if (sweep < 0f)
         {
-            startedAt = Time.time;
+            sweep = 0f;
+            ShowFlies();
             from = transform.rotation;
             fromFov = cam.fieldOfView;
         }
         FollowCamera follow = FollowCamera.Instance;
-        float k = Mathf.Clamp01((Time.time - startedAt) / SweepSeconds);
+        sweep += Mathf.Min(Time.unscaledDeltaTime, 0.05f); // (carries on if you pause straight away)
+        float k = Mathf.Clamp01(sweep / SweepSeconds);
         bool classic = FollowCamera.ActiveView == CameraView.Classic;
         if (!classic || k >= 1f || follow == null)
         {
@@ -75,8 +79,8 @@ public class TitleScene : MonoBehaviour
 
         // Far enough back for the frog and his buddy to fit in the free space.
         bool pair = HelperBuddy.Current != null;
-        float wide = pair ? 2.9f : 1.8f, tall = 1.45f;
-        float distance = Mathf.Clamp(Mathf.Max(tall / (2f * tan * Mathf.Max(Space.height, 0.1f)), wide / (2f * tan * aspect * Mathf.Max(Space.width, 0.1f))), 3f, 11f);
+        float wide = pair ? 3.75f : 2.5f, tall = 1.7f;
+        float distance = Mathf.Clamp(Mathf.Max(tall / (2f * tan * Mathf.Max(Space.height, 0.1f)), wide / (2f * tan * aspect * Mathf.Max(Space.width, 0.1f))), 3f, 14f);
 
         Transform f = frog.transform;
         Vector3 forward = f.forward;
@@ -84,7 +88,7 @@ public class TitleScene : MonoBehaviour
         forward = forward.sqrMagnitude > 0.01f ? forward.normalized : Vector3.forward;
         Vector3 toCamera = Quaternion.Euler(0f, 14f + 2.5f * Mathf.Sin(Time.unscaledTime * 0.25f), 0f) * forward;
         Vector3 side = Vector3.Cross(Vector3.up, forward);
-        Vector3 subject = f.position + Vector3.up * 0.56f - side * (pair ? 0.55f : 0f);
+        Vector3 subject = f.position + Vector3.up * 0.56f - side * (pair ? 0.42f : 0f);
         Vector3 at = subject + toCamera * distance + Vector3.up * (0.085f * distance);
         at.y = Mathf.Max(at.y, PowerUpSpawner.GroundHeight(at) + 0.35f);
         transform.position = at;
@@ -93,5 +97,28 @@ public class TitleScene : MonoBehaviour
         float yaw = Mathf.Atan((aim.x * 2f - 1f) * tan * aspect) * Mathf.Rad2Deg, pitch = Mathf.Atan((aim.y * 2f - 1f) * tan) * Mathf.Rad2Deg;
         Vector3 look = Quaternion.LookRotation(subject - at, Vector3.up).eulerAngles;
         transform.rotation = Quaternion.Euler(look.x + pitch, look.y - yaw, 0f);
+        if (Time.frameCount % 10 == 0) HideNearFlies(at, distance);
+    }
+
+    // A fly buzzing past the lens would fill half the screen, so the close ones aren't drawn.
+    private void HideNearFlies(Vector3 lens, float distance)
+    {
+        ShowFlies();
+        foreach (GameObject fly in FlySpawner.ActiveFlies)
+        {
+            if (fly == null) continue;
+            StoryFly picture = fly.GetComponentInChildren<StoryFly>();
+            if (picture == null || Vector3.Distance(picture.transform.position, lens) > Mathf.Max(distance * 0.75f, 3f)) continue;
+            Transform rig = picture.transform.Find("Rig");
+            if (rig == null) continue;
+            rig.gameObject.SetActive(false);
+            hidden.Add(rig.gameObject);
+        }
+    }
+
+    private void ShowFlies()
+    {
+        foreach (GameObject rig in hidden) if (rig != null) rig.SetActive(true);
+        hidden.Clear();
     }
 }

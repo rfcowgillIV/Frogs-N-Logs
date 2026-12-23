@@ -12,11 +12,11 @@ def frogbody(p):
 def frogcol(v,N):
     c=mix(base(v,'6cc23a'),GD,smooth(.2,.9,N[:,1])*.10)
     belly=smooth(.40,.30,v[:,1]+.05*np.sin(v[:,0]*9))*smooth(.35,-.2,N[:,1]); c=mix(c,CR,belly)
-    jaw=smooth(.10,.25,v[:,2])*smooth(.0,-.012,v[:,1]-(.415+.22*np.abs(v[:,0])**1.7+.02*(v[:,2]-.4)))*smooth(.6,.2,N[:,1]); c=mix(c,CR,jaw)
+    jaw=smooth(.10,.25,v[:,2])*smooth(.0,-.012,v[:,1]-(.400+.72*np.abs(v[:,0])**1.7+.02*(v[:,2]-.4)))*smooth(.6,.2,N[:,1]); c=mix(c,CR,jaw)
     for x,z,r in((0,-.42,.10),(.19,-.25,.085),(-.20,-.20,.095),(.05,-.12,.07),(.17,-.52,.06),(-.14,-.48,.065),(-.08,.12,.05),(.10,.08,.045)):
         c=mix(c,GD,smooth(r,r*.72,np.hypot(v[:,0]-x,(v[:,2]-z)))*smooth(.35,.6,N[:,1])*.85)
     ch=np.hypot(np.abs(v[:,0])-.33,v[:,1]-.555); c=mix(c,H('f79a72'),smooth(.085,.03,ch)*smooth(.25,.45,v[:,2])*.75)
-    line=np.abs(v[:,1]-(.415+.22*np.abs(v[:,0])**1.7+.02*(v[:,2]-.4))); c=mix(c,H('2c4a1c'),smooth(.017,.004,line)*smooth(.16,.26,v[:,2]))
+    line=.85*np.abs(v[:,1]-(.400+.72*np.abs(v[:,0])**1.7+.02*(v[:,2]-.4))); c=mix(c,H('2c4a1c'),smooth(.017,.004,line)*smooth(.16,.26,v[:,2]))
     nos=np.hypot(np.hypot(np.abs(v[:,0])-.055,v[:,1]-.56),v[:,2]-.70); c=mix(c,H('2c4a1c'),smooth(.032,.018,nos))
     return c
 def eye(side):
@@ -52,7 +52,7 @@ def capm():
         c=mix(base(v,'8a5526'),H('b87a3c'),smooth(-.2,.8,b)); c=mix(c,H('5d3616'),smooth(-.35,-.8,b)*.8); c=mix(c,H('6b431f'),smooth(.235,.26,v[:,1])); return mix(c,H('c58a49'),smooth(.02,-.04,v[:,1])*.7)
     return mesh(f,(-.36,-.09,-.36),(.36,.42,.36),.0135,col)
 B=((-.62,-.02,-.75),(.62,.98,.80))
-save('Frog',[('Body',(0,.35,0),mesh(frogbody,*B,.0158,frogcol)),('EyeL',(-.235,.765,.415),eye(-1)),('EyeR',(.235,.765,.415),eye(1)),
+save('Frog',[('Body',(0,.35,0),mesh(frogbody,*B,.0128,frogcol)),('EyeL',(-.235,.765,.415),eye(-1)),('EyeR',(.235,.765,.415),eye(1)),
  ('LegR',(.34,.26,-.24),mesh(leg,(.16,-.02,-.68),(.80,.50,.16),.019,limb)),('LegL',(-.34,.26,-.24),mesh(flip(leg),(-.80,-.02,-.68),(-.16,.50,.16),.019,limb)),
  ('ArmR',(.28,.30,.12),mesh(arm,(.14,-.02,-.02),(.62,.46,.58),.017,limb)),('ArmL',(-.28,.30,.12),mesh(flip(arm),(-.62,-.02,-.02),(-.14,.46,.58),.017,limb))])
 save('AcornCap',[('Cap',(0,0,0),capm())])

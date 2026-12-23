@@ -32,7 +32,7 @@ Shader "Frogs/Sky"
             {
                 float3 d = normalize(i.dir);
                 float up = saturate(d.y);
-                half3 col = lerp(_FrogsSkyLow.rgb, _FrogsSkyTop.rgb, smoothstep(0.0, 0.55, up));
+                half3 col = lerp(_FrogsSkyLow.rgb, _FrogsSkyTop.rgb, smoothstep(0.0, 0.45, up));
                 // clouds: flattened puffs that drift slowly round
                 float around = atan2(d.x, d.z);
                 float2 p = float2(around * 3.2 + _Time.y * 0.006, up * 9.0);
@@ -40,7 +40,7 @@ Shader "Frogs/Sky"
                 float band = smoothstep(0.02, 0.10, up) * smoothstep(0.62, 0.22, up);
                 half cloud = smoothstep(0.50, 0.60, puff * lerp(0.75, 1.0, band)) * band * _FrogsSkyCloud.a;
                 half under = smoothstep(0.50, 0.78, puff);
-                col = lerp(col, lerp(_FrogsSkyCloud.rgb * half3(0.84, 0.89, 0.97), _FrogsSkyCloud.rgb, under), cloud);
+                col = lerp(col, lerp(_FrogsSkyCloud.rgb * half3(0.88, 0.94, 1.0), _FrogsSkyCloud.rgb, under), cloud);
                 // stars and a moon
                 float2 cell = float2(around * 26.0, d.y * 40.0), id = floor(cell);
                 float star = step(0.93, StoryHash(id)) * smoothstep(0.16, 0.02, length(frac(cell) - 0.5)) * (0.6 + 0.4 * sin(_Time.y * 2.0 + StoryHash(id + 5.0) * 6.28));
