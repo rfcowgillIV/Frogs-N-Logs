@@ -114,6 +114,10 @@ namespace FrogsNLogs.EditorTools
             {
                 var world = (TextureImporter)assetImporter;
                 bool paint = unixPath.Contains("/Paint_");
+                world.textureType = TextureImporterType.Default;
+                world.textureShape = TextureImporterShape.Texture2D;
+                world.sRGBTexture = true;
+                world.npotScale = TextureImporterNPOTScale.ToNearest;
                 world.maxTextureSize = 2048;
                 world.mipmapEnabled = true;
                 world.wrapMode = paint ? TextureWrapMode.Clamp : TextureWrapMode.Repeat;

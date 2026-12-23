@@ -1365,7 +1365,8 @@ namespace FrogsNLogs.Tests
             SetStaticField("FrogEffects", "InvulnerableUntil", Time.time + seconds);
             Behaviour bird = (Behaviour)FindOne("BirdMovement");
             bird.enabled = false;
-            bird.GetComponent<UnityEngine.AI.NavMeshAgent>().isStopped = true;
+            var agent = bird.GetComponent<UnityEngine.AI.NavMeshAgent>();
+            if (agent.isActiveAndEnabled && agent.isOnNavMesh) agent.isStopped = true; // (he's away for some of Chapter 2)
         }
 
         [UnityTest, Timeout(120000)]
@@ -2984,6 +2985,14 @@ namespace FrogsNLogs.Tests
             GameType("HelperBuddy").GetMethod("Refresh").Invoke(null, null);
             SetStaticField("Storybook", "SoftFocus", false);
             SetStaticField("World", "Quick", true);
+            foreach (string picture in new[] { "Ground_Lawn", "Ground_Asphalt", "Ground_Sand", "Ground_Rock", "Paint_Backyard", "Paint_Street", "Paint_Fair" })
+            {
+                Object found = Resources.Load("Worlds/" + picture);
+                Debug.Log("[Playtest] Picture " + picture + ": " + (found == null ? "missing" : found.GetType().Name));
+                Assert.IsNotNull(Resources.Load<Texture2D>("Worlds/" + picture), "Missing picture " + picture);
+            }
+            foreach (string sound in new[] { "PageTurn", "Mower", "BikeBell", "Wind", "Snap", "BatSqueak", "Bubbles", "Crunch", "Firework" })
+                Assert.IsNotNull(Resources.Load<AudioClip>("Audio/" + sound), "Missing sound " + sound);
             yield return StartGame();
             KeepFrogSafe(3000f);
             GameObject frog = GameObject.FindWithTag("Player");

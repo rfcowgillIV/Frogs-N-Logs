@@ -12,5 +12,8 @@ save('RiverLog',[('Log',(0,0,0),mesh(rlog,(-2.5,-.62,-.80),(2.5,.92,.62),(.115,.
 def floe(p):
     a=np.arctan2(p[...,2],p[...,0]); r=np.hypot(p[...,0],p[...,2]); R=1.22+.10*np.sin(a*3+.6)+.07*np.sin(a*5+2)+.05*np.sin(a*8); y=p[...,1]; d=np.maximum((r-R-.12*smooth(.1,-.2,y))*.8,np.abs(y+.02)-.17+.05*smooth(R-.35,R,r)); return d-.03*(noise(p,3.2,4)-.5)
 def floec(v,N):
-    c=mix(base(v,'bfe4f4'),H('ffffff'),smooth(.35,.9,N[:,1]+.25*noise(v,3,6))); c=mix(c,H('7cc2e2'),smooth(.25,-.5,N[:,1])*.8); cr=np.abs(noise(v*np.array((1,.2,1)),1.9,9)-.5); return mix(c,H('8fd0ea'),smooth(.035,.0,cr)*(N[:,1]>.5)*.8)
+    c=mix(base(v,'8fc8e4'),H('d6ecf6'),smooth(.35,.9,N[:,1]+.25*noise(v,3,6))); c=mix(c,H('5fa8d2'),smooth(.25,-.5,N[:,1])*.8); cr=np.abs(noise(v*np.array((1,.2,1)),1.9,9)-.5); return mix(c,H('6db8dc'),smooth(.035,.0,cr)*(N[:,1]>.5)*.8)
 save('IceFloe',[('Ice',(0,0,0),mesh(floe,(-1.5,-.26,-1.5),(1.5,.24,1.5),(.075,.05,.075),floec))])
+def heap(p): return np.maximum(su(su(ell(p,(0,-.04,0),(.86,.30,.80)),ell(p,(.35,.02,.30),(.45,.22,.42)),.12),ell(p,(-.42,.0,-.22),(.44,.26,.42)),.12)-.05*(noise(p,2.6,5)-.5),-p[...,1]-.06)
+def heapc(v,N): c=mix(base(v,'a9c4e2'),H('e4eef8'),smooth(.15,.9,N[:,1]+.2*noise(v,4,2))); return mix(c,H('c9d2c4'),smooth(.10,.0,v[:,1])*.6)
+save('SnowHeap',[('Snow',(0,0,0),mesh(heap,(-1.05,-.08,-.95),(1.05,.36,.95),(.085,.055,.085),heapc))])

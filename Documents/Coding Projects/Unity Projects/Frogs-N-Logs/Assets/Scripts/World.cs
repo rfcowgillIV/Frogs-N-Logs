@@ -148,6 +148,7 @@ public abstract class World : MonoBehaviour
         if (Biome.Instance != null) Biome.Instance.DressFor(this, ShowsWater, WaterRise);
         Terrain t = Terrain.activeTerrain;
         if (t != null) t.drawHeightmap = ShowsGround;
+        if (ShowsGround) Storybook.Beyond(transform);
         SetEagle(EagleHunts);
         if (HelperBuddy.Current != null) HelperBuddy.Current.gameObject.SetActive(BuddyComes);
         Build();

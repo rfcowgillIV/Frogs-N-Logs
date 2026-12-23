@@ -38,7 +38,7 @@ def over(base,al,col,a): return base*(1-a[...,None])+col*a[...,None],np.maximum(
 FL=lambda c:np.tile(H(c),(M,M,1))
 # Backyard: a winding path of stones, a brick patio by the house, flower beds along the fence
 c,a=FL('8a6a48'),np.zeros((M,M),np.float32)
-bed=np.maximum(sm(30.6,31.0,np.abs(X)+wob),sm(-24.0,-24.4,Z+wob)); soil=mix(mix(FL('6b4a33'),'553927',sm(.4,.7,n1)),'86603f',sm(.7,.9,n3)); c,a=over(c,a,soil,bed)
+bed=np.maximum(sm(30.6,31.0,np.abs(X)+wob),sm(-24.0,-24.4,Z+wob))*sm(33.7,33.5,np.abs(X))*sm(-26.6,-26.4,Z); soil=mix(mix(FL('6b4a33'),'553927',sm(.4,.7,n1)),'86603f',sm(.7,.9,n3)); c,a=over(c,a,soil,bed)
 pc=5*np.sin(Z*.11)+1; e,h=slabs(1.55,1.25,.5,3); px=np.abs(X-pc)+wob*.6; path=sm(1.45,1.25,px)*sm(19,18.6,Z)*sm(-24.2,-23.8,Z); stone=sm(.03,.12,e+(n1-.5)*.10); st=mix(mix(FL('c9bda6'),'e2d8c2',h),'a89c88',sm(.55,.8,n1)*.6); c,a=over(c,a,mix(FL('7d9a4a'),'6b8a3e',n1),path*.75*(1-stone)); c,a=over(c,a,st,path*stone)
 e,h=slabs(1.15,.56,.5,7); pat=sm(18.5,18.7,Z)*sm(31.2,30.9,np.abs(X)); br=mix(mix(mix(FL('c5765a'),'dc9170',h),'a95f48',sm(.6,.9,np.abs(h*7%1))*.7),'b98a78',sm(.55,.85,n1)*.4); br=mix(br,'e6d6bc',sm(.055,.02,e)); c,a=over(c,a,br,pat); c,a=over(c,a,FL('e6d6bc'),pat*sm(18.95,18.85,Z)); put('tex/Paint_Backyard.png',np.dstack([c,a]))
 # Rainy street: everything is paint here (road, kerbs, pavement, little front gardens)

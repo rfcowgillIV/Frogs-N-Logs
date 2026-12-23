@@ -872,7 +872,7 @@ public partial class FrogsUI : MonoBehaviour
         if (levels != null)
         {
             int goal = levels.NextGoal;
-            string next = levels.Level == WorldStyles.ChapterOneLevels ? "face the Great Owl" : levels.Level == WorldStyles.UnderPond ? "get home" : levels.IsFinalLevel ? "" : "reach " + LevelManager.Names[levels.Level];
+            string next = levels.Level == WorldStyles.ChapterOneLevels ? "face the Great Owl" : levels.Level == WorldStyles.UnderPond ? "get home" : levels.IsFinalLevel ? "" : (levels.Level > WorldStyles.ChapterOneLevels ? "" : "reach ") + LevelManager.Names[levels.Level];
             string goalText, place = World.Active != null ? World.Active.GoalText : null;
             if (place != null) goalText = "     " + place;
             else if (levels.BossActive && BossOwl.Active != null) goalText = "     Survive the Great Owl: " + Mathf.CeilToInt(BossOwl.Active.SecondsLeft) + "s";

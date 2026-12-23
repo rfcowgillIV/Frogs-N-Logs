@@ -196,6 +196,55 @@ public class Storybook : MonoBehaviour
         Physics.SyncTransforms();
     }
 
+    // Chapter 2: more ground past the edges of the map, so you never see where the world stops.
+    // (The edge of the terrain, carried on outwards with the same picture.)
+    public static void Beyond(Transform parent)
+    {
+        Terrain t = Terrain.activeTerrain;
+        if (t == null || heights == null || t.materialTemplate == null) return;
+        const int along = 72;
+        const float far = 85f;
+        float[] xs = Ring(terrainAt.x, terrainSize.x, along, far), zs = Ring(terrainAt.z, terrainSize.z, along, far);
+        int nx = xs.Length, nz = zs.Length;
+        var points = new Vector3[nx * nz];
+        var ups = new Vector3[nx * nz];
+        var uvs = new Vector2[nx * nz];
+        for (int j = 0; j < nz; j++)
+            for (int i = 0; i < nx; i++)
+            {
+                int k = j * nx + i;
+                points[k] = new Vector3(xs[i], HeightAt(xs[i], zs[j]), zs[j]);
+                ups[k] = Vector3.up;
+                uvs[k] = new Vector2((xs[i] - terrainAt.x) / terrainSize.x, (zs[j] - terrainAt.z) / terrainSize.z);
+            }
+        var faces = new System.Collections.Generic.List<int>();
+        for (int j = 0; j < nz - 1; j++)
+            for (int i = 0; i < nx - 1; i++)
+            {
+                if (i >= 2 && i < nx - 3 && j >= 2 && j < nz - 3) continue; // (the terrain itself)
+                int a = j * nx + i, b = a + 1, c = a + nx, d = c + 1;
+                faces.Add(a); faces.Add(c); faces.Add(b);
+                faces.Add(b); faces.Add(c); faces.Add(d);
+            }
+        var mesh = new Mesh { name = "Beyond the map", vertices = points, normals = ups, uv = uvs, triangles = faces.ToArray() };
+        mesh.RecalculateBounds();
+        var go = new GameObject("Beyond the map");
+        go.transform.SetParent(parent, false);
+        go.AddComponent<MeshFilter>().sharedMesh = mesh;
+        var r = go.AddComponent<MeshRenderer>();
+        r.sharedMaterial = t.materialTemplate;
+        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+    }
+
+    private static float[] Ring(float start, float size, int along, float far)
+    {
+        var at = new float[along + 5];
+        at[0] = start - far; at[1] = start - far * 0.3f;
+        for (int i = 0; i <= along; i++) at[2 + i] = start + size * i / along;
+        at[along + 3] = start + size + far * 0.3f; at[along + 4] = start + size + far;
+        return at;
+    }
+
     // Quick ground height (no physics, no terrain call), for planting the meadow.
     public static float HeightAt(float x, float z)
     {

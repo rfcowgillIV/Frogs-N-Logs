@@ -81,8 +81,8 @@ public static class WorldStyles
             {
                 shortName = "Backyard", music = "EasyLemon", easy = 13, medium = 19, hard = 25, bird = 1.05f,
                 hint = "Somebody's garden at dusk! Hide in the tall grass before it's mown.\nFlies gather whenever the porch light comes on.",
-                ground = "Worlds/Ground_Lawn", groundTint = Color.white, tiling = 26f, fog = C(0xE6B9A6), fogDensity = 0.003f, sun = C(0xFFC48A), sunStrength = 0.92f, ambient = C(0x8E92C8),
-                tint = new Color(1.02f, 0.98f, 0.97f), grassLow = C(0x33611F), grassHigh = C(0x74A93A), grassDry = C(0x9BB84C), wind = 0.7f, dapple = 0.25f, motes = 9f, mote = C(0xE8FF7A, 0.9f),
+                ground = "Worlds/Ground_Lawn", groundTint = Color.white, tiling = 26f, fog = C(0xE6B9A6), fogDensity = 0.003f, sun = C(0xFFDCB4), sunStrength = 1.05f, ambient = C(0xA8AEDC),
+                tint = new Color(1.02f, 0.98f, 0.97f), grassLow = C(0x2F6A24), grassHigh = C(0x7FC043), grassDry = C(0x9CCB4E), wind = 0.7f, dapple = 0.25f, motes = 9f, mote = C(0xE8FF7A, 0.9f),
                 skyTop = C(0x4B5FA8), skyLow = C(0xFFC9A0), cloud = C(0xFFD9C8, 0.8f), beam = C(0xFFC48A, 0.08f),
                 shallow = new Color(0.45f, 0.86f, 0.98f, 0.6f), deep = new Color(0.10f, 0.55f, 0.86f, 0.9f), shore = C(0x7A6A48, 0.2f),
                 gloom = new Color(0.62f, 0.62f, 0.80f, 0.75f),

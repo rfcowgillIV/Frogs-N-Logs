@@ -87,20 +87,17 @@ public class WorldRiver : World
     // Patches of old snow: flat white mounds.
     private void Snow()
     {
-        Material white = StoryModel.Inked(new Color(0.95f, 0.98f, 1f), 0.1f);
         for (int i = 0; i < 90; i++)
         {
             float x = Range(-46f, 46f), z = Range(-22f, 22f);
             if (!Snowy(x, z) || Mathf.Abs(z - Middle(x)) < Bank + 1.4f) continue;
-            GameObject heap = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            Destroy(heap.GetComponent<Collider>());
+            GameObject heap = StoryModel.Build("SnowHeap", transform, 0.1f);
+            if (heap == null) return;
             heap.name = "Old snow";
-            heap.transform.SetParent(transform, false);
             float s = Range(1.6f, 3.4f);
             heap.transform.position = new Vector3(x, Storybook.HeightAt(x, z) - 0.02f, z);
-            heap.transform.localScale = new Vector3(s, Range(0.22f, 0.42f), s * Range(0.6f, 1f));
+            heap.transform.localScale = new Vector3(s * 0.5f, Range(0.9f, 1.4f), s * 0.5f);
             heap.transform.rotation = Quaternion.Euler(0f, Range(0f, 180f), 0f);
-            heap.GetComponent<Renderer>().sharedMaterial = white;
         }
     }
 
@@ -225,7 +222,7 @@ public class WorldRiver : World
             d.model = m.transform;
             d.Round = ice;
             d.Half = ice ? new Vector2(1.35f * size, 1.35f * size) : new Vector2(2.55f * size, 0.62f * size);
-            d.Top = ice ? 0.16f : 0.42f * size;
+            d.Top = ice ? 0.18f : 0.54f * size;
             d.Drift(0f);
             return d;
         }
