@@ -18,8 +18,9 @@ namespace FrogsNLogs.EditorTools
     {
         // Bump this whenever the rules below change, so Unity re-imports everything with them.
         // 2: 4K ground in the desktop apps, 2K on phones and the web.
+        // 5: the Storybook menus and shadows.
         // 3: the hidden 2017 bird's textures kept at 512 px.
-        public override uint GetVersion() { return 3; }
+        public override uint GetVersion() { return 5; }
 
         private bool In(string folder)
         {
@@ -75,6 +76,19 @@ namespace FrogsNLogs.EditorTools
                 art.textureCompression = unixPath.Contains("/Resources/Controller/")
                     ? TextureImporterCompression.CompressedHQ : TextureImporterCompression.Uncompressed;
                 art.alphaIsTransparency = art.DoesSourceTextureHaveAlpha();
+                return;
+            }
+            // Storybook menus (Dec 2026): small pictures drawn for the game, kept crisp.
+            if (unixPath.Contains("/Resources/Storybook/"))
+            {
+                var ui = (TextureImporter)assetImporter;
+                ui.textureType = TextureImporterType.Default;
+                ui.textureShape = TextureImporterShape.Texture2D; // never a cubemap
+                ui.npotScale = TextureImporterNPOTScale.None;
+                ui.mipmapEnabled = false;
+                ui.wrapMode = TextureWrapMode.Clamp;
+                ui.textureCompression = TextureImporterCompression.Uncompressed;
+                ui.alphaIsTransparency = true;
                 return;
             }
             // The 2017 bird's textures (Nov 2026): the bird now wears the eagle model

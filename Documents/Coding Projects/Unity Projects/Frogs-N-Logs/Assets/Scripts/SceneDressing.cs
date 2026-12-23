@@ -3,8 +3,8 @@ using UnityEngine;
 
 // SceneDressing (added Nov 2026): plants the new cartoon scenery around the pond.
 //
-// Models: Quaternius "Stylized Nature MegaKit" (CC0) - trees, pines, bushes, flowers,
-// clover, mushrooms and rocks, with their textures resized to 512 px for the web.
+// Models: trees, pines, bushes, mushrooms, reeds and rocks sculpted for this game (Dec 2026);
+// flowers, ferns, clover and pebbles from Quaternius "Stylized Nature MegaKit" (CC0).
 //
 //  - A ring of trees and pines just outside the pond's walls
 //  - Bushes and flower clumps along the walls
@@ -45,6 +45,53 @@ public class SceneDressing : MonoBehaviour
     private static readonly string[] SwampPlants = { "Grass_Common_Tall", "Grass_Common_Tall", "Fern_1", "Mushroom_Common", "Bush_Common" };
     private static readonly string[] NightTrees = { "DeadTree_1", "DeadTree_3" };
     private static readonly string[] NightPlants = { "Fern_1", "Mushroom_Laetiporus", "Mushroom_Laetiporus", "Rock_Medium_3", "Grass_Common_Tall" };
+
+    // Dec 2026: most of the scenery is now sculpted for this game (tools/storybook/scenery.py).
+    // For each kit model: the storybook one, its size, and which material paints it. An empty
+    // name means "leave it out" (the meadow has its own grass now).
+    private struct Story
+    {
+        public string model, kind;
+        public float size;
+        public Story(string m, float s, string k) { model = m; size = s; kind = k; }
+    }
+
+    private static readonly Dictionary<string, Story> StoryFor = new Dictionary<string, Story>
+    {
+        { "CommonTree_1", new Story("Tree1", 1.25f, "leaves") },
+        { "CommonTree_2", new Story("Tree2", 1.25f, "leaves") },
+        { "CommonTree_3", new Story("Tree3", 1.25f, "leaves") },
+        { "Pine_1", new Story("Pine1", 1.3f, "leaves") },
+        { "Pine_2", new Story("Pine2", 1.3f, "leaves") },
+        { "TwistedTree_1", new Story("Swamp1", 1.2f, "leaves") },
+        { "TwistedTree_2", new Story("Swamp2", 1.2f, "leaves") },
+        { "TwistedTree_3", new Story("Swamp1", 1.05f, "leaves") },
+        { "DeadTree_1", new Story("Night1", 1.2f, "leaves") },
+        { "DeadTree_3", new Story("Night2", 1.2f, "leaves") },
+        { "Rock_Medium_1", new Story("Rock1", 0.9f, "rocks") },
+        { "Rock_Medium_2", new Story("Rock2", 0.9f, "rocks") },
+        { "Rock_Medium_3", new Story("Rock3", 0.9f, "rocks") },
+        { "Bush_Common", new Story("Bush", 1.1f, "leaves") },
+        { "Bush_Common_Flowers", new Story("BushFlowers", 1.1f, "leaves") },
+        { "Mushroom_Common", new Story("Toadstool", 0.6f, "leaves") },
+        { "Mushroom_Laetiporus", new Story("NightShroom", 0.75f, "leaves") },
+        { "Grass_Common_Tall", new Story("Reeds", 0.85f, "plants") },
+        { "Grass_Common_Short", new Story("", 0f, "") },
+    };
+
+    // A storybook model by its kit name, standing at a spot (null if there isn't one).
+    public static GameObject StoryPlant(string name, Vector3 position, float turn, float scale, Transform parent)
+    {
+        Story s;
+        if (!StoryFor.TryGetValue(name, out s) || s.model == "" || !StoryModel.Exists(s.model)) return null;
+        Material m = StoryModel.Scenery(s.kind);
+        (s.kind == "rocks" ? Mosses : s.kind == "plants" ? Plants : Leaves).Add(m);
+        GameObject go = StoryModel.Build(s.model, parent, m);
+        go.transform.position = position;
+        go.transform.rotation = Quaternion.Euler(0f, turn, 0f);
+        go.transform.localScale = Vector3.one * s.size * scale;
+        return go;
+    }
 
     private readonly Dictionary<string, GameObject> models = new Dictionary<string, GameObject>();
     private System.Random random;
@@ -150,10 +197,17 @@ public class SceneDressing : MonoBehaviour
 
     private GameObject Place(Transform root, string name, Vector3 position, float scale, bool isOptional)
     {
+        position.y = PowerUpSpawner.GroundHeight(position) - 0.05f;
+        float turn = Range(0f, 360f);
+        if (StoryFor.ContainsKey(name))
+        {
+            GameObject plant = StoryPlant(name, position, turn, scale, root);
+            if (plant != null && isOptional) optional.Add(plant);
+            return plant;
+        }
         GameObject prefab = Model(name);
         if (prefab == null) return null;
-        position.y = PowerUpSpawner.GroundHeight(position) - 0.05f;
-        GameObject go = Instantiate(prefab, position, Quaternion.Euler(0f, Range(0f, 360f), 0f), root);
+        GameObject go = Instantiate(prefab, position, Quaternion.Euler(0f, turn, 0f), root);
         go.transform.localScale *= scale;
         foreach (Collider c in go.GetComponentsInChildren<Collider>()) Destroy(c);
         foreach (Renderer r in go.GetComponentsInChildren<Renderer>()) Dress(r);
@@ -165,6 +219,7 @@ public class SceneDressing : MonoBehaviour
     // Nov 2026: the leaf and grass materials, for Biome.cs (autumn colours, snow).
     public static readonly HashSet<Material> Leaves = new HashSet<Material>();
     public static readonly HashSet<Material> Plants = new HashSet<Material>();
+    public static readonly HashSet<Material> Mosses = new HashSet<Material>(); // on the rocks (snow in Winter)
 
     // For plants placed by other scripts (hiding spots): same cartoon look as the scenery.
     public static void DressPlant(Renderer r) { Dress(r); }
@@ -204,16 +259,14 @@ public class SceneDressing : MonoBehaviour
         foreach (MeshRenderer old in FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
         {
             if (!old.gameObject.name.StartsWith("Rock") || old.transform.IsChildOf(transform)) continue;
-            GameObject prefab = Model(Rocks[swapped % Rocks.Length]);
-            if (prefab == null) continue;
             Bounds b = old.bounds;
-            GameObject rock = Instantiate(prefab, b.center, Quaternion.Euler(0f, Range(0f, 360f), 0f), old.transform);
+            GameObject rock = StoryPlant(Rocks[swapped % Rocks.Length], b.center, Range(0f, 360f), 1f, transform);
+            if (rock == null) continue;
             foreach (Collider c in rock.GetComponentsInChildren<Collider>()) Destroy(c);
             Bounds nb = new Bounds(rock.transform.position, Vector3.zero);
             bool first = true;
             foreach (Renderer r in rock.GetComponentsInChildren<Renderer>())
             {
-                Dress(r);
                 if (first) { nb = r.bounds; first = false; } else nb.Encapsulate(r.bounds);
             }
             float s = Mathf.Max(b.size.x, b.size.z) / Mathf.Max(Mathf.Max(nb.size.x, nb.size.z), 0.01f);

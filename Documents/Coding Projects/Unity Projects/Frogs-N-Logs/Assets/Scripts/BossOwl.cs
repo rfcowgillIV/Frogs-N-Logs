@@ -43,7 +43,17 @@ public class BossOwl : MonoBehaviour
         leaving = false;
 
         // The Great Owl: the eagle model, huge and snowy white.
-        GameObject prefab = Resources.Load<GameObject>("Characters/Eagle");
+        // Dec 2026: the storybook owl, with a shadow that sweeps over the snow (StoryBird.cs).
+        StoryBird painted = StoryBird.Create(null, "Owl");
+        if (painted != null)
+        {
+            painted.gameObject.name = "The Great Owl";
+            painted.transform.localScale = Vector3.one * 2f; // about 6 m from wing tip to wing tip
+            GroundShadow.Attach(painted.gameObject, "Owl Shadow", 7f, 0.42f);
+            model = painted.transform;
+            model.position = (frog != null ? frog.position : Vector3.zero) + new Vector3(0f, 14f, -20f);
+        }
+        GameObject prefab = painted != null ? null : Resources.Load<GameObject>("Characters/Eagle");
         if (prefab != null)
         {
             GameObject owl = Instantiate(prefab);
@@ -53,10 +63,15 @@ public class BossOwl : MonoBehaviour
             foreach (Renderer r in owl.GetComponentsInChildren<Renderer>(true))
             {
                 Stylizer.ToToon(r);
+                StoryModel.AddInk(r);
                 block.SetColor("_Recolor", new Color(0.96f, 0.97f, 1f, 0.9f));
                 r.SetPropertyBlock(block);
             }
-            owl.transform.localScale *= 1.8f;
+            // Dec 2026: a fixed 5.5 m across. (It used to be so big that only a wing tip fitted on
+            // the screen.)
+            Bounds b = new Bounds(owl.transform.position, Vector3.zero);
+            foreach (Renderer r in owl.GetComponentsInChildren<Renderer>()) b.Encapsulate(r.bounds);
+            owl.transform.localScale *= 5.5f / Mathf.Max(Mathf.Max(b.size.x, b.size.z), 0.01f);
             Animation anim = owl.GetComponentInChildren<Animation>();
             if (anim != null)
             {

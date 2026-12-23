@@ -156,7 +156,8 @@ public class GameState : MonoBehaviour {
 			gameOver = true;
 
 			//Show the game over text
-			gameStateText.color = Color.white;
+			// (Dec 2026: the wooden score board says it now - FrogsUI.BuildGameOver.)
+			gameStateText.color = Color.clear;
 			gameStateText.text = "Game Over!";
 
 			//Remove the player from the game

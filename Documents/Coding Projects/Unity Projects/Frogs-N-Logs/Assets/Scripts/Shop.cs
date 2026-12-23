@@ -70,6 +70,8 @@ public static class Shop
         new Item { id = Rewards.SuperJump, name = "Super jump", description = "Jump higher and stay up longer", costs = new int[0], group = "ability", unlockedBy = "allstars" },
         new Item { id = Rewards.LongTongue, name = "Long tongue", description = "Tongue reaches 7.5 m (not 5)", costs = new int[0], group = "ability", unlockedBy = "tongue" },
         new Item { id = Rewards.StickyTongue, name = "Sticky tongue", description = "One flick can catch two flies", costs = new int[0], group = "ability", unlockedBy = "buddy" },
+        // Dec 2026: the storybook frog's own hat (free, and what he wears to start with).
+        new Item { id = "hat.acorn", name = "Acorn cap", description = "Found under an oak", costs = new int[0], group = "hat" },
     };
 
     // ---- wallet ----
@@ -128,7 +130,7 @@ public static class Shop
 
     // ---- skins & hats ----
     public static string EquippedSkin { get { return PlayerPrefs.GetString("FNL.skin", "skin.classic"); } }
-    public static string EquippedHat { get { return PlayerPrefs.GetString("FNL.hat", "hat.none"); } }
+    public static string EquippedHat { get { return PlayerPrefs.GetString("FNL.hat", "hat.acorn"); } }
 
     public static void Equip(string id)
     {

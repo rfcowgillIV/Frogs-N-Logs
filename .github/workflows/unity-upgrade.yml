@@ -20,7 +20,7 @@ name: Unity upgrade & build
 
 on:
   push:
-    branches: [ "master", "unity6-upgrade" ]
+    branches: [ "master", "unity6-upgrade", "storybook" ]
   pull_request:
     branches: [ "master" ]
 
@@ -110,6 +110,7 @@ jobs:
           set +e
           docker run --rm \
             -e UNITY_SERIAL -e UNITY_EMAIL -e UNITY_PASSWORD -e UNITY_LICENSE \
+            -e LOOK_ONLY="${{ contains(github.event.head_commit.message, '[look]') && '1' || '' }}" \
             -e PROJECT_PATH -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" \
             -e FROGS_BUILD_PATH="/work/unity-build/FrogsNLogs.x86_64" \
             -e FROGS_SCREENSHOT_DIR="/work/playtest-screenshots" \
@@ -149,20 +150,22 @@ jobs:
               pt=97
               if [ $up -eq 0 ]; then
                 echo "== Play testing the level"
-                # Hard 20-minute cap so a stuck test can never hang the whole run.
-                timeout --signal=KILL 1200 unity-editor -batchmode -accept-apiupdate \
+                # Hard 40-minute cap so a stuck test can never hang the whole run.
+                # "[look]" in the commit message: only the Storybook pictures, no web build.
+                filter=""; [ -n "$LOOK_ONLY" ] && filter="-testFilter T53"
+                timeout --signal=KILL 2400 unity-editor -batchmode -accept-apiupdate \
                   -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD" \
                   -projectPath "/work/$PROJECT_PATH" \
-                  -runTests -testPlatform PlayMode \
+                  -runTests -testPlatform PlayMode $filter \
                   -testResults /work/unity-logs/playtest.xml \
                   -logFile /work/unity-logs/playtest.log
                 pt=$?
                 echo "play test exit code: $pt"
-                [ $pt -eq 137 ] && echo "PLAY TEST TIMED OUT after 20 minutes" | tee -a /work/unity-logs/playtest.log
+                [ $pt -eq 137 ] && echo "PLAY TEST TIMED OUT after 40 minutes" | tee -a /work/unity-logs/playtest.log
               fi
               echo "$pt" > /work/unity-logs/playtest.code
               # Web version: only once the build and play tests passed, in this same session.
-              if [ $pt -eq 0 ]; then
+              if [ $pt -eq 0 ] && [ -z "$LOOK_ONLY" ]; then
                 echo "== Building the web version"
                 timeout --signal=KILL 3000 unity-editor -batchmode -nographics \
                   -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD" \
@@ -277,9 +280,12 @@ jobs:
         if: always() && hashFiles('playtest-screenshots/*.png') != ''
         run: |
           src="$GITHUB_WORKSPACE/playtest-screenshots"
+          # The Storybook test version keeps its pictures apart from the live game's.
+          branch=playtest-screenshots
+          [ "$GITHUB_REF_NAME" = "storybook" ] && branch=storybook-screenshots
           tmp=$(mktemp -d)
           cd "$tmp"
-          git init -q -b playtest-screenshots
+          git init -q -b "$branch"
           cp "$src"/*.png .
           printf '# Play test screenshots\n\nFrom run %s on %s (commit %s).\n' \
             "$GITHUB_RUN_ID" "$GITHUB_REF_NAME" "${GITHUB_SHA:0:7}" > README.md
@@ -287,7 +293,7 @@ jobs:
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
             commit -q -m "Play test screenshots from run $GITHUB_RUN_ID"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" \
-            HEAD:playtest-screenshots
+            "HEAD:$branch"
           ls -1 *.png
 
       # The branch only holds the latest run's pictures, so each run also keeps its own copy
@@ -320,7 +326,7 @@ jobs:
       # Deploy from a branch -> gh-pages / root). Runs for master and for pull requests
       # (so a PR can be tried on a phone or iPad before merging).
       - name: Publish web version to GitHub Pages
-        if: success() && hashFiles('web-build/index.html') != '' && github.ref != 'refs/heads/unity6-upgrade'
+        if: success() && hashFiles('web-build/index.html') != '' && github.ref != 'refs/heads/unity6-upgrade' && github.ref != 'refs/heads/storybook'
         run: |
           site=$(mktemp -d)
           cp -r web-build/. "$site/"
@@ -337,3 +343,22 @@ jobs:
             echo "### Web version published"
             echo "Play it at https://rfcowgilliv.github.io/Frogs-N-Logs/ (once Pages is set to the gh-pages branch)."
           } >> "$GITHUB_STEP_SUMMARY"
+
+      # The Storybook test version (Dec 2026) goes in its own folder next to the live game, which
+      # is left exactly as it is: https://rfcowgilliv.github.io/Frogs-N-Logs/storybook/
+      - name: Publish the Storybook preview
+        if: success() && hashFiles('web-build/index.html') != '' && github.ref == 'refs/heads/storybook'
+        run: |
+          site=$(mktemp -d)
+          url="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git clone -q --depth 1 -b gh-pages "$url" "$site"
+          cd "$site"
+          rm -rf storybook
+          cp -r "$GITHUB_WORKSPACE/web-build" storybook
+          python3 "$GITHUB_WORKSPACE/.github/scripts/web-fullscreen.py" storybook/index.html
+          git add -A
+          # Only ever touch the storybook folder.
+          if git diff --cached --name-only | grep -qv '^storybook/'; then echo "::error::Would change the live game"; exit 1; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Storybook preview @ ${GITHUB_SHA:0:7}"
+          git push -q "$url" HEAD:gh-pages

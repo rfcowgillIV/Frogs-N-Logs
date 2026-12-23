@@ -57,6 +57,8 @@ public class FlyKind : MonoBehaviour
         SpeedScale = type == Type.Dragonfly ? 2f : 1f;
         transform.localScale = baseScale * (type == Type.Dragonfly ? 1.5f : type == Type.Bee ? 1.25f : 1f);
 
+        StoryFly.Attach(gameObject); // Dec 2026: the storybook fly
+
         var block = new MaterialPropertyBlock();
         Color tint;
         switch (type)
@@ -72,8 +74,11 @@ public class FlyKind : MonoBehaviour
             if (r is ParticleSystemRenderer) continue;
             if (type == Type.Fly) { r.SetPropertyBlock(null); continue; }
             block.Clear();
-            block.SetColor("_BaseColor", tint);
-            block.SetColor("_Color", tint);
+            if (r.GetComponentInParent<StoryFly>(true) == null)
+            {
+                block.SetColor("_BaseColor", tint);
+                block.SetColor("_Color", tint);
+            }
             block.SetColor("_Recolor", new Color(tint.r, tint.g, tint.b, 1f));
             r.SetPropertyBlock(block);
         }
@@ -85,8 +90,10 @@ public class FlyKind : MonoBehaviour
             glow = GameObject.CreatePrimitive(PrimitiveType.Quad);
             Destroy(glow.GetComponent<Collider>());
             glow.name = "Glow";
-            glow.transform.SetParent(transform, false);
-            glow.transform.localScale = Vector3.one * 1.1f;
+            // Dec 2026: rides on the fly itself, and it's a soft round glow (it was a hard square).
+            StoryFly body = GetComponentInChildren<StoryFly>(true);
+            glow.transform.SetParent(body != null ? body.transform : transform, false);
+            glow.transform.localScale = Vector3.one * (body != null ? 2.6f : 1.1f);
             glow.AddComponent<FaceCamera>();
         }
         if (glow != null)
@@ -105,7 +112,11 @@ public class FlyKind : MonoBehaviour
 
     private static Material GlowMaterial(ref Material cache, Color color)
     {
-        if (cache == null) cache = PowerUpSpawner.Glow(color, 2f);
+        if (cache == null)
+        {
+            cache = new Material(Storybook.SoftDot()) { hideFlags = HideFlags.DontSave };
+            cache.SetColor("_BaseColor", color);
+        }
         return cache;
     }
 

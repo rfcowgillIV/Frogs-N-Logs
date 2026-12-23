@@ -73,13 +73,14 @@ public class Biome : MonoBehaviour
         if (water.Count > 0) baseWaterLevel = water[0].bounds.max.y;
         WaterLevel = baseWaterLevel;
         BaseGround(Current);
+        Storybook.SetWorld(Current);
     }
 
     // The Pond, the Swamp and Night (the 2017 ground was a 512 px grass).
     private void BaseGround(int level)
     {
         if (level == 2) SetGround("Biomes/Ground_Swamp", new Color(0.86f, 0.95f, 0.8f), 26f);
-        else SetGround("Biomes/Ground_Pond", new Color(0.96f, 1f, 0.92f), 30f);
+        else SetGround("Biomes/Ground_Pond", new Color(1.02f, 1.04f, 0.80f), 30f);
     }
 
     void OnDestroy()
@@ -117,6 +118,9 @@ public class Biome : MonoBehaviour
     {
         if (level == Current) return;
         Current = level;
+        // The bird puts on its winter coat: a snowy owl (StoryBird.cs).
+        StoryBird hunter = SceneRefs.Bird != null ? SceneRefs.Bird.GetComponentInChildren<StoryBird>(true) : null;
+        if (hunter != null) hunter.Wear(level == 6 ? "Owl" : "Eagle");
         if (levelRoot != null) Destroy(levelRoot);
         levelRoot = new GameObject("Biome: " + (level - 1 < LevelManager.Names.Length ? LevelManager.Names[level - 1] : "?"));
         ResetPlants();
@@ -131,6 +135,7 @@ public class Biome : MonoBehaviour
             case 6: BuildWinter(); break;
             default: BaseGround(level); break;
         }
+        Storybook.SetWorld(level); // the meadow's colours follow (Storybook.cs)
         // Let go of the last world's ground (4K textures are big).
         Resources.UnloadUnusedAssets();
         if (MiniMap.Instance != null) MiniMap.Instance.Refresh();
@@ -141,7 +146,7 @@ public class Biome : MonoBehaviour
         SetGround("Biomes/Ground_Lake", new Color(0.95f, 1f, 0.92f), 36f);
         RaiseWater(0.2f);   // ankle-deep: the frog wades rather than disappears
         // Clear blue lake water (less see-through, so the grass under it doesn't turn it green).
-        TintWater(new Color(0.36f, 0.74f, 0.98f, 0.72f), new Color(0.10f, 0.40f, 0.86f, 0.88f));
+        TintWater(new Color(0.20f, 0.74f, 0.86f, 0.55f), new Color(0.03f, 0.42f, 0.66f, 0.92f));
         // Lily pads on the water: dry ground to hop across (and a few flowers).
         int placed = 0;
         for (int i = 0; i < 400 && placed < 46; i++)
@@ -158,9 +163,11 @@ public class Biome : MonoBehaviour
 
     private void BuildAutumn()
     {
-        SetGround("Biomes/Ground_Autumn", Color.white, 30f);
+        SetGround("Biomes/Ground_Autumn", new Color(0.72f, 0.70f, 0.68f), 30f);
+        TintWater(new Color(0.22f, 0.86f, 1.0f, 0.62f), new Color(0f, 0.42f, 0.95f, 0.96f)); // cool water sets off the warm leaves
         foreach (Material m in SceneDressing.Leaves) Recolor(m, new Color(1f, 0.48f, 0.12f), 0.92f);
         foreach (Material m in SceneDressing.Plants) Recolor(m, new Color(0.95f, 0.72f, 0.3f), 0.6f);
+        foreach (Material m in SceneDressing.Mosses) Recolor(m, new Color(0.85f, 0.55f, 0.18f), 0.7f);
         for (int i = 0; i < 22; i++) LeafPile.Create(Spot(4f), levelRoot.transform);
         for (int i = 0; i < 7; i++) BouncePad.Create(Spot(6f), levelRoot.transform);
     }
@@ -170,12 +177,13 @@ public class Biome : MonoBehaviour
         SetGround("Biomes/Ground_Snow", new Color(0.97f, 0.98f, 1f), 26f);
         foreach (Material m in SceneDressing.Leaves) Recolor(m, new Color(0.93f, 0.96f, 1f), 0.8f);
         foreach (Material m in SceneDressing.Plants) Recolor(m, new Color(0.9f, 0.94f, 1f), 0.75f);
+        foreach (Material m in SceneDressing.Mosses) Recolor(m, new Color(0.94f, 0.97f, 1f), 1f); // snow-capped rocks
         FreezeWater();
         for (int i = 0; i < 12; i++) ThinIce.Create(Spot(5f), levelRoot.transform);
         SetSnow(true);
         // The bird puts on its winter coat: a snowy owl.
         BirdMovement bird = SceneRefs.Bird;
-        if (bird != null)
+        if (bird != null && bird.GetComponentInChildren<StoryBird>(true) == null)
         {
             var block = new MaterialPropertyBlock();
             foreach (Renderer r in bird.GetComponentsInChildren<Renderer>())
@@ -220,6 +228,7 @@ public class Biome : MonoBehaviour
         if (terrain.materialTemplate != null && terrain.materialTemplate != originalTerrain) Destroy(terrain.materialTemplate);
         m.SetTextureScale("_BaseMap", new Vector2(tiling, tiling));
         m.SetFloat("_RimStrength", 0.05f);
+        m.SetFloat("_Painterly", 1f); // Dec 2026: washes of colour, sandy banks, sun dapples
         terrain.drawInstanced = false; // the cartoon shader draws the ground as one mesh
         terrain.materialTemplate = m;
     }
@@ -253,7 +262,7 @@ public class Biome : MonoBehaviour
     private void FreezeWater()
     {
         Texture2D ice = Resources.Load<Texture2D>("Biomes/Ice");
-        Material m = new Material(Stylizer.Toon(ice, new Color(0.82f, 0.94f, 1f), 0f, false, 0.9f)) { name = "Ice", hideFlags = HideFlags.DontSave };
+        Material m = new Material(Stylizer.Toon(ice, new Color(1.7f, 1.85f, 1.9f), 0f, false, 0.9f)) { name = "Ice", hideFlags = HideFlags.DontSave };
         m.SetTextureScale("_BaseMap", new Vector2(40f, 40f));
         m.SetFloat("_RimStrength", 0.5f);
         foreach (Renderer r in water) if (r != null) r.sharedMaterial = m;
@@ -280,6 +289,7 @@ public class Biome : MonoBehaviour
     {
         foreach (Material m in SceneDressing.Leaves) Recolor(m, Color.white, 0f);
         foreach (Material m in SceneDressing.Plants) Recolor(m, Color.white, 0f);
+        foreach (Material m in SceneDressing.Mosses) Recolor(m, Color.white, 0f);
     }
 
     // ------------------------------------------------------------ snow

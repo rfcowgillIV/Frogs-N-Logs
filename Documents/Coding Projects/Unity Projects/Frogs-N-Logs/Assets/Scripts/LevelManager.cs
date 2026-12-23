@@ -97,8 +97,8 @@ public class LevelManager : MonoBehaviour
             case 2: return new Color(0.9f, 1f, 0.82f);
             case 3: return new Color(0.72f, 0.8f, 1f);
             case 4: return new Color(0.95f, 0.98f, 1.04f); // fresh, clear morning
-            case 5: return new Color(1.05f, 0.93f, 0.78f); // golden afternoon
-            case 6: return new Color(0.86f, 0.93f, 1.05f); // cold blue evening
+            case 5: return new Color(1.04f, 0.97f, 0.88f); // golden afternoon
+            case 6: return new Color(0.98f, 1.01f, 1.08f); // cold blue evening
             default: return Color.white;
         }
     }
@@ -108,9 +108,9 @@ public class LevelManager : MonoBehaviour
         switch (level)
         {
             case 3: return 0f;
-            case 5: return 26f;
+            case 5: return 8f;
             case 6: return 4f;
-            default: return 18f;
+            default: return 6f;
         }
     }
 
@@ -291,7 +291,7 @@ public class LevelManager : MonoBehaviour
             l.fog = true;
             l.fogMode = FogMode.Exponential;
             l.fogColor = new Color(0.85f, 0.66f, 0.42f);
-            l.fogDensity = 0.010f;
+            l.fogDensity = 0.005f; // (Dec 2026: was 0.010, which turned everything orange)
             l.ambient = Color.Lerp(day.ambient, new Color(0.8f, 0.62f, 0.4f), 0.45f);
             l.ambientIntensity = day.ambientIntensity;
             l.sunColor = new Color(1f, 0.82f, 0.55f);
@@ -303,11 +303,11 @@ public class LevelManager : MonoBehaviour
             l.fog = true;
             l.fogMode = FogMode.Exponential;
             l.fogColor = new Color(0.78f, 0.84f, 0.95f);
-            l.fogDensity = 0.018f;
+            l.fogDensity = 0.010f;
             l.ambient = new Color(0.55f, 0.62f, 0.78f);
             l.ambientIntensity = day.ambientIntensity * 0.85f;
-            l.sunColor = new Color(0.8f, 0.86f, 1f);
-            l.sunIntensity = day.sunIntensity * 0.6f;
+            l.sunColor = new Color(0.92f, 0.94f, 1f);
+            l.sunIntensity = day.sunIntensity * 0.8f;
         }
         return l;
     }

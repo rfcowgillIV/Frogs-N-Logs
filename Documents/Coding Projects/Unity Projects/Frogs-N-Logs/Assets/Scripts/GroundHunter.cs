@@ -5,7 +5,7 @@ using UnityEngine.AI;
 // trots after you on the ground - so there are two predators to watch. It's a bit slower
 // than the bird. Your helper buddy, the laser and the lily-pad shield all work on it, and it
 // loses track of you when you hide in the reeds.
-// Model: Quaternius "Animal Pack Vol. 2" wolf, recoloured fox-orange (CC0).
+// Model: sculpted for this game (tools/storybook/animals.py, StorybookDog.cs).
 public class GroundHunter : MonoBehaviour
 {
     public static GroundHunter Active { get; private set; }
@@ -38,7 +38,9 @@ public class GroundHunter : MonoBehaviour
         trigger.radius = 0.55f;
         trigger.center = new Vector3(0f, 0.4f, 0f);
 
-        GameObject prefab = Resources.Load<GameObject>("Characters/Wolf");
+        GameObject painted = StorybookDog.Create(go.transform, "Fox"); // Dec 2026: the storybook fox
+        if (painted != null) HelperBuddy.FitModel(painted, go.transform, 2f);
+        GameObject prefab = painted != null ? null : Resources.Load<GameObject>("Characters/Wolf");
         if (prefab != null)
         {
             GameObject model = Instantiate(prefab, go.transform);
@@ -48,6 +50,7 @@ public class GroundHunter : MonoBehaviour
             foreach (Renderer r in model.GetComponentsInChildren<Renderer>(true))
             {
                 Stylizer.ToToon(r);
+                StoryModel.AddInk(r);
                 block.SetColor("_Recolor", new Color(1f, 0.42f, 0.08f, 0.9f));
                 r.SetPropertyBlock(block);
             }

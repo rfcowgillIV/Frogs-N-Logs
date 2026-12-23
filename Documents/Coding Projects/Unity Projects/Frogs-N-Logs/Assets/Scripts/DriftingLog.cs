@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -11,6 +12,12 @@ using UnityEngine.AI;
 // you off again.
 public class DriftingLog : MonoBehaviour
 {
+    // Every log in the pond (Storybook.cs flattens the grass under them).
+    public static readonly List<DriftingLog> All = new List<DriftingLog>();
+    void OnEnable() { All.Add(this); }
+    void OnDisable() { All.Remove(this); }
+
+    private float nextDust;
     private Vector3 direction;
     private float speed;
     private float travelled;
@@ -50,6 +57,15 @@ public class DriftingLog : MonoBehaviour
         var renderer = log.GetComponent<Renderer>();
         renderer.sharedMaterial = bark != null ? bark : SnakeHazard.Toon(new Color(0.45f, 0.30f, 0.17f), 0.1f);
 
+        // Dec 2026: the storybook log (moss, rings, a sprouting twig) instead of the plain cylinder.
+        GameObject mossy = StoryModel.Build("Log", log.transform, 0.05f);
+        if (mossy != null)
+        {
+            renderer.enabled = false;
+            log.transform.localScale = Vector3.one;
+            mossy.transform.localRotation = Quaternion.Euler(0f, 0f, -90f); // (the model lies along x)
+        }
+
         var capsule = root.AddComponent<CapsuleCollider>();
         capsule.direction = 0; // x axis
         capsule.height = 4.4f;
@@ -88,6 +104,15 @@ public class DriftingLog : MonoBehaviour
         Vector3 next = body.position + direction * step;
         next.y = PowerUpSpawner.GroundHeight(next) + 0.5f;
         body.MovePosition(next);
+
+        // A little dust (or spray) kicked up as it rolls.
+        if (Time.time >= nextDust)
+        {
+            nextDust = Time.time + 0.22f;
+            Vector3 at = body.position + transform.right * Random.Range(-2f, 2f) - direction * 0.35f;
+            if (PowerUpSpawner.GroundHeight(at) < Biome.WaterLevel - 0.03f) StoryPuffs.Land(at, 0.35f, 0.3f);
+            else StoryPuffs.Dust(at, 1, 0.55f);
+        }
 
         // Roll as it goes (purely visual).
         visual.Rotate(Vector3.up, -step / 0.45f * Mathf.Rad2Deg, Space.Self);

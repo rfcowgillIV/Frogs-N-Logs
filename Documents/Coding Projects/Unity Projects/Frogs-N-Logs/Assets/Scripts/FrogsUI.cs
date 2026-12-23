@@ -25,12 +25,13 @@ public partial class FrogsUI : MonoBehaviour
     // ---- look ----
     private static readonly Color Ink = new Color(0.07f, 0.10f, 0.07f, 0.94f);
     private static readonly Color Card = new Color(0.11f, 0.16f, 0.10f, 0.97f);
-    private static readonly Color ButtonColor = new Color(0.20f, 0.28f, 0.17f, 1f);
-        private static readonly Color Accent = new Color(0.55f, 0.80f, 0.29f, 1f);   // lily-pad green
-    private static readonly Color AccentDark = new Color(0.36f, 0.55f, 0.16f, 1f);
+    private static readonly Color ButtonColor = new Color(0.65f, 0.42f, 0.22f, 1f);    // Dec 2026: carved wood (StoryArt.cs)
+    private static readonly Color Recess = new Color(0.10f, 0.045f, 0.015f, 0.42f);    // a shallow tray cut into the wood
+    private static readonly Color Accent = new Color(0.62f, 0.86f, 0.32f, 1f);   // lily-pad green
+    private static readonly Color AccentDark = new Color(0.42f, 0.62f, 0.20f, 1f);
     private static readonly Color Gold = new Color(1f, 0.82f, 0.32f, 1f);
-    private static readonly Color Soft = new Color(0.82f, 0.88f, 0.78f, 1f);
-    private static readonly Color Muted = new Color(0.62f, 0.70f, 0.58f, 1f);
+    private static readonly Color Soft = new Color(0.98f, 0.93f, 0.80f, 1f);
+    private static readonly Color Muted = new Color(0.86f, 0.75f, 0.56f, 1f);
 
     private Font font;
     private RectTransform root;
@@ -227,6 +228,8 @@ public partial class FrogsUI : MonoBehaviour
         canvasGo.AddComponent<ResponsiveCanvas>(); // landscape or portrait scaling
         if (Camera.main != null && Camera.main.GetComponent<ScreenFitCamera>() == null)
             Camera.main.gameObject.AddComponent<ScreenFitCamera>(); // same view on any screen shape
+        if (Camera.main != null && Camera.main.GetComponent<TitleScene>() == null)
+            Camera.main.gameObject.AddComponent<TitleScene>(); // Dec 2026: the frog looks at you on the start screen
         // Nov 2026: keep menus and buttons clear of phone notches and rounded corners.
         var safe = new GameObject("Safe Area", typeof(RectTransform));
         safe.transform.SetParent(canvasGo.transform, false);
@@ -282,6 +285,7 @@ public partial class FrogsUI : MonoBehaviour
             else if (GameState.Current != null && GameState.Current.IsPlaying) OpenMenu(true);
         }
 
+        ArrangeTitle();
         UpdateHudText();
         UpdateTutorial(); // Dec 2026: first-time tutorial + tips (FrogsUITutorial.cs)
         UpdateCredits();
@@ -340,14 +344,28 @@ public partial class FrogsUI : MonoBehaviour
 
     private void BuildTitle()
     {
-        titlePanel = Panel("Title Screen", root, new Color(0f, 0f, 0f, 0.45f));
+        titlePanel = Panel("Title Screen", root, new Color(0f, 0f, 0f, 0.10f)); // (Dec 2026: hardly dimmed - the frog is worth seeing)
         Stretch(titlePanel);
         Backdrop(titlePanel); // the dimming covers the TV-safe margin too
 
-        RectTransform card = CardColumn("Title Card", titlePanel.transform, 760f, 22f, 18f);
+        // Dec 2026: the board sits to one side, with the logo and the frog in the space beside it
+        // (or above it on a phone held upright). See ArrangeTitle.
+        titleArea = Panel("Card Area", titlePanel.transform, new Color(0f, 0f, 0f, 0f)).GetComponent<RectTransform>();
+        titleArea.GetComponent<Image>().raycastTarget = false;
+        Stretch(titleArea.gameObject);
+        GameObject logo = Panel("Logo", titlePanel.transform, new Color(0f, 0f, 0f, 0f));
+        titleLogo = logo.GetComponent<RectTransform>();
+        Image logoImage = logo.GetComponent<Image>();
+        logoImage.raycastTarget = false;
+        StoryArt.Picture(logoImage, "Logo");
+        logoImage.preserveAspect = true;
+        // The name in plain words too: for the play tests, and in case the picture is ever missing.
+        Text title = Label(logo.transform, "FROGS-N-LOGS", 48, StoryArt.Get("Logo") != null ? Color.clear : Accent, FontStyle.Bold, TextAnchor.MiddleCenter);
+        Destroy(title.GetComponent<LayoutElement>());
+        Stretch(title.gameObject);
 
-        var title = Label(card, "FROGS-N-LOGS", 64, Accent, FontStyle.Bold, TextAnchor.MiddleCenter);
-        title.gameObject.AddComponent<Outline>().effectColor = new Color(0f, 0f, 0f, 0.6f);
+        RectTransform card = CardColumn("Title Card", titleArea, 770f, 40f, 14f);
+        titleCard = card;
         Label(card, "Eat the flies. Don't get eaten by the bird.", 24, Soft, FontStyle.Normal, TextAnchor.MiddleCenter);
 
         // How to play: both control styles, side by side.
@@ -401,19 +419,19 @@ public partial class FrogsUI : MonoBehaviour
         var levelsGo = new GameObject("Level Select", typeof(RectTransform));
         levelsGo.transform.SetParent(card, false);
         var grid = levelsGo.AddComponent<GridLayoutGroup>();
-        grid.cellSize = new Vector2(118f, 66f);
+        grid.cellSize = new Vector2(TitleCell, 66f);
         grid.spacing = new Vector2(6f, 6f);
         grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
         grid.constraintCount = 6;
         grid.childAlignment = TextAnchor.MiddleCenter;
         var gridLayout = levelsGo.AddComponent<LayoutElement>();
-        gridLayout.preferredWidth = 6 * 118f + 5 * 6f;
+        gridLayout.preferredWidth = 6 * TitleCell + 5 * 6f;
         refreshers.Add(() =>
         {
             int cols = ScreenLayout.IsPortrait ? 3 : 6;
             grid.constraintCount = cols;
             int rows = Mathf.CeilToInt(LevelProgress.LevelCount / (float)cols);
-            gridLayout.preferredWidth = cols * 118f + (cols - 1) * 6f;
+            gridLayout.preferredWidth = cols * TitleCell + (cols - 1) * 6f;
             gridLayout.preferredHeight = rows * 66f + (rows - 1) * 6f;
         });
         string[] shortNames = { "Pond", "Swamp", "Night", "Lake", "Autumn", "Winter" };
@@ -441,8 +459,8 @@ public partial class FrogsUI : MonoBehaviour
         }
 
         Text daily = Label(card, "", 19, Soft, FontStyle.Normal, TextAnchor.MiddleCenter);
-        refreshers.Add(() => daily.text = "<color=#8BC34A><b>TODAY'S CHALLENGE</b></color>  " + DailyChallenge.Goal
-            + (DailyChallenge.Done ? "   <color=#FFD152>Done!</color>" : "   <color=#9EB394>(+" + DailyChallenge.Reward + " flies)</color>"));
+        refreshers.Add(() => daily.text = "<color=#B6DB5E><b>TODAY'S CHALLENGE</b></color>  " + DailyChallenge.Goal
+            + (DailyChallenge.Done ? "   <color=#FFD152>Done!</color>" : "   <color=#DCC08E>(+" + DailyChallenge.Reward + " flies)</color>"));
         titleDifficultyText = Label(card, "", 20, Muted, FontStyle.Italic, TextAnchor.MiddleCenter);
         titleBestText = Label(card, "", 22, Gold, FontStyle.Bold, TextAnchor.MiddleCenter);
         refreshers.Add(() =>
@@ -465,6 +483,46 @@ public partial class FrogsUI : MonoBehaviour
         MakeButton(buttons, "Credits", 24, () => ShowCredits(false), 140f, 76f);
         // Nov 2026: the frog plays by itself under a big clock (FrogsUIClock.cs).
         MakeButton(buttons, "Clock", 24, EnterClock, 130f, 76f);
+    }
+
+    private const float TitleCell = 109f; // one level button
+    private RectTransform titleArea, titleCard, titleLogo;
+
+    // Dec 2026: where the board and the logo go on this screen, and which part is left for the
+    // frog (TitleScene.cs points the camera so he fits there).
+    private void ArrangeTitle()
+    {
+        if (titlePanel == null || !titlePanel.activeSelf || titleCard == null) return;
+        Vector2 screen = root.rect.size;
+        if (screen.x < 1f || screen.y < 1f) return;
+        const float shape = 562f / 900f; // the logo's height for its width
+        bool portrait = ScreenLayout.IsPortrait;
+        float fit = titleCard.localScale.x, cardWidth = titleCard.rect.width * fit, cardHeight = titleCard.rect.height * fit;
+        if (portrait)
+        {
+            bool tall = screen.y > screen.x * 1.6f;                  // a phone rather than an iPad
+            float width = tall ? 400f : 280f, room = tall ? 170f : 0f; // room for the frog to peek over the board
+            titleArea.offsetMax = new Vector2(0f, -(width * shape + 14f + room));
+            titleCard.anchorMin = titleCard.anchorMax = titleCard.pivot = new Vector2(0.5f, 0f);
+            titleCard.anchoredPosition = new Vector2(0f, 14f);
+            titleLogo.anchorMin = titleLogo.anchorMax = titleLogo.pivot = new Vector2(0.5f, 1f);
+            titleLogo.sizeDelta = new Vector2(width, width * shape);
+            titleLogo.anchoredPosition = new Vector2(0f, -10f);
+            float bottom = Mathf.Clamp01((14f + cardHeight) / screen.y), top = Mathf.Clamp01(1f - (width * shape + 12f) / screen.y);
+            TitleScene.Space = top - bottom > 0.06f ? new Rect(0.08f, bottom, 0.84f, top - bottom) : new Rect(0f, 0.3f, 1f, 0.4f);
+        }
+        else
+        {
+            titleArea.offsetMax = Vector2.zero;
+            titleCard.anchorMin = titleCard.anchorMax = titleCard.pivot = new Vector2(1f, 0.5f);
+            titleCard.anchoredPosition = new Vector2(-20f, 0f);
+            float free = Mathf.Max(screen.x - cardWidth - 20f, 120f);
+            float width = Mathf.Clamp(free - 36f, 150f, 520f);
+            titleLogo.anchorMin = titleLogo.anchorMax = titleLogo.pivot = new Vector2(0f, 1f);
+            titleLogo.sizeDelta = new Vector2(width, width * shape);
+            titleLogo.anchoredPosition = new Vector2((free - width) * 0.5f + 2f, -16f);
+            TitleScene.Space = new Rect(0f, 0.04f, free / screen.x, Mathf.Clamp01(1f - (width * shape + 22f) / screen.y) - 0.04f);
+        }
     }
 
     private readonly List<RectTransform> portraitRows = new List<RectTransform>();
@@ -549,7 +607,7 @@ public partial class FrogsUI : MonoBehaviour
 
     private Text[] ControlsBox(RectTransform parent, string heading, string body)
     {
-        RectTransform box = CardColumn(heading, parent, 340f, 14f, 6f, new Color(1f, 1f, 1f, 0.06f));
+        RectTransform box = CardColumn(heading, parent, 340f, 14f, 6f, Recess);
         return new[]
         {
             Label(box, heading, 18, Accent, FontStyle.Bold, TextAnchor.MiddleLeft),
@@ -565,6 +623,8 @@ public partial class FrogsUI : MonoBehaviour
         {
             Graphic g = counter.GetComponent<Graphic>();
             if (g != null) g.enabled = !show;
+            // Dec 2026: the hanging wooden sign shows the count now (BuildFlySign).
+            if (g != null && flySignText != null) g.color = new Color(g.color.r, g.color.g, g.color.b, 0f);
             if (KeyBindings.IsTV) PlaceScoreForTV(counter, g);
         }
         hud.SetActive(!show && GameState.Current != null && GameState.Current.IsPlaying);
@@ -599,7 +659,7 @@ public partial class FrogsUI : MonoBehaviour
         rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f);
         rt.pivot = new Vector2(0f, 1f);
         rt.anchoredPosition = new Vector2(20f, -20f);
-        pause.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.35f);
+        pause.GetComponent<Image>().color = new Color(0.65f, 0.42f, 0.22f, 0.95f);
 
         zapButton = MakeButton(hud.GetComponent<RectTransform>(), "ZAP", 24, () =>
         {
@@ -609,7 +669,7 @@ public partial class FrogsUI : MonoBehaviour
         zrt.anchorMin = zrt.anchorMax = new Vector2(1f, 0f);
         zrt.pivot = new Vector2(1f, 0f);
         zrt.anchoredPosition = new Vector2(-24f, 150f);
-        zapButton.GetComponent<Image>().color = new Color(0.75f, 0.12f, 0.18f, 0.75f);
+        zapButton.GetComponent<Image>().color = new Color(0.85f, 0.22f, 0.22f, 0.92f);
         zapLabel = zapButton.GetComponentInChildren<Text>();
 
         // Nov 2026: dodge hop and tongue flick buttons (keyboard: Shift and E).
@@ -621,7 +681,7 @@ public partial class FrogsUI : MonoBehaviour
         drt.anchorMin = drt.anchorMax = new Vector2(1f, 0f);
         drt.pivot = new Vector2(1f, 0f);
         drt.anchoredPosition = new Vector2(-24f, 24f);
-        dodgeButton.GetComponent<Image>().color = new Color(0.25f, 0.55f, 0.9f, 0.7f);
+        dodgeButton.GetComponent<Image>().color = new Color(0.36f, 0.62f, 0.88f, 0.92f);
         dodgeLabel = dodgeButton.GetComponentInChildren<Text>();
 
         tongueButton = MakeButton(hud.GetComponent<RectTransform>(), "TONGUE", 20, () =>
@@ -632,7 +692,7 @@ public partial class FrogsUI : MonoBehaviour
         trt.anchorMin = trt.anchorMax = new Vector2(1f, 0f);
         trt.pivot = new Vector2(1f, 0f);
         trt.anchoredPosition = new Vector2(-150f, 24f);
-        tongueButton.GetComponent<Image>().color = new Color(0.95f, 0.4f, 0.55f, 0.7f);
+        tongueButton.GetComponent<Image>().color = new Color(0.93f, 0.48f, 0.55f, 0.92f);
 
         // Nov 2026: jump (keyboard: Space or J). No recharge, so no countdown on the button.
         jumpButton = MakeButton(hud.GetComponent<RectTransform>(), "JUMP", 22, () =>
@@ -644,7 +704,7 @@ public partial class FrogsUI : MonoBehaviour
         jrt.anchorMin = jrt.anchorMax = new Vector2(1f, 0f);
         jrt.pivot = new Vector2(1f, 0f);
         jrt.anchoredPosition = new Vector2(-150f, 150f);
-        jumpButton.GetComponent<Image>().color = new Color(0.45f, 0.78f, 0.3f, 0.7f);
+        jumpButton.GetComponent<Image>().color = new Color(0.50f, 0.76f, 0.32f, 0.92f);
 
         fpsText = Label(hud.GetComponent<RectTransform>(), "", 20, Soft, FontStyle.Bold, TextAnchor.LowerLeft);
         var frt = fpsText.rectTransform;
@@ -666,6 +726,7 @@ public partial class FrogsUI : MonoBehaviour
             zapButton.gameObject.SetActive(false);
         }
 
+        BuildFlySign();
         levelText = HudText("Level", 26, new Vector2(0.5f, 1f), new Vector2(0f, -22f), new Vector2(900f, 34f), Soft);
         statusText = HudText("Status", 22, new Vector2(0.5f, 1f), new Vector2(0f, -58f), new Vector2(900f, 30f), Gold);
         hud.SetActive(false);
@@ -675,6 +736,69 @@ public partial class FrogsUI : MonoBehaviour
         toastText = HudText("Toast", 44, new Vector2(0.5f, 0.5f), new Vector2(0f, 150f), new Vector2(1100f, 60f), Gold);
         toastText.transform.SetParent(root, false);
         toastText.gameObject.SetActive(false);
+    }
+
+    // Dec 2026: on a phone held upright the level goes on two lines, between the pause button
+    // and the fly sign; the status goes under it, left of the map.
+    private int hudPortrait = -1;
+
+    // Announcements go above the middle of the screen, but never under the tutorial board.
+    private float ToastHeight()
+    {
+        if (tutorialBanner == null || !tutorialBanner.activeSelf) return 150f;
+        var board = tutorialBanner.GetComponent<RectTransform>();
+        float under = root.rect.height * 0.5f + board.anchoredPosition.y - board.sizeDelta.y - 40f;
+        return Mathf.Min(150f, under);
+    }
+
+    private void ArrangeHud()
+    {
+        int portrait = ScreenLayout.IsPortrait ? 1 : 0;
+        if (portrait == hudPortrait) return;
+        hudPortrait = portrait;
+        PlaceHudLine(levelText.rectTransform, portrait == 1, -46f, 68f, -22f, 34f);
+        PlaceHudLine(statusText.rectTransform, portrait == 1, -112f, 56f, -58f, 30f);
+    }
+
+    private static void PlaceHudLine(RectTransform rt, bool portrait, float tallY, float tallHeight, float wideY, float wideHeight)
+    {
+        const float left = 100f, right = 212f;
+        rt.anchoredPosition = portrait ? new Vector2((left - right) * 0.5f, tallY) : new Vector2(0f, wideY);
+        rt.sizeDelta = portrait ? new Vector2(-(left + right), tallHeight) : new Vector2(-200f, wideHeight);
+    }
+
+    // Dec 2026: how many flies you've eaten, on a wooden sign hanging by the map.
+    private Text flySignText;
+
+    private void BuildFlySign()
+    {
+        if (StoryArt.Get("WoodSign") == null || StoryArt.Get("FlyIcon") == null) return; // keep the plain counter
+        GameObject sign = Panel("Fly Sign", hud.transform, Color.white);
+        Image board = sign.GetComponent<Image>();
+        StoryArt.Picture(board, "WoodSign");
+        board.raycastTarget = false;
+        var rt = sign.GetComponent<RectTransform>();
+        bool tv = KeyBindings.IsTV;
+        rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(1f, tv ? 0f : 1f);
+        rt.anchoredPosition = tv ? new Vector2(-16f, 8f) : new Vector2(-11f, 0f);
+        rt.sizeDelta = new Vector2(190f, 76f);
+
+        GameObject icon = Panel("Fly", sign.transform, Color.white);
+        Image fly = icon.GetComponent<Image>();
+        StoryArt.Picture(fly, "FlyIcon");
+        fly.raycastTarget = false;
+        var irt = icon.GetComponent<RectTransform>();
+        irt.anchorMin = irt.anchorMax = new Vector2(0.24f, 0.42f);
+        irt.sizeDelta = new Vector2(46f, 46f);
+
+        flySignText = Label(sign.transform, "0", 36, Soft, FontStyle.Bold, TextAnchor.MiddleCenter);
+        flySignText.name = "Fly Count";
+        Destroy(flySignText.GetComponent<LayoutElement>());
+        var trt = flySignText.rectTransform;
+        trt.anchorMin = new Vector2(0.38f, 0.12f);
+        trt.anchorMax = new Vector2(0.96f, 0.72f);
+        trt.offsetMin = trt.offsetMax = Vector2.zero;
+        flySignText.gameObject.AddComponent<Outline>().effectColor = new Color(0.12f, 0.05f, 0.02f, 0.9f);
     }
 
     private Text HudText(string name, int size, Vector2 anchor, Vector2 position, Vector2 box, Color color)
@@ -704,6 +828,7 @@ public partial class FrogsUI : MonoBehaviour
     {
         if (toastText == null || ClockMode.Active) return;
         toastText.text = message;
+        toastText.rectTransform.anchoredPosition = new Vector2(0f, ToastHeight());
         toastText.color = Gold;
         toastText.gameObject.SetActive(true);
         toastUntil = Time.unscaledTime + 2.2f;
@@ -728,6 +853,8 @@ public partial class FrogsUI : MonoBehaviour
             }
         }
         if (!hud.activeSelf || levelText == null) return;
+        ArrangeHud();
+        if (flySignText != null) flySignText.text = ScoreCounter.score.ToString();
 
         LevelManager levels = LevelManager.Instance;
         if (levels != null)
@@ -738,7 +865,7 @@ public partial class FrogsUI : MonoBehaviour
             if (levels.BossActive && BossOwl.Active != null) goalText = "     Survive the Great Owl: " + Mathf.CeilToInt(BossOwl.Active.SecondsLeft) + "s";
             else if (goal > 0) goalText = "     " + ScoreCounter.score + " / " + goal + " flies to " + next;
             else goalText = "     Bonus round: how long can you last?";
-            levelText.text = "Level " + levels.Level + " · " + levels.LevelName + goalText;
+            levelText.text = "Level " + levels.Level + " · " + levels.LevelName + (ScreenLayout.IsPortrait ? "\n" + goalText.Trim() : goalText);
         }
 
         string status = "";
@@ -898,18 +1025,35 @@ public partial class FrogsUI : MonoBehaviour
 
     private void BuildGameOver()
     {
-        gameOverPanel = new GameObject("Game Over Scores", typeof(RectTransform));
-        gameOverPanel.transform.SetParent(root, false);
+        gameOverPanel = Panel("Game Over Scores", root, new Color(0f, 0f, 0f, 0.45f));
+        Image board = gameOverPanel.GetComponent<Image>();
+        StoryArt.Board(board); // Dec 2026: your score on a wooden board
+        board.raycastTarget = false;
         var rt = gameOverPanel.GetComponent<RectTransform>();
-        rt.anchorMin = new Vector2(0.05f, 0.5f);
-        rt.anchorMax = new Vector2(0.95f, 0.5f);
-        rt.anchoredPosition = new Vector2(0f, -120f);
-        rt.sizeDelta = new Vector2(0f, 160f);
-        gameOverText = gameOverPanel.AddComponent<Text>();
+        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+        rt.anchoredPosition = Vector2.zero;
+        rt.sizeDelta = new Vector2(600f, 330f);
+        Text heading = Label(gameOverPanel.transform, "Game Over!", 58, Accent, FontStyle.Bold, TextAnchor.MiddleCenter);
+        Destroy(heading.GetComponent<LayoutElement>());
+        heading.gameObject.AddComponent<Outline>().effectColor = new Color(0f, 0f, 0f, 0.7f);
+        var hrt = heading.rectTransform;
+        hrt.anchorMin = new Vector2(0f, 1f);
+        hrt.anchorMax = new Vector2(1f, 1f);
+        hrt.pivot = new Vector2(0.5f, 1f);
+        hrt.anchoredPosition = new Vector2(0f, -34f);
+        hrt.sizeDelta = new Vector2(-60f, 76f);
+        var lines = new GameObject("Lines", typeof(RectTransform));
+        lines.transform.SetParent(gameOverPanel.transform, false);
+        var lrt = lines.GetComponent<RectTransform>();
+        lrt.anchorMin = Vector2.zero;
+        lrt.anchorMax = Vector2.one;
+        lrt.offsetMin = new Vector2(40f, 34f);
+        lrt.offsetMax = new Vector2(-40f, -116f);
+        gameOverText = lines.AddComponent<Text>();
         gameOverText.font = font;
         gameOverText.fontSize = 32;
-        gameOverText.alignment = TextAnchor.UpperCenter;
-        gameOverText.color = Color.white;
+        gameOverText.alignment = TextAnchor.MiddleCenter;
+        gameOverText.color = Soft;
         gameOverText.supportRichText = true;
         gameOverText.horizontalOverflow = HorizontalWrapMode.Wrap;
         gameOverText.verticalOverflow = VerticalWrapMode.Overflow;
@@ -917,7 +1061,7 @@ public partial class FrogsUI : MonoBehaviour
         gameOverText.resizeTextMinSize = 18;
         gameOverText.resizeTextMaxSize = 32;
         gameOverText.raycastTarget = false;
-        gameOverPanel.AddComponent<Outline>().effectColor = new Color(0f, 0f, 0f, 0.7f);
+        lines.AddComponent<Outline>().effectColor = new Color(0f, 0f, 0f, 0.7f);
         gameOverPanel.SetActive(false);
     }
 
@@ -928,7 +1072,7 @@ public partial class FrogsUI : MonoBehaviour
         menuPanel = Panel("Pause Menu", root, new Color(0f, 0f, 0f, 0.55f));
         Stretch(menuPanel);
         Backdrop(menuPanel); // the dimming covers the TV-safe margin too
-        RectTransform card = CardColumn("Menu Card", menuPanel.transform, 820f, 22f, 14f);
+        RectTransform card = CardColumn("Menu Card", menuPanel.transform, 860f, 40f, 12f);
 
         menuTitle = Label(card, "Paused", 46, Accent, FontStyle.Bold, TextAnchor.MiddleCenter);
 
@@ -1013,7 +1157,7 @@ public partial class FrogsUI : MonoBehaviour
 
         Text wallet = Label(rt, "", 24, Gold, FontStyle.Bold, TextAnchor.MiddleCenter);
         refreshers.Add(() => wallet.text = "Fly wallet: " + Shop.Wallet + (Shop.Wallet == 1 ? " fly" : " flies")
-                                           + "   <size=16><color=#9EB394>(every fly you eat goes in here)</color></size>");
+                                           + "   <size=16><color=#DCC08E>(every fly you eat goes in here)</color></size>");
 
         var gridGo = new GameObject("Shop Items", typeof(RectTransform));
         gridGo.transform.SetParent(rt, false);
@@ -1033,7 +1177,9 @@ public partial class FrogsUI : MonoBehaviour
             Shop.Item captured = item;
             var cell = new GameObject(item.name, typeof(RectTransform));
             cell.transform.SetParent(gridGo.transform, false);
-            cell.AddComponent<Image>().color = new Color(1f, 1f, 1f, 0.05f);
+            Image tray = cell.AddComponent<Image>();
+            tray.color = Recess;
+            StoryArt.Rounded(tray);
             var h = cell.AddComponent<HorizontalLayoutGroup>();
             h.padding = new RectOffset(10, 6, 4, 4);
             h.spacing = 8f;
@@ -1058,7 +1204,7 @@ public partial class FrogsUI : MonoBehaviour
             {
                 int level = Shop.LevelOf(captured.id);
                 string levels = captured.costs.Length > 1 ? "  (" + level + "/" + captured.costs.Length + ")" : "";
-                label.text = "<b>" + captured.name + "</b>" + levels + "\n<size=15><color=#9EB394>" + captured.description + "</color></size>";
+                label.text = "<b>" + captured.name + "</b>" + levels + "\n<size=15><color=#DCC08E>" + captured.description + "</color></size>";
                 bool owned = Shop.Owns(captured.id);
                 if (captured.group == "upgrade")
                 {
@@ -1089,7 +1235,7 @@ public partial class FrogsUI : MonoBehaviour
         {
             int earned = 0, total = 0;
             foreach (Shop.Item i in Shop.Items) { if (!i.IsReward) continue; total++; if (Shop.Owns(i.id)) earned++; }
-            title.text = "REWARDS  " + earned + " / " + total + "   <size=15><color=#9EB394>every achievement unlocks one</color></size>";
+            title.text = "REWARDS  " + earned + " / " + total + "   <size=15><color=#DCC08E>every achievement unlocks one</color></size>";
         });
 
         var gridGo = new GameObject("Reward Items", typeof(RectTransform));
@@ -1111,7 +1257,9 @@ public partial class FrogsUI : MonoBehaviour
             bool ability = item.group == "ability";
             var cell = new GameObject("Reward " + item.name, typeof(RectTransform));
             cell.transform.SetParent(gridGo.transform, false);
-            cell.AddComponent<Image>().color = new Color(1f, 1f, 1f, 0.05f);
+            Image tray = cell.AddComponent<Image>();
+            tray.color = Recess;
+            StoryArt.Rounded(tray);
             var h = cell.AddComponent<HorizontalLayoutGroup>();
             h.padding = new RectOffset(10, 6, 4, 4);
             h.spacing = 8f;
@@ -1144,8 +1292,8 @@ public partial class FrogsUI : MonoBehaviour
                 string kind = ability ? "ability" : captured.group == "skin" ? "skin" : "hat";
                 string detail = owned ? captured.description
                     : "Unlock: " + Rewards.AchievementName(captured.unlockedBy) + " - " + Rewards.AchievementGoal(captured.unlockedBy);
-                label.text = "<b>" + captured.name + "</b> <size=14><color=#9EB394>(" + kind + ")</color></size>\n<size=14><color="
-                             + (owned ? "#9EB394" : "#E8C35A") + ">" + detail + "</color></size>";
+                label.text = "<b>" + captured.name + "</b> <size=14><color=#DCC08E>(" + kind + ")</color></size>\n<size=14><color="
+                             + (owned ? "#DCC08E" : "#E8C35A") + ">" + detail + "</color></size>";
                 if (!owned) buttonText.text = "Locked";
                 else if (ability) buttonText.text = Rewards.Enabled(captured.id) ? "On" : "Off";
                 else buttonText.text = Shop.IsEquipped(captured.id) ? "Wearing" : "Wear";
@@ -1433,8 +1581,8 @@ public partial class FrogsUI : MonoBehaviour
                 string[] a = Achievements.All[i];
                 bool has = Achievements.Has(a[0]);
                 Shop.Item reward = Rewards.ForAchievement(a[0]);
-                string line = (has ? "<color=#FFD152>+ " + a[1] + "</color>" : "<color=#9EB394>- " + a[1] + "</color>")
-                              + "  <size=14><color=#9EB394>" + a[2]
+                string line = (has ? "<color=#FFD152>+ " + a[1] + "</color>" : "<color=#DCC08E>- " + a[1] + "</color>")
+                              + "  <size=14><color=#DCC08E>" + a[2]
                               + (reward != null ? "  (reward: " + reward.name + ")" : "") + "</color></size>\n";
                 if (i % 2 == 0) left += line; else right += line;
             }
@@ -1504,15 +1652,29 @@ public partial class FrogsUI : MonoBehaviour
         restartButton.gameObject.SetActive(paused);
         quitButtonLabel.transform.parent.gameObject.SetActive(paused);
         menuPanel.SetActive(true);
+        ShowTitleCard(false);
         hud.SetActive(false);
         GameState.MenuOpen = true;
         RefreshAll();
+    }
+
+    // Dec 2026: the title's board would peek out from behind the settings board.
+    private void ShowTitleCard(bool show)
+    {
+        foreach (RectTransform part in new[] { titleCard, titleLogo })
+        {
+            if (part == null) continue;
+            CanvasGroup group = part.GetComponent<CanvasGroup>();
+            if (group == null) group = part.gameObject.AddComponent<CanvasGroup>();
+            group.alpha = show ? 1f : 0f;
+        }
     }
 
     public void CloseMenu()
     {
         capturingAction = null;
         menuPanel.SetActive(false);
+        ShowTitleCard(true);
         GameState.MenuOpen = false;
         if (paused)
         {
@@ -1624,6 +1786,8 @@ public partial class FrogsUI : MonoBehaviour
         go.transform.SetParent(parent, false);
         var img = go.AddComponent<Image>();
         img.color = color ?? Card;
+        if (color == null) StoryArt.Board(img);
+        else if (color.Value.a > 0f) StoryArt.Rounded(img);
         var v = go.AddComponent<VerticalLayoutGroup>();
         int p = Mathf.RoundToInt(padding);
         v.padding = new RectOffset(p, p, p, p);
@@ -1645,7 +1809,6 @@ public partial class FrogsUI : MonoBehaviour
             rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
             rt.pivot = new Vector2(0.5f, 0.5f);
             rt.anchoredPosition = Vector2.zero;
-            go.AddComponent<Outline>().effectColor = new Color(0.55f, 0.80f, 0.29f, 0.35f);
             go.AddComponent<FitToParent>(); // always fits the screen, either way up
         }
         return go.GetComponent<RectTransform>();
@@ -1690,6 +1853,7 @@ public partial class FrogsUI : MonoBehaviour
         go.transform.SetParent(parent, false);
         var img = go.AddComponent<Image>();
         img.color = ButtonColor;
+        StoryArt.Button(img);
         var outline = go.AddComponent<Outline>();
         outline.effectColor = Accent;
         outline.effectDistance = new Vector2(2f, -2f);
@@ -1744,7 +1908,8 @@ public partial class FrogsUI : MonoBehaviour
         sle.preferredWidth = 300f;
         sle.preferredHeight = 40f;
 
-        var track = Panel("Track", sliderGo.transform, new Color(1f, 1f, 1f, 0.12f));
+        var track = Panel("Track", sliderGo.transform, new Color(0.08f, 0.03f, 0.01f, 0.6f));
+        StoryArt.Rounded(track.GetComponent<Image>());
         var trt = track.GetComponent<RectTransform>();
         trt.anchorMin = new Vector2(0f, 0.38f);
         trt.anchorMax = new Vector2(1f, 0.62f);
@@ -1758,6 +1923,7 @@ public partial class FrogsUI : MonoBehaviour
         fart.offsetMin = new Vector2(0f, 0f);
         fart.offsetMax = new Vector2(-14f, 0f);
         var fill = Panel("Fill", fillArea.transform, Accent);
+        StoryArt.Rounded(fill.GetComponent<Image>());
         var fillRt = fill.GetComponent<RectTransform>();
         fillRt.offsetMin = fillRt.offsetMax = Vector2.zero;
         fillRt.sizeDelta = new Vector2(14f, 0f);
@@ -1770,6 +1936,7 @@ public partial class FrogsUI : MonoBehaviour
         hart.offsetMin = new Vector2(14f, 0f);
         hart.offsetMax = new Vector2(-14f, 0f);
         var handle = Panel("Handle", handleArea.transform, Soft);
+        StoryArt.Button(handle.GetComponent<Image>());
         var hrt = handle.GetComponent<RectTransform>();
         hrt.sizeDelta = new Vector2(28f, 0f);
 

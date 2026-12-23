@@ -15,10 +15,10 @@ public class GameQuality : MonoBehaviour {
 		// If the quality level is less than 1...
 		if (QualitySettings.GetQualityLevel () < 1) {
 
-			// ...then disable the water...
-			water.SetActive(false);
+			// (Dec 2026: the water used to be switched off here too, which left the web version with
+			// dry ponds. Today's cartoon water is cheap to draw, so it stays on everywhere.)
 
-			// ...and disable the dust...
+			// ...then disable the dust...
 			dust.SetActive(false);
 
 			// ...increase the pixel error on the heightmap.

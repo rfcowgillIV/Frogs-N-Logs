@@ -6,10 +6,10 @@ Shader "Frogs/ToonWater"
 {
     Properties
     {
-        _ShallowColor ("Shallow", Color) = (0.45, 0.78, 0.80, 0.38)
-        _DeepColor ("Deep", Color) = (0.20, 0.50, 0.62, 0.52)
+        _ShallowColor ("Shallow", Color) = (0.30, 0.86, 0.80, 0.50)
+        _DeepColor ("Deep", Color) = (0.02, 0.44, 0.60, 0.93)
         _RippleColor ("Ripples", Color) = (0.88, 0.97, 1, 0.9)
-        _RippleScale ("Ripple size", Float) = 1.1
+        _RippleScale ("Ripple size", Float) = 1.3
         _Speed ("Speed", Float) = 0.6
     }
     SubShader
@@ -37,47 +37,78 @@ Shader "Frogs/ToonWater"
                 float _Speed;
             CBUFFER_END
 
+            #include "FrogsStory.hlsl"
+
             struct Attributes { float4 positionOS : POSITION; };
             struct Varyings { float4 positionCS : SV_POSITION; float3 positionWS : TEXCOORD0; half fog : TEXCOORD1; };
-
-            float hash21(float2 p) { p = frac(p * float2(123.34, 456.21)); p += dot(p, p + 45.32); return frac(p.x * p.y); }
 
             Varyings vert (Attributes i)
             {
                 Varyings o;
                 float3 ws = TransformObjectToWorld(i.positionOS.xyz);
-                ws.y += 0.03 * sin(ws.x * 0.7 + _Time.y * _Speed * 2.0) * cos(ws.z * 0.6 + _Time.y * _Speed * 1.7);
+                ws.y += 0.012 * sin(ws.x * 0.7 + _Time.y * _Speed * 2.0) * cos(ws.z * 0.6 + _Time.y * _Speed * 1.7);
                 o.positionWS = ws;
                 o.positionCS = TransformWorldToHClip(ws);
                 o.fog = ComputeFogFactor(o.positionCS.z);
                 return o;
             }
 
+            // Wavy net of light, like sun on the bottom of a stream.
+            half Net(float2 p, float t)
+            {
+                float2 cell = floor(p), f = frac(p);
+                float a = 8.0, b = 8.0;
+                for (int y = -1; y <= 1; y++)
+                for (int x = -1; x <= 1; x++)
+                {
+                    float2 g = float2(x, y);
+                    float2 o = float2(StoryHash(cell + g), StoryHash(cell + g + 19.7));
+                    o = 0.5 + 0.42 * sin(t + 6.2831 * o);
+                    float d = length(g + o - f);
+                    if (d < a) { b = a; a = d; } else if (d < b) b = d;
+                }
+                return 1.0 - smoothstep(0.0, 0.11, b - a);
+            }
+
             half4 frag (Varyings i) : SV_Target
             {
-                float2 p = i.positionWS.xz * _RippleScale;
+                // Dec 2026 (Storybook look): the water knows how deep it is, so it's clear at the
+                // edge with a soft line of foam, and a rich teal in the middle.
+                float2 xz = i.positionWS.xz;
                 float t = _Time.y * _Speed;
-                // big soft colour pools
-                float pools = sin(p.x * 0.6 + t * 0.4) * sin(p.y * 0.5 - t * 0.3) * 0.5 + 0.5;
-                half4 col = lerp(_DeepColor, _ShallowColor, pools);
-                // crisp cartoon ripple bands
-                float bands = sin((p.x + sin(p.y * 1.3 + t) * 0.6) * 3.0 + t * 2.0);
-                // Nov 2026: keep the ripple lines smooth on any screen size. fwidth = how much
-                // "bands" changes across one pixel; widen the edge by that much, and fade the
-                // lines out when they'd be thinner than a pixel (small phones, far away).
-                float fw = fwidth(bands);
-                float ripple = smoothstep(0.975 - fw, 0.995 + fw, bands) * saturate(1.2 - fw * 3.0);
-                // twinkling sparkles
-                float2 cell = floor(p * 3.0);
-                float sparkle = step(0.985, hash21(cell)) * (0.5 + 0.5 * sin(t * 6.0 + hash21(cell + 3.1) * 6.28));
-                // Sparkle cells smaller than ~2 pixels just flicker, so fade them out.
-                float cellPixels = 1.0 / max(length(fwidth(p * 3.0)), 1e-4);
-                sparkle *= saturate((cellPixels - 1.5) / 2.5);
-                half glint = saturate(ripple * 0.3 + sparkle * 0.7);
+                float depth = _FrogsHeightArea.w > 0.0 ? i.positionWS.y - StoryGround(xz) : 0.4;
+                float wob = (StoryNoise(xz * 1.7 + t * 0.5) - 0.5) * 0.03;
+                half deep = smoothstep(0.02, 0.24, depth + wob);
+                half4 col = lerp(_ShallowColor, _DeepColor, deep);
+                float pools = StoryNoise(xz * 0.23 + float2(t * 0.08, -t * 0.05));
+                col.rgb *= 0.90 + 0.22 * pools;
+
+                float px = length(fwidth(xz)) * 1.3;                       // metres per pixel
+                half fine = saturate(1.5 - px * 9.0);                      // fade detail far away
+                half net = Net(xz * _RippleScale * 0.75 + wob * 3.0, t * 1.4) * fine
+                         * smoothstep(0.30, 0.78, StoryNoise(xz * 0.55 + t * 0.22)); // comes and goes, like light through leaves
+                half foam = 1.0 - smoothstep(0.006, 0.016, abs(depth - 0.020 + wob * 0.35));
+                // rings around whatever is splashing about
+                half ring = 0.0;
+                for (int k = 0; k < 8; k++)
+                {
+                    float4 p = _FrogsPushers[k];
+                    if (p.w <= 0.0) continue;
+                    float d = distance(xz, p.xz);
+                    ring = max(ring, smoothstep(0.80, 0.98, sin(d * 7.0 - _Time.y * 5.0)) * saturate(1.0 - d / (p.w * 2.1)));
+                }
+                float2 cell = floor(xz * 3.3);
+                half sparkle = step(0.985, StoryHash(cell)) * pow(0.5 + 0.5 * sin(t * 6.0 + StoryHash(cell + 3.1) * 6.28), 3.0)
+                             * smoothstep(0.35, 0.10, length(frac(xz * 3.3) - 0.5)) * fine;
+                half3 v = GetWorldSpaceNormalizeViewDir(i.positionWS);
+                half sky = pow(1.0 - saturate(v.y), 3.0) * 0.45;
+                col.rgb = lerp(col.rgb, half3(0.60, 0.86, 0.95), sky * 0.7);
+                half glint = saturate(net * 0.13 * (0.4 + 0.6 * deep) + foam * 0.75 + ring * 0.55 + sparkle);
                 col.rgb = lerp(col.rgb, _RippleColor.rgb, glint);
-                col.a = saturate(col.a + glint * 0.3);
+                col.a = saturate(lerp(col.a * 0.75, col.a, deep) + glint * 0.35 + sky * 0.3);
+                col.a *= smoothstep(-0.002, 0.012, depth + wob * 0.15);      // no hard edge on the bank
                 Light l = GetMainLight();
-                col.rgb *= lerp(0.6, 1.1, saturate(l.direction.y)) * l.color;
+                col.rgb *= lerp(0.6, 1.1, saturate(l.direction.y)) * l.color * lerp(1.0, StoryDapple(xz), 0.5);
                 col.rgb = MixFog(col.rgb, i.fog);
                 return col;
             }

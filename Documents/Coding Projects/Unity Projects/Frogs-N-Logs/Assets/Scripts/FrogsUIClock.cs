@@ -86,7 +86,7 @@ public partial class FrogsUI
         clockHint.gameObject.AddComponent<Shadow>().effectColor = new Color(0f, 0f, 0f, 0.7f);
 
         // The options card, along the bottom.
-        RectTransform card = CardColumn("Clock Options", clockPanel.transform, 720f, 18f, 12f);
+        RectTransform card = CardColumn("Clock Options", clockPanel.transform, 760f, 38f, 12f);
         card.anchorMin = card.anchorMax = new Vector2(0.5f, 0f);
         card.pivot = new Vector2(0.5f, 0f);
         card.anchoredPosition = new Vector2(0f, 20f);

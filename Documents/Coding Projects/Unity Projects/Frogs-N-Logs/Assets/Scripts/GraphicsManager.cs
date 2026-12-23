@@ -245,6 +245,7 @@ public class GraphicsManager : MonoBehaviour
 
         // Fewer decorative plants on Low (see SceneDressing.cs).
         SceneDressing.ApplyTier(tier);
+        Storybook.ApplyTier(tier); // the meadow, sunbeams and pollen
     }
 
     // True when the terrain is drawn by one of Unity's terrain shaders (not the cartoon ground).

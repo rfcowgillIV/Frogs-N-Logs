@@ -19,7 +19,9 @@ public class LeafPile : MonoBehaviour
         var heap = new GameObject("Leaves");
         heap.transform.SetParent(root.transform, false);
         Color[] colours = { new Color(0.95f, 0.45f, 0.1f), new Color(0.85f, 0.25f, 0.1f), new Color(0.98f, 0.72f, 0.2f), new Color(0.6f, 0.35f, 0.15f) };
-        for (int i = 0; i < 6; i++)
+        GameObject painted = StoryModel.Build("LeafPile", heap.transform, 0.05f); // Dec 2026
+        if (painted != null) painted.transform.localScale = Vector3.one * 1.2f;
+        for (int i = 0; painted == null && i < 6; i++)
         {
             GameObject blob = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             Object.Destroy(blob.GetComponent<Collider>());
@@ -56,6 +58,7 @@ public class LeafPile : MonoBehaviour
         if (game == null || !game.IsPlaying) return;
         scatteredAt = Time.time;
         AudioDirector.Play("Rustle", 0.7f);
+        StoryPuffs.Leaves(transform.position);
         if (hasFly)
         {
             hasFly = false;

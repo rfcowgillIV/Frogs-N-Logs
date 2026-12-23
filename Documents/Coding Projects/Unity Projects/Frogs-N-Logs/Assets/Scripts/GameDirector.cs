@@ -432,9 +432,32 @@ public class GameDirector : MonoBehaviour
         float size = Mathf.Clamp(bounds.size.x * 0.45f, 0.25f, 1.2f);
         Vector3 top = head != null ? new Vector3(head.position.x, bounds.max.y, head.position.z) : new Vector3(bounds.center.x, bounds.max.y, bounds.center.z);
 
+        // Dec 2026: the storybook frog has a spot for hats, just behind his eyes.
+        StorybookFrog storybook = frog.GetComponentInChildren<StorybookFrog>();
+        if (storybook != null)
+        {
+            head = storybook.HatSpot;
+            top = head.position;
+            size = 0.47f * head.lossyScale.x;
+            top += head.rotation * new Vector3(0f, id == "hat.halo" ? 0.02f : -0.03f, -0.17f) * head.lossyScale.x; // behind his eyes
+        }
+
         var root = new GameObject("Frog Hat");
         root.transform.position = top;
-        if (id == "hat.top")
+        if (storybook != null) root.transform.rotation = head.rotation;
+        if (id == "hat.acorn")
+        {
+            GameObject cap = StoryModel.Build("AcornCap", root.transform, 0.15f);
+            if (cap != null) cap.transform.localScale = Vector3.one * (head != null ? head.lossyScale.x : 1f);
+            if (cap != null)
+            {
+                // Pushed back on his head, clear of his eyes.
+                cap.transform.localPosition = new Vector3(0f, -0.015f, -0.03f) * (head != null ? head.lossyScale.x : 1f);
+                cap.transform.localScale *= 0.86f;
+                cap.transform.localRotation = Quaternion.Euler(-12f, 0f, 0f);
+            }
+        }
+        else if (id == "hat.top")
         {
             Color black = new Color(0.08f, 0.08f, 0.1f);
             Piece(root, PrimitiveType.Cylinder, new Vector3(0f, 0.02f, 0f), new Vector3(1.4f, 0.04f, 1.4f) * size, black);
@@ -517,7 +540,7 @@ public class GameDirector : MonoBehaviour
         go.transform.SetParent(parent.transform, false);
         go.transform.localPosition = localPos;
         go.transform.localScale = scale;
-        go.GetComponent<Renderer>().sharedMaterial = SnakeHazard.Toon(color, 0.6f);
+        go.GetComponent<Renderer>().sharedMaterial = StoryModel.Inked(color, 0.5f); // (with an ink outline, like the frog)
         go.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         return go;
     }

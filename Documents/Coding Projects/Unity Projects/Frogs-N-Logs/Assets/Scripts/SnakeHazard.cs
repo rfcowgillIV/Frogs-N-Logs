@@ -8,14 +8,14 @@ using UnityEngine.AI;
 // about 11 metres it gives chase, but it's slower than the bird, so you can out-hop it.
 // Touch its head and it's game over (unless you have a lily-pad shield).
 //
-// It's built from simple spheres in code: a head with eyes, and a tail that follows the
+// Its body is a string of spheres built in code, and the tail follows the
 // path the head took, so it really slithers.
 //
 // Hiss-terical.
 public class SnakeHazard : MonoBehaviour
 {
-    private const int Segments = 12;
-    private const float SegmentSpacing = 0.38f;
+    private const int Segments = 27;
+    private const float SegmentSpacing = 0.17f;
     private const float ChaseRange = 11f;
 
     private NavMeshAgent agent;
@@ -47,7 +47,7 @@ public class SnakeHazard : MonoBehaviour
 
     private void Build()
     {
-        Color green = new Color(0.32f, 0.55f, 0.18f, 1f);
+        Color green = new Color(0.40f, 0.58f, 0.16f, 1f);
         Color belly = new Color(0.78f, 0.82f, 0.35f, 1f);
 
         // Head: the part that bites. Tagged Enemy so the frog's existing "caught" logic works.
@@ -65,8 +65,17 @@ public class SnakeHazard : MonoBehaviour
         rb.isKinematic = true;
         rb.useGravity = false;
 
-        // Eyes (glowing yellow) and a tongue.
-        foreach (float side in new[] { -1f, 1f })
+        // Dec 2026: the storybook head, sculpted for this game. The sphere stays as the bite.
+        GameObject sculpted = StoryModel.Build("SnakeHead", transform, 0.35f);
+        if (sculpted != null)
+        {
+            sculpted.transform.localPosition = new Vector3(0f, 0.36f, 0f);
+            sculpted.transform.localScale = Vector3.one * 1.15f;
+            head.GetComponent<Renderer>().enabled = false;
+        }
+
+        // Eyes (glowing yellow) and a tongue (only for the plain round head).
+        if (sculpted == null) foreach (float side in new[] { -1f, 1f })
         {
             var eye = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             Destroy(eye.GetComponent<Collider>());
@@ -75,12 +84,7 @@ public class SnakeHazard : MonoBehaviour
             eye.transform.localScale = Vector3.one * 0.22f;
             eye.GetComponent<Renderer>().sharedMaterial = PowerUpSpawner.Glow(new Color(1f, 0.9f, 0.2f, 1f), 0.6f);
         }
-        var tongue = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        Destroy(tongue.GetComponent<Collider>());
-        tongue.transform.SetParent(head.transform, false);
-        tongue.transform.localPosition = new Vector3(0f, -0.1f, 0.62f);
-        tongue.transform.localScale = new Vector3(0.08f, 0.04f, 0.35f);
-        tongue.GetComponent<Renderer>().sharedMaterial = Solid(new Color(0.85f, 0.15f, 0.2f));
+        if (sculpted == null) AddTongue(head.transform);
 
         // Body: spheres that get smaller toward the tail. No colliders (only the head bites),
         // and they're not children of the head, so they can follow its trail freely.
@@ -89,10 +93,11 @@ public class SnakeHazard : MonoBehaviour
             var seg = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             Destroy(seg.GetComponent<Collider>());
             seg.name = "Snake Body " + (i + 1);
-            float size = Mathf.Lerp(0.55f, 0.18f, i / (float)(Segments - 1));
+            float along = i / (float)(Segments - 1);
+            float size = Mathf.Lerp(0.50f, 0.10f, along * along);
             seg.transform.localScale = new Vector3(size, size * 0.75f, size);
             seg.transform.position = transform.position - transform.forward * SegmentSpacing * (i + 1) + Vector3.up * 0.3f;
-            seg.GetComponent<Renderer>().sharedMaterial = Solid(i % 3 == 1 ? belly : green);
+            seg.GetComponent<Renderer>().sharedMaterial = StoryModel.Inked(i % 5 >= 3 ? belly : green, 0.3f);
             seg.transform.SetParent(transform.parent, true);
             body.Add(seg.transform);
         }
@@ -107,6 +112,16 @@ public class SnakeHazard : MonoBehaviour
         agent.height = 0.6f;
         agent.stoppingDistance = 0f;
         agent.autoBraking = false;
+    }
+
+    private static void AddTongue(Transform head)
+    {
+        var tongue = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        Destroy(tongue.GetComponent<Collider>());
+        tongue.transform.SetParent(head, false);
+        tongue.transform.localPosition = new Vector3(0f, -0.1f, 0.62f);
+        tongue.transform.localScale = new Vector3(0.08f, 0.04f, 0.35f);
+        tongue.GetComponent<Renderer>().sharedMaterial = Solid(new Color(0.85f, 0.15f, 0.2f));
     }
 
     private static Material toonShared;
@@ -136,7 +151,9 @@ public class SnakeHazard : MonoBehaviour
     {
         GameObject player = SceneRefs.Player;
         if (player != null) frog = player.transform;
-        trail.Add(transform.position);
+        // Start stretched out in a gentle curve, not bunched up in a ball.
+        for (float d = 0f; d < Segments * SegmentSpacing + 0.3f; d += 0.06f)
+            trail.Add(transform.position + Vector3.up * 0.3f - transform.forward * d + transform.right * Mathf.Sin(d * 1.6f) * 0.35f);
     }
 
     void OnDestroy()
@@ -207,7 +224,7 @@ public class SnakeHazard : MonoBehaviour
             Vector3 dir = next - p;
             dir.y = 0f;
             Vector3 side = dir.sqrMagnitude > 0.0001f ? Vector3.Cross(Vector3.up, dir.normalized) : Vector3.right;
-            p += side * Mathf.Sin(wiggleTime - i * 0.7f) * 0.07f;
+            p += side * Mathf.Sin(wiggleTime - i * 0.42f) * 0.10f;
             p.y = PowerUpSpawner.GroundHeight(p) + body[i].localScale.y * 0.5f;
             body[i].position = p;
         }

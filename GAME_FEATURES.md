@@ -310,3 +310,39 @@ opens them, and the achievements list (Pause > Game) shows each one's reward.
   whether there's really a touch screen (`TouchScreen.cs`, `FrogsHasTouchScreen` in the web
   plugin); a real tap still switches to the touch words.
 - Test T52.
+
+## Round 15 (Dec 2026): the Storybook look (test version, `storybook` branch)
+
+- **Every character made for this game:** the frog (hops with squash and stretch, blinks,
+  breathes, starts with a free acorn cap), Biscuit, Marmalade the cat, Shadow the wolf, the fox,
+  the eagle, the Great Owl (in Winter the eagle becomes a snowy owl too), the snake, the flies
+  and the mossy log. The birds flap, glide, lean into turns and sweep their wings back to dive.
+  Everything is sculpted and painted in code (`tools/storybook/`), so no outside credits.
+- **A real meadow:** swaying grass that bends around the frog and flattens under logs
+  (`StoryGrass.cs`), proper ponds with sandy banks (`Storybook.ShapePonds`), clearer water with
+  foam and ripples, sun dapples, sunbeams, drifting motes (fireflies at Night) and soft focus on
+  powerful computers.
+- **Trees, pines, willows, sleepy-faced night trees, mossy rocks, bushes, toadstools, cattails,
+  lily pads with pink lilies and leaf piles** (`tools/storybook/scenery.py`). Leaves turn orange in
+  Autumn; Winter puts snow on the rocks. On High they get an ink outline like the characters.
+- **Start screen:** a logo, and the frog and his buddy looking at you from the grass (he waves).
+  The camera sweeps up to the usual view when you press Play (`TitleScene.cs`).
+- **Painted sky** for the third and first person cameras: clouds by day, stars and a moon at Night
+  (`FrogsSky.shader`).
+- **The eagle glides high and swoops;** its painted shadow shows where it can catch you on
+  every graphics setting. The Great Owl has one too.
+- **Splashes, bits of grass, dust and snow** where the frog lands and logs roll (`StoryPuffs.cs`).
+- **Carved-wood menus,** a hanging fly sign, a vine-framed mini map and a wooden Game Over board.
+- Every level has its own grass and light. The Great Owl now fits on the screen, firefly
+  glows are round, and frozen ponds look like ice.
+- **Water in browsers:** the 2017 `GameQuality.cs` switched the water off at the lowest quality
+  level, which the web version uses, so its ponds were dry. It stays on now.
+- **Phones held upright:** the level text has its own two lines between the pause button and the
+  fly sign, and the tutorial board sits under the mini map (they used to overlap).
+- **Smaller:** the old character, tree and rock models (about 20 MB of source files) are gone.
+- **The look before this one** is kept on the branch `classic-look` (its test pictures are on
+  `classic-look-screenshots`), to go back to or to bring back as a skin. Keep both branches.
+- **Trying changes first:** pushing to the `storybook` branch publishes a preview in its own
+  `storybook/` folder and leaves the live game alone. Put `[look]` in the commit message for
+  pictures only, no web build. The next live update removes the preview folder.
+- Test T53.

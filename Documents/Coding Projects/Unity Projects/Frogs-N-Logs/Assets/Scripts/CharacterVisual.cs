@@ -8,9 +8,14 @@ using UnityEngine.AI;
 // and plays its animations: "walk" / "idle" for the frog (by methodical pixel, CC0) and
 // "Flying" / "Idle" for the eagle (Quaternius, CC0).
 //
+// Dec 2026: both are now storybook models sculpted for this game, which move themselves
+// (StorybookFrog.cs, StoryBird.cs).
+//
 // If a model ever fails to load, the original 2017 look simply stays visible.
 public class CharacterVisual : MonoBehaviour
 {
+    public const float EagleSpan = 3f; // metres, wing tip to wing tip
+
     public string modelName;
     public string moveClip;
     public string idleClip;
@@ -60,8 +65,10 @@ public class CharacterVisual : MonoBehaviour
     private void Build()
     {
         if (Visual != null) return;
-        GameObject prefab = Resources.Load<GameObject>("Characters/" + modelName);
-        if (prefab == null)
+        // Dec 2026: the storybook frog and eagle, sculpted for this game (StorybookFrog.cs, StoryBird.cs).
+        bool frogModel = modelName == "Frog", storybook = (frogModel || modelName == "Eagle") && StoryModel.Exists(modelName);
+        GameObject prefab = storybook ? null : Resources.Load<GameObject>("Characters/" + modelName);
+        if (prefab == null && !storybook)
         {
             Debug.LogWarning("[Characters] Model " + modelName + " not found; keeping the original look");
             return;
@@ -70,7 +77,8 @@ public class CharacterVisual : MonoBehaviour
         Bounds old;
         bool hadOld = BoundsOf(transform, null, out old);
 
-        GameObject instance = Instantiate(prefab, transform);
+        GameObject instance = !storybook ? Instantiate(prefab, transform) : frogModel ? StorybookFrog.Create(transform) : StoryBird.Create(transform, modelName).gameObject;
+        if (storybook && !frogModel) instance.GetComponent<StoryBird>().FollowsEagleHeight = true;
         instance.name = modelName + " (new model)";
         Visual = instance.transform;
         Visual.localPosition = Vector3.zero;
@@ -84,7 +92,8 @@ public class CharacterVisual : MonoBehaviour
         {
             float oldSize = Mathf.Max(old.size.x, old.size.z);
             float newSize = Mathf.Max(fresh.size.x, fresh.size.z);
-            if (newSize > 0.0001f) Visual.localScale = Vector3.one * (oldSize / newSize * sizeFactor) / Mathf.Max(transform.lossyScale.x, 0.0001f);
+            if (storybook && !frogModel) oldSize = EagleSpan / sizeFactor; // (its wings are spread)
+            if (newSize > 0.0001f) Visual.localScale = Vector3.one * (oldSize / newSize * sizeFactor * (storybook && frogModel ? 0.52f : 1f)) / Mathf.Max(transform.lossyScale.x, 0.0001f);
             BoundsOf(Visual, null, out fresh);
             // Stand on the same ground the old model stood on.
             Vector3 shift = new Vector3(old.center.x - fresh.center.x, old.min.y - fresh.min.y + hover, old.center.z - fresh.center.z);
@@ -104,12 +113,14 @@ public class CharacterVisual : MonoBehaviour
         Texture2D skin = Resources.Load<Texture2D>("Characters/Textures/" + modelName.ToLowerInvariant());
         foreach (Renderer r in Visual.GetComponentsInChildren<Renderer>(true))
         {
+            if (storybook) continue; // (already painted and inked)
             Stylizer.ToToon(r);
             // If the model's own material lost its texture link, use its texture directly.
             if (skin != null && r.sharedMaterial != null && r.sharedMaterial.HasProperty("_BaseMap") && r.sharedMaterial.GetTexture("_BaseMap") == null)
             {
                 r.sharedMaterial = Stylizer.Toon(skin, Color.white, 0f, false, 0.5f);
             }
+            StoryModel.AddInk(r);
             if (r is SkinnedMeshRenderer) ((SkinnedMeshRenderer)r).updateWhenOffscreen = true;
         }
 
@@ -180,7 +191,7 @@ public class CharacterVisual : MonoBehaviour
         // The eagle bobs gently while it flies.
         else if (hover > 0f)
         {
-            float bob = moving ? Mathf.Sin(Time.time * 4f) * 0.12f : -hover * 0.8f;
+            float bob = (moving ? Mathf.Sin(Time.time * 4f) * 0.12f : -hover * 0.8f) + StoryEagle.Height; // (glides high, swoops low)
             Visual.localPosition = Vector3.Lerp(Visual.localPosition, baseLocalPosition + Vector3.up * bob / Mathf.Max(transform.lossyScale.y, 0.0001f), 0.2f);
         }
     }
