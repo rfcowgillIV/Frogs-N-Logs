@@ -47,6 +47,7 @@ public class FlyKind : MonoBehaviour
         if (level >= 5 && roll < 0.12f) type = Type.Bee;
         else if (level >= 4 && roll < 0.30f) type = Type.Dragonfly;
         else if ((level == 3 || level == 6) && roll < 0.45f) type = Type.Firefly;
+        if (World.Active != null) type = World.Active.FlyRoll(roll);
         k.Set(type);
     }
 

@@ -279,7 +279,8 @@ public partial class FrogsUI : MonoBehaviour
             Toast("Camera: " + FollowCamera.ViewName(GameSettings.CameraView));
         }
 
-        if (!backUsed && KeyBindings.PausePressed() && !CreditsShowing)
+        UpdateChapters(); // Dec 2026: the meter and the turning page (FrogsUIChapters.cs)
+        if (!backUsed && KeyBindings.PausePressed() && !CreditsShowing && !PageShowing)
         {
             if (menuPanel.activeSelf) CloseMenu();
             else if (GameState.Current != null && GameState.Current.IsPlaying) OpenMenu(true);
@@ -310,7 +311,7 @@ public partial class FrogsUI : MonoBehaviour
 #if UNITY_EDITOR
         return; // (the automated tests run without window focus)
 #else
-        if (!hasFocus && !ClockMode.Active && GameState.Current != null && GameState.Current.IsPlaying && !paused && menuPanel != null)
+        if (!hasFocus && !ClockMode.Active && GameState.Current != null && GameState.Current.IsPlaying && !paused && !PageShowing && menuPanel != null)
         {
             OpenMenu(true);
         }
@@ -416,6 +417,7 @@ public partial class FrogsUI : MonoBehaviour
         }
         // Level select: start at any level you've reached, with your best stars for each.
         Label(card, "START AT LEVEL", 18, Muted, FontStyle.Bold, TextAnchor.MiddleCenter);
+        BuildChapterTabs(card); // Dec 2026 (FrogsUIChapters.cs)
         var levelsGo = new GameObject("Level Select", typeof(RectTransform));
         levelsGo.transform.SetParent(card, false);
         var grid = levelsGo.AddComponent<GridLayoutGroup>();
@@ -428,10 +430,15 @@ public partial class FrogsUI : MonoBehaviour
         gridLayout.preferredWidth = 6 * TitleCell + 5 * 6f;
         refreshers.Add(() =>
         {
-            int cols = ScreenLayout.IsPortrait ? 3 : 6;
+            // Chapter 1 has six levels, Chapter 2 has eight.
+            bool second = ChapterShown == 2;
+            int count = second ? WorldStyles.Count - WorldStyles.ChapterOneLevels : WorldStyles.ChapterOneLevels;
+            int cols = ScreenLayout.IsPortrait ? (second ? 4 : 3) : count;
+            float cell = second && !ScreenLayout.IsPortrait ? (6 * TitleCell + 5 * 6f - 7 * 6f) / 8f : TitleCell;
+            grid.cellSize = new Vector2(cell, 66f);
             grid.constraintCount = cols;
-            int rows = Mathf.CeilToInt(LevelProgress.LevelCount / (float)cols);
-            gridLayout.preferredWidth = cols * TitleCell + (cols - 1) * 6f;
+            int rows = Mathf.CeilToInt(count / (float)cols);
+            gridLayout.preferredWidth = cols * cell + (cols - 1) * 6f;
             gridLayout.preferredHeight = rows * 66f + (rows - 1) * 6f;
         });
         string[] shortNames = { "Pond", "Swamp", "Night", "Lake", "Autumn", "Winter" };
@@ -448,9 +455,14 @@ public partial class FrogsUI : MonoBehaviour
             Image[] stars = StarRow(b.transform);
             refreshers.Add(() =>
             {
+                bool here = InChapter(level, ChapterShown);
+                if (b.gameObject.activeSelf != here) b.gameObject.SetActive(here);
                 bool open = LevelProgress.IsUnlocked(level);
                 b.interactable = open;
-                t.text = open ? level + "  " + shortNames[level - 1] : level + "  (locked)";
+                WorldStyle place = WorldStyles.For(level);
+                string called = place != null ? place.shortName : shortNames[level - 1];
+                t.fontSize = place != null ? 13 : 16;
+                t.text = open ? level + (place != null ? " " : "  ") + called : level + (place != null ? " (locked)" : "  (locked)");
                 t.color = open ? Soft : Muted;
                 SetSelected(img, LevelProgress.StartLevel == level);
                 int got = LevelProgress.Stars(level);
@@ -860,9 +872,10 @@ public partial class FrogsUI : MonoBehaviour
         if (levels != null)
         {
             int goal = levels.NextGoal;
-            string next = levels.IsFinalLevel ? "face the Great Owl" : "reach " + LevelManager.Names[levels.Level];
-            string goalText;
-            if (levels.BossActive && BossOwl.Active != null) goalText = "     Survive the Great Owl: " + Mathf.CeilToInt(BossOwl.Active.SecondsLeft) + "s";
+            string next = levels.Level == WorldStyles.ChapterOneLevels ? "face the Great Owl" : levels.Level == WorldStyles.UnderPond ? "get home" : levels.IsFinalLevel ? "" : "reach " + LevelManager.Names[levels.Level];
+            string goalText, place = World.Active != null ? World.Active.GoalText : null;
+            if (place != null) goalText = "     " + place;
+            else if (levels.BossActive && BossOwl.Active != null) goalText = "     Survive the Great Owl: " + Mathf.CeilToInt(BossOwl.Active.SecondsLeft) + "s";
             else if (goal > 0) goalText = "     " + ScoreCounter.score + " / " + goal + " flies to " + next;
             else goalText = "     Bonus round: how long can you last?";
             levelText.text = "Level " + levels.Level + " · " + levels.LevelName + (ScreenLayout.IsPortrait ? "\n" + goalText.Trim() : goalText);
@@ -954,7 +967,12 @@ public partial class FrogsUI : MonoBehaviour
         h.childForceExpandWidth = h.childForceExpandHeight = false;
         var fit = creditsEndButtons.AddComponent<ContentSizeFitter>();
         fit.horizontalFit = fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-        Button keep = MakeButton(creditsEndButtons.transform, "Keep playing", 24, CloseCredits, 220f, 64f);
+        // Dec 2026: the story goes on.
+        Button keep = MakeButton(creditsEndButtons.transform, "On to Chapter 2", 24, () =>
+        {
+            CloseCredits();
+            if (LevelManager.Instance != null && LevelManager.Instance.Level == WorldStyles.ChapterOneLevels) LevelManager.Instance.StartChapterTwo();
+        }, 250f, 64f);
         keep.GetComponent<Image>().color = Accent;
         keep.GetComponentInChildren<Text>().color = Ink;
         MakeButton(creditsEndButtons.transform, "Back to title", 24, () =>
@@ -969,8 +987,9 @@ public partial class FrogsUI : MonoBehaviour
     public void ShowCredits(bool fromEnding)
     {
         creditsFromEnding = fromEnding;
-        creditsHeading.text = fromEnding ? "You beat the Great Owl!" : "Credits";
-        creditsEndButtons.transform.GetChild(0).gameObject.SetActive(fromEnding);
+        bool home = LevelManager.Instance != null && WorldStyles.IsChapterTwo(LevelManager.Instance.Level);
+        creditsHeading.text = !fromEnding ? "Credits" : home ? "You made it home!" : "You beat the Great Owl!";
+        creditsEndButtons.transform.GetChild(0).gameObject.SetActive(fromEnding && !home);
         creditsEndButtons.transform.GetChild(1).GetComponentInChildren<Text>().text = fromEnding ? "Back to title" : "Back";
         creditsScroll.anchoredPosition = new Vector2(0f, -560f);
         creditsRolling = true;
@@ -998,13 +1017,13 @@ public partial class FrogsUI : MonoBehaviour
             AudioListener.pause = false;
             bool inRound = GameState.Current != null && GameState.Current.IsPlaying;
             hud.SetActive(inRound);
-            if (inRound && AudioDirector.Instance != null) AudioDirector.Instance.PlayMusic(AudioDirector.LevelTracks[2]);
+            if (inRound && AudioDirector.Instance != null) AudioDirector.Instance.PlayMusic(AudioDirector.TrackFor(LevelManager.Instance != null ? LevelManager.Instance.Level : 3));
         }
     }
 
     private void OnSurvivedTheNight()
     {
-        Achievements.Unlock("survived");
+        if (LevelManager.Instance == null || !WorldStyles.IsChapterTwo(LevelManager.Instance.Level)) Achievements.Unlock("survived");
         ShowCredits(true);
     }
 

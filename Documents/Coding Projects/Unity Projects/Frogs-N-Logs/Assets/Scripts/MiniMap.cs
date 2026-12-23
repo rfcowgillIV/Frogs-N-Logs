@@ -289,6 +289,7 @@ public class MiniMap : MonoBehaviour
                 data.renderPostProcessing = false;
                 data.renderShadows = false;
             }
+            if (World.Active != null) World.Active.LightsForMap(true); // (or the cave would be all black)
             mapCamera.orthographicSize = mapHalf;
             mapCamera.transform.position = new Vector3(0f, 80f, 0f);
             mapCamera.targetTexture = snapshot;
@@ -301,6 +302,7 @@ public class MiniMap : MonoBehaviour
             RenderSettings.fog = false;
             mapCamera.Render();
             RenderSettings.fog = fog;
+            if (World.Active != null) World.Active.LightsForMap(false);
             foreach (Renderer r in hidden) if (r != null) r.enabled = true;
 
             picture.texture = snapshot;

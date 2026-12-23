@@ -9,6 +9,7 @@ using UnityEngine.AI;
 public class GroundHunter : MonoBehaviour
 {
     public static GroundHunter Active { get; private set; }
+    public bool BelongsHere; // Chapter 2: the desert's scorpion
 
     private NavMeshAgent agent;
     private Transform frog;
@@ -20,9 +21,9 @@ public class GroundHunter : MonoBehaviour
 
     public bool Stunned { get { return Time.time < stunnedUntil; } }
 
-    public static GroundHunter Create(Vector3 position)
+    public static GroundHunter Create(Vector3 position, string who = "Fox", float size = 2f)
     {
-        var go = new GameObject("Fox");
+        var go = new GameObject(who);
         go.tag = "Enemy";
         go.transform.position = position;
         var hunter = go.AddComponent<GroundHunter>();
@@ -38,8 +39,9 @@ public class GroundHunter : MonoBehaviour
         trigger.radius = 0.55f;
         trigger.center = new Vector3(0f, 0.4f, 0f);
 
-        GameObject painted = StorybookDog.Create(go.transform, "Fox"); // Dec 2026: the storybook fox
-        if (painted != null) HelperBuddy.FitModel(painted, go.transform, 2f);
+        GameObject painted = who == "Fox" ? StorybookDog.Create(go.transform, "Fox") : StoryModel.Build(who, go.transform, 0.3f); // Dec 2026: the storybook fox
+        if (painted != null && who == "Fox") HelperBuddy.FitModel(painted, go.transform, size);
+        else if (painted != null) painted.transform.localScale = Vector3.one * size;
         GameObject prefab = painted != null ? null : Resources.Load<GameObject>("Characters/Wolf");
         if (prefab != null)
         {
@@ -69,7 +71,7 @@ public class GroundHunter : MonoBehaviour
             }
         }
         Active = hunter;
-        FrogEffects.Say("A fox is on the prowl!");
+        FrogEffects.Say(who == "Fox" ? "A fox is on the prowl!" : "A scorpion! Mind its tail!");
         return hunter;
     }
 

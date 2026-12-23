@@ -55,6 +55,9 @@ public class HidingSpot : MonoBehaviour
         return root.AddComponent<HidingSpot>();
     }
 
+    // Dec 2026: other good places to hide (tall grass, under an umbrella: Chapter 2).
+    public static void HideHere() { lastInside = Time.time; current = null; }
+
     void Awake()
     {
         FrogHidden = false;

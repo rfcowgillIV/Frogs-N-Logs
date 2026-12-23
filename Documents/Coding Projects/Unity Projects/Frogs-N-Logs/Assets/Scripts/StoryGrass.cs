@@ -25,12 +25,40 @@ public class StoryGrass : MonoBehaviour
 
     void Awake() { Instance = this; }
 
+    // Dec 2026: Chapter 2 grows its own. "field" says how much grass a spot has: 0 none, 1 the
+    // usual meadow, 2 up to your ears. (null = no grass at all here)
+    private System.Func<float, float, float> field;
+    private bool underwater;
+    private Coroutine growing;
+
+    public void Regrow(System.Func<float, float, float> newField, bool growsUnderwater)
+    {
+        if (growing != null) StopCoroutine(growing);
+        foreach (Patch p in patches)
+        {
+            if (p.renderer != null) Destroy(p.renderer.gameObject);
+            if (p.mesh != null) Destroy(p.mesh);
+        }
+        patches.Clear();
+        BladeCount = 0;
+        field = newField;
+        underwater = growsUnderwater;
+        finished = field == null || material == null;
+        if (!finished) growing = StartCoroutine(GrowAll(16));
+    }
+
     IEnumerator Start()
     {
         Shader shader = Resources.Load<Shader>("FrogsGrass");
         if (shader == null || !shader.isSupported) yield break;
         material = new Material(shader) { hideFlags = HideFlags.DontSave };
         yield return null; // (after the scenery and the height map)
+        growing = StartCoroutine(GrowAll(10));
+    }
+
+    private IEnumerator GrowAll(int aFrame)
+    {
+        finished = false;
 
         bool lightDevice = Application.isMobilePlatform || Application.platform == RuntimePlatform.WebGLPlayer;
         float perMetre = lightDevice ? 5f : 9.5f;
@@ -44,7 +72,7 @@ public class StoryGrass : MonoBehaviour
             for (int tx = 0; tx < tiles; tx++)
             {
                 Grow(new Vector2(-half + tx * Tile, -half + tz * Tile), Mathf.RoundToInt(perMetre * Tile * Tile), random);
-                if (++made % 10 == 0) yield return null; // a few tiles a frame, so nothing stutters
+                if (++made % aFrame == 0) yield return null; // a few tiles a frame, so nothing stutters
             }
         }
         finished = true;
@@ -69,11 +97,14 @@ public class StoryGrass : MonoBehaviour
             // Clumps and clearings, so it looks grown rather than mown.
             float thick = Mathf.PerlinNoise(x * 0.23f + 50f, z * 0.23f + 50f);
             if (random.NextDouble() > 0.45 + thick * 0.8) continue;
+            float much = field != null ? field(x, z) : 1f;
+            if (much <= 0f || (much < 1f && random.NextDouble() > much)) continue;
             float ground = Storybook.HeightAt(x, z);
             float above = ground - Storybook.BaseWater;
-            if (above < 0.022f) continue; // the bank is sandy
-            float shore = Mathf.InverseLerp(0.022f, 0.05f, above);
+            if (above < 0.022f && !underwater) continue; // the bank is sandy
+            float shore = underwater ? 1f : Mathf.InverseLerp(0.022f, 0.05f, above);
             float tall = Mathf.Lerp(0.14f, 0.34f, thick) * Mathf.Lerp(0.6f, 1f, shore) * (0.8f + 0.5f * (float)random.NextDouble());
+            if (much > 1f) tall = Mathf.Min(tall * much, 0.95f);
             byte dry = (byte)(Mathf.Clamp01(Mathf.PerlinNoise(x * 0.09f + 9f, z * 0.09f + 9f) * 1.5f - 0.55f + (float)random.NextDouble() * 0.25f) * 255f);
             for (int b = 0; b < BladesPerTuft; b++)
             {

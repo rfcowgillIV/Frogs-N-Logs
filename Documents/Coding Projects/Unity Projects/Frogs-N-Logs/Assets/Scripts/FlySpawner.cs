@@ -40,6 +40,7 @@ public class FlySpawner : MonoBehaviour {
 			// A bigger pond gets a few more flies; the Fly frenzy cheat doubles them.
 			n += Mathf.RoundToInt ((PlayArea.HalfSize - 30f) / 3f);
 			n = Mathf.RoundToInt (n * Weather.FlyFactor); // rainstorms bring out more flies
+			if (World.Active != null) n = World.Active.Flies (n); // Chapter 2
 			return Cheats.FlyFrenzy ? n * 2 : n;
 		}
 	}
@@ -75,7 +76,17 @@ public class FlySpawner : MonoBehaviour {
 		}
 	}
 
+	// Dec 2026: send every fly somewhere new (a new place to explore).
+	public static void Scatter () {
+		foreach (GameObject fly in new List<GameObject> (ActiveFlies)) if (fly != null) Recycle (fly);
+	}
+
 	public Vector3 RandomPosition () {
+		if (World.Active != null) {
+			Vector3 p = World.Active.FlySpot ();
+			p.y = Mathf.Max (PowerUpSpawner.GroundHeight (p), Biome.WaterLevel - 0.1f) + 1f;
+			return p;
+		}
 		// Nov 2026: the pond grows each level (PlayArea), and the flies spread out with it.
 		float area = Mathf.Max (spawnArea, PlayArea.Inner (5f));
 		float positionX = Random.Range(-area, area);

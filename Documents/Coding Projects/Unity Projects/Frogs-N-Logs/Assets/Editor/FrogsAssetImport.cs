@@ -109,6 +109,24 @@ namespace FrogsNLogs.EditorTools
                 return;
             }
             bool biome = In("Biomes");
+            // Dec 2026, Chapter 2: tiling grounds, and big pictures painted over the whole map.
+            if (In("Worlds"))
+            {
+                var world = (TextureImporter)assetImporter;
+                bool paint = unixPath.Contains("/Paint_");
+                world.maxTextureSize = 2048;
+                world.mipmapEnabled = true;
+                world.wrapMode = paint ? TextureWrapMode.Clamp : TextureWrapMode.Repeat;
+                world.anisoLevel = 8;
+                TextureImporterPlatformSettings web = world.GetPlatformTextureSettings("WebGL");
+                web.overridden = true;
+                web.maxTextureSize = 2048;
+                web.format = TextureImporterFormat.Automatic;
+                web.crunchedCompression = true;  // (a much smaller download)
+                web.compressionQuality = 80;
+                world.SetPlatformTextureSettings(web);
+                return;
+            }
             if (!In("Characters/Textures") && !In("Nature/Textures") && !In("Textures") && !biome) return;
             var tex = (TextureImporter)assetImporter;
             tex.maxTextureSize = 4096;

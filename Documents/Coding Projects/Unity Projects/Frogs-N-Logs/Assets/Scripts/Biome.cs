@@ -50,7 +50,11 @@ public class Biome : MonoBehaviour
         Current = 1;
         ResetPlants();
         LevelManager.LevelChanged += OnLevelChanged;
+        LevelManager.TurtleStarted += OnTurtle;
     }
+
+    // The end of Under the Pond: up to the surface, and home.
+    private void OnTurtle() { StartCoroutine(World.Arrive(WorldStyles.TurtlePond, () => Apply(WorldStyles.TurtlePond))); }
 
     void Start()
     {
@@ -86,6 +90,7 @@ public class Biome : MonoBehaviour
     void OnDestroy()
     {
         LevelManager.LevelChanged -= OnLevelChanged;
+        LevelManager.TurtleStarted -= OnTurtle;
         ResetPlants();
         PlayerMovement.Grip = 1f;
         SpeedFactor = 1f;
@@ -94,6 +99,13 @@ public class Biome : MonoBehaviour
 
     private void OnLevelChanged(int level, string name)
     {
+        if (WorldStyles.IsChapterTwo(level))
+        {
+            // Chapter 2 (World.cs): somewhere completely different, so turn a page.
+            applyLevel = -1;
+            StartCoroutine(World.Arrive(level, () => Apply(level)));
+            return;
+        }
         // Change the world halfway through the lighting fade, so it blends in.
         applyLevel = level;
         applyAt = Time.time + 1.1f;
@@ -128,6 +140,16 @@ public class Biome : MonoBehaviour
         SetSnow(false);
         PlayerMovement.Grip = 1f;
 
+        if (WorldStyles.IsChapterTwo(level))
+        {
+            if (LevelManager.Instance != null) LevelManager.Instance.SnapLook(WorldStyles.For(level));
+            Storybook.SetWorld(level);
+            World.Enter(level, levelRoot);
+            Resources.UnloadUnusedAssets();
+            if (MiniMap.Instance != null) MiniMap.Instance.Refresh();
+            return;
+        }
+
         switch (level)
         {
             case 4: BuildLake(); break;
@@ -139,6 +161,21 @@ public class Biome : MonoBehaviour
         // Let go of the last world's ground (4K textures are big).
         Resources.UnloadUnusedAssets();
         if (MiniMap.Instance != null) MiniMap.Instance.Refresh();
+    }
+
+    // Ground and water for one of Chapter 2's places.
+    public void DressFor(World w, bool showWater, float rise)
+    {
+        SetGround(w.Style.ground, w.Style.groundTint, w.Style.tiling);
+        TintWater(w.Style.shallow, w.Style.deep);
+        foreach (Renderer r in water)
+        {
+            if (r == null) continue;
+            r.enabled = showWater;
+            r.sharedMaterial.SetColor("_RippleColor", new Color(0.88f, 0.97f, 1f, 0.9f));
+            r.transform.position = originalWaterPos[r] + Vector3.up * rise;
+        }
+        WaterLevel = baseWaterLevel + rise;
     }
 
     private void BuildLake()
@@ -274,6 +311,7 @@ public class Biome : MonoBehaviour
         {
             if (r == null) continue;
             r.sharedMaterial = originalWater[r];
+            r.enabled = true;
             r.transform.position = originalWaterPos[r];
         }
         WaterLevel = baseWaterLevel;
@@ -322,6 +360,10 @@ public class Biome : MonoBehaviour
             // Wading is slow; lily pads are dry.
             SpeedFactor = InWater && !OnLilyPad ? 0.62f : 1f;
             PlayerMovement.Grip = 1f;
+        }
+        else if (WorldStyles.IsChapterTwo(Current))
+        {
+            SpeedFactor = 1f; // (World.cs looks after these)
         }
         else if (Current == 6)
         {

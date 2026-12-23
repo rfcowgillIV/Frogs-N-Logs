@@ -46,7 +46,7 @@ public static class SaveTransfer
             string diff = DifficultyNames[d];
             bytes.Add((byte)Mathf.Clamp(Get("reached." + diff, 1), 1, LevelProgress.LevelCount));
             int stars = 0;
-            for (int level = 1; level <= LevelProgress.LevelCount; level++)
+            for (int level = 1; level <= LevelProgress.ChapterOne; level++)
                 stars |= Mathf.Clamp(Get("stars" + level + "." + diff), 0, 3) << ((level - 1) * 2);
             bytes.Add((byte)(stars & 0xFF));
             bytes.Add((byte)(stars >> 8));
@@ -124,7 +124,7 @@ public static class SaveTransfer
                 string diff = DifficultyNames[d];
                 if (Mathf.Clamp(reached[d], 1, LevelProgress.LevelCount) > Get("reached." + diff, 1))
                     PlayerPrefs.SetInt("FNL.reached." + diff, Mathf.Clamp(reached[d], 1, LevelProgress.LevelCount));
-                for (int level = 1; level <= LevelProgress.LevelCount; level++)
+                for (int level = 1; level <= LevelProgress.ChapterOne; level++)
                     Max("stars" + level + "." + diff, (stars[d] >> ((level - 1) * 2)) & 3);
             }
             for (int i = 0; i < items && i < Shop.Items.Length; i++)

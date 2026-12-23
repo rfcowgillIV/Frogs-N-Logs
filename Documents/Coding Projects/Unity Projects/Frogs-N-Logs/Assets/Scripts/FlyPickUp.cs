@@ -53,6 +53,7 @@ public class FlyPickUp : MonoBehaviour {
 			int points = kind != null ? kind.Points : 1;
 			ScoreCounter.score += points * Shop.PointsMultiplier;
 			AudioDirector.Play ("FlyEat", 0.6f);
+			if (World.Active != null) World.Active.FlyEaten (kind != null ? kind.Kind : FlyKind.Type.Fly);
 		}
 
 		//...and send the fly back to the spawner to reuse later

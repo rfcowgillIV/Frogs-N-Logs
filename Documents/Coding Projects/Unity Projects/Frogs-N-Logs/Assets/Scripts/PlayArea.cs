@@ -20,6 +20,10 @@ public class PlayArea : MonoBehaviour
 
     // Half the width of the area you can hop around in right now (walls are at +-HalfSize).
     public static float HalfSize { get; private set; } = 30f;
+    // Dec 2026: Chapter 2's places aren't all square (0 = use HalfSize).
+    private static Vector2 custom;
+    public static float HalfX { get { return custom.x > 0f ? custom.x : HalfSize; } }
+    public static float HalfZ { get { return custom.y > 0f ? custom.y : HalfSize; } }
     public static int Stage { get; private set; } = 1;
     public static event Action Changed;
 
@@ -28,8 +32,8 @@ public class PlayArea : MonoBehaviour
 
     public static Vector3 RandomPoint(float margin)
     {
-        float r = Inner(margin);
-        return new Vector3(UnityEngine.Random.Range(-r, r), 0f, UnityEngine.Random.Range(-r, r));
+        float r = Inner(margin), rx = custom.x > 0f ? Mathf.Max(4f, custom.x - margin) : r, rz = custom.y > 0f ? Mathf.Max(4f, custom.y - margin) : r;
+        return new Vector3(UnityEngine.Random.Range(-rx, rx), 0f, UnityEngine.Random.Range(-rz, rz));
     }
 
     public static bool BuildingDone { get; private set; }
@@ -41,8 +45,11 @@ public class PlayArea : MonoBehaviour
     void Awake()
     {
         HalfSize = StageHalfSize[0];
+        custom = Vector2.zero;
         Stage = 1;
         BuildingDone = false;
+        map = null;
+        instance = this;
         LevelManager.LevelChanged += OnLevelChanged;
     }
 
@@ -89,6 +96,7 @@ public class PlayArea : MonoBehaviour
             var surfaceGo = new GameObject("Bird Walking Map (NavMesh)");
             surfaceGo.transform.SetParent(transform, false);
             var surface = surfaceGo.AddComponent<NavMeshSurface>();
+            map = surface;
             surface.collectObjects = CollectObjects.Volume;
             surface.center = new Vector3(0f, 5f, 0f);
             surface.size = new Vector3(StageHalfSize[StageHalfSize.Length - 1] * 2f + 4f, 30f, StageHalfSize[StageHalfSize.Length - 1] * 2f + 4f);
@@ -138,8 +146,29 @@ public class PlayArea : MonoBehaviour
         }
     }
 
+    private static NavMeshSurface map;
+    private static PlayArea instance;
+
+    // Dec 2026: Chapter 2 (World.cs) - new walls, and a new walking map for whatever is there now.
+    public static void SetSize(float halfX, float halfZ)
+    {
+        custom = new Vector2(halfX, halfZ);
+        HalfSize = Mathf.Max(halfX, halfZ);
+        if (instance == null) return;
+        instance.blend = 1f;
+        instance.ApplyWalls(HalfSize);
+    }
+
+    public static void RebuildMap()
+    {
+        if (map == null) return;
+        Physics.SyncTransforms();
+        map.BuildNavMesh();
+    }
+
     private void OnLevelChanged(int level, string name)
     {
+        if (WorldStyles.IsChapterTwo(level)) return;
         int stage = Mathf.Clamp(level, 1, StageHalfSize.Length);
         if (stage <= Stage) return;
         Stage = stage;
@@ -176,7 +205,7 @@ public class PlayArea : MonoBehaviour
             if (wall == null) continue;
             Vector3 dir = wallDirections[i];
             Vector3 p = wall.transform.position;
-            if (dir.x != 0f) p.x = dir.x * half; else p.z = dir.z * half;
+            if (dir.x != 0f) p.x = dir.x * (custom.x > 0f ? custom.x : half); else p.z = dir.z * (custom.y > 0f ? custom.y : half);
             wall.transform.position = p; // the walls are 100 m long, so the corners stay closed
         }
     }

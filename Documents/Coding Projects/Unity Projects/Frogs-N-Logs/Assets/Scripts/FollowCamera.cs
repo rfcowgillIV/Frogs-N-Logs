@@ -117,6 +117,17 @@ public class FollowCamera : MonoBehaviour {
 		if (Instance == this) Instance = null;
 	}
 
+	// Dec 2026: jump straight to the frog (he's just been put somewhere new).
+	public void Snap () {
+		if (player == null) return;
+		if (ActiveView == CameraView.Classic) {
+			transform.rotation = classicRotation;
+			transform.position = player.position + offset * DistanceScale;
+		} else {
+			transform.position = player.position + Vector3.up * ThirdPersonHeight - Quaternion.Euler (Pitch, Yaw, 0f) * Vector3.forward * ThirdPersonDistance;
+		}
+	}
+
 	void OnDisable () {
 		ShowFrog (true);
 	}
@@ -144,7 +155,7 @@ public class FollowCamera : MonoBehaviour {
 
 		Look (view);
 		Quaternion aim = Quaternion.Euler (Pitch, Yaw, 0f);
-		float lift = PlayerMovement.JumpLift;
+		float lift = PlayerMovement.JumpLift + World.Perch;
 		if (view == CameraView.ThirdPerson) {
 			Vector3 target = player.position + Vector3.up * (ThirdPersonHeight + lift * 0.5f);
 			Vector3 wanted = target - aim * Vector3.forward * ThirdPersonDistance;

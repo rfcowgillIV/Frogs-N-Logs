@@ -108,7 +108,7 @@ public class FrogTongue : MonoBehaviour
 
     private Vector3 Mouth()
     {
-        return Frog != null ? Frog.position + Vector3.up * 0.45f + Frog.forward * 0.35f : Vector3.zero;
+        return Frog != null ? Frog.position + Vector3.up * (0.45f + World.Perch + PlayerMovement.JumpLift) + Frog.forward * 0.35f : Vector3.zero;
     }
 
     private void Animate()

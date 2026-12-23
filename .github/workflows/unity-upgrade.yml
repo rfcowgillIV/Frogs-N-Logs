@@ -110,7 +110,7 @@ jobs:
           set +e
           docker run --rm \
             -e UNITY_SERIAL -e UNITY_EMAIL -e UNITY_PASSWORD -e UNITY_LICENSE \
-            -e LOOK_ONLY="${{ contains(github.event.head_commit.message, '[look]') && '1' || '' }}" \
+            -e LOOK_ONLY="${{ contains(github.event.head_commit.message, '[look]') && 'T53' || contains(github.event.head_commit.message, '[chapter]') && 'T54' || '' }}" \
             -e PROJECT_PATH -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" \
             -e FROGS_BUILD_PATH="/work/unity-build/FrogsNLogs.x86_64" \
             -e FROGS_SCREENSHOT_DIR="/work/playtest-screenshots" \
@@ -152,7 +152,8 @@ jobs:
                 echo "== Play testing the level"
                 # Hard 40-minute cap so a stuck test can never hang the whole run.
                 # "[look]" in the commit message: only the Storybook pictures, no web build.
-                filter=""; [ -n "$LOOK_ONLY" ] && filter="-testFilter T53"
+                # "[chapter]": only the tour of Chapter 2.
+                filter=""; [ -n "$LOOK_ONLY" ] && filter="-testFilter $LOOK_ONLY"
                 timeout --signal=KILL 2400 unity-editor -batchmode -accept-apiupdate \
                   -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD" \
                   -projectPath "/work/$PROJECT_PATH" \

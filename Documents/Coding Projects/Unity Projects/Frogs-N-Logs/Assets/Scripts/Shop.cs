@@ -72,6 +72,10 @@ public static class Shop
         new Item { id = Rewards.StickyTongue, name = "Sticky tongue", description = "One flick can catch two flies", costs = new int[0], group = "ability", unlockedBy = "buddy" },
         // Dec 2026: the storybook frog's own hat (free, and what he wears to start with).
         new Item { id = "hat.acorn", name = "Acorn cap", description = "Found under an oak", costs = new int[0], group = "hat" },
+        // Dec 2026: Chapter 2's rewards.
+        new Item { id = "skin.river", name = "River frog", description = "Clear as snowmelt", costs = new int[0], group = "skin", tint = new Color(0.35f, 1.2f, 1.35f), unlockedBy = "river" },
+        new Item { id = "hat.lamp", name = "Miner's lamp", description = "Never be in the dark again", costs = new int[0], group = "hat", unlockedBy = "cave" },
+        new Item { id = "hat.shell", name = "Turtle shell", description = "A gift from an old grump", costs = new int[0], group = "hat", unlockedBy = "turtle" },
     };
 
     // ---- wallet ----
@@ -210,6 +214,10 @@ public static class Achievements
         new[] { "winter", "Snow frog", "Reach the Winter Freeze" },
         new[] { "allstars", "Star frog", "Earn all 3 stars on every level" },
         new[] { "tongue", "Long tongue", "Catch 25 flies with your tongue" },
+        // Dec 2026, Chapter 2 (always add new ones at the end: save codes store them in order)
+        new[] { "river", "Log rider", "Reach River Run, the start of Chapter 2" },
+        new[] { "cave", "Night light", "Reach Glowworm Cave" },
+        new[] { "turtle", "Turtle tamer", "Outsmart the snapping turtle" },
     };
 
     public static bool Has(string id) { return PlayerPrefs.GetInt("FNL.ach." + id, 0) == 1; }

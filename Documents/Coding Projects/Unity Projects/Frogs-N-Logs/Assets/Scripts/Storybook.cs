@@ -25,7 +25,7 @@ public class Storybook : MonoBehaviour
     private DepthOfField focus;
     private readonly Vector4[] pushers = new Vector4[8];
 
-    private struct World
+    private struct Colours
     {
         public Color low, high, dry, shore, beam;
         public float height, wind, dapple, pollen;
@@ -37,19 +37,23 @@ public class Storybook : MonoBehaviour
         return new Color(((hex >> 16) & 255) / 255f, ((hex >> 8) & 255) / 255f, (hex & 255) / 255f, a);
     }
 
-    private static World WorldFor(int level)
+    private static Colours WorldFor(int level)
     {
+        WorldStyle s = WorldStyles.For(level); // Chapter 2
+        if (s != null)
+            return new Colours { low = s.grassLow, high = s.grassHigh, dry = s.grassDry, shore = s.shore, beam = s.beam, height = s.grassHeight, wind = s.wind, dapple = s.dapple, pollen = s.motes,
+                skyTop = s.skyTop, skyLow = s.skyLow, cloud = s.cloud, mote = s.mote };
         switch (level)
         {
-            case 2: return new World { low = C(0x2C4A1C), high = C(0x6E9438), dry = C(0x8A8842), shore = C(0x6A5432, 0.95f), beam = C(0xDDF2A0, 0.07f), height = 1.25f, wind = 0.6f, dapple = 0.75f, pollen = 6f,
+            case 2: return new Colours { low = C(0x2C4A1C), high = C(0x6E9438), dry = C(0x8A8842), shore = C(0x6A5432, 0.95f), beam = C(0xDDF2A0, 0.07f), height = 1.25f, wind = 0.6f, dapple = 0.75f, pollen = 6f,
                 skyTop = C(0x7E9C7C), skyLow = C(0xAEBE92), cloud = C(0xCDD8B0, 0.7f), mote = C(0xF2F7B0, 0.6f) };
-            case 3: return new World { low = C(0x2A5230), high = C(0x5E9A58), dry = C(0x86A878), shore = C(0x7D6C52, 0.9f), beam = C(0xA9C4FF, 0.07f), height = 1f, wind = 0.8f, dapple = 0.6f, pollen = 7f,
+            case 3: return new Colours { low = C(0x2A5230), high = C(0x5E9A58), dry = C(0x86A878), shore = C(0x7D6C52, 0.9f), beam = C(0xA9C4FF, 0.07f), height = 1f, wind = 0.8f, dapple = 0.6f, pollen = 7f,
                 skyTop = C(0x0A1436), skyLow = C(0x2C4272), cloud = C(0x44568A, 0.45f), mote = C(0xD8FF6A, 0.95f) };
-            case 5: return new World { low = C(0x5E5420), high = C(0xB08A36), dry = C(0xB85426), shore = C(0x8A5F3A, 0.9f), beam = C(0xFFD9A0, 0.08f), height = 0.8f, wind = 1.3f, dapple = 0.9f, pollen = 8f,
+            case 5: return new Colours { low = C(0x5E5420), high = C(0xB08A36), dry = C(0xB85426), shore = C(0x8A5F3A, 0.9f), beam = C(0xFFD9A0, 0.08f), height = 0.8f, wind = 1.3f, dapple = 0.9f, pollen = 8f,
                 skyTop = C(0xE59A50), skyLow = C(0xFFDFA6), cloud = C(0xFFF0D4, 0.9f), mote = C(0xFFD98A, 0.7f) };
-            case 6: return new World { low = C(0xB4C8E0), high = C(0xF4F9FF), dry = C(0xDCE8F6), shore = C(0xCFD8E4, 0.35f), beam = C(0xE4EEFF, 0.05f), height = 0.5f, wind = 0.7f, dapple = 0.3f, pollen = 0f,
+            case 6: return new Colours { low = C(0xB4C8E0), high = C(0xF4F9FF), dry = C(0xDCE8F6), shore = C(0xCFD8E4, 0.35f), beam = C(0xE4EEFF, 0.05f), height = 0.5f, wind = 0.7f, dapple = 0.3f, pollen = 0f,
                 skyTop = C(0x9DBCE4), skyLow = C(0xE9F2FC), cloud = C(0xFFFFFF, 0.85f), mote = C(0xFFFFFF, 0.6f) };
-            default: return new World { low = C(0x3F6B1C), high = C(0x7CAC34), dry = C(0x98A644), shore = C(0xB8925C, 0.95f), beam = C(0xFFE9B8, 0.12f), height = 1f, wind = 1f, dapple = 0.85f, pollen = 10f,
+            default: return new Colours { low = C(0x3F6B1C), high = C(0x7CAC34), dry = C(0x98A644), shore = C(0xB8925C, 0.95f), beam = C(0xFFE9B8, 0.12f), height = 1f, wind = 1f, dapple = 0.85f, pollen = 10f,
                 skyTop = C(0x3A93E0), skyLow = C(0xB9E3F8), cloud = C(0xFFFFFF, 0.95f), mote = C(0xFFF2A6, 0.75f) };
         }
     }
@@ -92,8 +96,15 @@ public class Storybook : MonoBehaviour
             if (mat != null && mat.shader != null && mat.shader.name == "Frogs/ToonWater") { BaseWater = r.bounds.max.y; break; }
         }
         ShapePonds(t);
+        TellShaders(t);
+    }
+
+    // The water, grass and sandy banks read the ground's height from a small picture of it.
+    private void TellShaders(Terrain t)
+    {
         TerrainData data = t.terrainData;
         int n = data.heightmapResolution;
+        if (heightMap != null) Destroy(heightMap);
         terrainAt = t.transform.position;
         terrainSize = data.size;
         int step = n > 1100 ? 2 : 1, m = (n - 1) / step + 1;
@@ -166,6 +177,25 @@ public class Storybook : MonoBehaviour
 
     private TerrainData shaped;
 
+    // Dec 2026: Chapter 2 - give the whole ground a new shape. "ground" says how high each spot is
+    // above the water line (in metres; negative is under water).
+    public static void Reshape(System.Func<float, float, float> ground)
+    {
+        Terrain t = Terrain.activeTerrain;
+        if (Instance == null || Instance.shaped == null || t == null) return;
+        int n = heights.GetLength(0);
+        float range = Instance.shaped.size.y;
+        for (int j = 0; j < n; j++)
+        {
+            float z = terrainAt.z + terrainSize.z * j / (n - 1f);
+            for (int i = 0; i < n; i++)
+                heights[j, i] = Mathf.Clamp01((BaseWater + ground(terrainAt.x + terrainSize.x * i / (n - 1f), z) - terrainAt.y) / range);
+        }
+        Instance.shaped.SetHeights(0, 0, heights);
+        Instance.TellShaders(t);
+        Physics.SyncTransforms();
+    }
+
     // Quick ground height (no physics, no terrain call), for planting the meadow.
     public static float HeightAt(float x, float z)
     {
@@ -183,7 +213,8 @@ public class Storybook : MonoBehaviour
 
     public static void SetWorld(int level)
     {
-        World w = WorldFor(level);
+        Colours w = WorldFor(level);
+        WorldStyle place = WorldStyles.For(level);
         Shader.SetGlobalColor("_FrogsGrassLow", w.low);
         Shader.SetGlobalColor("_FrogsGrassHigh", w.high);
         Shader.SetGlobalColor("_FrogsGrassDry", w.dry);
@@ -192,8 +223,9 @@ public class Storybook : MonoBehaviour
         Shader.SetGlobalColor("_FrogsSkyTop", w.skyTop);
         Shader.SetGlobalColor("_FrogsSkyLow", w.skyLow);
         Shader.SetGlobalColor("_FrogsSkyCloud", w.cloud);
-        Shader.SetGlobalVector("_FrogsSkyNight", level == 3 ? new Vector4(1f, 1f, 0f, 0f) : Vector4.zero);
-        Shader.SetGlobalVector("_FrogsDapple", new Vector4(w.dapple, 0.21f, 0.05f, 0f));
+        Shader.SetGlobalVector("_FrogsSkyNight", level == 3 || (place != null && place.stars) ? new Vector4(1f, 1f, 0f, 0f) : Vector4.zero);
+        // (the last number: 1 = the dancing net of light at the bottom of a pond)
+        Shader.SetGlobalVector("_FrogsDapple", new Vector4(w.dapple, 0.21f, 0.05f, level == WorldStyles.UnderPond ? 1f : 0f));
         if (Instance == null) return;
         Instance.beamColor = w.beam;
         if (Instance.pollen != null)
@@ -343,6 +375,12 @@ public class Storybook : MonoBehaviour
         if (HelperBuddy.Current != null) Add(ref n, HelperBuddy.Current.transform.position, 0.95f);
         BirdMovement bird = SceneRefs.Bird;
         if (bird != null) Add(ref n, bird.transform.position, 2.6f * (1f - StoryEagle.Height / StoryEagle.GlideHeight));
+        if (World.Active != null)
+        {
+            pushing = n;
+            World.Active.Ripple(this);
+            n = pushing;
+        }
         foreach (DriftingLog log in DriftingLog.All)
         {
             if (log == null || n >= pushers.Length - 1) break;
@@ -353,6 +391,10 @@ public class Storybook : MonoBehaviour
         while (n < pushers.Length) pushers[n++] = Vector4.zero;
         Shader.SetGlobalVectorArray("_FrogsPushers", pushers);
     }
+
+    private int pushing;
+    // Chapter 2: something else that bends the grass or ripples the water.
+    public void Press(Vector3 p, float radius) { Add(ref pushing, p, radius); }
 
     private void Add(ref int n, Vector3 p, float radius)
     {

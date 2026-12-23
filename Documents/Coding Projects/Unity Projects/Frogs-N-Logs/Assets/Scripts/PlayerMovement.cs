@@ -74,13 +74,24 @@ public class PlayerMovement : MonoBehaviour {
 	private static float jumpQueuedUntil;
 	public static float JumpReadyAt;
 	public static int JumpCount { get; private set; }
-	public static bool Airborne { get { return Time.time < jumpStart + JumpSeconds; } }
+	public static bool Airborne { get { return Time.time < jumpStart + JumpSeconds || Gliding || Afloat; } }
+
+	// ---- Dec 2026, Chapter 2 (World.cs) ----
+	// Treetops: press jump again in the air and the frog glides on a leaf, further and slower down.
+	public const float GlideSeconds = 1.25f;
+	public const float GlideSpeed = 1.45f;
+	private static float glideStart = -10f, glideFrom;
+	public static bool Gliding { get { return Time.time < glideStart + GlideSeconds; } }
+	public static void EndGlide () { glideStart = -10f; }
+	// Under the Pond: high enough off the bottom to pass over things.
+	public static bool Afloat;
 
 	// How high the frog is right now (metres): a smooth arc up and back down.
 	public static float JumpLift {
 		get {
-			if (!Airborne) return 0f;
+			if (Gliding) return glideFrom * (1f - Mathf.Pow ((Time.time - glideStart) / GlideSeconds, 2.2f));
 			float t = (Time.time - jumpStart) / JumpSeconds;
+			if (t < 0f || t >= 1f) return 0f;
 			return JumpHeight * 4f * t * (1f - t);
 		}
 	}
@@ -88,7 +99,15 @@ public class PlayerMovement : MonoBehaviour {
 	// Returns true if the frog left the ground (false while already in the air or stuck).
 	public bool Jump () {
 		if (!enabled || Time.timeScale == 0f || Time.time < JumpReadyAt) return false; // not while paused
+		if (World.Active != null && World.Active.TakesJump ()) return true; // swimming
 		if (Airborne) {
+			if (World.Active != null && World.Active.CanGlide && !Gliding && JumpLift > 0.25f) {
+				glideFrom = Mathf.Max (JumpLift, JumpHeight * 0.75f);
+				glideStart = Time.time;
+				jumpStart = -10f;
+				AudioDirector.Play ("Dodge", 0.35f);
+				return true;
+			}
 			jumpQueuedUntil = Time.time + JumpBuffer; // jump again on landing
 			return false;
 		}
@@ -96,6 +115,7 @@ public class PlayerMovement : MonoBehaviour {
 		jumpStart = Time.time;
 		jumpQueuedUntil = 0f;
 		JumpCount++;
+		if (World.Active != null) World.Active.Jumped (); // (the bats heard that)
 		AudioDirector.Play ("Bounce", 0.45f);
 		return true;
 	}
@@ -132,6 +152,8 @@ public class PlayerMovement : MonoBehaviour {
 		JumpReadyAt = 0f;
 		Grip = 1f;
 		StuckUntil = 0f;
+		EndGlide ();
+		Afloat = false;
 	}
 
 	// Giant mushrooms (Autumn Woods) launch the frog forward. Not limited by the dodge recharge.
@@ -158,6 +180,7 @@ public class PlayerMovement : MonoBehaviour {
 		dodgeUntil = Time.time + DodgeSeconds;
 		DodgeReadyAt = Time.time + DodgeCooldown;
 		DodgeCount++;
+		if (World.Active != null) World.Active.Dodged ();
 		// Can't be caught mid-leap (and for a moment after landing).
 		FrogEffects.InvulnerableUntil = Mathf.Max (FrogEffects.InvulnerableUntil, Time.time + DodgeSeconds + 0.15f);
 		velocity = dodgeDirection * hopSpeed * SpeedMultiplier;
@@ -250,13 +273,11 @@ public class PlayerMovement : MonoBehaviour {
 			// The frog is moved directly (like the old hop did) rather than pushed with physics
 			// forces: its body sits slightly in the ground, and ground friction would otherwise
 			// hold it in place.
-			Vector3 target = movement * hopSpeed * SpeedMultiplier;
+			Vector3 target = movement * hopSpeed * SpeedMultiplier * (Gliding ? GlideSpeed : 1f);
 			velocity = Vector3.MoveTowards (velocity, target, acceleration * Mathf.Clamp (Grip, 0.05f, 1f) * Time.fixedDeltaTime);
-			if (Dodging) {
-				playerRigidbody.MovePosition (playerRigidbody.position + dodgeDirection * DodgeSpeed * Time.fixedDeltaTime);
-			} else if (velocity != Vector3.zero) {
-				playerRigidbody.MovePosition (playerRigidbody.position + velocity * Time.fixedDeltaTime);
-			}
+			// (World.Push: riding a log, a current, the wind - Chapter 2.)
+			Vector3 pace = (Dodging ? dodgeDirection * DodgeSpeed : velocity) + World.Push;
+			if (pace != Vector3.zero) playerRigidbody.MovePosition (playerRigidbody.position + pace * Time.fixedDeltaTime);
 			// No leftover sliding from bumps.
 			playerRigidbody.linearVelocity = new Vector3 (0f, playerRigidbody.linearVelocity.y, 0f);
 			CurrentSpeed = velocity.magnitude;

@@ -228,10 +228,16 @@ public class HelperBuddy : MonoBehaviour
         Vector3 pos = transform.position;
         Vector3 step = Vector3.MoveTowards(Flat(pos), Flat(goal), speed * dt);
         // Stay inside the pond.
-        float half = PlayArea.HalfSize - 0.8f;
-        step.x = Mathf.Clamp(step.x, -half, half);
-        step.z = Mathf.Clamp(step.z, -half, half);
+        float halfX = PlayArea.HalfX - 0.8f, halfZ = PlayArea.HalfZ - 0.8f;
+        step.x = Mathf.Clamp(step.x, -halfX, halfX);
+        step.z = Mathf.Clamp(step.z, -halfZ, halfZ);
         step.y = PowerUpSpawner.GroundHeight(step);
+        // Chapter 2: he hops on to logs too, and paddles in deep water.
+        if (World.Active != null)
+        {
+            Platform log = Platform.Under(step);
+            step.y = log != null ? log.Height : Mathf.Max(step.y, Biome.WaterLevel - 0.22f);
+        }
         transform.position = step;
 
         Vector3 moved = Flat(step - lastPosition);

@@ -51,6 +51,10 @@ public static class StoryPuffs
             case 3: return new Color(0.35f, 0.55f, 0.42f);
             case 5: return Random.value < 0.5f ? new Color(0.92f, 0.52f, 0.16f) : new Color(0.80f, 0.32f, 0.12f);
             case 6: return new Color(0.96f, 0.98f, 1f);
+            case WorldStyles.Street: return new Color(0.80f, 0.90f, 1f);
+            case WorldStyles.Desert: return new Color(0.94f, 0.80f, 0.52f);
+            case WorldStyles.Cave: return new Color(0.42f, 0.48f, 0.62f);
+            case WorldStyles.UnderPond: return new Color(0.85f, 1f, 1f);
             default: return Random.value < 0.5f ? new Color(0.55f, 0.75f, 0.24f) : new Color(0.72f, 0.80f, 0.36f);
         }
     }
@@ -61,7 +65,8 @@ public static class StoryPuffs
         if (Time.timeScale == 0f || Storybook.Instance == null) return;
         if (bits == null) bits = Make("Splashes and grass", 0.9f, 160);
         float ground = PowerUpSpawner.GroundHeight(at);
-        bool wet = ground < Biome.WaterLevel - 0.03f && Biome.Current != 6;
+        if (World.Active != null && World.Active.Standing != null) ground = World.Active.Standing.Height; // on a log or a leaf
+        bool wet = ground < Biome.WaterLevel - 0.03f && Biome.Current != 6 && Biome.Current != WorldStyles.UnderPond;
         at.y = wet ? Biome.WaterLevel + 0.03f : ground + 0.05f;
         int n = Mathf.RoundToInt((wet ? 13f : 7f) * force) + 1;
         for (int i = 0; i < n; i++)

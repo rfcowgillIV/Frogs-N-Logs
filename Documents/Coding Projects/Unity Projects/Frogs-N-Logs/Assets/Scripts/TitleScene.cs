@@ -46,7 +46,7 @@ public class TitleScene : MonoBehaviour
             fromFov = cam.fieldOfView;
         }
         FollowCamera follow = FollowCamera.Instance;
-        sweep += Mathf.Min(Time.unscaledDeltaTime, 0.05f); // (carries on if you pause straight away)
+        sweep += Mathf.Min(Time.unscaledDeltaTime, 0.12f); // (carries on if you pause straight away)
         float k = Mathf.Clamp01(sweep / SweepSeconds);
         bool classic = FollowCamera.ActiveView == CameraView.Classic;
         if (!classic || k >= 1f || follow == null)

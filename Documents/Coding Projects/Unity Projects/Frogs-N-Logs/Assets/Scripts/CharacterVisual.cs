@@ -185,7 +185,9 @@ public class CharacterVisual : MonoBehaviour
         if (frogMovement != null)
         {
             float lift = PlayerMovement.JumpLift;
-            Visual.localPosition = baseLocalPosition + Vector3.up * lift / Mathf.Max(transform.lossyScale.y, 0.0001f);
+            // (World.Perch: standing up on a log or a leaf. World.Tilt: tumbling as he falls.)
+            Visual.localPosition = baseLocalPosition + Vector3.up * (lift + World.Perch) / Mathf.Max(transform.lossyScale.y, 0.0001f);
+            Visual.localRotation = Quaternion.Euler(World.Tilt, yaw, 0f);
             Visual.localScale = baseLocalScale * (1f + 0.15f * lift / PlayerMovement.JumpHeight);
         }
         // The eagle bobs gently while it flies.

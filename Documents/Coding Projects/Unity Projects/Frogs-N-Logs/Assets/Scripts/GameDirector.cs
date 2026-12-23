@@ -110,6 +110,9 @@ public class GameDirector : MonoBehaviour
         if (level >= 3) Achievements.Unlock("night");
         if (level >= 4) Achievements.Unlock("lake");
         if (level >= 6) Achievements.Unlock("winter");
+        if (level >= WorldStyles.River) Achievements.Unlock("river");
+        if (level >= WorldStyles.Cave) Achievements.Unlock("cave");
+        if (level >= WorldStyles.Fair) Achievements.Unlock("turtle");
     }
 
     private void OnAchievement(string name)
@@ -130,7 +133,7 @@ public class GameDirector : MonoBehaviour
     void Update()
     {
         PlayerMovement.SpeedMultiplier = Shop.SpeedMultiplier * (FrogEffects.Boosted ? FrogEffects.BoostMultiplier : 1f)
-            * Biome.SpeedFactor * (FlyKind.StungUntil > Time.time ? 0.6f : 1f);
+            * Biome.SpeedFactor * World.SpeedFactor * (FlyKind.StungUntil > Time.time ? 0.6f : 1f);
         UpdateBubble();
 
         GameState game = GameState.Current;
@@ -217,7 +220,7 @@ public class GameDirector : MonoBehaviour
     {
         if (ClockMode.Active || frog == null || Time.time < swoopCheckAt) return;
         swoopCheckAt = Time.time + 0.1f;
-        BirdMovement bird = BirdMovement.IsStunned ? null : SceneRefs.Bird;
+        BirdMovement bird = BirdMovement.IsStunned || World.EagleAway ? null : SceneRefs.Bird;
         bool close = bird != null && Vector3.Distance(bird.transform.position, frog.position) < SwoopRumbleRange;
         if (close && !birdWasClose) Controllers.Rumble(0.45f, 0.15f, 0.3f);
         birdWasClose = close;
@@ -250,7 +253,7 @@ public class GameDirector : MonoBehaviour
             bubble.SetActive(show);
             if (show)
             {
-                bubble.transform.position = frog.position + Vector3.up * 0.4f;
+                bubble.transform.position = frog.position + Vector3.up * (0.4f + World.Perch);
                 // Flicker during the short safe time after the shield pops.
                 if (!FrogEffects.ShieldActive)
                 {
@@ -497,6 +500,30 @@ public class GameDirector : MonoBehaviour
             }
             foreach (Renderer r in root.GetComponentsInChildren<Renderer>())
                 r.sharedMaterial = PowerUpSpawner.Glow(new Color(1f, 0.85f, 0.35f, 1f), 1.2f);
+        }
+        else if (id == "hat.lamp")
+        {
+            // Dec 2026, Chapter 2: a yellow hard hat with a lamp on the front.
+            Color yellow = new Color(1f, 0.76f, 0.12f);
+            Piece(root, PrimitiveType.Sphere, new Vector3(0f, 0.08f * size, 0f), new Vector3(1.08f, 0.82f, 1.08f) * size, yellow);
+            Piece(root, PrimitiveType.Cylinder, new Vector3(0f, 0.04f * size, 0.06f * size), new Vector3(1.3f, 0.03f, 1.36f) * size, yellow);
+            Piece(root, PrimitiveType.Cube, new Vector3(0f, 0.34f * size, 0f), new Vector3(0.14f, 0.24f, 0.86f) * size, new Color(0.9f, 0.62f, 0.08f));
+            Piece(root, PrimitiveType.Sphere, new Vector3(0f, 0.24f * size, 0.5f * size), Vector3.one * 0.34f * size, new Color(0.3f, 0.3f, 0.34f));
+            GameObject bulb = PieceObject(root, PrimitiveType.Sphere, new Vector3(0f, 0.24f * size, 0.58f * size), Vector3.one * 0.28f * size, Color.white);
+            bulb.GetComponent<Renderer>().sharedMaterial = PowerUpSpawner.Glow(new Color(1f, 0.96f, 0.72f, 1f), 1.2f);
+        }
+        else if (id == "hat.shell")
+        {
+            // A little turtle shell, plates and all.
+            Color shell = new Color(0.36f, 0.50f, 0.22f), plate = new Color(0.56f, 0.70f, 0.32f);
+            Piece(root, PrimitiveType.Sphere, new Vector3(0f, 0.06f * size, 0f), new Vector3(1.16f, 0.9f, 1.2f) * size, shell);
+            Piece(root, PrimitiveType.Cylinder, new Vector3(0f, 0.03f * size, 0f), new Vector3(1.24f, 0.05f, 1.28f) * size, new Color(0.86f, 0.78f, 0.48f));
+            Piece(root, PrimitiveType.Sphere, new Vector3(0f, 0.45f * size, 0f), new Vector3(0.42f, 0.16f, 0.42f) * size, plate);
+            for (int i = 0; i < 6; i++)
+            {
+                float a = i * Mathf.PI / 3f;
+                Piece(root, PrimitiveType.Sphere, new Vector3(Mathf.Cos(a) * 0.40f, 0.30f, Mathf.Sin(a) * 0.42f) * size, new Vector3(0.32f, 0.26f, 0.32f) * size, plate);
+            }
         }
         else if (id == "hat.stars")
         {

@@ -50,6 +50,8 @@ Shader "Frogs/Grass"
                     flat_ = max(flat_, push);
                 }
                 ws.xz += bend * up * up;
+                float mown = _FrogsMownOn > 0.0 ? SAMPLE_TEXTURE2D_LOD(_FrogsMown, sampler_FrogsMown, root * _FrogsMownOn + 0.5, 0).r : 0.0;
+                flat_ = max(flat_, mown * 0.78);
                 // alpha = this blade's height in metres: shorten it for snow, flatten it under logs
                 ws.y -= up * i.color.a * (1.0 - _FrogsGrassShape.x * (1.0 - flat_ * 0.85));
                 o.positionWS = ws;
@@ -68,7 +70,7 @@ Shader "Frogs/Grass"
                 half lit = l.shadowAttenuation;
                 half3 ramp = lerp(half3(0.47, 0.52, 0.67), half3(1.05, 1.0, 0.92), lit) * StoryDapple(i.positionWS.xz);
                 col = col * (l.color * ramp * 0.9 + SampleSH(half3(0, 1, 0)) * 0.55);
-                return half4(MixFog(col, i.fog), 1);
+                return half4(MixFog(StoryLamps(i.positionWS, col), i.fog), 1);
             }
             ENDHLSL
         }

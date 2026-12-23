@@ -9,7 +9,8 @@ using UnityEngine;
 //   3 stars  ...and get an x5 fly combo somewhere in that level
 public static class LevelProgress
 {
-    public const int LevelCount = 6;
+    public const int LevelCount = WorldStyles.Count;             // both chapters
+    public const int ChapterOne = WorldStyles.ChapterOneLevels;
 
     private static string Key(string what) { return "FNL." + what + "." + GameSettings.Difficulty; }
 
@@ -57,14 +58,15 @@ public static class LevelProgress
             PlayerPrefs.Save();
         }
         FrogEffects.Say("Level " + level + " done: " + stars + (stars == 1 ? " star" : " stars"));
-        if (TotalStars() >= LevelCount * 3) Achievements.Unlock("allstars");
+        if (TotalStars() >= ChapterOne * 3) Achievements.Unlock("allstars");
         return stars;
     }
 
+    // Stars in the first chapter ("Star frog" is about those six levels).
     public static int TotalStars()
     {
         int n = 0;
-        for (int l = 1; l <= LevelCount; l++) n += Stars(l);
+        for (int l = 1; l <= ChapterOne; l++) n += Stars(l);
         return n;
     }
 }

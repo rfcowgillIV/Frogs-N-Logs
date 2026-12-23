@@ -49,6 +49,15 @@ public class HazardSpawner : MonoBehaviour
         GameState game = GameState.Current;
         if (game == null || !game.IsPlaying) return;
         int level = LevelManager.Instance != null ? LevelManager.Instance.Level : 1;
+        if (WorldStyles.IsChapterTwo(level))
+        {
+            // Chapter 2's places bring their own troubles (World*.cs).
+            if (snake != null) Destroy(snake.gameObject);
+            foreach (DriftingLog log in logs) if (log != null) Destroy(log.gameObject);
+            logs.Clear();
+            if (GroundHunter.Active != null && !GroundHunter.Active.BelongsHere) Destroy(GroundHunter.Active.gameObject);
+            return;
+        }
 
         bool snakeLevel = level == 2 || level == 3 || level == 5;
         if (!snakeLevel && snake != null)

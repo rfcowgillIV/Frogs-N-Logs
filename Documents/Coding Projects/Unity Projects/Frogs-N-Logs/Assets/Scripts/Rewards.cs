@@ -12,6 +12,9 @@ using UnityEngine;
 //   Combo king      Combo keeper              Star frog      Super jump
 //   Long tongue     Long tongue (ability)     Best buddy     Sticky tongue
 //
+//   Log rider       River frog (skin)         Night light    Miner's lamp (hat)
+//   Turtle tamer    Turtle shell (hat)        (Chapter 2)
+//
 // Rewards live in the shop (Pause > Shop > Rewards) and cost nothing once unlocked. Skins and
 // hats are worn like the bought ones; each ability has its own On / Off switch, so you can
 // play the classic way whenever you like. Earned rewards come along with a save code, and

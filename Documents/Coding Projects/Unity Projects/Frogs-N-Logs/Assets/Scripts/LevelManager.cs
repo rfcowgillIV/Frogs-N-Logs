@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-// LevelManager (added Nov 2026): six levels, each with a fly goal to reach the next.
+// LevelManager (added Nov 2026): the levels, each with a fly goal to reach the next.
 //
 //   Level 1  The Pond       - the classic sunny pond
 //   Level 2  The Swamp      - green fog rolls in; logs drift through and a snake wakes up
@@ -13,6 +13,9 @@ using UnityEngine;
 //   Level 6  Winter Freeze  - snowy evening; slippery ice, thin ice cracks, the bird is now a
 //                             snowy owl, and at the end the Great Owl swoops in: survive it
 //                             and the credits roll.
+//
+// Chapter 2 (Dec 2026), "The Long Way Home": levels 7 to 14, see WorldStyles.cs and World.cs.
+// It opens once the Great Owl is beaten, and ends with the Snapping Turtle and a party.
 //
 // Each level needs its own number of flies (more on Hard). The level changes in place
 // (lighting, ground, weather, hazards), so there's no loading screen and the run keeps its
@@ -33,14 +36,14 @@ public class LevelManager : MonoBehaviour
     public bool HasFinished { get; private set; }
     public bool BossActive { get; private set; }
 
-    // Flies needed in the last level before the Great Owl arrives.
-    public static int FinalGoal(Difficulty d)
-    {
-        int[] g = Goals(d);
-        return g[g.Length - 1];
-    }
+    // Fired when Under the Pond's fly goal is reached: time to go home (BossTurtle.cs).
+    public static event Action TurtleStarted;
 
-    public static readonly string[] Names = { "The Pond", "The Swamp", "Night", "Lily Pad Lake", "Autumn Woods", "Winter Freeze" };
+    // Flies needed in the last level of the first chapter before the Great Owl arrives.
+    public static int FinalGoal(Difficulty d) { return Goals(d)[WorldStyles.ChapterOneLevels - 1]; }
+
+    public static readonly string[] Names = { "The Pond", "The Swamp", "Night", "Lily Pad Lake", "Autumn Woods", "Winter Freeze",
+        "River Run", "The Backyard", "Rainy Street", "Desert Oasis", "Treetops", "Glowworm Cave", "Under the Pond", "County Fair" };
 
     public int Level { get; private set; } = 1;
     public string LevelName { get { return Names[Mathf.Clamp(Level - 1, 0, Names.Length - 1)]; } }
@@ -51,12 +54,21 @@ public class LevelManager : MonoBehaviour
     {
         get
         {
-            if (HasFinished || BossActive) return -1;
-            return LevelStartScore + Goals(GameSettings.Difficulty)[Level - 1];
+            if (HasFinished || BossActive || Level == WorldStyles.Fair) return -1;
+            return LevelStartScore + GoalFor(Level);
         }
     }
 
-    // Flies needed IN each level (not totals), for Easy / Medium / Hard.
+    // Flies needed in one level, on the difficulty being played.
+    public static int GoalFor(int level)
+    {
+        Difficulty d = GameSettings.Difficulty;
+        WorldStyle w = WorldStyles.For(level);
+        if (w != null) return d == Difficulty.Easy ? w.easy : d == Difficulty.Hard ? w.hard : w.medium;
+        return Goals(d)[Mathf.Clamp(level - 1, 0, WorldStyles.ChapterOneLevels - 1)];
+    }
+
+    // Flies needed IN each level of the first chapter (not totals), for Easy / Medium / Hard.
     public static int[] Goals(Difficulty d)
     {
         switch (d)
@@ -92,6 +104,8 @@ public class LevelManager : MonoBehaviour
 
     private static Color Tint(int level)
     {
+        WorldStyle w = WorldStyles.For(level);
+        if (w != null) return w.tint;
         switch (level)
         {
             case 2: return new Color(0.9f, 1f, 0.82f);
@@ -105,6 +119,8 @@ public class LevelManager : MonoBehaviour
 
     private static float Saturation(int level)
     {
+        WorldStyle w = WorldStyles.For(level);
+        if (w != null) return w.saturation;
         switch (level)
         {
             case 3: return 0f;
@@ -193,8 +209,14 @@ public class LevelManager : MonoBehaviour
         int goal = NextGoal;
         if (goal >= 0 && score >= goal)
         {
-            LevelProgress.Complete(Level, Time.time - LevelStartTime, Goals(GameSettings.Difficulty)[Level - 1]);
-            if (!IsFinalLevel)
+            LevelProgress.Complete(Level, Time.time - LevelStartTime, GoalFor(Level));
+            if (Level == WorldStyles.UnderPond)
+            {
+                BossActive = true;
+                Debug.Log("[Levels] Home at last: the pond is quiet...");
+                if (TurtleStarted != null) TurtleStarted();
+            }
+            else if (Level != WorldStyles.ChapterOneLevels)
             {
                 GoToLevel(Level + 1);
             }
@@ -207,7 +229,8 @@ public class LevelManager : MonoBehaviour
         }
 
         // The bird's speed for this level; Night and Winter speed up every 10 flies (up to 1.5x).
-        float speed = BirdSpeed[Mathf.Clamp(Level - 1, 0, BirdSpeed.Length - 1)];
+        WorldStyle place = WorldStyles.For(Level);
+        float speed = place != null ? place.bird : BirdSpeed[Mathf.Clamp(Level - 1, 0, BirdSpeed.Length - 1)];
         if (Level == 3 || Level == 6)
         {
             int steps = Mathf.Max(0, (score - LevelStartScore) / 10);
@@ -222,8 +245,56 @@ public class LevelManager : MonoBehaviour
         if (HasFinished) return;
         HasFinished = true;
         BossActive = false;
-        Debug.Log("[Levels] Beat the Great Owl! Credits roll.");
+        Debug.Log("[Levels] The end of a chapter! Credits roll.");
+        if (Level == WorldStyles.ChapterOneLevels) LevelProgress.Reached(WorldStyles.River); // Chapter 2 opens
         if (Finished != null) Finished();
+    }
+
+    // After the first chapter's credits: on to River Run.
+    public void StartChapterTwo()
+    {
+        HasFinished = false;
+        BossActive = false;
+        GoToLevel(WorldStyles.River);
+    }
+
+    // The snapping turtle gives up (BossTurtle.cs): off to the fair.
+    public void TurtleBeaten()
+    {
+        if (!BossActive || Level != WorldStyles.UnderPond) return;
+        BossActive = false;
+        GoToLevel(WorldStyles.Fair);
+    }
+
+    // Chapter 2's places appear behind a turning page, so their light is there straight away.
+    public void SnapLook(WorldStyle look)
+    {
+        if (look != null)
+        {
+            to = LookOf(look);
+            fromTint = look.tint;
+        }
+        blend = 1f;
+        ApplyLook(to);
+        if (Stylizer.Grading != null)
+        {
+            Stylizer.Grading.colorFilter.Override(look != null ? look.tint : Tint(Level));
+            Stylizer.Grading.saturation.Override(look != null ? look.saturation : Saturation(Level));
+        }
+    }
+
+    private Look LookOf(WorldStyle w)
+    {
+        Look l = day;
+        l.fog = w.fogDensity > 0f;
+        l.fogMode = FogMode.Exponential;
+        l.fogColor = w.fog;
+        l.fogDensity = w.fogDensity;
+        l.ambient = w.ambient;
+        l.ambientIntensity = day.ambientIntensity * w.ambientStrength;
+        l.sunColor = w.sun;
+        l.sunIntensity = day.sunIntensity * w.sunStrength;
+        return l;
     }
 
     public void GoToLevel(int level)
@@ -250,6 +321,8 @@ public class LevelManager : MonoBehaviour
 
     private Look LookFor(int level)
     {
+        WorldStyle w = WorldStyles.For(level);
+        if (w != null) return LookOf(w);
         Look l = day;
         if (level == 2)
         {

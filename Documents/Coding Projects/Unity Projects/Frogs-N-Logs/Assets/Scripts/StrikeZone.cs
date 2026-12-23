@@ -5,9 +5,10 @@ using UnityEngine;
 // through it) in time!
 //   Pike   Lily Pad Lake: a big fish lunges out of the water with a splash
 //   Owl    The Great Owl's dive in the Winter Freeze finale (BossOwl.cs)
+//   Bat, Rock, Flytrap, Turtle   Chapter 2 (WorldCave.cs, WorldTreetops.cs, BossTurtle.cs)
 public class StrikeZone : MonoBehaviour
 {
-    public enum Kind { Pike, Owl }
+    public enum Kind { Pike, Owl, Bat, Rock, Flytrap, Turtle }
 
     public Kind Type { get; private set; }
     public float Radius { get; private set; }
@@ -22,7 +23,7 @@ public class StrikeZone : MonoBehaviour
 
     public static StrikeZone Create(Vector3 position, float radius, float warnSeconds, Kind kind)
     {
-        var go = new GameObject(kind == Kind.Pike ? "Pike Strike" : "Owl Dive");
+        var go = new GameObject(kind == Kind.Pike ? "Pike Strike" : kind == Kind.Owl ? "Owl Dive" : kind + " Strike");
         go.transform.position = position + Vector3.up * 0.06f;
         var z = go.AddComponent<StrikeZone>();
         z.Type = kind;
@@ -79,7 +80,19 @@ public class StrikeZone : MonoBehaviour
         Struck = true;
         ring.enabled = false;
         if (Striking != null) Striking(this);
-        AudioDirector.Play(Type == Kind.Pike ? "Splash" : "Strike", 0.9f);
+        AudioDirector.Play(Type == Kind.Pike ? "Splash" : Type == Kind.Flytrap || Type == Kind.Turtle ? "Snap" : "Strike", 0.9f);
+        if (Type == Kind.Rock)
+        {
+            // A stalactite comes down, point first.
+            GameObject rock = StoryModel.Build("Stalagmite", transform, 0.05f);
+            if (rock != null)
+            {
+                rock.transform.localScale = Vector3.one * 0.75f;
+                rock.transform.localRotation = Quaternion.Euler(180f, Random.Range(0f, 360f), 0f);
+                rock.transform.localPosition = Vector3.up * 1.7f;
+            }
+            StoryPuffs.Dust(transform.position, 8, 0.9f);
+        }
         if (Type == Kind.Pike)
         {
             // A cartoon pike leaps out.

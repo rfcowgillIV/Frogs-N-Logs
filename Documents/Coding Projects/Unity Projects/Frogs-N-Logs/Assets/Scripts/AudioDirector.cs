@@ -29,6 +29,13 @@ public class AudioDirector : MonoBehaviour
 
     public const string TitleTrack = "FluffingaDuck";
     public static readonly string[] LevelTracks = { "Carefree", "SneakySnitch", "Investigations", "EasyLemon", "ThatchedVillagers", "FrostWaltz" };
+    // The track for a level (Chapter 2's are in WorldStyles.cs).
+    public static string TrackFor(int level)
+    {
+        WorldStyle w = WorldStyles.For(level);
+        return w != null ? w.music : LevelTracks[Mathf.Clamp(level - 1, 0, LevelTracks.Length - 1)];
+    }
+
     public const string BossTrack = "VolatileReaction";
 
     private AudioSource musicA;
@@ -127,14 +134,15 @@ public class AudioDirector : MonoBehaviour
     private void OnRoundStarted()
     {
         int level = LevelManager.Instance != null ? LevelManager.Instance.Level : 1;
-        PlayMusic(LevelTracks[Mathf.Clamp(level - 1, 0, LevelTracks.Length - 1)]);
+        PlayMusic(TrackFor(level));
     }
 
     private void OnLevelChanged(int level, string name)
     {
-        PlayMusic(LevelTracks[Mathf.Clamp(level - 1, 0, LevelTracks.Length - 1)]);
+        PlayMusic(TrackFor(level));
         Play("LevelUp", 0.8f);
-        if (level == 3) PlayAmbience("Crickets", 0.35f);
+        if (level == WorldStyles.Backyard) PlayAmbience("Crickets", 0.22f);
+        else if (level == 3) PlayAmbience("Crickets", 0.35f);
         else ambience.Stop();
     }
 

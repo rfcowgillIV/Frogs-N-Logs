@@ -53,23 +53,6 @@ Shader "Frogs/ToonWater"
                 return o;
             }
 
-            // Wavy net of light, like sun on the bottom of a stream.
-            half Net(float2 p, float t)
-            {
-                float2 cell = floor(p), f = frac(p);
-                float a = 8.0, b = 8.0;
-                for (int y = -1; y <= 1; y++)
-                for (int x = -1; x <= 1; x++)
-                {
-                    float2 g = float2(x, y);
-                    float2 o = float2(StoryHash(cell + g), StoryHash(cell + g + 19.7));
-                    o = 0.5 + 0.42 * sin(t + 6.2831 * o);
-                    float d = length(g + o - f);
-                    if (d < a) { b = a; a = d; } else if (d < b) b = d;
-                }
-                return 1.0 - smoothstep(0.0, 0.11, b - a);
-            }
-
             half4 frag (Varyings i) : SV_Target
             {
                 // Dec 2026 (Storybook look): the water knows how deep it is, so it's clear at the
@@ -85,8 +68,18 @@ Shader "Frogs/ToonWater"
 
                 float px = length(fwidth(xz)) * 1.3;                       // metres per pixel
                 half fine = saturate(1.5 - px * 9.0);                      // fade detail far away
-                half net = Net(xz * _RippleScale * 0.75 + wob * 3.0, t * 1.4) * fine
-                         * smoothstep(0.30, 0.78, StoryNoise(xz * 0.55 + t * 0.22)); // comes and goes, like light through leaves
+                // In a river everything on the surface slides downstream, drawn out into streaks.
+                float2 run = xz - _FrogsFlow.xy * _Time.y;
+                float2 stretch = _FrogsFlow.w > 0.0 ? float2(0.42, 1.0) : float2(1.0, 1.0);
+                half net = StoryNet(run * stretch * _RippleScale * 0.75 + wob * 3.0, t * 1.4) * fine
+                         * smoothstep(0.30, 0.78, StoryNoise(run * 0.55 + t * 0.22)); // comes and goes, like light through leaves
+                half white = 0.0;
+                if (_FrogsFlow.w > 0.0)
+                {
+                    float streak = StoryNoise(run * float2(0.35, 2.3)) * 0.65 + StoryNoise(run * float2(0.9, 5.1) + 7.7) * 0.35;
+                    float near = smoothstep(_FrogsFlow.z - 11.0, _FrogsFlow.z, xz.x);        // rough water before the edge
+                    white = smoothstep(0.80 - near * 0.62, 0.94 - near * 0.55, streak);
+                }
                 half foam = 1.0 - smoothstep(0.006, 0.016, abs(depth - 0.020 + wob * 0.35));
                 // rings around whatever is splashing about
                 half ring = 0.0;
@@ -103,13 +96,13 @@ Shader "Frogs/ToonWater"
                 half3 v = GetWorldSpaceNormalizeViewDir(i.positionWS);
                 half sky = pow(1.0 - saturate(v.y), 3.0) * 0.45;
                 col.rgb = lerp(col.rgb, half3(0.60, 0.86, 0.95), sky * 0.7);
-                half glint = saturate(net * 0.13 * (0.4 + 0.6 * deep) + foam * 0.75 + ring * 0.55 + sparkle);
+                half glint = saturate(net * (_FrogsFlow.w > 0.0 ? 0.26 : 0.13) * (0.4 + 0.6 * deep) + foam * 0.75 + ring * 0.55 + sparkle + white * 0.85);
                 col.rgb = lerp(col.rgb, _RippleColor.rgb, glint);
                 col.a = saturate(lerp(col.a * 0.75, col.a, deep) + glint * 0.35 + sky * 0.3);
                 col.a *= smoothstep(-0.002, 0.012, depth + wob * 0.15);      // no hard edge on the bank
                 Light l = GetMainLight();
                 col.rgb *= lerp(0.6, 1.1, saturate(l.direction.y)) * l.color * lerp(1.0, StoryDapple(xz), 0.5);
-                col.rgb = MixFog(col.rgb, i.fog);
+                col.rgb = MixFog(StoryLamps(i.positionWS, col.rgb), i.fog);
                 return col;
             }
             ENDHLSL
