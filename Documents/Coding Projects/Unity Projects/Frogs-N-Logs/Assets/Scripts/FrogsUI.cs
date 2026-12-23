@@ -1555,15 +1555,27 @@ public partial class FrogsUI : MonoBehaviour
         restartButton.gameObject.SetActive(paused);
         quitButtonLabel.transform.parent.gameObject.SetActive(paused);
         menuPanel.SetActive(true);
+        ShowTitleCard(false);
         hud.SetActive(false);
         GameState.MenuOpen = true;
         RefreshAll();
+    }
+
+    // Dec 2026: the title's board would peek out from behind the settings board.
+    private void ShowTitleCard(bool show)
+    {
+        Transform card = titlePanel.transform.Find("Title Card");
+        if (card == null) return;
+        CanvasGroup group = card.GetComponent<CanvasGroup>();
+        if (group == null) group = card.gameObject.AddComponent<CanvasGroup>();
+        group.alpha = show ? 1f : 0f;
     }
 
     public void CloseMenu()
     {
         capturingAction = null;
         menuPanel.SetActive(false);
+        ShowTitleCard(true);
         GameState.MenuOpen = false;
         if (paused)
         {

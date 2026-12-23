@@ -268,6 +268,7 @@ public partial class FrogsUI
         tutorialText = Label(tutorialBanner.transform, "", 24, Soft, FontStyle.Bold, TextAnchor.MiddleLeft);
         Place(tutorialText.rectTransform, new Vector2(26f, -37f), new Vector2(-160f, 64f));
         tutorialText.horizontalOverflow = HorizontalWrapMode.Wrap;
+        tutorialText.verticalOverflow = VerticalWrapMode.Truncate; // (so long messages shrink to fit the board)
         tutorialText.resizeTextForBestFit = true;
         tutorialText.resizeTextMinSize = 14;
         tutorialText.resizeTextMaxSize = 24;

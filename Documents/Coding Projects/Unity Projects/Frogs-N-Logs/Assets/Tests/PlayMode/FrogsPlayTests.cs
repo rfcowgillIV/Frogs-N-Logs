@@ -1235,7 +1235,7 @@ namespace FrogsNLogs.Tests
             yield return new WaitForSeconds(0.5f);
             Component helper = FindOne("HelperBuddy");
             Assert.IsNotNull(helper, "The helper buddy should come along");
-            Assert.IsNotNull(helper.GetComponentInChildren<Animation>(), "The buddy should be animated");
+            Assert.IsNotNull(helper.GetComponentInChildren(GameType("StorybookDog")), "The buddy should be animated");
 
             // Put the bird close to the frog: the buddy should dash at it and leave it dizzy.
             GameObject frog = GameObject.FindWithTag("Player");
