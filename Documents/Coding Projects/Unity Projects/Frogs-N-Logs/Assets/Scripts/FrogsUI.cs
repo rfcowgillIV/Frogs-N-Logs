@@ -943,7 +943,7 @@ public partial class FrogsUI : MonoBehaviour
         board.raycastTarget = false;
         var rt = gameOverPanel.GetComponent<RectTransform>();
         rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
-        rt.anchoredPosition = new Vector2(0f, -150f);
+        rt.anchoredPosition = new Vector2(0f, -190f); // (clear of the big "Game Over!")
         rt.sizeDelta = new Vector2(540f, 232f);
         var lines = new GameObject("Lines", typeof(RectTransform));
         lines.transform.SetParent(gameOverPanel.transform, false);

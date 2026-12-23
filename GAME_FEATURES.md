@@ -326,4 +326,6 @@ opens them, and the achievements list (Pause > Game) shows each one's reward.
   glows are round, and frozen ponds look like ice.
 - **Preview:** https://rfcowgilliv.github.io/Frogs-N-Logs/storybook/ (its own folder: the live
   game isn't touched). Put `[look]` in a commit message for pictures only, no web build.
+- **Water in browsers:** the 2017 `GameQuality.cs` switched the water off at the lowest quality
+  level, which the web version uses, so its ponds were dry. It stays on now.
 - Test T53.
