@@ -2974,11 +2974,22 @@ namespace FrogsNLogs.Tests
         }
 
         // A picture without the safety bubble (these become the chapter pages).
-        private static IEnumerator PageShot(string name, Vector3 from, Vector3 at, float fov = 50f)
+        // The frog looks round at us.
+        private static IEnumerator PageShot(string name, Vector3 from, Vector3 at, float fov = 50f, bool sky = true)
         {
+            Transform f = GameObject.FindWithTag("Player").transform;
+            Vector3 us = from - f.position; us.y = 0f;
+            Quaternion was = f.rotation;
+            for (float until = Time.realtimeSinceStartup + 1.2f; Time.realtimeSinceStartup < until;)
+            {
+                f.rotation = Quaternion.LookRotation(us) * Quaternion.Euler(0f, 28f, 0f);
+                yield return null;
+            }
             SetStaticField("FrogEffects", "InvulnerableUntil", 0f);
             yield return null;
-            yield return SkyShot(name, from, at, fov);
+            f.rotation = Quaternion.LookRotation(us) * Quaternion.Euler(0f, 28f, 0f);
+            if (sky) yield return SkyShot(name, from, at, fov); else yield return CloseUp(name, from, at, fov);
+            f.rotation = was;
             SetStaticField("FrogEffects", "InvulnerableUntil", Time.time + 3000f);
         }
 
@@ -3049,7 +3060,7 @@ namespace FrogsNLogs.Tests
             Want(f.position.x - rideFrom > 0.8f, "The log should carry him downstream" + " (" + (f.position.x - rideFrom) + ")");
             Want(FloatOf("World", "Perch") > 0.3f, "He should be up on top of it" + " (" + FloatOf("World", "Perch") + ")");
             yield return Screenshot("81-river-ride");
-            yield return PageShot("P07", f.position + new Vector3(-5f, 3.2f, -6.5f), f.position + new Vector3(2.5f, 0.6f, 4f), 48f);
+            yield return PageShot("P07", f.position + new Vector3(-3.6f, 2.5f, -5f), f.position + new Vector3(1.6f, 0.9f, 4f), 50f);
             yield return SkyShot("82-river-log", f.position + new Vector3(-2.2f, 2.4f, -5f), f.position + Vector3.up * 0.8f, 42f);
             yield return new WaitForSeconds(5.5f);
             Tell(river, "PlaceFrog", new Vector3(33f, 0f, 1f));
@@ -3079,7 +3090,7 @@ namespace FrogsNLogs.Tests
             Tell(yard, "PlaceFrog", new Vector3(0f, 0f, 13f));
             yield return new WaitForSeconds(3f);
             yield return Screenshot("87-backyard-porch");
-            yield return PageShot("P08", new Vector3(-6f, 3.6f, 5.5f), new Vector3(2.5f, 2.2f, 20f), 52f);
+            yield return PageShot("P08", f.position + new Vector3(-3.4f, 2.4f, -5.2f), f.position + new Vector3(1.8f, 2.0f, 6f), 54f);
             yield return SkyShot("88-backyard-porch-low", new Vector3(-9f, 5f, 6f), new Vector3(3f, 2.4f, 24f), 55f);
 
             // ---- 9: Rainy Street
@@ -3091,7 +3102,7 @@ namespace FrogsNLogs.Tests
             Tell(street, "PlaceFrog", new Vector3(-6f, 0f, 0f));
             yield return new WaitForSeconds(0.6f);
             yield return Screenshot("89-street");
-            yield return PageShot("P09", new Vector3(-13f, 4.2f, -7f), new Vector3(-1f, 1.4f, 5f), 55f);
+            yield return PageShot("P09", f.position + new Vector3(-3.8f, 2.6f, -4.6f), f.position + new Vector3(3f, 1.5f, 5f), 56f);
             yield return SkyShot("90-street-low", new Vector3(-16f, 5.5f, -9f), new Vector3(-2f, 1.4f, 4f), 55f);
             Vector3 drain = (Vector3)Tell(street, "DrainAt", 1);
             Tell(street, "PlaceFrog", drain);
@@ -3115,7 +3126,7 @@ namespace FrogsNLogs.Tests
             yield return new WaitForSeconds(1.2f);
             Want((float)Ask(desert, "Water") > 0.6f, "A pool should fill him up" + " (" + (float)Ask(desert, "Water") + ")");
             yield return Screenshot("92-desert-pool");
-            yield return PageShot("P10", new Vector3(-10f, 3.6f, -3f), new Vector3(-2f, 1.6f, 9f), 52f);
+            yield return PageShot("P10", f.position + new Vector3(-4.6f, 2.6f, -5.4f), f.position + new Vector3(1.6f, 1.6f, 4f), 54f);
             Tell(desert, "StartStorm", 6f);
             Tell(desert, "PlaceFrog", new Vector3(4f, 0f, -4f));
             yield return new WaitForSeconds(2.2f);
@@ -3136,7 +3147,7 @@ namespace FrogsNLogs.Tests
             yield return new WaitForSeconds(0.8f);
             Want(Ask(trees, "Standing") != null, "A leaf should hold him");
             yield return Screenshot("96-treetops-middle");
-            yield return PageShot("P11", f.position + new Vector3(-5.5f, 4.4f, -8f), f.position + new Vector3(1.5f, 0f, 3f), 52f);
+            yield return PageShot("P11", f.position + new Vector3(-3.8f, 3.0f, -5.4f), f.position + new Vector3(1.8f, 0.3f, 3.4f), 54f);
             yield return SkyShot("97-treetops-low", f.position + new Vector3(-4f, 3.2f, -7f), f.position + new Vector3(0f, 0.2f, 2f), 52f);
             object frogMove = GetStaticProp("PlayerMovement", "Instance");
             Tell(frogMove, "Jump");
@@ -3169,10 +3180,7 @@ namespace FrogsNLogs.Tests
             yield return new WaitForSeconds(0.9f);
             Want((int)GetStaticProp("WorldCave", "Swoops") > swoops, "The bats should hear a jump" + " (" + (int)GetStaticProp("WorldCave", "Swoops") + ")");
             yield return Screenshot("A0-cave-bats");
-            SetStaticField("FrogEffects", "InvulnerableUntil", 0f);
-            yield return null;
-            yield return CloseUp("P12", f.position + new Vector3(-4.5f, 3.6f, -7f), f.position + new Vector3(1f, 1.2f, 4f), 52f);
-            SetStaticField("FrogEffects", "InvulnerableUntil", Time.time + 3000f);
+            yield return PageShot("P12", f.position + new Vector3(-3.6f, 2.5f, -5.0f), f.position + new Vector3(1.6f, 1.3f, 4f), 54f, false);
             yield return CloseUp("A1-cave-low", f.position + new Vector3(-4f, 3f, -7f), f.position + new Vector3(0f, 1f, 3f), 52f);
 
             // ---- 13: Under the Pond
@@ -3184,10 +3192,7 @@ namespace FrogsNLogs.Tests
             yield return Screenshot("A2-under");
             for (int i = 0; i < 4; i++) { Tell(GetStaticProp("PlayerMovement", "Instance"), "Jump"); yield return new WaitForSeconds(0.25f); }
             Want((float)Ask(under, "Depth") > 0.8f, "Kicking should take him up" + " (" + (float)Ask(under, "Depth") + ")");
-            SetStaticField("FrogEffects", "InvulnerableUntil", 0f);
-            yield return null;
-            yield return CloseUp("P13", f.position + new Vector3(-5f, 3.4f, -7.5f), f.position + new Vector3(1.5f, 1.8f, 3f), 52f);
-            SetStaticField("FrogEffects", "InvulnerableUntil", Time.time + 3000f);
+            yield return PageShot("P13", f.position + new Vector3(-3.8f, 2.6f, -5.6f), f.position + new Vector3(1.4f, 1.7f, 3f), 54f, false);
             yield return CloseUp("A3-under-low", f.position + new Vector3(-4f, 3.4f, -7f), f.position + new Vector3(0f, 1.6f, 2f), 52f);
             float air = (float)Ask(under, "Air");
             yield return new WaitForSeconds(1.5f);
@@ -3208,7 +3213,7 @@ namespace FrogsNLogs.Tests
             Assert.AreEqual("BossTurtle", turtle.GetType().Name, "The fly goal should lead home, to the turtle");
             yield return new WaitForSeconds(1f);
             yield return Screenshot("A5-turtle-asleep");
-            yield return PageShot("P15", new Vector3(-9f, 4.4f, -13f), new Vector3(0f, 1.2f, 3f), 48f);
+            yield return PageShot("P15", f.position + new Vector3(-3.8f, 3.2f, -5.4f), f.position + new Vector3(2.0f, 1.0f, 7f), 54f);
             Tell(turtle, "Wake");
             Tell(turtle, "PlaceFrog", new Vector3(3f, 0f, -9f));
             yield return new WaitForSeconds(3.6f);
@@ -3236,7 +3241,7 @@ namespace FrogsNLogs.Tests
             Assert.AreEqual("WorldFair", fair.GetType().Name, "Then it's party time");
             yield return new WaitForSeconds(2.5f);
             yield return Screenshot("B0-fair");
-            yield return PageShot("P14", new Vector3(-7f, 4.2f, -11f), new Vector3(2f, 5f, 14f), 58f);
+            yield return PageShot("P14", f.position + new Vector3(-3.6f, 2.4f, -5.0f), f.position + new Vector3(2.4f, 3.4f, 8f), 58f);
             yield return SkyShot("B1-fair-low", new Vector3(-10f, 6f, -14f), new Vector3(1f, 5f, 14f), 60f);
             Tell(fair, "PlaceFrog", new Vector3(-13f, 0f, 6.5f));
             yield return new WaitForSeconds(1.2f);
@@ -3289,6 +3294,7 @@ namespace FrogsNLogs.Tests
                 bool wasSafe = false;
                 float until = Time.time + 40f, nextJump = 0f, farthest = 0f;
                 Vector3 from = f.position;
+                KeepFrogSafe(3000f); // (it never looks up: the eagle would have it in seconds)
                 Time.timeScale = 1.6f;
                 while (Time.time < until && Place() == world)
                 {

@@ -101,7 +101,7 @@ public static class WorldStyles
             {
                 shortName = "Desert", music = "SneakySnitch", easy = 13, medium = 20, hard = 26, bird = 1.1f,
                 hint = "It's hot! You dry out in the sun, so dash from pool to pool.\nPalms and cactuses give a little shade.",
-                ground = "Worlds/Ground_Sand", tiling = 22f, fog = C(0xF2D9A8), fogDensity = 0.004f, ambient = C(0xBFC6DA), sun = C(0xFFEBC0), sunStrength = 1.18f,
+                ground = "Worlds/Ground_Sand", tiling = 22f, fog = C(0xF2D9A8), fogDensity = 0.004f, ambient = C(0xBFC6DA), sun = C(0xFFEBC0), sunStrength = 1.08f,
                 tint = new Color(1.03f, 1f, 0.95f), grassLow = C(0x5F7A2C), grassHigh = C(0xA6BE50), grassDry = C(0xD0B45C), shore = C(0xC98F52, 0.9f), grassHeight = 1.1f, wind = 0.8f, dapple = 0f, motes = 5f, mote = C(0xFFE3A8, 0.6f),
                 skyTop = C(0x3E9FE6), skyLow = C(0xFBE6BE), cloud = C(0xFFFFFF, 0.35f), beam = C(0xFFE0A0, 0.05f),
                 shallow = new Color(0.36f, 0.92f, 0.86f, 0.6f), deep = new Color(0.02f, 0.55f, 0.66f, 0.95f),
@@ -145,7 +145,7 @@ public static class WorldStyles
             {
                 shortName = "Home", music = "VolatileReaction", bird = 0f,
                 hint = "The pond! At last! Everything is quiet...\nthat big mossy island looks like a nice place for a rest.",
-                ground = "Biomes/Ground_Lake", groundTint = new Color(1f, 1f, 0.92f), tiling = 36f, fog = C(0xFFD9BE), fogDensity = 0.002f, sun = C(0xFFE2B8), sunStrength = 1.12f, saturation = 14f, ambient = C(0xA0A8E0),
+                ground = "Biomes/Ground_Lake", groundTint = new Color(0.90f, 1.08f, 0.78f), grassLow = C(0x3F7A2A), grassHigh = C(0x9CCB4C), grassDry = C(0xCFCB62), tiling = 36f, fog = C(0xFFD9BE), fogDensity = 0.002f, sun = C(0xFFE2B8), sunStrength = 1.12f, saturation = 14f, ambient = C(0xA0A8E0),
                 tint = new Color(1.03f, 0.99f, 0.96f), skyTop = C(0x6C8FD8), skyLow = C(0xFFD0A8), cloud = C(0xFFE4D8, 0.9f), beam = C(0xFFD9A0, 0.12f), dapple = 0.4f,
                 shallow = new Color(0.34f, 0.88f, 0.96f, 0.6f), deep = new Color(0.02f, 0.46f, 0.80f, 0.95f),
             };

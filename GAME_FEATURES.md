@@ -311,7 +311,7 @@ opens them, and the achievements list (Pause > Game) shows each one's reward.
   plugin); a real tap still switches to the touch words.
 - Test T52.
 
-## Round 15 (Dec 2026): the Storybook look (test version, `storybook` branch)
+## Round 15 (Dec 2026): the Storybook look
 
 - **Every character made for this game:** the frog (hops with squash and stretch, blinks,
   breathes, starts with a free acorn cap), Biscuit, Marmalade the cat, Shadow the wolf, the fox,
@@ -346,3 +346,34 @@ opens them, and the achievements list (Pause > Game) shows each one's reward.
   `storybook/` folder and leaves the live game alone. Put `[look]` in the commit message for
   pictures only, no web build. The next live update removes the preview folder.
 - Test T53.
+
+## Round 16 (Dec 2026): Chapter 2, "The Long Way Home" (test version, `storybook` branch)
+
+After the Great Owl is beaten, the spring flood carries the frog a long way downstream, and he has to
+find his way back. Eight new levels (7 to 14) and a second boss. Each one opens with a turning
+storybook page (`FrogsUIChapters.cs`) while the whole pond behind it is swapped for somewhere new:
+ground, water, grass, scenery, light, music and rules (`World.cs`, `WorldStyles.cs`).
+
+| Level | Place | What's different there |
+|---|---|---|
+| 7 | River Run | Hop between drifting logs and melting ice. Logs roll if you sit too long; the waterfall washes you back to the start (`WorldRiver.cs`) |
+| 8 | The Backyard | Hide in tall grass before the lawnmower cuts it; sprinklers push you about; flies gather when the porch light comes on (`WorldBackyard.cs`) |
+| 9 | Rainy Street | Umbrellas hide you, puddles make you quick, storm drains pop you out somewhere else, bicycles ring before they rush by (`WorldStreet.cs`) |
+| 10 | Desert Oasis | You dry out in the sun: watch the water meter and dash from pool to pool. Melons, tumbleweeds, sandstorms and a scorpion (`WorldDesert.cs`) |
+| 11 | Treetops | Leaf to leaf, a long way up. Press jump again in the air to glide. Yellow leaves tip; flytraps snap (`WorldTreetops.cs`) |
+| 12 | Glowworm Cave | Dark: every fly you eat makes you glow brighter. Bats hunt by sound, so jump and move (`WorldCave.cs`) |
+| 13 | Under the Pond | Swim: jump to kick upwards, catch bubbles for air, and mind the pike (`WorldUnderPond.cs`) |
+| boss | The Snapping Turtle | That island is not an island. Get it to bite three floating logs instead of you (`BossTurtle.cs`) |
+| 14 | County Fair | The victory party: 60 seconds, flies everywhere, teacups, popcorn and fireworks, then the credits (`WorldFair.cs`) |
+
+- **Getting there:** beat the Great Owl, then "On to Chapter 2" on the credits (or the Chapter 2 tab
+  on the start screen afterwards). Settings > Cheats > On opens every level for testing.
+- **New rewards:** three achievements (Log rider, Night light, Turtle tamer) that unlock a river
+  skin, a glowworm lamp hat and a turtle-shell hat.
+- **All of it made for this game:** about 55 new models (`tools/storybook/yard.py`, `town.py`,
+  `wild.py`, `fair.py`, `river.py`), painted grounds (`grounds.py`) and nine new sounds (`sounds.py`).
+- **Platforms** (`Platform.cs`): the frog's body stays on the ground as it always has; his picture is
+  lifted on to the log, leaf or teacup and he is carried along with it.
+- **Known limit:** save codes (moving progress to another device) carry Chapter 1 stars only.
+- **Quick test runs:** `[chapter]` in the commit message runs only the Chapter 2 tour and robot.
+- Tests T54 (a tour of every place, with pictures) and T55 (a robot plays each level for 40 seconds).

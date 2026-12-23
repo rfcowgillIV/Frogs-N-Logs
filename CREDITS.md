@@ -53,6 +53,9 @@ http://creativecommons.org/licenses/by/4.0/
 
 The bird calls, footsteps, swamp ambience and fly buzz are from the original 2017 project.
 
+Made for this game in code (`tools/storybook/sounds.py`, Dec 2026): page turn, lawnmower, bicycle bell,
+wind, snapping jaws, bat, bubbles, crunching log and fireworks.
+
 ## Font
 
 Varela Round by Joe Prince — SIL Open Font License.
