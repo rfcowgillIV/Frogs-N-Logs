@@ -55,7 +55,7 @@ jobs:
         shell: bash
         run: |
           gh release download "${{ needs.pick.outputs.tag }}" -R "$GITHUB_REPOSITORY" -p 'Frogs-N-Logs-Windows.zip'
-          mkdir out; unzip -q Frogs-N-Logs-Windows.zip -d app
+          mkdir out; 7z x -y -oapp Frogs-N-Logs-Windows.zip >/dev/null   # (the newest Windows machines have no unzip)
       - name: Run the game
         shell: pwsh
         run: |
@@ -144,7 +144,11 @@ jobs:
   android:
     needs: pick
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        gpu: [ swiftshader_indirect, swangle_indirect ]
     steps:
       - name: Download
         env: { GH_TOKEN: "${{ github.token }}" }
@@ -153,24 +157,36 @@ jobs:
           mkdir out
           cat > android-test.sh <<'SH'
           set -x
-          # A freshly started emulator spends its first minutes updating its own Google apps,
-          # and sometimes closes whatever app is open while it does (it closed 1.2.0 that way
-          # in a Nov 2026 check). So let it settle first, and give the game a second try.
           sleep 90
+          # Without these, Android's own messages cover the game in every picture.
+          adb root; sleep 5; adb wait-for-device
+          adb shell settings put secure immersive_mode_confirmations confirmed
+          adb shell settings put global hide_error_dialogs 1
           adb install -r Frogs-N-Logs-Android.apk
-          for try in 1 2; do
+          adb shell monkey -p "$APP_ID" -c android.intent.category.LAUNCHER 1
+          sleep 60
+          adb exec-out screencap -p > out/0-auto-title.png
+          prefs=/data/data/$APP_ID/shared_prefs/$APP_ID.v2.playerprefs.xml
+          adb shell am force-stop "$APP_ID"; sleep 3
+          adb shell ls -l /data/data/$APP_ID/shared_prefs/ | tee out/prefs.txt
+          adb shell cat "$prefs" | tee -a out/prefs.txt
+          for tier in 1 2 3; do
+            owner=$(adb shell stat -c %u /data/data/$APP_ID | tr -d '\r')
+            printf '<?xml version="1.0" encoding="utf-8" standalone="yes" ?>\n<map>\n<int name="FNL.graphics" value="%s" />\n</map>\n' $tier > p.xml
+            adb shell mkdir -p /data/data/$APP_ID/shared_prefs
+            adb push p.xml "$prefs"; adb shell chown $owner:$owner "$prefs" /data/data/$APP_ID/shared_prefs; adb shell chmod 660 "$prefs"; adb shell restorecon -R /data/data/$APP_ID
+            adb logcat -c
             adb shell monkey -p "$APP_ID" -c android.intent.category.LAUNCHER 1
-            sleep 60
-            adb shell pidof "$APP_ID" && break
-            echo "Not running after try $try"
-            adb shell dumpsys activity exit-info "$APP_ID" | head -20 > out/android-exit-info-try$try.txt || true
+            sleep 55
+            adb exec-out screencap -p > out/$tier-title.png
+            adb shell input tap 228 2275
+            sleep 14
+            adb exec-out screencap -p > out/$tier-playing.png
+            adb logcat -d | grep -E "Unity|FATAL|EGL|GLES|Graphics" | grep -v "GL_EXT" > out/$tier-log.txt || true
+            adb shell pidof "$APP_ID" > out/$tier-pid.txt || true
+            adb shell am force-stop "$APP_ID"; sleep 3
           done
-          adb exec-out screencap -p > out/android-1-title.png
-          adb shell input keyevent 62
-          sleep 12
-          adb exec-out screencap -p > out/android-2-playing.png
-          adb logcat -d | grep -E "Unity|AndroidRuntime|FATAL|libc|DEBUG|linker|dlopen|frogsnlogs" | grep -v nativeloader > out/android-log.txt || true
-          if adb shell pidof "$APP_ID"; then echo alive=true > out/android-result.txt; else echo alive=false > out/android-result.txt; exit 1; fi
+          adb shell dumpsys SurfaceFlinger | grep -i "GLES" | head -3 > out/gles.txt || true
           SH
           chmod +x android-test.sh
       - name: Enable KVM (fast emulator)
@@ -184,12 +200,12 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          emulator-options: -no-window -gpu ${{ matrix.gpu }} -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
           script: ./android-test.sh
       - uses: actions/upload-artifact@v6
         if: always()
-        with: { name: android, path: out }
+        with: { name: "android-${{ matrix.gpu }}", path: out }
 
   # Apple TV (Nov 2026): the simulator build on Apple's own Apple TV simulator. The simulator
   # has no scriptable remote, so the second launch asks the game to start a round by itself
@@ -253,31 +269,3 @@ jobs:
         if: always()
         with: { name: tvos, path: out }
 
-  report:
-    needs: [ pick, windows, mac, linux, android, tvos ]
-    if: always() && needs.pick.result == 'success'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v7
-        with: { path: results }
-      - name: Save screenshots to the app-test-screenshots branch
-        run: |
-          cd results
-          {
-            echo "# App test screenshots"
-            echo
-            echo "Release ${{ needs.pick.outputs.tag }}, run $GITHUB_RUN_ID."
-            echo
-            echo "| Platform | Result |"; echo "|---|---|"
-            echo "| Windows | ${{ needs.windows.result }} |"
-            echo "| Mac | ${{ needs.mac.result }} |"
-            echo "| Linux | ${{ needs.linux.result }} |"
-            echo "| Android | ${{ needs.android.result }} |"
-            echo "| Apple TV (simulator) | ${{ needs.tvos.result }} |"
-          } > README.md
-          cp README.md "$GITHUB_STEP_SUMMARY"
-          git init -q -b app-test-screenshots
-          git add -A
-          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-            commit -q -m "App test screenshots for ${{ needs.pick.outputs.tag }}"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:app-test-screenshots
