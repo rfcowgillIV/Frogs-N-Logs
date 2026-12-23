@@ -340,6 +340,9 @@ opens them, and the achievements list (Pause > Game) shows each one's reward.
 - **Phones held upright:** the level text has its own two lines between the pause button and the
   fly sign, and the tutorial board sits under the mini map (they used to overlap).
 - **Smaller:** the old character, tree and rock models (about 20 MB of source files) are gone.
-- **Preview:** https://rfcowgilliv.github.io/Frogs-N-Logs/storybook/ (its own folder: the live
-  game isn't touched). Put `[look]` in a commit message for pictures only, no web build.
+- **The look before this one** is kept on the branch `classic-look` (its test pictures are on
+  `classic-look-screenshots`), to go back to or to bring back as a skin. Keep both branches.
+- **Trying changes first:** pushing to the `storybook` branch publishes a preview in its own
+  `storybook/` folder and leaves the live game alone. Put `[look]` in the commit message for
+  pictures only, no web build. The next live update removes the preview folder.
 - Test T53.
