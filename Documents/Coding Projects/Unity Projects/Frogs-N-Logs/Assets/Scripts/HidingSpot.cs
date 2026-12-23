@@ -24,8 +24,17 @@ public class HidingSpot : MonoBehaviour
         var root = new GameObject("Hiding Spot (reeds)");
         root.transform.SetParent(parent, false);
         root.transform.position = position;
-        GameObject reeds = Resources.Load<GameObject>("Nature/Grass_Common_Tall");
-        GameObject fern = Resources.Load<GameObject>("Nature/Fern_1");
+        // Dec 2026: storybook cattails.
+        bool story = false;
+        for (int i = 0; i < 6; i++)
+        {
+            float a = i / 5f * Mathf.PI * 2f, r = i == 5 ? 0f : Random.Range(0.55f, 0.95f);
+            Vector3 p = position + new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r);
+            p.y = PowerUpSpawner.GroundHeight(p) - 0.04f;
+            if (SceneDressing.StoryPlant("Grass_Common_Tall", p, Random.Range(0f, 360f), Random.Range(1.05f, 1.35f), root.transform) != null) story = true;
+        }
+        GameObject reeds = story ? null : Resources.Load<GameObject>("Nature/Grass_Common_Tall");
+        GameObject fern = story ? null : Resources.Load<GameObject>("Nature/Fern_1");
         for (int i = 0; i < 7; i++)
         {
             GameObject prefab = i % 3 == 2 && fern != null ? fern : reeds;

@@ -89,17 +89,29 @@ public class FollowCamera : MonoBehaviour {
 		}
 	}
 
+	// Dec 2026: the start screen (TitleScene.cs) looks out across the pond too.
+	public Quaternion ClassicRotation { get { return classicRotation; } }
+	public void ShowSky (bool show) { ApplySky (!show); }
+	private bool drawsSky;
+	private static Material paintedSky;
+
 	// Sky behind the low views; the original settings in Classic.
 	private void ApplySky (bool classic) {
 		if (cam == null) return;
-		cam.clearFlags = classic ? classicClear : CameraClearFlags.SolidColor;
+		drawsSky = !classic;
+		if (paintedSky == null) {
+			Shader shader = Resources.Load<Shader> ("FrogsSky"); // clouds, and stars at Night
+			if (shader != null && shader.isSupported) paintedSky = new Material (shader) { hideFlags = HideFlags.DontSave };
+		}
+		if (!classic && paintedSky != null) RenderSettings.skybox = paintedSky;
+		cam.clearFlags = classic ? classicClear : paintedSky != null ? CameraClearFlags.Skybox : CameraClearFlags.SolidColor;
 		cam.backgroundColor = classic ? classicBackground : SkyColor;
 		UniversalAdditionalCameraData data = cam.GetUniversalAdditionalCameraData ();
 		if (data != null) data.stopNaN = classic ? classicStopNaN : true; // no black blocks from the bright sky
 	}
 
 	// For the play tests.
-	public bool DrawsSky { get { return cam != null && cam.clearFlags == CameraClearFlags.SolidColor && cam.backgroundColor == SkyColor; } }
+	public bool DrawsSky { get { return cam != null && drawsSky && cam.backgroundColor == SkyColor; } }
 
 	void OnDestroy () {
 		if (Instance == this) Instance = null;

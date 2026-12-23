@@ -72,13 +72,17 @@ public static class StoryModel
     // Build a model: a root, a "Rig" to bounce about, and one child per part.
     public static GameObject Build(string name, Transform parent, float shine = 0.25f, float recolorGain = 4.2f)
     {
+        return Build(name, parent, Painted(shine, recolorGain));
+    }
+
+    public static GameObject Build(string name, Transform parent, Material material)
+    {
         List<Part> parts = Load(name);
         if (parts == null) return null;
         var root = new GameObject(name);
         if (parent != null) root.transform.SetParent(parent, false);
         var rig = new GameObject("Rig").transform;
         rig.SetParent(root.transform, false);
-        Material material = Painted(shine, recolorGain);
         foreach (Part part in parts)
         {
             var go = new GameObject(part.name);
@@ -113,6 +117,23 @@ public static class StoryModel
         m.SetFloat("_VertexTint", 1f);
         m.SetFloat("_Shine", shine);
         m.SetFloat("_RecolorGain", recolorGain);
+        inked[key] = m;
+        return m;
+    }
+
+    // Trees, plants and rocks: painted the same way but without the outline, so the characters
+    // stand out (and hundreds of plants stay cheap). One shared material for each kind, so
+    // Autumn and Winter can repaint all the leaves, or put snow on all the rocks (Biome.cs).
+    public static Material Scenery(string kind)
+    {
+        string key = "scenery|" + kind;
+        Material m;
+        if (inked.TryGetValue(key, out m) && m != null) return m;
+        m = new Material(Resources.Load<Shader>("FrogsToon")) { hideFlags = HideFlags.DontSave, name = "Storybook " + kind };
+        m.SetFloat("_VertexTint", 1f);
+        m.SetFloat("_Shine", 0.03f);
+        m.SetFloat("_RimStrength", 0.14f);
+        m.SetFloat("_RecolorGain", kind == "rocks" ? 4.5f : 2.7f);
         inked[key] = m;
         return m;
     }

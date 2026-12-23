@@ -11,6 +11,8 @@ public class StorybookFrog : MonoBehaviour
 
     private float phase, stretch, blinkAt, sway;
     private float moving;
+    private bool wasJumping, wasDodging;
+    private float waveAt = 3f;
 
     public static GameObject Create(Transform parent)
     {
@@ -54,7 +56,9 @@ public class StorybookFrog : MonoBehaviour
         else if (moving > 0.02f)
         {
             // Little hops: about two and a half a second at normal speed.
+            float before = phase;
             phase += dt * Mathf.Clamp(speed * 0.75f, 2.2f, 4.6f);
+            if (Mathf.Floor(before) != Mathf.Floor(phase) && moving > 0.6f) StoryPuffs.Land(transform.position, 0.3f);
             float hop = Mathf.Abs(Mathf.Sin(phase * Mathf.PI));
             float down = 1f - hop;
             lift = hop * 0.24f * moving;
@@ -62,6 +66,11 @@ public class StorybookFrog : MonoBehaviour
             squash = (down * down * down * 0.20f - hop * 0.10f) * moving;
             pitch = Mathf.Cos(phase * Mathf.PI * 2f + 0.6f) * -7f * moving;
         }
+        // Landing from a jump, and pushing off for a dodge hop.
+        if (wasJumping && !jumping) StoryPuffs.Land(transform.position, 1f, 0.5f);
+        if (PlayerMovement.Dodging && !wasDodging) StoryPuffs.Land(transform.position, 0.8f, 0.4f);
+        wasJumping = jumping;
+        wasDodging = PlayerMovement.Dodging;
         // Breathing.
         squash += Mathf.Sin(Time.time * 2.4f) * 0.018f * (1f - moving);
 
@@ -74,6 +83,18 @@ public class StorybookFrog : MonoBehaviour
         Quaternion back = Quaternion.Euler(58f * kick, 0f, 0f), front = Quaternion.Euler(-46f * kick, 0f, 0f);
         legL.localRotation = back; legR.localRotation = back;
         armL.localRotation = front; armR.localRotation = front;
+        // On the start screen he gives you a wave now and then.
+        if (TitleScene.Showing && Time.time > waveAt)
+        {
+            float w = (Time.time - waveAt) / 1.8f;
+            if (w >= 1f) waveAt = Time.time + Random.Range(4f, 7f);
+            else
+            {
+                float raise = Mathf.SmoothStep(0f, 1f, Mathf.Min(w, 1f - w) * 5f);
+                armR.localRotation = Quaternion.Euler(-118f * raise, (18f + Mathf.Sin(Time.time * 15f) * 20f) * raise, 26f * raise);
+                rig.localRotation = Quaternion.Euler(pitch - 7f * raise, 0f, -5f * raise);
+            }
+        }
         legL.localPosition = new Vector3(-0.34f, 0.26f, -0.24f - 0.12f * kick);
         legR.localPosition = new Vector3(0.34f, 0.26f, -0.24f - 0.12f * kick);
 

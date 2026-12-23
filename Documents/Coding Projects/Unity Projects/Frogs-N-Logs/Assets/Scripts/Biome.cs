@@ -118,6 +118,9 @@ public class Biome : MonoBehaviour
     {
         if (level == Current) return;
         Current = level;
+        // The bird puts on its winter coat: a snowy owl (StoryBird.cs).
+        StoryBird hunter = SceneRefs.Bird != null ? SceneRefs.Bird.GetComponentInChildren<StoryBird>(true) : null;
+        if (hunter != null) hunter.Wear(level == 6 ? "Owl" : "Eagle");
         if (levelRoot != null) Destroy(levelRoot);
         levelRoot = new GameObject("Biome: " + (level - 1 < LevelManager.Names.Length ? LevelManager.Names[level - 1] : "?"));
         ResetPlants();
@@ -163,6 +166,7 @@ public class Biome : MonoBehaviour
         SetGround("Biomes/Ground_Autumn", new Color(0.72f, 0.70f, 0.68f), 30f);
         foreach (Material m in SceneDressing.Leaves) Recolor(m, new Color(1f, 0.48f, 0.12f), 0.92f);
         foreach (Material m in SceneDressing.Plants) Recolor(m, new Color(0.95f, 0.72f, 0.3f), 0.6f);
+        foreach (Material m in SceneDressing.Mosses) Recolor(m, new Color(0.85f, 0.55f, 0.18f), 0.7f);
         for (int i = 0; i < 22; i++) LeafPile.Create(Spot(4f), levelRoot.transform);
         for (int i = 0; i < 7; i++) BouncePad.Create(Spot(6f), levelRoot.transform);
     }
@@ -172,12 +176,13 @@ public class Biome : MonoBehaviour
         SetGround("Biomes/Ground_Snow", new Color(0.97f, 0.98f, 1f), 26f);
         foreach (Material m in SceneDressing.Leaves) Recolor(m, new Color(0.93f, 0.96f, 1f), 0.8f);
         foreach (Material m in SceneDressing.Plants) Recolor(m, new Color(0.9f, 0.94f, 1f), 0.75f);
+        foreach (Material m in SceneDressing.Mosses) Recolor(m, new Color(0.94f, 0.97f, 1f), 1f); // snow-capped rocks
         FreezeWater();
         for (int i = 0; i < 12; i++) ThinIce.Create(Spot(5f), levelRoot.transform);
         SetSnow(true);
         // The bird puts on its winter coat: a snowy owl.
         BirdMovement bird = SceneRefs.Bird;
-        if (bird != null)
+        if (bird != null && bird.GetComponentInChildren<StoryBird>(true) == null)
         {
             var block = new MaterialPropertyBlock();
             foreach (Renderer r in bird.GetComponentsInChildren<Renderer>())
@@ -283,6 +288,7 @@ public class Biome : MonoBehaviour
     {
         foreach (Material m in SceneDressing.Leaves) Recolor(m, Color.white, 0f);
         foreach (Material m in SceneDressing.Plants) Recolor(m, Color.white, 0f);
+        foreach (Material m in SceneDressing.Mosses) Recolor(m, Color.white, 0f);
     }
 
     // ------------------------------------------------------------ snow

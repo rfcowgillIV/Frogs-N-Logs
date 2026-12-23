@@ -228,6 +228,8 @@ public partial class FrogsUI : MonoBehaviour
         canvasGo.AddComponent<ResponsiveCanvas>(); // landscape or portrait scaling
         if (Camera.main != null && Camera.main.GetComponent<ScreenFitCamera>() == null)
             Camera.main.gameObject.AddComponent<ScreenFitCamera>(); // same view on any screen shape
+        if (Camera.main != null && Camera.main.GetComponent<TitleScene>() == null)
+            Camera.main.gameObject.AddComponent<TitleScene>(); // Dec 2026: the frog looks at you on the start screen
         // Nov 2026: keep menus and buttons clear of phone notches and rounded corners.
         var safe = new GameObject("Safe Area", typeof(RectTransform));
         safe.transform.SetParent(canvasGo.transform, false);
@@ -283,6 +285,7 @@ public partial class FrogsUI : MonoBehaviour
             else if (GameState.Current != null && GameState.Current.IsPlaying) OpenMenu(true);
         }
 
+        ArrangeTitle();
         UpdateHudText();
         UpdateTutorial(); // Dec 2026: first-time tutorial + tips (FrogsUITutorial.cs)
         UpdateCredits();
@@ -341,14 +344,28 @@ public partial class FrogsUI : MonoBehaviour
 
     private void BuildTitle()
     {
-        titlePanel = Panel("Title Screen", root, new Color(0f, 0f, 0f, 0.45f));
+        titlePanel = Panel("Title Screen", root, new Color(0f, 0f, 0f, 0.10f)); // (Dec 2026: hardly dimmed - the frog is worth seeing)
         Stretch(titlePanel);
         Backdrop(titlePanel); // the dimming covers the TV-safe margin too
 
-        RectTransform card = CardColumn("Title Card", titlePanel.transform, 800f, 40f, 15f);
+        // Dec 2026: the board sits to one side, with the logo and the frog in the space beside it
+        // (or above it on a phone held upright). See ArrangeTitle.
+        titleArea = Panel("Card Area", titlePanel.transform, new Color(0f, 0f, 0f, 0f)).GetComponent<RectTransform>();
+        titleArea.GetComponent<Image>().raycastTarget = false;
+        Stretch(titleArea.gameObject);
+        GameObject logo = Panel("Logo", titlePanel.transform, new Color(0f, 0f, 0f, 0f));
+        titleLogo = logo.GetComponent<RectTransform>();
+        Image logoImage = logo.GetComponent<Image>();
+        logoImage.raycastTarget = false;
+        StoryArt.Picture(logoImage, "Logo");
+        logoImage.preserveAspect = true;
+        // The name in plain words too: for the play tests, and in case the picture is ever missing.
+        Text title = Label(logo.transform, "FROGS-N-LOGS", 48, StoryArt.Get("Logo") != null ? Color.clear : Accent, FontStyle.Bold, TextAnchor.MiddleCenter);
+        Destroy(title.GetComponent<LayoutElement>());
+        Stretch(title.gameObject);
 
-        var title = Label(card, "FROGS-N-LOGS", 64, Accent, FontStyle.Bold, TextAnchor.MiddleCenter);
-        title.gameObject.AddComponent<Outline>().effectColor = new Color(0f, 0f, 0f, 0.6f);
+        RectTransform card = CardColumn("Title Card", titleArea, 770f, 40f, 14f);
+        titleCard = card;
         Label(card, "Eat the flies. Don't get eaten by the bird.", 24, Soft, FontStyle.Normal, TextAnchor.MiddleCenter);
 
         // How to play: both control styles, side by side.
@@ -402,19 +419,19 @@ public partial class FrogsUI : MonoBehaviour
         var levelsGo = new GameObject("Level Select", typeof(RectTransform));
         levelsGo.transform.SetParent(card, false);
         var grid = levelsGo.AddComponent<GridLayoutGroup>();
-        grid.cellSize = new Vector2(118f, 66f);
+        grid.cellSize = new Vector2(TitleCell, 66f);
         grid.spacing = new Vector2(6f, 6f);
         grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
         grid.constraintCount = 6;
         grid.childAlignment = TextAnchor.MiddleCenter;
         var gridLayout = levelsGo.AddComponent<LayoutElement>();
-        gridLayout.preferredWidth = 6 * 118f + 5 * 6f;
+        gridLayout.preferredWidth = 6 * TitleCell + 5 * 6f;
         refreshers.Add(() =>
         {
             int cols = ScreenLayout.IsPortrait ? 3 : 6;
             grid.constraintCount = cols;
             int rows = Mathf.CeilToInt(LevelProgress.LevelCount / (float)cols);
-            gridLayout.preferredWidth = cols * 118f + (cols - 1) * 6f;
+            gridLayout.preferredWidth = cols * TitleCell + (cols - 1) * 6f;
             gridLayout.preferredHeight = rows * 66f + (rows - 1) * 6f;
         });
         string[] shortNames = { "Pond", "Swamp", "Night", "Lake", "Autumn", "Winter" };
@@ -466,6 +483,46 @@ public partial class FrogsUI : MonoBehaviour
         MakeButton(buttons, "Credits", 24, () => ShowCredits(false), 140f, 76f);
         // Nov 2026: the frog plays by itself under a big clock (FrogsUIClock.cs).
         MakeButton(buttons, "Clock", 24, EnterClock, 130f, 76f);
+    }
+
+    private const float TitleCell = 109f; // one level button
+    private RectTransform titleArea, titleCard, titleLogo;
+
+    // Dec 2026: where the board and the logo go on this screen, and which part is left for the
+    // frog (TitleScene.cs points the camera so he fits there).
+    private void ArrangeTitle()
+    {
+        if (titlePanel == null || !titlePanel.activeSelf || titleCard == null) return;
+        Vector2 screen = root.rect.size;
+        if (screen.x < 1f || screen.y < 1f) return;
+        const float shape = 592f / 900f; // the logo's height for its width
+        bool portrait = ScreenLayout.IsPortrait;
+        float fit = titleCard.localScale.x, cardWidth = titleCard.rect.width * fit, cardHeight = titleCard.rect.height * fit;
+        if (portrait)
+        {
+            bool tall = screen.y > screen.x * 1.6f;                  // a phone rather than an iPad
+            float width = tall ? 400f : 280f, room = tall ? 170f : 0f; // room for the frog to peek over the board
+            titleArea.offsetMax = new Vector2(0f, -(width * shape + 14f + room));
+            titleCard.anchorMin = titleCard.anchorMax = titleCard.pivot = new Vector2(0.5f, 0f);
+            titleCard.anchoredPosition = new Vector2(0f, 14f);
+            titleLogo.anchorMin = titleLogo.anchorMax = titleLogo.pivot = new Vector2(0.5f, 1f);
+            titleLogo.sizeDelta = new Vector2(width, width * shape);
+            titleLogo.anchoredPosition = new Vector2(0f, -10f);
+            float bottom = Mathf.Clamp01((14f + cardHeight) / screen.y), top = Mathf.Clamp01(1f - (width * shape + 12f) / screen.y);
+            TitleScene.Space = top - bottom > 0.06f ? new Rect(0.08f, bottom, 0.84f, top - bottom) : new Rect(0f, 0.3f, 1f, 0.4f);
+        }
+        else
+        {
+            titleArea.offsetMax = Vector2.zero;
+            titleCard.anchorMin = titleCard.anchorMax = titleCard.pivot = new Vector2(1f, 0.5f);
+            titleCard.anchoredPosition = new Vector2(-20f, 0f);
+            float free = Mathf.Max(screen.x - cardWidth - 20f, 120f);
+            float width = Mathf.Clamp(free - 36f, 150f, 520f);
+            titleLogo.anchorMin = titleLogo.anchorMax = titleLogo.pivot = new Vector2(0f, 1f);
+            titleLogo.sizeDelta = new Vector2(width, width * shape);
+            titleLogo.anchoredPosition = new Vector2((free - width) * 0.5f + 2f, -16f);
+            TitleScene.Space = new Rect(0f, 0.04f, free / screen.x, Mathf.Clamp01(1f - (width * shape + 22f) / screen.y) - 0.04f);
+        }
     }
 
     private readonly List<RectTransform> portraitRows = new List<RectTransform>();
@@ -943,15 +1000,24 @@ public partial class FrogsUI : MonoBehaviour
         board.raycastTarget = false;
         var rt = gameOverPanel.GetComponent<RectTransform>();
         rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
-        rt.anchoredPosition = new Vector2(0f, -190f); // (clear of the big "Game Over!")
-        rt.sizeDelta = new Vector2(540f, 232f);
+        rt.anchoredPosition = Vector2.zero;
+        rt.sizeDelta = new Vector2(600f, 330f);
+        Text heading = Label(gameOverPanel.transform, "Game Over!", 58, Accent, FontStyle.Bold, TextAnchor.MiddleCenter);
+        Destroy(heading.GetComponent<LayoutElement>());
+        heading.gameObject.AddComponent<Outline>().effectColor = new Color(0f, 0f, 0f, 0.7f);
+        var hrt = heading.rectTransform;
+        hrt.anchorMin = new Vector2(0f, 1f);
+        hrt.anchorMax = new Vector2(1f, 1f);
+        hrt.pivot = new Vector2(0.5f, 1f);
+        hrt.anchoredPosition = new Vector2(0f, -34f);
+        hrt.sizeDelta = new Vector2(-60f, 76f);
         var lines = new GameObject("Lines", typeof(RectTransform));
         lines.transform.SetParent(gameOverPanel.transform, false);
         var lrt = lines.GetComponent<RectTransform>();
         lrt.anchorMin = Vector2.zero;
         lrt.anchorMax = Vector2.one;
         lrt.offsetMin = new Vector2(40f, 34f);
-        lrt.offsetMax = new Vector2(-40f, -34f);
+        lrt.offsetMax = new Vector2(-40f, -116f);
         gameOverText = lines.AddComponent<Text>();
         gameOverText.font = font;
         gameOverText.fontSize = 32;
@@ -1564,11 +1630,13 @@ public partial class FrogsUI : MonoBehaviour
     // Dec 2026: the title's board would peek out from behind the settings board.
     private void ShowTitleCard(bool show)
     {
-        Transform card = titlePanel.transform.Find("Title Card");
-        if (card == null) return;
-        CanvasGroup group = card.GetComponent<CanvasGroup>();
-        if (group == null) group = card.gameObject.AddComponent<CanvasGroup>();
-        group.alpha = show ? 1f : 0f;
+        foreach (RectTransform part in new[] { titleCard, titleLogo })
+        {
+            if (part == null) continue;
+            CanvasGroup group = part.GetComponent<CanvasGroup>();
+            if (group == null) group = part.gameObject.AddComponent<CanvasGroup>();
+            group.alpha = show ? 1f : 0f;
+        }
     }
 
     public void CloseMenu()

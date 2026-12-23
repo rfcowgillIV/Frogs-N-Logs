@@ -43,7 +43,17 @@ public class BossOwl : MonoBehaviour
         leaving = false;
 
         // The Great Owl: the eagle model, huge and snowy white.
-        GameObject prefab = Resources.Load<GameObject>("Characters/Eagle");
+        // Dec 2026: the storybook owl, with a shadow that sweeps over the snow (StoryBird.cs).
+        StoryBird painted = StoryBird.Create(null, "Owl");
+        if (painted != null)
+        {
+            painted.gameObject.name = "The Great Owl";
+            painted.transform.localScale = Vector3.one * 2f; // about 6 m from wing tip to wing tip
+            GroundShadow.Attach(painted.gameObject, "Owl Shadow", 7f, 0.42f);
+            model = painted.transform;
+            model.position = (frog != null ? frog.position : Vector3.zero) + new Vector3(0f, 14f, -20f);
+        }
+        GameObject prefab = painted != null ? null : Resources.Load<GameObject>("Characters/Eagle");
         if (prefab != null)
         {
             GameObject owl = Instantiate(prefab);

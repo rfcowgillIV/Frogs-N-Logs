@@ -1043,6 +1043,7 @@ namespace FrogsNLogs.Tests
             Assert.IsNotNull(frog, "The new cartoon frog should be in the level");
             Assert.IsNotNull(eagle, "The new cartoon eagle should be in the level");
             Assert.IsNotNull(frog.GetComponent(GameType("StorybookFrog")), "The frog should hop and blink (Dec 2026: the storybook frog)");
+            Assert.IsNotNull(eagle.GetComponent(GameType("StoryBird")), "The eagle should flap (Dec 2026: the storybook eagle)");
             Assert.IsNotNull(Object.FindFirstObjectByType(GameType("SceneDressing")), "Trees and plants should be added");
             Assert.IsNotNull(UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline, "URP should be the active pipeline");
             yield return StartGame();
@@ -1166,7 +1167,8 @@ namespace FrogsNLogs.Tests
             }
             yield return null;
             yield return null;
-            Assert.AreEqual(landscapeFov, Camera.main.fieldOfView, 0.5f, "Back to the landscape view");
+            object[] fovArgs = { layout.GetProperty("Aspect").GetValue(null), 0f };
+            Assert.AreEqual((float)layout.GetMethod("CameraFov").Invoke(null, fovArgs), Camera.main.fieldOfView, 0.5f, "Back to the landscape view");
         }
 
         // ---------- Nov 2026 round 4: bigger pond, mini map, helper, cheats, combos ----------
@@ -2803,15 +2805,18 @@ namespace FrogsNLogs.Tests
             GameType("HelperBuddy").GetMethod("Refresh").Invoke(null, null);
             object grass = GetStaticProp("StoryGrass", "Instance");
             Assert.IsNotNull(grass, "The meadow should be growing");
+            Assert.IsTrue((bool)GetStaticProp("TitleScene", "Showing"), "The start screen should show the frog");
             for (int i = 0; i < 60 && !(bool)grass.GetType().GetProperty("Ready").GetValue(grass); i++) yield return null;
             Assert.Greater((int)GetStaticProp("StoryGrass", "BladeCount"), 20000, "The meadow should be full of grass");
             Assert.IsNotNull(GameObject.Find("Eagle Shadow"), "The eagle should have its painted shadow");
-            foreach (string model in new[] { "Frog", "AcornCap", "Biscuit", "Log", "SnakeHead", "Fly" })
+            foreach (string model in new[] { "Frog", "AcornCap", "Biscuit", "Log", "SnakeHead", "Fly", "Eagle", "Owl", "Cat", "Wolf", "Fox", "Tree1", "Tree2", "Tree3", "Pine1", "Pine2", "Swamp1", "Swamp2", "Night1", "Night2",
+                                               "Rock1", "Rock2", "Rock3", "Bush", "BushFlowers", "Toadstool", "NightShroom", "Reeds", "LilyPad", "Lily", "LeafPile" })
                 Assert.IsTrue((bool)GameType("StoryModel").GetMethod("Exists").Invoke(null, new object[] { model }), "Missing model " + model);
-            foreach (string shader in new[] { "FrogsToon", "FrogsToonInk", "FrogsGrass", "FrogsToonWater", "FrogsStoryOverlay" })
+            foreach (string shader in new[] { "FrogsToon", "FrogsToonInk", "FrogsGrass", "FrogsToonWater", "FrogsStoryOverlay", "FrogsSky" })
                 Assert.IsTrue(Resources.Load<Shader>(shader).isSupported, shader + " should work here");
             SetStaticField("Storybook", "SoftFocus", false); // (it would blur the menus in these pictures)
             yield return null;
+            for (int i = 0; i < 20; i++) yield return null;
             yield return Screenshot("60-story-title");
 
             yield return StartGame();
@@ -2836,13 +2841,37 @@ namespace FrogsNLogs.Tests
             dog0.SetActive(true);
             Transform dog = dog0.transform;
             yield return CloseUp("63-story-dog", dog.position + dog.forward * 3f - f.right * 2.6f + Vector3.up * 1.5f, dog.position + Vector3.up * 0.6f);
+            // Every hat has to sit properly on the new frog.
+            dog0.SetActive(false);
+            foreach (string hat in new[] { "top", "crown", "beanie", "flowers", "halo", "stars" })
+            {
+                PlayerPrefs.SetString("FNL.hat", "hat." + hat);
+                object director = GetStaticProp("GameDirector", "Instance");
+                director.GetType().GetMethod("ApplyLooks", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(director, null);
+                yield return null;
+                yield return CloseUp("63-hat-" + hat, p + f.forward * 2.6f + f.right * 1.9f + Vector3.up * 1.5f, p + Vector3.up * 0.75f);
+            }
+            PlayerPrefs.SetString("FNL.hat", "hat.acorn");
+            GameType("GameDirector").GetMethod("ApplyLooks", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(GetStaticProp("GameDirector", "Instance"), null);
+            // The other two buddies.
+            foreach (string buddy in new[] { "Cat", "Wolf", "Fox" })
+            {
+                var model = (GameObject)GameType("StorybookDog").GetMethod("Create").Invoke(null, new object[] { null, buddy });
+                model.transform.position = p + f.forward * 2f + Vector3.up * 0.03f;
+                model.transform.rotation = f.rotation;
+                yield return null;
+                yield return CloseUp("63-story-" + buddy.ToLowerInvariant(), model.transform.position + f.forward * 3f + f.right * 2.2f + Vector3.up * 1.4f, model.transform.position + Vector3.up * 0.6f);
+                Object.Destroy(model);
+            }
+            dog0.SetActive(true);
             Component fly = FindOne("FlyKind");
             yield return CloseUp("64-story-fly", fly.transform.position + new Vector3(1.2f, 1.6f, -1.8f), fly.transform.position);
             object log = GameType("DriftingLog").GetMethod("Create").Invoke(null, new object[] { null });
             Transform l = ((Component)log).transform;
             yield return new WaitForSeconds(1.5f);
             yield return CloseUp("65-story-log", l.position + new Vector3(4f, 3.2f, -6f), l.position);
-            yield return CloseUp("66-story-eagle", bird.transform.position + new Vector3(0f, 6f, -8f), bird.transform.position + Vector3.up * 1.5f, 45f);
+            yield return CloseUp("66-story-eagle", bird.transform.position + new Vector3(1f, 5f, -5.5f), bird.transform.position + Vector3.up * 1.5f, 40f);
+            yield return CloseUp("66-story-eagle-front", bird.transform.position + bird.transform.forward * 4.5f + Vector3.up * 2.6f + bird.transform.right * 1.5f, bird.transform.position + Vector3.up * 2.2f, 45f);
             object snake = GameType("SnakeHazard").GetMethod("Create").Invoke(null, new object[] { p + new Vector3(-6f, 0f, 3f) });
             if (snake != null)
             {
@@ -2879,6 +2908,10 @@ namespace FrogsNLogs.Tests
                 levels.GetType().GetMethod("GoToLevel").Invoke(levels, new object[] { level });
                 yield return new WaitForSeconds(3.2f);
                 yield return Screenshot((69 + level) + "-story-" + worlds[level - 2]);
+                // ...and from down in the grass, with the sky.
+                GameType("FollowCamera").GetMethod("ShowSky").Invoke(GetStaticProp("FollowCamera", "Instance"), new object[] { true });
+                yield return CloseUp((69 + level) + "-story-" + worlds[level - 2] + "-low", f.position + new Vector3(2.5f, 2f, -7f), f.position + new Vector3(0f, 1.6f, 4f), 55f);
+                GameType("FollowCamera").GetMethod("ShowSky").Invoke(GetStaticProp("FollowCamera", "Instance"), new object[] { false });
             }
             // The Great Owl, all of it on screen.
             SetStaticField("ScoreCounter", "score", 400);

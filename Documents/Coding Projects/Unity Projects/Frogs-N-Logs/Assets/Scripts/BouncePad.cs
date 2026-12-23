@@ -15,15 +15,9 @@ public class BouncePad : MonoBehaviour
         root.transform.position = position;
         var pad = root.AddComponent<BouncePad>();
 
-        GameObject prefab = Resources.Load<GameObject>("Nature/Mushroom_Common");
-        GameObject model;
-        if (prefab != null)
-        {
-            model = Instantiate(prefab, root.transform);
-            foreach (Collider c in model.GetComponentsInChildren<Collider>()) Destroy(c);
-            foreach (Renderer r in model.GetComponentsInChildren<Renderer>()) Stylizer.ToToon(r);
-            model.transform.localScale *= 6f;
-        }
+        // Dec 2026: the storybook toadstool.
+        GameObject model = StoryModel.Build("Toadstool", root.transform, 0.35f);
+        if (model != null) model.transform.localScale = Vector3.one * 2f;
         else
         {
             model = GameObject.CreatePrimitive(PrimitiveType.Sphere);

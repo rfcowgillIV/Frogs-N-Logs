@@ -17,6 +17,7 @@ public class DriftingLog : MonoBehaviour
     void OnEnable() { All.Add(this); }
     void OnDisable() { All.Remove(this); }
 
+    private float nextDust;
     private Vector3 direction;
     private float speed;
     private float travelled;
@@ -103,6 +104,15 @@ public class DriftingLog : MonoBehaviour
         Vector3 next = body.position + direction * step;
         next.y = PowerUpSpawner.GroundHeight(next) + 0.5f;
         body.MovePosition(next);
+
+        // A little dust (or spray) kicked up as it rolls.
+        if (Time.time >= nextDust)
+        {
+            nextDust = Time.time + 0.22f;
+            Vector3 at = body.position + transform.right * Random.Range(-2f, 2f) - direction * 0.35f;
+            if (PowerUpSpawner.GroundHeight(at) < Biome.WaterLevel - 0.03f) StoryPuffs.Land(at, 0.35f, 0.3f);
+            else StoryPuffs.Dust(at, 1, 0.55f);
+        }
 
         // Roll as it goes (purely visual).
         visual.Rotate(Vector3.up, -step / 0.45f * Mathf.Rad2Deg, Space.Self);

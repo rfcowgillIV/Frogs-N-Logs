@@ -29,6 +29,7 @@ public class Storybook : MonoBehaviour
     {
         public Color low, high, dry, shore, beam;
         public float height, wind, dapple, pollen;
+        public Color skyTop, skyLow, cloud, mote; // the sky for low views (FrogsSky.shader); what drifts in the air
     }
 
     private static Color C(int hex, float a = 1f)
@@ -40,11 +41,16 @@ public class Storybook : MonoBehaviour
     {
         switch (level)
         {
-            case 2: return new World { low = C(0x2C4A1C), high = C(0x6E9438), dry = C(0x8A8842), shore = C(0x6A5432, 0.95f), beam = C(0xDDF2A0, 0.07f), height = 1.25f, wind = 0.6f, dapple = 0.75f, pollen = 6f };
-            case 3: return new World { low = C(0x2A5230), high = C(0x5E9A58), dry = C(0x86A878), shore = C(0x7D6C52, 0.9f), beam = C(0xA9C4FF, 0.07f), height = 1f, wind = 0.8f, dapple = 0.6f, pollen = 0f };
-            case 5: return new World { low = C(0x6E4A1E), high = C(0xB98434), dry = C(0xA84E26), shore = C(0x8A5F3A, 0.9f), beam = C(0xFFD9A0, 0.13f), height = 0.8f, wind = 1.3f, dapple = 0.9f, pollen = 8f };
-            case 6: return new World { low = C(0xB4C8E0), high = C(0xF4F9FF), dry = C(0xDCE8F6), shore = C(0xCFD8E4, 0.35f), beam = C(0xE4EEFF, 0.05f), height = 0.5f, wind = 0.7f, dapple = 0.3f, pollen = 0f };
-            default: return new World { low = C(0x3F6B1C), high = C(0x7CAC34), dry = C(0x98A644), shore = C(0xB8925C, 0.95f), beam = C(0xFFE9B8, 0.12f), height = 1f, wind = 1f, dapple = 0.85f, pollen = 10f };
+            case 2: return new World { low = C(0x2C4A1C), high = C(0x6E9438), dry = C(0x8A8842), shore = C(0x6A5432, 0.95f), beam = C(0xDDF2A0, 0.07f), height = 1.25f, wind = 0.6f, dapple = 0.75f, pollen = 6f,
+                skyTop = C(0x7E9C7C), skyLow = C(0xAEBE92), cloud = C(0xCDD8B0, 0.7f), mote = C(0xF2F7B0, 0.6f) };
+            case 3: return new World { low = C(0x2A5230), high = C(0x5E9A58), dry = C(0x86A878), shore = C(0x7D6C52, 0.9f), beam = C(0xA9C4FF, 0.07f), height = 1f, wind = 0.8f, dapple = 0.6f, pollen = 7f,
+                skyTop = C(0x0A1436), skyLow = C(0x2C4272), cloud = C(0x44568A, 0.45f), mote = C(0xD8FF6A, 0.95f) };
+            case 5: return new World { low = C(0x6E4A1E), high = C(0xB98434), dry = C(0xA84E26), shore = C(0x8A5F3A, 0.9f), beam = C(0xFFD9A0, 0.13f), height = 0.8f, wind = 1.3f, dapple = 0.9f, pollen = 8f,
+                skyTop = C(0xE59A50), skyLow = C(0xFFDFA6), cloud = C(0xFFF0D4, 0.9f), mote = C(0xFFD98A, 0.7f) };
+            case 6: return new World { low = C(0xB4C8E0), high = C(0xF4F9FF), dry = C(0xDCE8F6), shore = C(0xCFD8E4, 0.35f), beam = C(0xE4EEFF, 0.05f), height = 0.5f, wind = 0.7f, dapple = 0.3f, pollen = 0f,
+                skyTop = C(0x9DBCE4), skyLow = C(0xE9F2FC), cloud = C(0xFFFFFF, 0.85f), mote = C(0xFFFFFF, 0.6f) };
+            default: return new World { low = C(0x3F6B1C), high = C(0x7CAC34), dry = C(0x98A644), shore = C(0xB8925C, 0.95f), beam = C(0xFFE9B8, 0.12f), height = 1f, wind = 1f, dapple = 0.85f, pollen = 10f,
+                skyTop = C(0x4A9FE2), skyLow = C(0xD9F1F6), cloud = C(0xFFFFFF, 0.95f), mote = C(0xFFF2A6, 0.75f) };
         }
     }
 
@@ -183,6 +189,10 @@ public class Storybook : MonoBehaviour
         Shader.SetGlobalColor("_FrogsGrassDry", w.dry);
         Shader.SetGlobalVector("_FrogsGrassShape", new Vector4(w.height, w.wind, 1.5f, 0f));
         Shader.SetGlobalColor("_FrogsShore", w.shore);
+        Shader.SetGlobalColor("_FrogsSkyTop", w.skyTop);
+        Shader.SetGlobalColor("_FrogsSkyLow", w.skyLow);
+        Shader.SetGlobalColor("_FrogsSkyCloud", w.cloud);
+        Shader.SetGlobalVector("_FrogsSkyNight", level == 3 ? new Vector4(1f, 1f, 0f, 0f) : Vector4.zero);
         Shader.SetGlobalVector("_FrogsDapple", new Vector4(w.dapple, 0.21f, 0.05f, 0f));
         if (Instance == null) return;
         Instance.beamColor = w.beam;
@@ -190,6 +200,8 @@ public class Storybook : MonoBehaviour
         {
             var emission = Instance.pollen.emission;
             emission.rateOverTime = w.pollen;
+            var main = Instance.pollen.main;
+            main.startColor = w.mote;
         }
     }
 

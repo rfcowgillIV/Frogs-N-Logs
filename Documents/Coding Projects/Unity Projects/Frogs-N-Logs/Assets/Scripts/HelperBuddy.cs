@@ -12,7 +12,7 @@ using UnityEngine;
 //   Buddy training      (shop)  recovers faster (12 -> 9 -> 7 -> 5 s)
 //   Guard zone          (shop)  guards a bigger area (7 -> 9 -> 11 -> 13 m)
 //
-// Turn it off in Pause > Extras > Helper buddy. Models: Quaternius "Animal Pack Vol. 2" (CC0).
+// Turn it off in Pause > Extras > Helper buddy. Models sculpted for this game.
 // Who's a good boy? Biscuit is.
 public class HelperBuddy : MonoBehaviour
 {
@@ -32,7 +32,11 @@ public class HelperBuddy : MonoBehaviour
     private string walkClip, idleClip, playing;
     private float dashSpeed, stunSeconds;
     private Vector3 lastPosition;
-    private Vector3 followSide = new Vector3(-1.6f, 0f, -1.2f);
+    // Trots a little behind the frog - but sits right beside him on the start screen (TitleScene.cs).
+    private Vector3 followSide
+    {
+        get { return GameState.Current != null && !GameState.Current.HasStarted ? new Vector3(-1.45f, 0f, 0.05f) : new Vector3(-1.6f, 0f, -1.2f); }
+    }
 
     // ------------------------------------------------------------ setup
 
@@ -74,13 +78,13 @@ public class HelperBuddy : MonoBehaviour
         transform.position = frog.position + followSide;
         lastPosition = transform.position;
 
-        // Dec 2026: Biscuit is the storybook puppy, sculpted for this game (StorybookDog.cs).
-        if (model == "Dog" && StoryModel.Exists("Biscuit"))
+        // Dec 2026: Biscuit, Marmalade and Shadow were all sculpted for this game (StorybookDog.cs).
+        GameObject friend = StorybookDog.Create(transform, model == "Dog" ? "Biscuit" : model);
+        if (friend != null)
         {
-            GameObject puppy = StorybookDog.Create(transform);
-            puppy.name = "Dog (helper model)";
-            visual = puppy.transform;
-            FitModel(puppy, transform, 2f);
+            friend.name = model + " (helper model)";
+            visual = friend.transform;
+            FitModel(friend, transform, model == "Cat" ? 1.7f : model == "Wolf" ? 2.7f : 2f);
             Debug.Log("[Helper] " + HelperName + " is here to help");
             return;
         }

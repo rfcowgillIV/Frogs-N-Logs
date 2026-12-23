@@ -9,6 +9,9 @@ public class ScreenFitCamera : MonoBehaviour
     private Camera cam;
     private float appliedAspect = -1f;
 
+    // The view this screen needs during a round (the start screen uses a closer one: TitleScene.cs).
+    public static float Fov { get; private set; } = ScreenLayout.DesignFov;
+
     void Awake()
     {
         cam = GetComponent<Camera>();
@@ -26,7 +29,8 @@ public class ScreenFitCamera : MonoBehaviour
         if (Mathf.Abs(aspect - appliedAspect) < 0.001f) return;
         appliedAspect = aspect;
         float distance;
-        cam.fieldOfView = ScreenLayout.CameraFov(aspect, out distance);
+        Fov = ScreenLayout.CameraFov(aspect, out distance);
+        cam.fieldOfView = Fov;
         FollowCamera.DistanceScale = distance;
     }
 }

@@ -8,7 +8,7 @@ using UnityEngine.Rendering;
 //
 // The meadow is cut into 8 m tiles so only the ones on screen are drawn. Each tile's tufts are
 // shuffled, so a lower graphics setting simply draws the first part of each tile:
-// High all of it, Medium about 60%, Low about 25%.
+// High all of it, Medium about 70%, Low about 40%.
 public class StoryGrass : MonoBehaviour
 {
     public static StoryGrass Instance { get; private set; }
@@ -116,7 +116,7 @@ public class StoryGrass : MonoBehaviour
     public static void ApplyTier(GraphicsTier tier)
     {
         if (Instance == null) return;
-        float share = tier == GraphicsTier.Low ? 0.25f : tier == GraphicsTier.Medium ? 0.6f : 1f;
+        float share = tier == GraphicsTier.Low ? 0.4f : tier == GraphicsTier.Medium ? 0.7f : 1f;
         int step = BladesPerTuft * 3;
         foreach (Patch p in Instance.patches)
         {

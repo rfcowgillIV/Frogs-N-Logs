@@ -1,55 +1,5 @@
-# Sculpts the Storybook models as smooth blended shapes (signed distance fields) and
-# writes them as small binary meshes: positions, normals, vertex colours.  +Z is forward, +Y up.
-import numpy as np, struct, os, sys, json
-from skimage import measure
-OUT=sys.argv[1] if len(sys.argv)>1 else 'out'
-os.makedirs(OUT,exist_ok=True)
-def L(p): return np.sqrt((p**2).sum(-1))
-def ell(p,c,r):
-    q=(p-np.array(c))/np.array(r); k0=L(q); k1=L(q/np.array(r)); return k0*(k0-1)/np.maximum(k1,1e-9)
-def cap(p,a,b,ra,rb=None):
-    rb=ra if rb is None else rb; a=np.array(a,float);b=np.array(b,float); ba=b-a
-    h=np.clip(((p-a)@ba)/(ba@ba),0,1); return L(p-a-h[...,None]*ba)-(ra+(rb-ra)*h)
-def su(a,b,k):
-    h=np.clip(.5+.5*(b-a)/k,0,1); return b+(a-b)*h-k*h*(1-h)
-def ss(a,b,k): return -su(-a,b,k)
-def smooth(a,b,x): t=np.clip((x-a)/(b-a),0,1); return t*t*(3-2*t)
-def mix(a,b,t): t=np.asarray(t)[...,None]; return a*(1-t)+np.array(b)*t
-def noise(p,s,seed=0):
-    p=p*s+seed*17.3; i=np.floor(p).astype(int); f=p-i; f=f*f*(3-2*f)
-    def h(x,y,z): n=(x*374761393+y*668265263+z*2147483647+seed*1274126177)&0xffffffff; n=((n^(n>>13))*1274126177)&0xffffffff; return ((n^(n>>16))&0xffff)/65535.
-    r=0
-    for dx in(0,1):
-        for dy in(0,1):
-            for dz in(0,1):
-                w=(f[...,0] if dx else 1-f[...,0])*(f[...,1] if dy else 1-f[...,1])*(f[...,2] if dz else 1-f[...,2])
-                r=r+w*h(i[...,0]+dx,i[...,1]+dy,i[...,2]+dz)
-    return r
-def mesh(f,lo,hi,res,color):
-    lo=np.array(lo,float);hi=np.array(hi,float); n=np.maximum(((hi-lo)/res).astype(int)+1,4)
-    g=[np.linspace(lo[i],hi[i],n[i]) for i in range(3)]
-    P=np.stack(np.meshgrid(*g,indexing='ij'),-1); d=f(P)
-    sp=[(hi[i]-lo[i])/(n[i]-1) for i in range(3)]
-    v,t,_,_=measure.marching_cubes(d,0,spacing=sp); v=v+lo
-    e=res*.5; N=np.stack([f(v+np.eye(3)[i]*e)-f(v-np.eye(3)[i]*e) for i in range(3)],-1); N/=np.maximum(L(N)[:,None],1e-9)
-    a,b,c=v[t[:,0]],v[t[:,1]],v[t[:,2]]; cr=np.cross(b-a,c-a); fl=(cr*(N[t].mean(1))).sum(-1)<0
-    t=t.copy(); t[fl]=t[fl][:,::-1]; t=t[L(cr)>1e-10]
-    col=np.clip(color(v,N),0,1); return v,N,col,t
-MASK={'Frog':lambda c:(c[:,1]-np.maximum(c[:,0],c[:,2])>.09)*1.,'Fly':lambda c:(c.max(1)<.5)*1.}
-def save(name,parts):
-    # parts: list of (part name, pivot, mesh)
-    with open(f'{OUT}/{name}.bytes','wb') as o:
-        o.write(b'FNL1'+struct.pack('<i',len(parts))); tv=0
-        for pn,pv,(v,N,c,t) in parts:
-            b=pn.encode(); o.write(struct.pack('<B',len(b))+b+struct.pack('<3f',*pv)+struct.pack('<ii',len(v),len(t)*3))
-            o.write((v-np.array(pv)).astype('<f4').tobytes()); o.write(N.astype('<f4').tobytes())
-            o.write((np.concatenate([c,(MASK[name](c) if name in MASK else np.zeros(len(c)))[:,None]],1)*255+.5).astype('u1').tobytes()); o.write(t.astype('<u2' if len(v)<65536 else '<u4').tobytes()); tv+=len(v)
-            assert len(v)<65536
-        print(name,len(parts),'parts',tv,'verts',o.tell()//1024,'KB')
-mir=lambda p: np.stack([np.abs(p[...,0]),p[...,1],p[...,2]],-1)
-H=lambda s: np.array([int(s[i:i+2],16)/255. for i in(0,2,4)])
-base=lambda v,c: np.tile(H(c),(len(v),1))
-
+# The frog, his acorn cap, Biscuit, the log, the snake's head and the fly. Run: python3 sculpt.py
+from clay import *
 # ---------------------------------------------------------------- frog
 G,GD,CR=H('6cc23a'),H('3f8f2c'),H('f3efb4')
 def frogbody(p):
@@ -89,7 +39,6 @@ def leg(p): # back leg, folded
 def arm(p):
     d=cap(p,(.28,.32,.12),(.41,.15,.20),.095,.07); d=su(d,cap(p,(.41,.15,.20),(.36,.045,.36),.065,.05),.05); return su(d,toes(p,(.36,.04,.36),1,.038,.12),.03)
 limb=lambda v,N: mix(mix(base(v,'62b736'),GD,smooth(.35,.75,N[:,1])*(noise(v,9,3)>.62)*.7),H('f6b35c'),smooth(.075,.03,v[:,1])*.75)
-flip=lambda f:(lambda p:f(p*np.array((-1,1,1))))
 def capm():
     C=np.array((0,.0,0))
     def f(p):
@@ -110,9 +59,6 @@ save('AcornCap',[('Cap',(0,0,0),capm())])
 
 # ---------------------------------------------------------------- Biscuit the dog
 O,OD,OL=H('ee8f3c'),H('c4661f'),H('fbd9a0')
-fz=lambda v,s=0: noise(v,22,5+s)*.5+noise(v,47,9+s)*.5
-def fur(f,amp=.022): # tufts
-    return lambda p: f(p)-amp*(noise(p*np.array((1,1,.40)),13,2)-.35)
 def dogbody(p):
     d=ell(p,(0,.50,-.18),(.235,.235,.42)); d=su(d,ell(p,(0,.50,.14),(.235,.26,.24)),.12); return su(d,cap(p,(0,.60,.24),(0,.80,.36),.165,.15),.10)
 def dogbcol(v,N):
@@ -124,17 +70,11 @@ def dhcol(v,N):
     c=mix(base(v,'ee8f3c'),OD,smooth(.45,.75,fz(v,3))*.4); q=np.abs(v[:,0])
     c=mix(c,OL,smooth(.50,.60,v[:,2])*smooth(.99,.90,v[:,1])); c=mix(c,OL,smooth(.055,.02,np.hypot(q-.10,v[:,1]-1.075))*smooth(.5,.55,v[:,2])*.9)
     m=np.abs(v[:,1]-(.825+.35*q**1.5))+0*q; c=mix(c,H('4a2412'),smooth(.013,.005,m)*smooth(.62,.68,v[:,2])*smooth(.13,.10,q)); return c
-def ball(c,r,col,res=.012): 
-    c=np.array(c); r=np.array(r)*np.ones(3); return mesh(lambda p:ell(p,c,r),c-r-.03,c+r+.03,res,col)
 def deye(s):
     D=np.array((.22*s,.10,.95)); D/=np.linalg.norm(D)
     def col(v,N):
         c=base(v,'21130c'); a=np.arccos(np.clip(N@D,-1,1)); c=mix(c,H('5a3214'),smooth(.95,.7,a)*.7); c=mix(c,H('120a06'),smooth(.55,.45,a)); D2=D+np.array((.18,.34,0)); D2/=np.linalg.norm(D2); return mix(c,H('ffffff'),smooth(.36,.28,np.arccos(np.clip(N@D2,-1,1))))
     return ball((.105*s,.985,.600),(.044,.052,.036),col,.0075)
-def merge(ms):
-    V=[];n=0;T=[];NN=[];C=[]
-    for v,N,c,t in ms: V.append(v);NN.append(N);C.append(c);T.append(t+n);n+=len(v)
-    return np.concatenate(V),np.concatenate(NN),np.concatenate(C),np.concatenate(T)
 def ear(p): return su(ell(p,(.215,1.04,.36),(.075,.085,.10)),ell(p,(.285,.93,.38),(.05,.145,.095)),.06)
 earc=lambda v,N: mix(base(v,'c4661f'),H('8f4513'),smooth(.45,.75,fz(v,1))*.5)
 def dleg(x,z): return lambda p: su(cap(p,(x,.42,z),(x,.10,z+.01),.095,.062),ell(p,(x,.05,z+.045),(.072,.052,.095)),.04)
