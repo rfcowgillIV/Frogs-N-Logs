@@ -139,7 +139,8 @@ public static class StoryModel
         return m;
     }
 
-    // On High the scenery gets a fine ink line as well (a second pass for every tree and rock).
+    // On High the scenery gets a fine ink line as well (a second pass for every tree and rock,
+    // but not the reeds: thin stalks turn into a dark tangle).
     private static bool sceneryOutlined;
 
     public static void OutlineScenery(bool on)
@@ -149,7 +150,7 @@ public static class StoryModel
         Shader wanted = on ? inkShader : Resources.Load<Shader>("FrogsToon");
         foreach (KeyValuePair<string, Material> pair in inked)
         {
-            if (pair.Value == null || !pair.Key.StartsWith("scenery|") || pair.Value.shader == wanted) continue;
+            if (pair.Value == null || !pair.Key.StartsWith("scenery|") || pair.Key == "scenery|plants" || pair.Value.shader == wanted) continue;
             pair.Value.shader = wanted;
             pair.Value.SetFloat("_InkWidth", 0.8f);
         }
