@@ -3046,7 +3046,7 @@ namespace FrogsNLogs.Tests
             float rideFrom = f.position.x;
             yield return new WaitForSeconds(1.2f);
             Want(Ask(river, "Standing") != null, "The frog should be standing on the log");
-            Want(f.position.x - rideFrom > 0.8f, "The log should carry him downstream" + " (" + f.position.x - rideFrom + ")");
+            Want(f.position.x - rideFrom > 0.8f, "The log should carry him downstream" + " (" + (f.position.x - rideFrom) + ")");
             Want(FloatOf("World", "Perch") > 0.3f, "He should be up on top of it" + " (" + FloatOf("World", "Perch") + ")");
             yield return Screenshot("81-river-ride");
             yield return PageShot("P07", f.position + new Vector3(-5f, 3.2f, -6.5f), f.position + new Vector3(2.5f, 0.6f, 4f), 48f);
