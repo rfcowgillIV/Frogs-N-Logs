@@ -432,9 +432,25 @@ public class GameDirector : MonoBehaviour
         float size = Mathf.Clamp(bounds.size.x * 0.45f, 0.25f, 1.2f);
         Vector3 top = head != null ? new Vector3(head.position.x, bounds.max.y, head.position.z) : new Vector3(bounds.center.x, bounds.max.y, bounds.center.z);
 
+        // Dec 2026: the storybook frog has a spot for hats, just behind his eyes.
+        StorybookFrog storybook = frog.GetComponentInChildren<StorybookFrog>();
+        if (storybook != null)
+        {
+            head = storybook.HatSpot;
+            top = head.position;
+            size = 0.62f * head.lossyScale.x;
+        }
+
         var root = new GameObject("Frog Hat");
         root.transform.position = top;
-        if (id == "hat.top")
+        if (storybook != null) root.transform.rotation = head.rotation;
+        if (id == "hat.acorn")
+        {
+            GameObject cap = StoryModel.Build("AcornCap", root.transform, 0.15f);
+            if (cap != null) cap.transform.localScale = Vector3.one * (head != null ? head.lossyScale.x : 1f);
+            if (cap != null) cap.transform.localRotation = Quaternion.Euler(-7f, 0f, 0f);
+        }
+        else if (id == "hat.top")
         {
             Color black = new Color(0.08f, 0.08f, 0.1f);
             Piece(root, PrimitiveType.Cylinder, new Vector3(0f, 0.02f, 0f), new Vector3(1.4f, 0.04f, 1.4f) * size, black);

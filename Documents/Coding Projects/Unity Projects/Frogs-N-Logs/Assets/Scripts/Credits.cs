@@ -5,7 +5,7 @@ public static class Credits
 {
     public static readonly string[] Lines =
     {
-        "<size=64><color=#8BC34A>FROGS-N-LOGS</color></size>",
+        "<size=64><color=#B6DB5E>FROGS-N-LOGS</color></size>",
         "",
         "<color=#FFD152>GAME DESIGN & ORIGINAL GAME (2017)</color>",
         "Freddie Tindle-Cowgill",
@@ -58,7 +58,7 @@ public static class Credits
         "Blender (model conversion) · GitHub Actions",
         "",
         "",
-        "<color=#8BC34A>Thanks for playing!</color>",
+        "<color=#B6DB5E>Thanks for playing!</color>",
         "Ribbit.",
     };
 

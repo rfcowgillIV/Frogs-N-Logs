@@ -257,18 +257,16 @@ public partial class FrogsUI
         rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 1f);
         rt.pivot = new Vector2(0.5f, 1f);
         rt.anchoredPosition = new Vector2(0f, -96f);
-        rt.sizeDelta = new Vector2(640f, 104f);
+        rt.sizeDelta = new Vector2(660f, 118f);
         var bg = tutorialBanner.AddComponent<Image>();
         bg.color = new Color(Card.r, Card.g, Card.b, 0.9f);
+        StoryArt.Board(bg, 2.6f);
         bg.raycastTarget = false;
-        var outline = tutorialBanner.AddComponent<Outline>();
-        outline.effectColor = new Color(Accent.r, Accent.g, Accent.b, 0.8f);
-        outline.effectDistance = new Vector2(2f, -2f);
 
         tutorialStepText = Label(tutorialBanner.transform, "", 16, Accent, FontStyle.Bold, TextAnchor.UpperLeft);
-        Place(tutorialStepText.rectTransform, new Vector2(18f, -8f), new Vector2(-150f, 22f));
+        Place(tutorialStepText.rectTransform, new Vector2(26f, -15f), new Vector2(-160f, 22f));
         tutorialText = Label(tutorialBanner.transform, "", 24, Soft, FontStyle.Bold, TextAnchor.MiddleLeft);
-        Place(tutorialText.rectTransform, new Vector2(18f, -30f), new Vector2(-150f, 66f));
+        Place(tutorialText.rectTransform, new Vector2(26f, -37f), new Vector2(-160f, 64f));
         tutorialText.horizontalOverflow = HorizontalWrapMode.Wrap;
         tutorialText.resizeTextForBestFit = true;
         tutorialText.resizeTextMinSize = 14;
@@ -282,7 +280,7 @@ public partial class FrogsUI
         var srt = tutorialSkip.GetComponent<RectTransform>();
         srt.anchorMin = srt.anchorMax = new Vector2(1f, 0.5f);
         srt.pivot = new Vector2(1f, 0.5f);
-        srt.anchoredPosition = new Vector2(-14f, 0f);
+        srt.anchoredPosition = new Vector2(-24f, 0f);
         srt.sizeDelta = new Vector2(110f, 44f);
         tutorialSkip.gameObject.SetActive(!KeyBindings.IsTV); // remote players just do the steps (or Help > Skip)
         tutorialBanner.SetActive(false);

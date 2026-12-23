@@ -927,7 +927,7 @@ namespace FrogsNLogs.Tests
             if (newFrog != null)
             {
                 var block = new MaterialPropertyBlock();
-                newFrog.GetComponentInChildren<SkinnedMeshRenderer>().GetPropertyBlock(block); // (not the hat)
+                newFrog.transform.Find("Rig/Body").GetComponent<Renderer>().GetPropertyBlock(block); // (not the hat)
                 Color recolor = block.GetColor("_Recolor");
                 Assert.AreEqual(1f, recolor.a, 0.01f, "The golden skin should recolour the frog");
                 Assert.Greater(recolor.r, recolor.b + 0.3f, "...in gold");
@@ -1042,7 +1042,7 @@ namespace FrogsNLogs.Tests
             GameObject eagle = GameObject.Find("Eagle (new model)");
             Assert.IsNotNull(frog, "The new cartoon frog should be in the level");
             Assert.IsNotNull(eagle, "The new cartoon eagle should be in the level");
-            Assert.IsNotNull(frog.GetComponentInChildren<Animation>(), "The frog should have its animations");
+            Assert.IsNotNull(frog.GetComponent(GameType("StorybookFrog")), "The frog should hop and blink (Dec 2026: the storybook frog)");
             Assert.IsNotNull(Object.FindFirstObjectByType(GameType("SceneDressing")), "Trees and plants should be added");
             Assert.IsNotNull(UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline, "URP should be the active pipeline");
             yield return StartGame();
@@ -2769,6 +2769,113 @@ namespace FrogsNLogs.Tests
                 SetStaticField("TouchScreen", "PretendPresent", null);
             }
             SkipTutorialAndTips();
+            PlayerPrefs.Save();
+        }
+
+        // ---------- Dec 2026: the Storybook look ----------
+
+        // A picture from any spot, without the menus (for checking models up close).
+        private static IEnumerator CloseUp(string name, Vector3 from, Vector3 at, float fov = 35f)
+        {
+            Camera cam = Camera.main;
+            var follow = (Behaviour)cam.GetComponent(GameType("FollowCamera"));
+            bool was = follow != null && follow.enabled;
+            Vector3 p = cam.transform.position; Quaternion q = cam.transform.rotation; float f = cam.fieldOfView;
+            GameObject ui = GameObject.Find("Frogs UI Canvas");
+            if (follow != null) follow.enabled = false;
+            if (ui != null) ui.SetActive(false);
+            cam.transform.position = from;
+            cam.transform.LookAt(at);
+            cam.fieldOfView = fov;
+            yield return Screenshot(name);
+            if (ui != null) ui.SetActive(true);
+            cam.transform.position = p; cam.transform.rotation = q; cam.fieldOfView = f;
+            if (follow != null) follow.enabled = was;
+        }
+
+        [UnityTest, Timeout(600000)]
+        public IEnumerator T53_StorybookLook()
+        {
+            yield return LoadLevel();
+            SetStaticProp("GameSettings", "Graphics", Enum("GraphicsTier", "High"));
+            PlayerPrefs.SetString("FNL.hat", "hat.acorn");
+            SetStaticProp("GameSettings", "HelperOn", true);
+            GameType("HelperBuddy").GetMethod("Refresh").Invoke(null, null);
+            object grass = GetStaticProp("StoryGrass", "Instance");
+            Assert.IsNotNull(grass, "The meadow should be growing");
+            for (int i = 0; i < 60 && !(bool)grass.GetType().GetProperty("Ready").GetValue(grass); i++) yield return null;
+            Assert.Greater((int)GetStaticProp("StoryGrass", "BladeCount"), 20000, "The meadow should be full of grass");
+            Assert.IsNotNull(GameObject.Find("Eagle Shadow"), "The eagle should have its painted shadow");
+            foreach (string model in new[] { "Frog", "AcornCap", "Biscuit", "Log", "SnakeHead", "Fly" })
+                Assert.IsTrue((bool)GameType("StoryModel").GetMethod("Exists").Invoke(null, new object[] { model }), "Missing model " + model);
+            foreach (string shader in new[] { "FrogsToon", "FrogsToonInk", "FrogsGrass", "FrogsToonWater", "FrogsStoryOverlay" })
+                Assert.IsTrue(Resources.Load<Shader>(shader).isSupported, shader + " should work here");
+            yield return Screenshot("60-story-title");
+
+            yield return StartGame();
+            KeepFrogSafe(300f);
+            var bird = (Behaviour)FindOne("BirdMovement");
+            bird.enabled = false;
+            var birdAgent = bird.GetComponent<UnityEngine.AI.NavMeshAgent>();
+            birdAgent.enabled = false;
+            GameObject frog = GameObject.FindWithTag("Player");
+            Transform f = frog.transform;
+            bird.transform.position = f.position + new Vector3(7f, 0f, 4f);
+            yield return new WaitForSeconds(1.5f);
+            Assert.IsNotNull(GameObject.Find("Frog Hat"), "The frog starts with his acorn cap");
+            SetStaticField("ScoreCounter", "score", 7);
+            yield return null;
+            yield return Screenshot("61-story-pond");
+            Vector3 p = f.position;
+            yield return CloseUp("62-story-frog", p + f.forward * 3.4f + f.right * 1.6f + Vector3.up * 1.7f, p + Vector3.up * 0.55f);
+            Transform dog = ((Component)GetStaticProp("HelperBuddy", "Current")).transform;
+            yield return CloseUp("63-story-dog", dog.position + dog.forward * 3.4f + dog.right * 2f + Vector3.up * 1.7f, dog.position + Vector3.up * 0.6f);
+            Component fly = FindOne("FlyKind");
+            yield return CloseUp("64-story-fly", fly.transform.position + new Vector3(1.2f, 1.6f, -1.8f), fly.transform.position);
+            object log = GameType("DriftingLog").GetMethod("Create").Invoke(null, new object[] { null });
+            Transform l = ((Component)log).transform;
+            yield return new WaitForSeconds(1.5f);
+            yield return CloseUp("65-story-log", l.position + new Vector3(4f, 3.2f, -6f), l.position);
+            yield return CloseUp("66-story-eagle", bird.transform.position + new Vector3(0f, 6f, -8f), bird.transform.position + Vector3.up * 1.5f, 45f);
+            object snake = GameType("SnakeHazard").GetMethod("Create").Invoke(null, new object[] { p + new Vector3(-6f, 0f, 3f) });
+            if (snake != null)
+            {
+                Transform s = ((Component)snake).transform;
+                yield return new WaitForSeconds(2f);
+                yield return CloseUp("67-story-snake", s.position + new Vector3(2.5f, 3.5f, -4.5f), s.position);
+                Object.Destroy(((Component)snake).gameObject);
+            }
+            // Water from close by, wherever the nearest pond is.
+            Vector3 best = p; float bestD = 99f;
+            for (float x = -24f; x <= 24f; x += 1f)
+                for (float z = -24f; z <= 24f; z += 1f)
+                {
+                    float h = (float)GameType("Storybook").GetMethod("HeightAt").Invoke(null, new object[] { x, z });
+                    float d = Vector3.Distance(new Vector3(x, 0f, z), new Vector3(p.x, 0f, p.z));
+                    if (h < 0.98f - 0.25f && d < bestD) { bestD = d; best = new Vector3(x, 1f, z); }
+                }
+            yield return CloseUp("68-story-water", best + new Vector3(0f, 5f, -8f), best, 45f);
+
+            object ui = GetStaticProp("FrogsUI", "Instance");
+            ui.GetType().GetMethod("OpenMenu").Invoke(ui, new object[] { true });
+            yield return null;
+            yield return Screenshot("69-story-shop");
+            ui.GetType().GetMethod("ShowTab", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(ui, new object[] { "Sound" });
+            yield return null;
+            yield return Screenshot("70-story-sound");
+            Call(ui, "CloseMenu");
+
+            object levels = GetStaticProp("LevelManager", "Instance");
+            string[] worlds = { "swamp", "night", "lake", "autumn", "winter" };
+            for (int level = 2; level <= 6; level++)
+            {
+                levels.GetType().GetMethod("GoToLevel").Invoke(levels, new object[] { level });
+                yield return new WaitForSeconds(3.2f);
+                yield return Screenshot((69 + level) + "-story-" + worlds[level - 2]);
+            }
+            SetStaticProp("GameSettings", "HelperOn", false);
+            SetStaticProp("GameSettings", "Graphics", Enum("GraphicsTier", "Auto"));
+            PlayerPrefs.DeleteKey("FNL.hat");
             PlayerPrefs.Save();
         }
     }

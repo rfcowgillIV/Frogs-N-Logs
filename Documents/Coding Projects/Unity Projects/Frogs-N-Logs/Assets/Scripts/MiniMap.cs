@@ -51,10 +51,10 @@ public class MiniMap : MonoBehaviour
         frame = (RectTransform)transform;
         frame.anchorMin = frame.anchorMax = new Vector2(1f, 1f);
         frame.pivot = new Vector2(1f, 1f);
-        frame.anchoredPosition = new Vector2(-14f, -96f);
+        frame.anchoredPosition = new Vector2(-11f, -76f);
 
         var border = gameObject.AddComponent<Image>();
-        border.color = new Color(0.55f, 0.80f, 0.29f, 0.9f);
+        border.color = new Color(0f, 0f, 0f, 0f); // (only there to catch taps: the frame is drawn on top)
         var button = gameObject.AddComponent<Button>();
         button.transition = Selectable.Transition.None;
         button.onClick.AddListener(() =>
@@ -67,17 +67,36 @@ public class MiniMap : MonoBehaviour
         inner.transform.SetParent(transform, false);
         var irt = (RectTransform)inner.transform;
         irt.anchorMin = Vector2.zero; irt.anchorMax = Vector2.one;
-        irt.offsetMin = new Vector2(3f, 3f); irt.offsetMax = new Vector2(-3f, -3f);
-        picture = inner.AddComponent<RawImage>();
+        irt.offsetMin = irt.offsetMax = Vector2.zero;
+        // Dec 2026: a rounded picture in a vine-wrapped wooden frame (StoryArt.cs).
+        var shape = inner.AddComponent<Image>();
+        shape.raycastTarget = false;
+        StoryArt.Picture(shape, "MapMask");
+        inner.AddComponent<Mask>().showMaskGraphic = false;
+        var photo = new GameObject("Photo", typeof(RectTransform));
+        photo.transform.SetParent(inner.transform, false);
+        var prt = (RectTransform)photo.transform;
+        prt.anchorMin = Vector2.zero; prt.anchorMax = Vector2.one;
+        prt.offsetMin = prt.offsetMax = Vector2.zero;
+        picture = photo.AddComponent<RawImage>();
         picture.color = new Color(0.25f, 0.45f, 0.25f);
         picture.raycastTarget = false;
-        inner.AddComponent<RectMask2D>();
 
         var dots = new GameObject("Dots", typeof(RectTransform));
         dots.transform.SetParent(inner.transform, false);
         dotsLayer = (RectTransform)dots.transform;
         dotsLayer.anchorMin = Vector2.zero; dotsLayer.anchorMax = Vector2.one;
         dotsLayer.offsetMin = dotsLayer.offsetMax = Vector2.zero;
+
+        var frameGo = new GameObject("Frame", typeof(RectTransform));
+        frameGo.transform.SetParent(transform, false);
+        var frt = (RectTransform)frameGo.transform;
+        frt.anchorMin = Vector2.zero; frt.anchorMax = Vector2.one;
+        frt.offsetMin = frt.offsetMax = Vector2.zero;
+        var rim = frameGo.AddComponent<Image>();
+        rim.raycastTarget = false;
+        rim.color = new Color(0f, 0f, 0f, 0f);
+        StoryArt.Picture(rim, "MapFrame");
 
         var cap = new GameObject("Caption", typeof(RectTransform));
         cap.transform.SetParent(transform, false);
@@ -90,7 +109,7 @@ public class MiniMap : MonoBehaviour
         caption.font = font != null ? font : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         caption.fontSize = 15;
         caption.alignment = TextAnchor.UpperCenter;
-        caption.color = new Color(0.85f, 0.95f, 0.8f);
+        caption.color = new Color(0.98f, 0.93f, 0.80f);
         caption.raycastTarget = false;
         cap.AddComponent<Outline>().effectColor = new Color(0f, 0f, 0f, 0.7f);
 
@@ -131,7 +150,7 @@ public class MiniMap : MonoBehaviour
 
     private void ApplySettings()
     {
-        float size = GameSettings.MiniMapLarge ? 300f : 170f;
+        float size = GameSettings.MiniMapLarge ? 310f : 190f;
         frame.sizeDelta = new Vector2(size, size);
     }
 
@@ -247,7 +266,7 @@ public class MiniMap : MonoBehaviour
     private void TakeSnapshot()
     {
         snapshotWanted = false;
-        mapHalf = PlayArea.HalfSize + 2f;
+        mapHalf = PlayArea.HalfSize * 1.16f + 2f; // (room for the frame and its round corners)
         try
         {
             if (snapshot == null)

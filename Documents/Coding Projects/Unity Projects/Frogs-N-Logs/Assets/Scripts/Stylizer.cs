@@ -22,6 +22,7 @@ public class Stylizer : MonoBehaviour
     // The colour-adjustment part of the look, so levels can tint it.
     public static ColorAdjustments Grading { get; private set; }
     public static Bloom Glow { get; private set; }
+    private DepthOfField focus;
 
     private static Shader toonShader;
     private static Shader waterShader;
@@ -35,6 +36,7 @@ public class Stylizer : MonoBehaviour
         StylizeScene();
         SwapCharacters();
         gameObject.AddComponent<SceneDressing>();
+        gameObject.AddComponent<Storybook>().UseFocus(focus); // Dec 2026: meadow, banks, sunbeams
     }
 
     void OnDestroy()
@@ -171,12 +173,12 @@ public class Stylizer : MonoBehaviour
         foreach (Light l in FindObjectsByType<Light>(FindObjectsSortMode.None))
         {
             if (l.type != LightType.Directional) continue;
-            l.color = new Color(1f, 0.95f, 0.86f);
+            l.color = new Color(1f, 0.92f, 0.76f); // late-morning gold
             l.intensity = Mathf.Max(l.intensity, 1.15f);
-            l.shadowStrength = 0.65f;
+            l.shadowStrength = 0.8f;
         }
         RenderSettings.ambientMode = AmbientMode.Trilight;
-        RenderSettings.ambientSkyColor = new Color(0.62f, 0.76f, 0.95f);
+        RenderSettings.ambientSkyColor = new Color(0.56f, 0.70f, 0.96f);
         RenderSettings.ambientEquatorColor = new Color(0.55f, 0.66f, 0.55f);
         RenderSettings.ambientGroundColor = new Color(0.32f, 0.38f, 0.22f);
         RenderSettings.ambientIntensity = 1f;
@@ -202,15 +204,20 @@ public class Stylizer : MonoBehaviour
         tone.mode.Override(TonemappingMode.Neutral);
 
         ColorAdjustments grade = profile.Add<ColorAdjustments>(true);
-        grade.saturation.Override(18f);
+        grade.saturation.Override(6f);
         grade.contrast.Override(8f);
         grade.postExposure.Override(0.1f);
         grade.colorFilter.Override(Color.white);
         Grading = grade;
 
         Vignette vignette = profile.Add<Vignette>(true);
-        vignette.intensity.Override(0.18f);
+        vignette.intensity.Override(0.24f);
         vignette.smoothness.Override(0.5f);
+
+        focus = profile.Add<DepthOfField>(true);
+        focus.mode.Override(DepthOfFieldMode.Gaussian);
+        focus.gaussianMaxRadius.Override(0.8f);
+        focus.active = false; // (Storybook.cs switches it on for powerful computers)
 
         volume.sharedProfile = profile;
     }

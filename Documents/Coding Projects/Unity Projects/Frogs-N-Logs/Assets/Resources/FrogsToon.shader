@@ -3,6 +3,8 @@
 // on top, real shadows (cast and received), ambient sky light and fog. Works with textures
 // (the frog, trees, rocks) or plain colours (the snake, hats). Leaves use the cutout setting.
 // SRP Batcher compatible, so hundreds of plants cost very little.
+// Dec 2026 (Storybook look): softer shading with cool shadows, colours painted onto the model
+// itself (StoryModel.cs), and a painted ground with sun dapples, sandy banks and bare patches.
 Shader "Frogs/Toon"
 {
     Properties
@@ -14,6 +16,11 @@ Shader "Frogs/Toon"
         _RimStrength ("Rim light", Range(0, 1)) = 0.25
         _ShadeLevel ("Shadow brightness", Range(0, 1)) = 0.55
         _Recolor ("Skin recolour (alpha = amount)", Color) = (1, 1, 1, 0)
+        _VertexTint ("Use the model's painted colours", Range(0, 1)) = 0
+        _RecolorGain ("Skin recolour brightness", Float) = 4.2
+        _Painterly ("Painted ground", Range(0, 1)) = 0
+        _InkColor ("Ink outline", Color) = (0.10, 0.05, 0.025, 1)
+        _InkWidth ("Ink outline width", Float) = 0
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull", Float) = 2
     }
     SubShader
@@ -32,6 +39,11 @@ Shader "Frogs/Toon"
             half _ShadeLevel;
             half _Cull;
             half4 _Recolor;
+            half4 _InkColor;
+            half _VertexTint;
+            half _RecolorGain;
+            half _Painterly;
+            half _InkWidth;
         CBUFFER_END
         ENDHLSL
 
@@ -48,12 +60,14 @@ Shader "Frogs/Toon"
             #pragma multi_compile_fog
             #pragma multi_compile_instancing
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "FrogsStory.hlsl"
 
             struct Attributes
             {
                 float4 positionOS : POSITION;
                 float3 normalOS : NORMAL;
                 float2 uv : TEXCOORD0;
+                half4 color : COLOR;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
             struct Varyings
@@ -63,6 +77,7 @@ Shader "Frogs/Toon"
                 float3 normalWS : TEXCOORD1;
                 float3 positionWS : TEXCOORD2;
                 half fog : TEXCOORD3;
+                half4 color : TEXCOORD4;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -77,6 +92,7 @@ Shader "Frogs/Toon"
                 o.normalWS = TransformObjectToWorldNormal(i.normalOS);
                 o.uv = TRANSFORM_TEX(i.uv, _BaseMap);
                 o.fog = ComputeFogFactor(p.positionCS.z);
+                o.color = half4(SRGBToLinear(i.color.rgb), i.color.a);
                 return o;
             }
 
@@ -85,20 +101,40 @@ Shader "Frogs/Toon"
                 UNITY_SETUP_INSTANCE_ID(i);
                 half4 tex = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv) * _BaseColor;
                 clip(tex.a - _Cutoff);
+                tex.rgb *= lerp(half3(1, 1, 1), i.color.rgb, _VertexTint);
                 // Skins (Nov 2026): recolour the texture instead of multiplying it, so a dark
                 // green frog can really turn pink or gold. Keeps the spots and shading.
                 half lum = dot(tex.rgb, half3(0.3, 0.59, 0.11));
-                tex.rgb = lerp(tex.rgb, saturate(lum * 4.2) * _Recolor.rgb, _Recolor.a);
+                tex.rgb = lerp(tex.rgb, saturate(lum * _RecolorGain) * _Recolor.rgb, _Recolor.a * lerp(1.0, i.color.a, _VertexTint));
                 float3 n = normalize(i.normalWS) * (frontFace ? 1 : -1);
                 Light l = GetMainLight(TransformWorldToShadowCoord(i.positionWS));
                 half ndl = dot(n, l.direction);
-                half lit = smoothstep(0.0, 0.12, ndl) * l.shadowAttenuation;   // the toon edge
-                half ramp = lerp(_ShadeLevel, 1.0, lit);
+                half lit = smoothstep(-0.04, 0.30, ndl) * l.shadowAttenuation;   // soft storybook edge
+                half3 ramp = lerp(half3(0.86, 0.94, 1.22) * _ShadeLevel, half3(1.05, 1.0, 0.92), lit); // cool shade, warm light
+                if (_Painterly > 0.0)
+                {
+                    float2 xz = i.positionWS.xz;
+                    // big soft patches of lighter and darker colour, like washes of paint
+                    float wash = StoryNoise(xz * 0.11) * 0.6 + StoryNoise(xz * 0.37 + 5.1) * 0.4;
+                    tex.rgb *= lerp(half3(0.74, 0.86, 0.80), half3(1.18, 1.12, 0.92), smoothstep(0.25, 0.75, wash));
+                    if (_FrogsHeightArea.w > 0.0)
+                    {
+                        // sandy, pebbly banks around the water, and a few worn patches of earth
+                        float above = i.positionWS.y - _FrogsHeightRange.z;
+                        float rough = StoryNoise(xz * 2.6) * 0.10 + StoryNoise(xz * 7.0) * 0.05;
+                        half bank = 1.0 - smoothstep(0.02, 0.13, above + rough - 0.07);
+                        half worn = smoothstep(0.70, 0.78, StoryNoise(xz * 0.16 + 31.7) + rough * 0.5) * 0.8;
+                        half pebble = 0.80 + 0.36 * StoryNoise(xz * 9.0);
+                        half amount = saturate(max(bank, worn)) * _FrogsShore.a;
+                        tex.rgb = lerp(tex.rgb, _FrogsShore.rgb * pebble, amount * _Painterly);
+                    }
+                    ramp *= StoryDapple(xz);
+                }
                 half3 ambient = SampleSH(n);
                 float3 v = GetWorldSpaceNormalizeViewDir(i.positionWS);
                 half rim = pow(1.0 - saturate(dot(n, v)), 3.0) * _RimStrength * (0.4 + 0.6 * lit);
                 half3 h = normalize(l.direction + v);
-                half spec = step(0.96, dot(n, h)) * _Shine * lit;
+                half spec = smoothstep(0.955, 0.985, dot(n, h)) * _Shine * lit;
                 half3 col = tex.rgb * (l.color * ramp * 0.9 + ambient * 0.55) + (rim + spec) * l.color;
                 col = MixFog(col, i.fog);
                 return half4(col, 1);

@@ -74,6 +74,17 @@ public class HelperBuddy : MonoBehaviour
         transform.position = frog.position + followSide;
         lastPosition = transform.position;
 
+        // Dec 2026: Biscuit is the storybook puppy, sculpted for this game (StorybookDog.cs).
+        if (model == "Dog" && StoryModel.Exists("Biscuit"))
+        {
+            GameObject puppy = StorybookDog.Create(transform);
+            puppy.name = "Dog (helper model)";
+            visual = puppy.transform;
+            FitModel(puppy, transform, 2f);
+            Debug.Log("[Helper] " + HelperName + " is here to help");
+            return;
+        }
+
         GameObject prefab = Resources.Load<GameObject>("Characters/" + model);
         if (prefab == null)
         {
@@ -95,6 +106,7 @@ public class HelperBuddy : MonoBehaviour
         foreach (Renderer r in instance.GetComponentsInChildren<Renderer>(true))
         {
             Stylizer.ToToon(r);
+            StoryModel.AddInk(r);
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
             if (r is SkinnedMeshRenderer) ((SkinnedMeshRenderer)r).updateWhenOffscreen = true;
         }

@@ -48,6 +48,7 @@ public class GroundHunter : MonoBehaviour
             foreach (Renderer r in model.GetComponentsInChildren<Renderer>(true))
             {
                 Stylizer.ToToon(r);
+                StoryModel.AddInk(r);
                 block.SetColor("_Recolor", new Color(1f, 0.42f, 0.08f, 0.9f));
                 r.SetPropertyBlock(block);
             }

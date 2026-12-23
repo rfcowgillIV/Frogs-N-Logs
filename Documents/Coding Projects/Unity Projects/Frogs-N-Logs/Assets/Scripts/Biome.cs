@@ -73,13 +73,14 @@ public class Biome : MonoBehaviour
         if (water.Count > 0) baseWaterLevel = water[0].bounds.max.y;
         WaterLevel = baseWaterLevel;
         BaseGround(Current);
+        Storybook.SetWorld(Current);
     }
 
     // The Pond, the Swamp and Night (the 2017 ground was a 512 px grass).
     private void BaseGround(int level)
     {
         if (level == 2) SetGround("Biomes/Ground_Swamp", new Color(0.86f, 0.95f, 0.8f), 26f);
-        else SetGround("Biomes/Ground_Pond", new Color(0.96f, 1f, 0.92f), 30f);
+        else SetGround("Biomes/Ground_Pond", new Color(0.80f, 0.82f, 0.66f), 30f);
     }
 
     void OnDestroy()
@@ -131,6 +132,7 @@ public class Biome : MonoBehaviour
             case 6: BuildWinter(); break;
             default: BaseGround(level); break;
         }
+        Storybook.SetWorld(level); // the meadow's colours follow (Storybook.cs)
         // Let go of the last world's ground (4K textures are big).
         Resources.UnloadUnusedAssets();
         if (MiniMap.Instance != null) MiniMap.Instance.Refresh();
@@ -220,6 +222,7 @@ public class Biome : MonoBehaviour
         if (terrain.materialTemplate != null && terrain.materialTemplate != originalTerrain) Destroy(terrain.materialTemplate);
         m.SetTextureScale("_BaseMap", new Vector2(tiling, tiling));
         m.SetFloat("_RimStrength", 0.05f);
+        m.SetFloat("_Painterly", 1f); // Dec 2026: washes of colour, sandy banks, sun dapples
         terrain.drawInstanced = false; // the cartoon shader draws the ground as one mesh
         terrain.materialTemplate = m;
     }

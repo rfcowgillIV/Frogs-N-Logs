@@ -57,6 +57,8 @@ public class FlyKind : MonoBehaviour
         SpeedScale = type == Type.Dragonfly ? 2f : 1f;
         transform.localScale = baseScale * (type == Type.Dragonfly ? 1.5f : type == Type.Bee ? 1.25f : 1f);
 
+        StoryFly.Attach(gameObject); // Dec 2026: the storybook fly
+
         var block = new MaterialPropertyBlock();
         Color tint;
         switch (type)
@@ -72,8 +74,11 @@ public class FlyKind : MonoBehaviour
             if (r is ParticleSystemRenderer) continue;
             if (type == Type.Fly) { r.SetPropertyBlock(null); continue; }
             block.Clear();
-            block.SetColor("_BaseColor", tint);
-            block.SetColor("_Color", tint);
+            if (r.GetComponentInParent<StoryFly>(true) == null)
+            {
+                block.SetColor("_BaseColor", tint);
+                block.SetColor("_Color", tint);
+            }
             block.SetColor("_Recolor", new Color(tint.r, tint.g, tint.b, 1f));
             r.SetPropertyBlock(block);
         }

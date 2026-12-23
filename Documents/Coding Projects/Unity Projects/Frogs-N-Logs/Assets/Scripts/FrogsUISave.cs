@@ -67,7 +67,8 @@ public partial class FrogsUI
         var go = new GameObject("Code Field", typeof(RectTransform));
         go.transform.SetParent(parent, false);
         var img = go.AddComponent<Image>();
-        img.color = new Color(0f, 0f, 0f, 0.35f);
+        img.color = Recess;
+        StoryArt.Rounded(img);
         var le = go.AddComponent<LayoutElement>();
         le.preferredWidth = 540f;
         le.preferredHeight = 64f; // a code is about 130 characters: two lines

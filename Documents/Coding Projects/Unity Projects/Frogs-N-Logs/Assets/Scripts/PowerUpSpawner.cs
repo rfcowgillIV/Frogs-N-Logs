@@ -156,10 +156,18 @@ public class PowerUpSpawner : MonoBehaviour
             go.name = "Golden Fly";
             // It's not an ordinary fly: swap the normal "+1" pickup for the golden one.
             foreach (FlyPickUp normal in go.GetComponentsInChildren<FlyPickUp>(true)) DestroyImmediate(normal);
+            StoryFly.Attach(go);
             go.transform.localScale *= 1.6f;
             var block = new MaterialPropertyBlock();
             foreach (Renderer r in go.GetComponentsInChildren<Renderer>())
             {
+                if (r.GetComponentInParent<StoryFly>() != null)
+                {
+                    block.Clear();
+                    block.SetColor("_Recolor", new Color(1f, 0.74f, 0.12f, 1f));
+                    r.SetPropertyBlock(block);
+                    continue;
+                }
                 r.GetPropertyBlock(block);
                 block.SetColor("_Color", new Color(1f, 0.8f, 0.15f));
                 block.SetColor("_BaseColor", new Color(1f, 0.8f, 0.15f));

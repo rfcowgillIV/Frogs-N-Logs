@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -11,6 +12,11 @@ using UnityEngine.AI;
 // you off again.
 public class DriftingLog : MonoBehaviour
 {
+    // Every log in the pond (Storybook.cs flattens the grass under them).
+    public static readonly List<DriftingLog> All = new List<DriftingLog>();
+    void OnEnable() { All.Add(this); }
+    void OnDisable() { All.Remove(this); }
+
     private Vector3 direction;
     private float speed;
     private float travelled;
@@ -49,6 +55,15 @@ public class DriftingLog : MonoBehaviour
         Destroy(log.GetComponent<Collider>());
         var renderer = log.GetComponent<Renderer>();
         renderer.sharedMaterial = bark != null ? bark : SnakeHazard.Toon(new Color(0.45f, 0.30f, 0.17f), 0.1f);
+
+        // Dec 2026: the storybook log (moss, rings, a sprouting twig) instead of the plain cylinder.
+        GameObject mossy = StoryModel.Build("Log", log.transform, 0.05f);
+        if (mossy != null)
+        {
+            renderer.enabled = false;
+            log.transform.localScale = Vector3.one;
+            mossy.transform.localRotation = Quaternion.Euler(0f, 0f, -90f); // (the model lies along x)
+        }
 
         var capsule = root.AddComponent<CapsuleCollider>();
         capsule.direction = 0; // x axis

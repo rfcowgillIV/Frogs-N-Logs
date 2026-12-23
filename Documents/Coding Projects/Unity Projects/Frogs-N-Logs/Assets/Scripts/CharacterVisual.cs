@@ -60,8 +60,10 @@ public class CharacterVisual : MonoBehaviour
     private void Build()
     {
         if (Visual != null) return;
-        GameObject prefab = Resources.Load<GameObject>("Characters/" + modelName);
-        if (prefab == null)
+        // Dec 2026: the frog is the storybook one, sculpted for this game (StorybookFrog.cs).
+        bool storybook = modelName == "Frog" && StoryModel.Exists("Frog");
+        GameObject prefab = storybook ? null : Resources.Load<GameObject>("Characters/" + modelName);
+        if (prefab == null && !storybook)
         {
             Debug.LogWarning("[Characters] Model " + modelName + " not found; keeping the original look");
             return;
@@ -70,7 +72,7 @@ public class CharacterVisual : MonoBehaviour
         Bounds old;
         bool hadOld = BoundsOf(transform, null, out old);
 
-        GameObject instance = Instantiate(prefab, transform);
+        GameObject instance = storybook ? StorybookFrog.Create(transform) : Instantiate(prefab, transform);
         instance.name = modelName + " (new model)";
         Visual = instance.transform;
         Visual.localPosition = Vector3.zero;
@@ -104,12 +106,14 @@ public class CharacterVisual : MonoBehaviour
         Texture2D skin = Resources.Load<Texture2D>("Characters/Textures/" + modelName.ToLowerInvariant());
         foreach (Renderer r in Visual.GetComponentsInChildren<Renderer>(true))
         {
+            if (storybook) continue; // (already painted and inked)
             Stylizer.ToToon(r);
             // If the model's own material lost its texture link, use its texture directly.
             if (skin != null && r.sharedMaterial != null && r.sharedMaterial.HasProperty("_BaseMap") && r.sharedMaterial.GetTexture("_BaseMap") == null)
             {
                 r.sharedMaterial = Stylizer.Toon(skin, Color.white, 0f, false, 0.5f);
             }
+            StoryModel.AddInk(r);
             if (r is SkinnedMeshRenderer) ((SkinnedMeshRenderer)r).updateWhenOffscreen = true;
         }
 
@@ -180,7 +184,7 @@ public class CharacterVisual : MonoBehaviour
         // The eagle bobs gently while it flies.
         else if (hover > 0f)
         {
-            float bob = moving ? Mathf.Sin(Time.time * 4f) * 0.12f : -hover * 0.8f;
+            float bob = (moving ? Mathf.Sin(Time.time * 4f) * 0.12f : -hover * 0.8f) + StoryEagle.Height; // (glides high, swoops low)
             Visual.localPosition = Vector3.Lerp(Visual.localPosition, baseLocalPosition + Vector3.up * bob / Mathf.Max(transform.lossyScale.y, 0.0001f), 0.2f);
         }
     }
