@@ -310,3 +310,20 @@ opens them, and the achievements list (Pause > Game) shows each one's reward.
   whether there's really a touch screen (`TouchScreen.cs`, `FrogsHasTouchScreen` in the web
   plugin); a real tap still switches to the touch words.
 - Test T52.
+
+## Round 15 (Dec 2026): the Storybook look (test version, `storybook` branch)
+
+- **New characters made for this game:** the frog (hops with squash and stretch, blinks,
+  breathes, starts with a free acorn cap), Biscuit the dog, the mossy log, the snake and the
+  flies. Sculpted and painted in code (`tools/storybook/sculpt.py`), so no outside credits.
+- **A real meadow:** swaying grass that bends around the frog and flattens under logs
+  (`StoryGrass.cs`), proper ponds with sandy banks (`Storybook.ShapePonds`), clearer water with
+  foam and ripples, sun dapples, sunbeams, pollen and soft focus on powerful computers.
+- **The eagle glides high and swoops;** its painted shadow shows where it can catch you on
+  every graphics setting.
+- **Carved-wood menus,** a hanging fly sign and a vine-framed mini map (`StoryArt.cs`).
+- Every level has its own grass and light. The Great Owl now fits on the screen, firefly
+  glows are round, and frozen ponds look like ice.
+- **Preview:** https://rfcowgilliv.github.io/Frogs-N-Logs/storybook/ (its own folder: the live
+  game isn't touched). Put `[look]` in a commit message for pictures only, no web build.
+- Test T53.

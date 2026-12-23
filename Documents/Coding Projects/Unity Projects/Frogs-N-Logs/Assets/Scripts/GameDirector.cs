@@ -451,7 +451,7 @@ public class GameDirector : MonoBehaviour
             if (cap != null)
             {
                 // Pushed back on his head, clear of his eyes.
-                cap.transform.localPosition = new Vector3(0f, 0.05f, -0.24f) * (head != null ? head.lossyScale.x : 1f);
+                cap.transform.localPosition = new Vector3(0f, -0.045f, -0.20f) * (head != null ? head.lossyScale.x : 1f);
                 cap.transform.localScale *= 0.86f;
                 cap.transform.localRotation = Quaternion.Euler(-12f, 0f, 0f);
             }

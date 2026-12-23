@@ -80,7 +80,7 @@ public class Biome : MonoBehaviour
     private void BaseGround(int level)
     {
         if (level == 2) SetGround("Biomes/Ground_Swamp", new Color(0.86f, 0.95f, 0.8f), 26f);
-        else SetGround("Biomes/Ground_Pond", new Color(0.80f, 0.82f, 0.66f), 30f);
+        else SetGround("Biomes/Ground_Pond", new Color(1.02f, 1.04f, 0.80f), 30f);
     }
 
     void OnDestroy()
@@ -143,7 +143,7 @@ public class Biome : MonoBehaviour
         SetGround("Biomes/Ground_Lake", new Color(0.95f, 1f, 0.92f), 36f);
         RaiseWater(0.2f);   // ankle-deep: the frog wades rather than disappears
         // Clear blue lake water (less see-through, so the grass under it doesn't turn it green).
-        TintWater(new Color(0.20f, 0.74f, 0.86f, 0.55f), new Color(0.04f, 0.36f, 0.74f, 0.92f));
+        TintWater(new Color(0.20f, 0.74f, 0.86f, 0.55f), new Color(0.03f, 0.42f, 0.66f, 0.92f));
         // Lily pads on the water: dry ground to hop across (and a few flowers).
         int placed = 0;
         for (int i = 0; i < 400 && placed < 46; i++)

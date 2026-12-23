@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // StoryArt (added Dec 2026): the carved wood and vines the Storybook menus are made of.
-// The pictures were drawn for this game (Tools/storybook/ui.py). Panels and buttons stretch
+// The pictures were drawn for this game (tools/storybook/ui.py). Panels and buttons stretch
 // without stretching their corners; buttons are pale wood, so each one can be stained any
 // colour (brown, mossy green when chosen, lily green for PLAY).
 public static class StoryArt

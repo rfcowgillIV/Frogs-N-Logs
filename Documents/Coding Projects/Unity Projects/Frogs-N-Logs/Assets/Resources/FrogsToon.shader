@@ -92,7 +92,7 @@ Shader "Frogs/Toon"
                 o.normalWS = TransformObjectToWorldNormal(i.normalOS);
                 o.uv = TRANSFORM_TEX(i.uv, _BaseMap);
                 o.fog = ComputeFogFactor(p.positionCS.z);
-                o.color = half4(SRGBToLinear(i.color.rgb), i.color.a);
+                o.color = half4(SRGBToLinear(saturate(i.color.rgb)), saturate(i.color.a)); // (some plants carry odd vertex colours)
                 return o;
             }
 

@@ -90,8 +90,10 @@ public class FlyKind : MonoBehaviour
             glow = GameObject.CreatePrimitive(PrimitiveType.Quad);
             Destroy(glow.GetComponent<Collider>());
             glow.name = "Glow";
-            glow.transform.SetParent(transform, false);
-            glow.transform.localScale = Vector3.one * 1.1f;
+            // Dec 2026: rides on the fly itself, and it's a soft round glow (it was a hard square).
+            StoryFly body = GetComponentInChildren<StoryFly>(true);
+            glow.transform.SetParent(body != null ? body.transform : transform, false);
+            glow.transform.localScale = Vector3.one * (body != null ? 2.6f : 1.1f);
             glow.AddComponent<FaceCamera>();
         }
         if (glow != null)
@@ -110,7 +112,11 @@ public class FlyKind : MonoBehaviour
 
     private static Material GlowMaterial(ref Material cache, Color color)
     {
-        if (cache == null) cache = PowerUpSpawner.Glow(color, 2f);
+        if (cache == null)
+        {
+            cache = new Material(Storybook.SoftDot()) { hideFlags = HideFlags.DontSave };
+            cache.SetColor("_BaseColor", color);
+        }
         return cache;
     }
 

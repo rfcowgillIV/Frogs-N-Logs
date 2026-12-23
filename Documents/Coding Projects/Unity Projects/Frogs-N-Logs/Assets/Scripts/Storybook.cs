@@ -44,7 +44,7 @@ public class Storybook : MonoBehaviour
             case 3: return new World { low = C(0x2A5230), high = C(0x5E9A58), dry = C(0x86A878), shore = C(0x7D6C52, 0.9f), beam = C(0xA9C4FF, 0.07f), height = 1f, wind = 0.8f, dapple = 0.6f, pollen = 0f };
             case 5: return new World { low = C(0x6E4A1E), high = C(0xB98434), dry = C(0xA84E26), shore = C(0x8A5F3A, 0.9f), beam = C(0xFFD9A0, 0.13f), height = 0.8f, wind = 1.3f, dapple = 0.9f, pollen = 8f };
             case 6: return new World { low = C(0xB4C8E0), high = C(0xF4F9FF), dry = C(0xDCE8F6), shore = C(0xCFD8E4, 0.35f), beam = C(0xE4EEFF, 0.05f), height = 0.5f, wind = 0.7f, dapple = 0.3f, pollen = 0f };
-            default: return new World { low = C(0x3F6B1C), high = C(0x86B638), dry = C(0xA9B24A), shore = C(0xB8925C, 0.95f), beam = C(0xFFE9B8, 0.12f), height = 1f, wind = 1f, dapple = 0.85f, pollen = 10f };
+            default: return new World { low = C(0x3F6B1C), high = C(0x7CAC34), dry = C(0x98A644), shore = C(0xB8925C, 0.95f), beam = C(0xFFE9B8, 0.12f), height = 1f, wind = 1f, dapple = 0.85f, pollen = 10f };
         }
     }
 

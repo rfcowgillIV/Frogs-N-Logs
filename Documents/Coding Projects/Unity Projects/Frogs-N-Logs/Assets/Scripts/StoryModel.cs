@@ -5,7 +5,7 @@ using UnityEngine.Rendering;
 // StoryModel (added Dec 2026): the Storybook look's own models - the frog, his acorn cap,
 // Biscuit the dog, the mossy log, the snake's head and the flies.
 //
-// They were sculpted for this game (Tools/storybook/sculpt.py blends soft shapes together,
+// They were sculpted for this game (tools/storybook/sculpt.py blends soft shapes together,
 // like clay, and paints the colours straight onto the model), so nothing here needs a credit.
 // Each file in Resources/Storybook is a list of parts with a pivot, so legs, ears and wings
 // can move on their own (StorybookFrog.cs, StorybookDog.cs, StoryFly.cs).
