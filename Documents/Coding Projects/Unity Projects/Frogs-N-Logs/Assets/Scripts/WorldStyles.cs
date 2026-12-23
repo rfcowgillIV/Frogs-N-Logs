@@ -81,8 +81,8 @@ public static class WorldStyles
             {
                 shortName = "Backyard", music = "EasyLemon", easy = 13, medium = 19, hard = 25, bird = 1.05f,
                 hint = "Somebody's garden at dusk! Hide in the tall grass before it's mown.\nFlies gather whenever the porch light comes on.",
-                ground = "Worlds/Ground_Lawn", groundTint = Color.white, tiling = 26f, fog = C(0xE6B9A6), fogDensity = 0.003f, sun = C(0xFFDCB4), sunStrength = 1.05f, ambient = C(0xA8AEDC),
-                tint = new Color(1.02f, 0.98f, 0.97f), grassLow = C(0x2F6A24), grassHigh = C(0x7FC043), grassDry = C(0x9CCB4E), wind = 0.7f, dapple = 0.25f, motes = 9f, mote = C(0xE8FF7A, 0.9f),
+                ground = "Worlds/Ground_Lawn", groundTint = Color.white, tiling = 26f, fog = C(0xE6C4A6), fogDensity = 0.0015f, sun = C(0xFFDCB4), sunStrength = 1.05f, ambient = C(0xA8AEDC),
+                tint = new Color(1.02f, 0.98f, 0.97f), grassLow = C(0x2F6A24), grassHigh = C(0x7FC043), grassDry = C(0x9CCB4E), wind = 0.7f, dapple = 0.25f, motes = 9f, mote = C(0xE8FF7A, 0.9f), saturation = 16f,
                 skyTop = C(0x4B5FA8), skyLow = C(0xFFC9A0), cloud = C(0xFFD9C8, 0.8f), beam = C(0xFFC48A, 0.08f),
                 shallow = new Color(0.45f, 0.86f, 0.98f, 0.6f), deep = new Color(0.10f, 0.55f, 0.86f, 0.9f), shore = C(0x7A6A48, 0.2f),
                 gloom = new Color(0.62f, 0.62f, 0.80f, 0.75f),
@@ -95,7 +95,7 @@ public static class WorldStyles
                 tint = new Color(0.94f, 0.98f, 1.05f), grassLow = C(0x34602A), grassHigh = C(0x6FA24A), dapple = 0f, motes = 0f, beam = C(0xC8D6EE, 0f),
                 skyTop = C(0x66788E), skyLow = C(0xB4C0CC), cloud = C(0x8E9AAA, 1f), mote = C(0xFFFFFF, 0.4f),
                 shallow = new Color(0.52f, 0.66f, 0.80f, 0.55f), deep = new Color(0.20f, 0.34f, 0.52f, 0.82f), shore = C(0x3A3E48, 0.5f),
-                gloom = new Color(0.66f, 0.72f, 0.88f, 0.8f),
+                gloom = new Color(0.80f, 0.86f, 1.0f, 0.8f),
             };
             case Desert: return new WorldStyle
             {

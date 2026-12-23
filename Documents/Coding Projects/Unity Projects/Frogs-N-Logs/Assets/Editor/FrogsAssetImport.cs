@@ -87,7 +87,7 @@ namespace FrogsNLogs.EditorTools
                 ui.npotScale = TextureImporterNPOTScale.None;
                 ui.mipmapEnabled = false;
                 ui.wrapMode = TextureWrapMode.Clamp;
-                ui.textureCompression = TextureImporterCompression.Uncompressed;
+                ui.textureCompression = unixPath.Contains("/Page") ? TextureImporterCompression.CompressedHQ : TextureImporterCompression.Uncompressed; // (the chapter pages are full pictures)
                 ui.alphaIsTransparency = true;
                 return;
             }

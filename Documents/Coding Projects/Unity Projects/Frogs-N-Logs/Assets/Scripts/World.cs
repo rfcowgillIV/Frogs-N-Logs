@@ -285,7 +285,7 @@ public abstract class World : MonoBehaviour
         float dt = Time.fixedDeltaTime;
         Vector3 at = Frog.position;
         if (Falling) { Fall(); return; }
-        Platform under = Platform.Under(at);
+        Platform under = Standing != null && Standing.Holds(at) ? Standing : Platform.Under(at);
         float ground = at.y - footing;
         Vector3 carried;
         if (FrogUp)
@@ -298,9 +298,19 @@ public abstract class World : MonoBehaviour
         }
         else if (under != null)
         {
+            if (Standing != under) { rideFrom = under.transform.position; ridden = Vector3.zero; }
             Standing = under;
             under.Stood(dt);
             carried = under.VelocityAt(at);
+            if (under.Spin == 0f && under.Velocity != Vector3.zero)
+            {
+                // Never slip: make up any difference between how far it has gone and how far it has carried him.
+                Vector3 slip = Flat(under.transform.position - rideFrom) - ridden;
+                if (slip.magnitude > 6f) { rideFrom = under.transform.position; ridden = slip = Vector3.zero; } // (it went over the falls)
+                ridden += Flat(carried) * dt;
+                carried += Vector3.ClampMagnitude(slip * 4f, 3f);
+                ridden += Vector3.ClampMagnitude(slip * 4f, 3f) * dt;
+            }
             if (under.Spin != 0f) Frog.Rotate(0f, under.Spin * dt, 0f);
             Lift(under.Height - ground, dt);
             lastSafe = under.transform.position;
@@ -322,7 +332,7 @@ public abstract class World : MonoBehaviour
         Push = carried + (Time.time < shoveUntil ? shove : Vector3.zero);
     }
 
-    private Vector3 steady;
+    private Vector3 steady, rideFrom, ridden;
     protected virtual bool FallsNear(Vector3 at) { return false; }
 
     private static void Lift(float to, float dt) { Perch = Mathf.Lerp(Perch, to, 1f - Mathf.Exp(-18f * dt)); }

@@ -118,6 +118,8 @@ Shader "Frogs/Toon"
                     float wash = StoryNoise(xz * 0.11) * 0.6 + StoryNoise(xz * 0.37 + 5.1) * 0.4;
                     half4 paint = _FrogsPaintOn > 0.0 ? SAMPLE_TEXTURE2D(_FrogsPaint, sampler_FrogsPaint, xz * _FrogsPaintOn + 0.5) : half4(0, 0, 0, 0);
                     half grain = 0.86 + 0.28 * StoryNoise(xz * 5.0);
+                    // freshly mown stripes
+                    if (_FrogsMownOn > 0.0) tex.rgb = lerp(tex.rgb, tex.rgb * half3(1.30, 1.24, 0.95) * (frac(xz.y / 3.0) < 0.5 ? 1.0 : 0.88), SAMPLE_TEXTURE2D(_FrogsMown, sampler_FrogsMown, xz * _FrogsMownOn + 0.5).r);
                     tex.rgb = lerp(tex.rgb, paint.rgb * grain, paint.a);
                     tex.rgb *= lerp(half3(0.74, 0.86, 0.80), half3(1.18, 1.12, 0.92), smoothstep(0.25, 0.75, wash));
                     if (_FrogsHeightArea.w > 0.0)

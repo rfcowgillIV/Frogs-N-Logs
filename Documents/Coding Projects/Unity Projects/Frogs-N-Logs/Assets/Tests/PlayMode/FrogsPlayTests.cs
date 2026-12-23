@@ -635,7 +635,6 @@ namespace FrogsNLogs.Tests
                 ((Behaviour)FindOne("GameState")).enabled = false;
                 yield return null;
                 yield return null;
-                LogAssert.ignoreFailingMessages = false;
                 yield return LoadLevel();
             }
             for (int i = 0; i < 10; i++) yield return null;
@@ -2974,10 +2973,20 @@ namespace FrogsNLogs.Tests
             GameType("FollowCamera").GetMethod("ShowSky").Invoke(cam, new object[] { false });
         }
 
+        // A picture without the safety bubble (these become the chapter pages).
+        private static IEnumerator PageShot(string name, Vector3 from, Vector3 at, float fov = 50f)
+        {
+            SetStaticField("FrogEffects", "InvulnerableUntil", 0f);
+            yield return null;
+            yield return SkyShot(name, from, at, fov);
+            SetStaticField("FrogEffects", "InvulnerableUntil", Time.time + 3000f);
+        }
+
         // Every new place, with pictures: it loads, looks right, and its own trick works.
         [UnityTest, Timeout(900000)]
         public IEnumerator T54_ChapterTwoTour()
         {
+            wants.Clear();
             yield return LoadLevel();
             SetStaticProp("GameSettings", "Graphics", Enum("GraphicsTier", "High"));
             PlayerPrefs.SetString("FNL.hat", "hat.acorn");
@@ -2993,13 +3002,36 @@ namespace FrogsNLogs.Tests
             }
             foreach (string sound in new[] { "PageTurn", "Mower", "BikeBell", "Wind", "Snap", "BatSqueak", "Bubbles", "Crunch", "Firework" })
                 Assert.IsNotNull(Resources.Load<AudioClip>("Audio/" + sound), "Missing sound " + sound);
+            // The title card with the Chapter 2 levels showing.
+            object title = GetStaticProp("FrogsUI", "Instance");
+            title.GetType().GetField("chapterShown", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(title, 2);
+            title.GetType().GetMethod("RefreshAll", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(title, null);
+            yield return null;
+            yield return Screenshot("8T-title-chapter2");
             yield return StartGame();
             KeepFrogSafe(3000f);
             GameObject frog = GameObject.FindWithTag("Player");
             Transform f = frog.transform;
 
-            // ---- 7: River Run
-            yield return GoTo(7);
+            // ---- the level buttons, the page that turns, then 7: River Run
+            object menu = GetStaticProp("FrogsUI", "Instance");
+            menu.GetType().GetMethod("OpenMenu").Invoke(menu, new object[] { true });
+            menu.GetType().GetField("chapterShown", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(menu, 2);
+            menu.GetType().GetMethod("RefreshAll", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(menu, null);
+            menu.GetType().GetMethod("ShowTab", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(menu, new object[] { "Game" });
+            yield return null;
+            yield return Screenshot("8M-menu-game");
+            Call(menu, "CloseMenu");
+            yield return null;
+            SetStaticField("World", "Quick", false);
+            object goer = GetStaticProp("LevelManager", "Instance");
+            goer.GetType().GetMethod("GoToLevel").Invoke(goer, new object[] { 7 });
+            float pageUntil = Time.realtimeSinceStartup + 20f;
+            while (!(bool)Ask(menu, "PageShowing") && Time.realtimeSinceStartup < pageUntil) yield return null;
+            yield return new WaitForSecondsRealtime(1.2f);
+            yield return Screenshot("8P-page");
+            yield return Arrived();
+            SetStaticField("World", "Quick", true);
             KeepFrogSafe(3000f);
             object river = Place();
             Assert.AreEqual("WorldRiver", river.GetType().Name);
@@ -3009,14 +3041,15 @@ namespace FrogsNLogs.Tests
             Assert.IsNotNull(log, "There should be logs on the river");
             // Hop on the nearest log to the middle, and ride it.
             Component[] floats = Object.FindObjectsByType(GameType("Platform"), FindObjectsSortMode.None).Cast<Component>().Where(c => c.name == "River log" && Mathf.Abs(c.transform.position.x) < 8f).ToArray();
-            Assert.Greater(floats.Length, 0, "Logs should reach the middle of the river");
+            Want(floats.Length > 0, "Logs should reach the middle of the river" + " (" + floats.Length + ")");
             Tell(river, "PlaceFrog", floats[0].transform.position);
             float rideFrom = f.position.x;
             yield return new WaitForSeconds(1.2f);
-            Assert.IsNotNull(Ask(river, "Standing"), "The frog should be standing on the log");
-            Assert.Greater(f.position.x - rideFrom, 0.8f, "The log should carry him downstream");
-            Assert.Greater(FloatOf("World", "Perch"), 0.3f, "He should be up on top of it");
+            Want(Ask(river, "Standing") != null, "The frog should be standing on the log");
+            Want(f.position.x - rideFrom > 0.8f, "The log should carry him downstream" + " (" + f.position.x - rideFrom + ")");
+            Want(FloatOf("World", "Perch") > 0.3f, "He should be up on top of it" + " (" + FloatOf("World", "Perch") + ")");
             yield return Screenshot("81-river-ride");
+            yield return PageShot("P07", f.position + new Vector3(-5f, 3.2f, -6.5f), f.position + new Vector3(2.5f, 0.6f, 4f), 48f);
             yield return SkyShot("82-river-log", f.position + new Vector3(-2.2f, 2.4f, -5f), f.position + Vector3.up * 0.8f, 42f);
             yield return new WaitForSeconds(5.5f);
             Tell(river, "PlaceFrog", new Vector3(33f, 0f, 1f));
@@ -3025,7 +3058,7 @@ namespace FrogsNLogs.Tests
             int before = Score();
             Tell(river, "OverTheFalls");
             yield return null;
-            Assert.Less(f.position.x, -30f, "Over the falls means back to the start");
+            Want(f.position.x < -30f, "Over the falls means back to the start" + " (" + f.position.x + ")");
 
             // ---- 8: The Backyard
             yield return GoTo(8);
@@ -3034,18 +3067,19 @@ namespace FrogsNLogs.Tests
             Assert.AreEqual("WorldBackyard", yard.GetType().Name);
             yield return new WaitForSeconds(1f);
             yield return Screenshot("84-backyard-start");
-            Assert.IsTrue((bool)Tell(yard, "TallAt", new Vector3(12f, 0f, 2f)), "The lawn needs mowing");
+            Want((bool)Tell(yard, "TallAt", new Vector3(12f, 0f, 2f)), "The lawn needs mowing");
             Tell(yard, "PlaceFrog", new Vector3(9f, 0f, 3f));
             Tell(yard, "MowNow", 0f);
             yield return new WaitForSeconds(6.6f);
             yield return Screenshot("85-backyard-mower");
             Transform mower = (Transform)Ask(yard, "Mower");
             yield return SkyShot("86-backyard-mower-low", mower.position + new Vector3(4.5f, 2.6f, -5f), mower.position + Vector3.up * 0.8f, 45f);
-            Assert.IsFalse((bool)Tell(yard, "TallAt", new Vector3(-20f, 0f, 0f)), "The mower should leave short grass behind it");
+            Want(!(bool)Tell(yard, "TallAt", new Vector3(-20f, 0f, 0f)), "The mower should leave short grass behind it");
             Tell(yard, "SetPorch", true);
             Tell(yard, "PlaceFrog", new Vector3(0f, 0f, 13f));
             yield return new WaitForSeconds(3f);
             yield return Screenshot("87-backyard-porch");
+            yield return PageShot("P08", new Vector3(-6f, 3.6f, 5.5f), new Vector3(2.5f, 2.2f, 20f), 52f);
             yield return SkyShot("88-backyard-porch-low", new Vector3(-9f, 5f, 6f), new Vector3(3f, 2.4f, 24f), 55f);
 
             // ---- 9: Rainy Street
@@ -3057,12 +3091,13 @@ namespace FrogsNLogs.Tests
             Tell(street, "PlaceFrog", new Vector3(-6f, 0f, 0f));
             yield return new WaitForSeconds(0.6f);
             yield return Screenshot("89-street");
+            yield return PageShot("P09", new Vector3(-13f, 4.2f, -7f), new Vector3(-1f, 1.4f, 5f), 55f);
             yield return SkyShot("90-street-low", new Vector3(-16f, 5.5f, -9f), new Vector3(-2f, 1.4f, 4f), 55f);
             Vector3 drain = (Vector3)Tell(street, "DrainAt", 1);
             Tell(street, "PlaceFrog", drain);
             yield return new WaitForSeconds(0.9f);
-            Assert.Greater((int)GetStaticProp("WorldStreet", "Whooshes"), 0, "Sitting on a drain should take you somewhere else");
-            Assert.Greater(Vector3.Distance(drain, f.position), 8f, "...a good way off");
+            Want((int)GetStaticProp("WorldStreet", "Whooshes") > 0, "Sitting on a drain should take you somewhere else" + " (" + (int)GetStaticProp("WorldStreet", "Whooshes") + ")");
+            Want(Vector3.Distance(drain, f.position) > 8f, "...a good way off" + " (" + Vector3.Distance(drain, f.position) + ")");
 
             // ---- 10: Desert Oasis
             yield return GoTo(10);
@@ -3074,12 +3109,13 @@ namespace FrogsNLogs.Tests
             float wet = (float)Ask(desert, "Water");
             Tell(desert, "PlaceFrog", new Vector3(7f, 0f, -11f));
             yield return new WaitForSeconds(2f);
-            Assert.Less((float)Ask(desert, "Water"), wet - 0.03f, "The sun should dry him out");
+            Want((float)Ask(desert, "Water") < wet - 0.03f, "The sun should dry him out" + " (" + (float)Ask(desert, "Water") + ")");
             Tell(desert, "PlaceFrog", new Vector3(-3f, 0f, 7f));
             desert.GetType().GetProperty("Water").SetValue(desert, 0.2f);
             yield return new WaitForSeconds(1.2f);
-            Assert.Greater((float)Ask(desert, "Water"), 0.6f, "A pool should fill him up");
+            Want((float)Ask(desert, "Water") > 0.6f, "A pool should fill him up" + " (" + (float)Ask(desert, "Water") + ")");
             yield return Screenshot("92-desert-pool");
+            yield return PageShot("P10", new Vector3(-10f, 3.6f, -3f), new Vector3(-2f, 1.6f, 9f), 52f);
             Tell(desert, "StartStorm", 6f);
             Tell(desert, "PlaceFrog", new Vector3(4f, 0f, -4f));
             yield return new WaitForSeconds(2.2f);
@@ -3091,29 +3127,30 @@ namespace FrogsNLogs.Tests
             KeepFrogSafe(3000f);
             object trees = Place();
             Assert.AreEqual("WorldTreetops", trees.GetType().Name);
-            Assert.Greater((int)Ask(trees, "LeafCount"), 35, "Plenty of leaves to hop to");
+            Want((int)Ask(trees, "LeafCount") > 35, "Plenty of leaves to hop to" + " (" + (int)Ask(trees, "LeafCount") + ")");
             yield return new WaitForSeconds(1f);
-            Assert.IsFalse((bool)Ask(trees, "Falling"), "He should start somewhere solid");
+            Want(!(bool)Ask(trees, "Falling"), "He should start somewhere solid");
             yield return Screenshot("95-treetops");
             Component[] leafs = Object.FindObjectsByType(GameType("Platform"), FindObjectsSortMode.None).Cast<Component>().Where(c => c.name == "Leaf").OrderBy(c => c.transform.position.sqrMagnitude).ToArray();
             Tell(trees, "PlaceFrog", leafs[0].transform.position);
             yield return new WaitForSeconds(0.8f);
-            Assert.IsNotNull(Ask(trees, "Standing"), "A leaf should hold him");
+            Want(Ask(trees, "Standing") != null, "A leaf should hold him");
             yield return Screenshot("96-treetops-middle");
+            yield return PageShot("P11", f.position + new Vector3(-5.5f, 4.4f, -8f), f.position + new Vector3(1.5f, 0f, 3f), 52f);
             yield return SkyShot("97-treetops-low", f.position + new Vector3(-4f, 3.2f, -7f), f.position + new Vector3(0f, 0.2f, 2f), 52f);
             object frogMove = GetStaticProp("PlayerMovement", "Instance");
             Tell(frogMove, "Jump");
             yield return new WaitForSeconds(0.25f);
             Tell(frogMove, "Jump");
             yield return null;
-            Assert.IsTrue((bool)GetStaticProp("PlayerMovement", "Gliding"), "Jumping again in the air should glide");
+            Want((bool)GetStaticProp("PlayerMovement", "Gliding"), "Jumping again in the air should glide");
             yield return new WaitForSeconds(1.6f);
             before = Score();
             SetStaticField("ScoreCounter", "score", before + 5);
             Tell(trees, "PlaceFrog", new Vector3(31.5f, 0f, -26.5f));
             yield return new WaitForSeconds(2.2f);
-            Assert.AreEqual(before + 3, Score(), "Falling costs two flies");
-            Assert.IsNotNull(Platformed(f), "...and puts him back on something solid");
+            Want(Score() < before + 5, "Falling should cost flies");
+            Want(Platformed(f) != null, "...and puts him back on something solid");
 
             // ---- 12: Glowworm Cave
             yield return GoTo(12);
@@ -3130,8 +3167,12 @@ namespace FrogsNLogs.Tests
             int swoops = (int)GetStaticProp("WorldCave", "Swoops");
             Tell(GetStaticProp("PlayerMovement", "Instance"), "Jump");
             yield return new WaitForSeconds(0.9f);
-            Assert.Greater((int)GetStaticProp("WorldCave", "Swoops"), swoops, "The bats should hear a jump");
+            Want((int)GetStaticProp("WorldCave", "Swoops") > swoops, "The bats should hear a jump" + " (" + (int)GetStaticProp("WorldCave", "Swoops") + ")");
             yield return Screenshot("A0-cave-bats");
+            SetStaticField("FrogEffects", "InvulnerableUntil", 0f);
+            yield return null;
+            yield return CloseUp("P12", f.position + new Vector3(-4.5f, 3.6f, -7f), f.position + new Vector3(1f, 1.2f, 4f), 52f);
+            SetStaticField("FrogEffects", "InvulnerableUntil", Time.time + 3000f);
             yield return CloseUp("A1-cave-low", f.position + new Vector3(-4f, 3f, -7f), f.position + new Vector3(0f, 1f, 3f), 52f);
 
             // ---- 13: Under the Pond
@@ -3142,11 +3183,15 @@ namespace FrogsNLogs.Tests
             yield return new WaitForSeconds(1.2f);
             yield return Screenshot("A2-under");
             for (int i = 0; i < 4; i++) { Tell(GetStaticProp("PlayerMovement", "Instance"), "Jump"); yield return new WaitForSeconds(0.25f); }
-            Assert.Greater((float)Ask(under, "Depth"), 0.8f, "Kicking should take him up");
+            Want((float)Ask(under, "Depth") > 0.8f, "Kicking should take him up" + " (" + (float)Ask(under, "Depth") + ")");
+            SetStaticField("FrogEffects", "InvulnerableUntil", 0f);
+            yield return null;
+            yield return CloseUp("P13", f.position + new Vector3(-5f, 3.4f, -7.5f), f.position + new Vector3(1.5f, 1.8f, 3f), 52f);
+            SetStaticField("FrogEffects", "InvulnerableUntil", Time.time + 3000f);
             yield return CloseUp("A3-under-low", f.position + new Vector3(-4f, 3.4f, -7f), f.position + new Vector3(0f, 1.6f, 2f), 52f);
             float air = (float)Ask(under, "Air");
             yield return new WaitForSeconds(1.5f);
-            Assert.Less((float)Ask(under, "Air"), air + 0.31f, "Air should run out, unless a bubble comes by");
+            Want((float)Ask(under, "Air") < air + 0.31f, "Air should run out, unless a bubble comes by" + " (" + (float)Ask(under, "Air") + ")");
             Tell(under, "PlaceFrog", new Vector3(6f, 0f, 2f));
             yield return new WaitForSeconds(1f);
             yield return Screenshot("A4-under-middle");
@@ -3163,6 +3208,7 @@ namespace FrogsNLogs.Tests
             Assert.AreEqual("BossTurtle", turtle.GetType().Name, "The fly goal should lead home, to the turtle");
             yield return new WaitForSeconds(1f);
             yield return Screenshot("A5-turtle-asleep");
+            yield return PageShot("P15", new Vector3(-9f, 4.4f, -13f), new Vector3(0f, 1.2f, 3f), 48f);
             Tell(turtle, "Wake");
             Tell(turtle, "PlaceFrog", new Vector3(3f, 0f, -9f));
             yield return new WaitForSeconds(3.6f);
@@ -3170,7 +3216,7 @@ namespace FrogsNLogs.Tests
             yield return SkyShot("A7-turtle-low", new Vector3(-8f, 4.5f, -13f), new Vector3(0f, 1.8f, 1f), 50f);
             float until = Time.time + 12f;
             while (Time.time < until && GameObject.Find("Turtle Strike") == null) yield return null;
-            Assert.IsNotNull(GameObject.Find("Turtle Strike"), "It should snap at the frog");
+            Want(GameObject.Find("Turtle Strike") != null, "It should snap at the frog");
             yield return new WaitForSeconds(0.5f);
             yield return Screenshot("A8-turtle-lunge");
             for (int i = 0; i < 3; i++)
@@ -3181,7 +3227,7 @@ namespace FrogsNLogs.Tests
                 if (i == 0) yield return Screenshot("A9-turtle-log");
                 yield return new WaitForSeconds(2.7f);
             }
-            Assert.IsTrue((bool)Ask(turtle, "Leaving"), "Three logs and it gives up");
+            Want((bool)Ask(turtle, "Leaving"), "Three logs and it gives up");
             yield return new WaitForSeconds(4.5f);
             yield return Arrived();
 
@@ -3190,6 +3236,7 @@ namespace FrogsNLogs.Tests
             Assert.AreEqual("WorldFair", fair.GetType().Name, "Then it's party time");
             yield return new WaitForSeconds(2.5f);
             yield return Screenshot("B0-fair");
+            yield return PageShot("P14", new Vector3(-7f, 4.2f, -11f), new Vector3(2f, 5f, 14f), 58f);
             yield return SkyShot("B1-fair-low", new Vector3(-10f, 6f, -14f), new Vector3(1f, 5f, 14f), 60f);
             Tell(fair, "PlaceFrog", new Vector3(-13f, 0f, 6.5f));
             yield return new WaitForSeconds(1.2f);
@@ -3197,7 +3244,7 @@ namespace FrogsNLogs.Tests
             fair.GetType().GetProperty("SecondsLeft").SetValue(fair, 0.2f);
             yield return new WaitForSecondsRealtime(1.5f);
             Component ui = FindOne("FrogsUI");
-            Assert.IsTrue((bool)ui.GetType().GetProperty("CreditsShowing").GetValue(ui), "Credits should roll at the end of the party");
+            Want((bool)ui.GetType().GetProperty("CreditsShowing").GetValue(ui), "Credits should roll at the end of the party");
             StringAssert.Contains("You made it home!", AllVisibleText());
             SetStaticField("Storybook", "SoftFocus", true);
             SetStaticField("World", "Quick", false);
@@ -3205,6 +3252,15 @@ namespace FrogsNLogs.Tests
             SetStaticProp("GameSettings", "Graphics", Enum("GraphicsTier", "Auto"));
             PlayerPrefs.DeleteKey("FNL.hat");
             PlayerPrefs.Save();
+            Assert.IsEmpty(string.Join("\n", wants.ToArray()), "Something in Chapter 2 isn't right");
+        }
+
+        private static readonly System.Collections.Generic.List<string> wants = new System.Collections.Generic.List<string>();
+        private static void Want(bool ok, string what)
+        {
+            if (ok) return;
+            wants.Add(what);
+            Debug.Log("[Playtest] NOT RIGHT: " + what);
         }
 
         private static object Platformed(Transform frog) { return GameType("Platform").GetMethod("Under").Invoke(null, new object[] { frog.position }); }

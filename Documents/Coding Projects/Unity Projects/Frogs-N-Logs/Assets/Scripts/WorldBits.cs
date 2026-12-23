@@ -78,10 +78,13 @@ public static class WorldBits
         }
     }
 
+    private static Texture2D picture;
+
     // A picture painted on the ground (Resources/Worlds), covering 100 x 100 m.
     public static void GroundPicture(string name)
     {
         var tex = Resources.Load<Texture2D>("Worlds/" + name);
+        picture = tex; // (held on to, or the tidy-up after each level throws it away)
         if (tex != null) Shader.SetGlobalTexture("_FrogsPaint", tex);
         Shader.SetGlobalFloat("_FrogsPaintOn", tex != null ? 1f / 100f : 0f);
     }
