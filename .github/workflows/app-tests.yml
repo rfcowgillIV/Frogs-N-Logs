@@ -70,12 +70,17 @@ jobs:
           Start-Sleep 45
           Shot "windows-1-title"
           $shell = New-Object -ComObject WScript.Shell
-          [void]$shell.AppActivate($p.Id); Start-Sleep 1
+          [void]$shell.AppActivate($p.Id); Start-Sleep 2
           [System.Windows.Forms.SendKeys]::SendWait(" ")
-          Start-Sleep 10
-          Shot "windows-2-playing"
+          Start-Sleep 8
+          Shot "windows-2-after-space"
           $alive = -not $p.HasExited
-          if ($alive) { Stop-Process -Id $p.Id -Force }
+          if ($alive) { Stop-Process -Id $p.Id -Force; Start-Sleep 3 }
+          # Second launch: the game starts a round by itself (FROGS_AUTOSTART).
+          $env:FROGS_AUTOSTART = "1"
+          $p = Start-Process -FilePath "app\Frogs-N-Logs.exe" -PassThru -ArgumentList "-screen-fullscreen 0 -screen-width 1280 -screen-height 720 -logFile `"$PWD\out\windows-player-2.log`""
+          foreach ($i in 1..5) { Start-Sleep 6; Shot "windows-3-playing-$i" }
+          if ($p.HasExited) { $alive = $false } else { Stop-Process -Id $p.Id -Force }
           "alive=$alive" | Out-File out\windows-result.txt
           if (-not $alive) { Write-Output "::error::The Windows app closed by itself (crash?)"; exit 1 }
       - uses: actions/upload-artifact@v6
@@ -104,7 +109,13 @@ jobs:
           screencapture -x out/mac-1-title.png || echo "::warning::screencapture not allowed on this runner"
           osascript -e 'tell application "System Events" to key code 49' || true
           sleep 10
-          screencapture -x out/mac-2-playing.png || true
+          screencapture -x out/mac-2-after-space.png || true
+          # Second launch: the game starts a round by itself (FROGS_AUTOSTART).
+          if kill -0 $pid 2>/dev/null; then kill $pid; sleep 4
+            FROGS_AUTOSTART=1 "$BIN" -screen-fullscreen 0 -screen-width 960 -screen-height 540 -logFile "$PWD/out/mac-player-2.log" &
+            pid=$!
+            for i in 1 2 3 4 5; do sleep 6; screencapture -x out/mac-3-playing-$i.png || true; done
+          fi
           if kill -0 $pid 2>/dev/null; then echo "alive=true" > out/mac-result.txt; kill $pid; else
             echo "alive=false" > out/mac-result.txt; echo "::error::The Mac app closed by itself (crash?)"; exit 1; fi
       - uses: actions/upload-artifact@v6
@@ -131,7 +142,13 @@ jobs:
           import -window root out/linux-1-title.png
           xdotool search --name "Frogs-N-Logs" windowactivate --sync key space || xdotool key space
           sleep 10
-          import -window root out/linux-2-playing.png
+          import -window root out/linux-2-after-space.png
+          # Second launch: the game starts a round by itself (FROGS_AUTOSTART).
+          if kill -0 $pid 2>/dev/null; then kill $pid; sleep 4
+            FROGS_AUTOSTART=1 ./app/Frogs-N-Logs.x86_64 -force-glcore -screen-fullscreen 0 -screen-width 1280 -screen-height 720 -logFile "$PWD/out/linux-player-2.log" &
+            pid=$!
+            for i in 1 2 3 4 5; do sleep 6; import -window root out/linux-3-playing-$i.png; done
+          fi
           if kill -0 $pid 2>/dev/null; then echo alive=true > out/linux-result.txt; kill $pid; exit 0; fi
           echo alive=false > out/linux-result.txt; exit 1
           SH
@@ -144,11 +161,7 @@ jobs:
   android:
     needs: pick
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix:
-        gpu: [ swiftshader_indirect, swangle_indirect ]
+    timeout-minutes: 40
     steps:
       - name: Download
         env: { GH_TOKEN: "${{ github.token }}" }
@@ -157,36 +170,26 @@ jobs:
           mkdir out
           cat > android-test.sh <<'SH'
           set -x
+          # A freshly started emulator spends its first minutes updating its own Google apps,
+          # and sometimes closes whatever app is open while it does (it closed 1.2.0 that way
+          # in a Nov 2026 check). So let it settle first, and give the game a second try.
           sleep 90
-          # Without these, Android's own messages cover the game in every picture.
-          adb root; sleep 5; adb wait-for-device
+          # Without these, Android's own messages covered the game in every picture (found Dec 2026).
           adb shell settings put secure immersive_mode_confirmations confirmed
           adb shell settings put global hide_error_dialogs 1
           adb install -r Frogs-N-Logs-Android.apk
-          adb shell monkey -p "$APP_ID" -c android.intent.category.LAUNCHER 1
-          sleep 60
-          adb exec-out screencap -p > out/0-auto-title.png
-          prefs=/data/data/$APP_ID/shared_prefs/$APP_ID.v2.playerprefs.xml
-          adb shell am force-stop "$APP_ID"; sleep 3
-          adb shell ls -l /data/data/$APP_ID/shared_prefs/ | tee out/prefs.txt
-          adb shell cat "$prefs" | tee -a out/prefs.txt
-          for tier in 1 2 3; do
-            owner=$(adb shell stat -c %u /data/data/$APP_ID | tr -d '\r')
-            printf '<?xml version="1.0" encoding="utf-8" standalone="yes" ?>\n<map>\n<int name="FNL.graphics" value="%s" />\n</map>\n' $tier > p.xml
-            adb shell mkdir -p /data/data/$APP_ID/shared_prefs
-            adb push p.xml "$prefs"; adb shell chown $owner:$owner "$prefs" /data/data/$APP_ID/shared_prefs; adb shell chmod 660 "$prefs"; adb shell restorecon -R /data/data/$APP_ID
-            adb logcat -c
+          for try in 1 2; do
             adb shell monkey -p "$APP_ID" -c android.intent.category.LAUNCHER 1
-            sleep 55
-            adb exec-out screencap -p > out/$tier-title.png
-            adb shell input tap 228 2275
-            sleep 14
-            adb exec-out screencap -p > out/$tier-playing.png
-            adb logcat -d | grep -E "Unity|FATAL|EGL|GLES|Graphics" | grep -v "GL_EXT" > out/$tier-log.txt || true
-            adb shell pidof "$APP_ID" > out/$tier-pid.txt || true
-            adb shell am force-stop "$APP_ID"; sleep 3
+            sleep 60
+            adb shell pidof "$APP_ID" && break
+            echo "Not running after try $try"
+            adb shell dumpsys activity exit-info "$APP_ID" | head -20 > out/android-exit-info-try$try.txt || true
           done
-          adb shell dumpsys SurfaceFlinger | grep -i "GLES" | head -3 > out/gles.txt || true
+          adb exec-out screencap -p > out/android-1-title.png
+          adb shell input tap 228 2275   # Play
+          for i in 1 2 3 4; do sleep 6; adb exec-out screencap -p > out/android-2-playing-$i.png; done
+          adb logcat -d | grep -E "Unity|AndroidRuntime|FATAL|libc|DEBUG|linker|dlopen|frogsnlogs" | grep -v nativeloader > out/android-log.txt || true
+          if adb shell pidof "$APP_ID"; then echo alive=true > out/android-result.txt; else echo alive=false > out/android-result.txt; exit 1; fi
           SH
           chmod +x android-test.sh
       - name: Enable KVM (fast emulator)
@@ -200,12 +203,14 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
-          emulator-options: -no-window -gpu ${{ matrix.gpu }} -no-snapshot -noaudio -no-boot-anim
+          # swangle, not swiftshader: the older one draws the pond black and blue once glow and colour
+          # effects are on, whatever the game version (checked Dec 2026).
+          emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
           script: ./android-test.sh
       - uses: actions/upload-artifact@v6
         if: always()
-        with: { name: "android-${{ matrix.gpu }}", path: out }
+        with: { name: android, path: out }
 
   # Apple TV (Nov 2026): the simulator build on Apple's own Apple TV simulator. The simulator
   # has no scriptable remote, so the second launch asks the game to start a round by itself
@@ -269,3 +274,31 @@ jobs:
         if: always()
         with: { name: tvos, path: out }
 
+  report:
+    needs: [ pick, windows, mac, linux, android, tvos ]
+    if: always() && needs.pick.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v7
+        with: { path: results }
+      - name: Save screenshots to the app-test-screenshots branch
+        run: |
+          cd results
+          {
+            echo "# App test screenshots"
+            echo
+            echo "Release ${{ needs.pick.outputs.tag }}, run $GITHUB_RUN_ID."
+            echo
+            echo "| Platform | Result |"; echo "|---|---|"
+            echo "| Windows | ${{ needs.windows.result }} |"
+            echo "| Mac | ${{ needs.mac.result }} |"
+            echo "| Linux | ${{ needs.linux.result }} |"
+            echo "| Android | ${{ needs.android.result }} |"
+            echo "| Apple TV (simulator) | ${{ needs.tvos.result }} |"
+          } > README.md
+          cp README.md "$GITHUB_STEP_SUMMARY"
+          git init -q -b app-test-screenshots
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "App test screenshots for ${{ needs.pick.outputs.tag }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:app-test-screenshots
