@@ -2830,7 +2830,7 @@ namespace FrogsNLogs.Tests
             yield return Screenshot("61-story-pond");
             SetStaticField("Storybook", "SoftFocus", true);
             Vector3 p = f.position;
-            Assert.IsNotNull(GameObject.Find("Eagle Shadow"));
+            GameObject dog0 = ((Component)GetStaticProp("HelperBuddy", "Current")).gameObject;
             dog0.SetActive(false);
             yield return CloseUp("62-story-frog", p + f.forward * 3.4f + f.right * 1.8f + Vector3.up * 1.6f, p + Vector3.up * 0.5f);
             dog0.SetActive(true);
