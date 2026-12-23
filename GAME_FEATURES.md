@@ -368,6 +368,7 @@ ground, water, grass, scenery, light, music and rules (`World.cs`, `WorldStyles.
 
 - **Getting there:** beat the Great Owl, then "On to Chapter 2" on the credits (or the Chapter 2 tab
   on the start screen afterwards). Settings > Cheats > On opens every level for testing.
+- **It keeps your page:** caught in Chapter 2? The next round starts at the place you'd reached.
 - **New rewards:** three achievements (Log rider, Night light, Turtle tamer) that unlock a river
   skin, a glowworm lamp hat and a turtle-shell hat.
 - **All of it made for this game:** about 55 new models (`tools/storybook/yard.py`, `town.py`,

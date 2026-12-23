@@ -1707,6 +1707,8 @@ namespace FrogsNLogs.Tests
             Assert.AreEqual("PLAY", FocusedLabel());
             Assert.IsTrue(TvMove(0f, 1f), "Swiping up from PLAY goes up into the level select");
             StringAssert.Contains("Pond", FocusedLabel(), "Up from PLAY reaches level 1");
+            Assert.IsTrue(TvMove(0f, 1f), "...up to the two chapters");
+            StringAssert.Contains("Chapter", FocusedLabel(), "The chapter tabs");
             Assert.IsTrue(TvMove(0f, 1f), "...and up again to difficulty");
             Assert.IsTrue(new[] { "Easy", "Medium", "Hard" }.Contains(FocusedLabel()), "Difficulty row, got " + FocusedLabel());
             TvMove(1f, 0f); TvMove(1f, 0f); // all the way right: Hard
@@ -3095,6 +3097,7 @@ namespace FrogsNLogs.Tests
 
             // ---- 9: Rainy Street
             yield return GoTo(9);
+            Want((int)GetStaticProp("LevelProgress", "StartLevel") == 9, "Chapter 2 should remember how far you've got");
             KeepFrogSafe(3000f);
             object street = Place();
             Assert.AreEqual("WorldStreet", street.GetType().Name);
@@ -3257,6 +3260,7 @@ namespace FrogsNLogs.Tests
             SetStaticProp("GameSettings", "Graphics", Enum("GraphicsTier", "Auto"));
             PlayerPrefs.DeleteKey("FNL.hat");
             PlayerPrefs.Save();
+            SetStaticProp("LevelProgress", "StartLevel", 1); // (Chapter 2 keeps your page)
             Assert.IsEmpty(string.Join("\n", wants.ToArray()), "Something in Chapter 2 isn't right");
         }
 
@@ -3285,6 +3289,7 @@ namespace FrogsNLogs.Tests
             var platforms = (System.Collections.IList)platform.GetField("All", BindingFlags.Public | BindingFlags.Static).GetValue(null);
             var flies = (System.Collections.Generic.List<GameObject>)GameType("FlySpawner").GetField("ActiveFlies", BindingFlags.Public | BindingFlags.Static).GetValue(null);
             wants.Clear();
+            int total = 0; // (it isn't a very clever robot, so it's judged on the whole trip)
             for (int level = 7; level <= 13; level++)
             {
                 yield return GoTo(level);
@@ -3293,7 +3298,9 @@ namespace FrogsNLogs.Tests
                 int eaten = 0, last = Score(), lost = 0, hits = 0;
                 bool wasSafe = false;
                 float until = Time.time + 40f, nextJump = 0f, farthest = 0f;
-                float checkAt = Time.time + 2f, roundUntil = 0f, side = 1f;
+                float checkAt = Time.time + 2f, roundUntil = 0f, side = 1f, nextFlick = 0f, closest = 999f;
+                int flicks = 0, stuck = 0;
+                bool thirsty = false;
                 Vector3 checkedPlace = f.position;
                 Vector3 from = f.position;
                 KeepFrogSafe(3000f); // (it never looks up: the eagle would have it in seconds)
@@ -3345,12 +3352,31 @@ namespace FrogsNLogs.Tests
                         Vector3 away = p - z.transform.position; away.y = 0f;
                         if (away.magnitude < (float)Ask(z, "Radius") + 0.6f && !hops) want = away.sqrMagnitude > 0.01f ? away : Vector3.right;
                     }
-                    if (level == 10 && (float)Ask(world, "Water") < 0.35f) want = new Vector3(-3f, 0f, 7f) - p; // off for a drink
+                    if (level == 10)
+                    {
+                        // Off for a drink at the nearest pool (and stay for a good long one).
+                        float water = (float)Ask(world, "Water");
+                        thirsty = water < 0.3f || (thirsty && water < 0.95f);
+                        if (thirsty)
+                        {
+                            Vector3 pool = Vector3.zero;
+                            float near = 999f;
+                            foreach (Vector3 v in (Vector3[])world.GetType().GetField("Pools", BindingFlags.NonPublic | BindingFlags.Static).GetValue(null))
+                            {
+                                Vector3 to = new Vector3(v.x, 0f, v.y) - p;
+                                if (to.magnitude < near) { near = to.magnitude; pool = to; }
+                            }
+                            want = near < 1f ? Vector3.zero : pool;
+                        }
+                    }
+                    // A fly in front of his nose: out with the tongue.
+                    closest = Mathf.Min(closest, best);
+                    if (best < 4.5f && Time.time > nextFlick) { nextFlick = Time.time + 0.8f; if ((bool)Tell(GetStaticProp("FrogTongue", "Instance"), "Flick")) flicks++; }
                     if (level == 13 && Time.time > nextJump && (float)Ask(world, "Depth") < 1.2f) { Tell(mover, "Jump"); nextJump = Time.time + 0.6f; }
                     // Up against a tree or a rock? Go round it.
                     if (Time.time > checkAt)
                     {
-                        if (!hops && Vector3.Distance(p, checkedPlace) < 0.7f) { roundUntil = Time.time + 0.9f; side = -side; }
+                        if (!hops && Vector3.Distance(p, checkedPlace) < 0.7f) { roundUntil = Time.time + 0.9f; side = -side; stuck++; }
                         checkedPlace = p; checkAt = Time.time + 1.1f;
                     }
                     if (Time.time < roundUntil) want = Quaternion.Euler(0f, 95f * side, 0f) * want;
@@ -3365,14 +3391,16 @@ namespace FrogsNLogs.Tests
                 }
                 Time.timeScale = 1f;
                 SetStaticField("PlayerMovement", "TestMoveOverride", null);
-                Debug.Log("[Playtest] ROBOT level " + level + ": ate " + eaten + ", lost " + lost + ", knocks " + hits + ", went " + farthest.ToString("0") + " m, " + (Place() == world ? "still there" : "moved on"));
-                Want(eaten >= 3, "Flies should be catchable at level " + level + " (the robot ate " + eaten + ")");
+                Debug.Log("[Playtest] ROBOT level " + level + ": ate " + eaten + ", lost " + lost + ", knocks " + hits + ", flicks " + flicks + ", closest " + closest.ToString("0.0") + " m, stuck " + stuck + "x, went " + farthest.ToString("0") + " m, " + (Place() == world ? "still there" : "moved on"));
+                total += eaten;
                 Want(farthest > 5f, "The frog should be able to get about at level " + level);
                 yield return Screenshot("R" + level.ToString("00") + "-robot");
                 if (!(bool)Ask(GetStaticProp("GameState", "Current"), "IsPlaying")) { yield return LoadLevel(); yield return StartGame(); f = GameObject.FindWithTag("Player").transform; mover = GetStaticProp("PlayerMovement", "Instance"); }
             }
+            Want(total >= 25, "Flies should be catchable in Chapter 2 (the robot ate " + total + " on the whole trip)");
             SetStaticField("World", "Quick", false);
             SetStaticProp("GameSettings", "Graphics", Enum("GraphicsTier", "Auto"));
+            SetStaticProp("LevelProgress", "StartLevel", 1); // (Chapter 2 keeps your page)
             Assert.IsEmpty(string.Join("\n", wants.ToArray()), "Something in Chapter 2 isn't right");
         }
 

@@ -43,6 +43,9 @@ public static class LevelProgress
             PlayerPrefs.SetInt(Key("reached"), Mathf.Clamp(level, 1, LevelCount));
             PlayerPrefs.Save();
         }
+        // Chapter 2 keeps your page: the next round starts at the place you've got to (after the
+        // party, back at the river). You can still pick any other level on the title card.
+        if (WorldStyles.IsChapterTwo(level)) StartLevel = level == WorldStyles.Fair ? WorldStyles.River : level;
     }
 
     public static float ParSeconds(int flies) { return flies * 4.5f; }

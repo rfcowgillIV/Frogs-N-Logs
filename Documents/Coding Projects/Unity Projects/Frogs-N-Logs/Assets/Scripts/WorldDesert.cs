@@ -137,7 +137,7 @@ public class WorldDesert : World
         bool wet = Storybook.HeightAt(at.x, at.z) < Biome.WaterLevel - 0.04f, shady = false;
         foreach (Vector4 s in shades) if ((new Vector2(at.x, at.z) - new Vector2(s.x, s.y)).sqrMagnitude < s.z * s.z) { shady = true; break; }
         if (wet) water += dt / 1.3f;
-        else water -= dt / WorldBits.Hard(30f, 23f, 18f) * (shady ? 0.3f : 1f);
+        else water -= dt / WorldBits.Hard(42f, 32f, 24f) * (shady ? 0.3f : 1f);
         foreach (Melon m in melons)
         {
             float ripe = Mathf.Clamp01(1f - (m.ripeAt - Time.time) / 18f);
@@ -207,18 +207,19 @@ public class WorldDesert : World
     public void StartStorm(float seconds)
     {
         stormEnds = Time.time + seconds;
-        stormAt = stormEnds + Random.Range(18f, 30f);
+        stormAt = stormEnds + Random.Range(24f, 36f);
         FrogEffects.Say("Sandstorm! Lean into the wind");
         AudioDirector.Play("Wind", 0.8f);
     }
 
     // Flies like it near the water, but the best ones are out in the sun.
+    public override int Flies(int usual) { return Mathf.RoundToInt(usual * 1.25f); }
     public override Vector3 FlySpot()
     {
-        if (Random.value < 0.45f)
+        if (Random.value < 0.6f)
         {
             Vector3 p = Pools[Random.Range(0, Pools.Length)];
-            Vector2 o = Random.insideUnitCircle * (p.z + 3f);
+            Vector2 o = Random.insideUnitCircle * (p.z + 4f);
             return new Vector3(p.x + o.x, 0f, p.y + o.y);
         }
         return new Vector3(Random.Range(-35f, 35f), 0f, Random.Range(-29f, 29f));
