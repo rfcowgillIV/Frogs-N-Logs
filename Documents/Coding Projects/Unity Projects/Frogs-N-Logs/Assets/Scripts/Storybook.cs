@@ -70,6 +70,7 @@ public class Storybook : MonoBehaviour
         if (Instance == this) Instance = null;
         Shader.SetGlobalVector("_FrogsHeightArea", Vector4.zero);
         if (heightMap != null) Destroy(heightMap);
+        if (shaped != null) Destroy(shaped);
         if (beamMaterial != null) Destroy(beamMaterial);
     }
 
@@ -79,9 +80,14 @@ public class Storybook : MonoBehaviour
     {
         Terrain t = Terrain.activeTerrain;
         if (t == null) return;
+        foreach (Renderer r in FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+        {
+            Material mat = r.sharedMaterial;
+            if (mat != null && mat.shader != null && mat.shader.name == "Frogs/ToonWater") { BaseWater = r.bounds.max.y; break; }
+        }
+        ShapePonds(t);
         TerrainData data = t.terrainData;
         int n = data.heightmapResolution;
-        heights = data.GetHeights(0, 0, n, n);
         terrainAt = t.transform.position;
         terrainSize = data.size;
         int step = n > 1100 ? 2 : 1, m = (n - 1) / step + 1;
@@ -95,12 +101,64 @@ public class Storybook : MonoBehaviour
         // (heights sit in the middle of the texture's pixels)
         float metres = terrainSize.x * m / (m - 1f), edge = 0.5f * terrainSize.x / (m - 1f);
         Shader.SetGlobalVector("_FrogsHeightArea", new Vector4(terrainAt.x - edge, terrainAt.z - edge, 1f / metres, 1f));
-        foreach (Renderer r in FindObjectsByType<Renderer>(FindObjectsSortMode.None))
-        {
-            Material mat = r.sharedMaterial;
-            if (mat != null && mat.shader != null && mat.shader.name == "Frogs/ToonWater") { BaseWater = r.bounds.max.y; break; }
-        }
     }
+
+    // The 2017 ground was almost flat, so the water showed through as dozens of ragged puddles.
+    // This fills those in and scoops out a few proper ponds with sloping banks instead. Dry land
+    // stays 5-8 cm above the water, so the Lake still floods all of it. Works on a copy of the
+    // terrain (the level file is untouched), and it's the same every visit.
+    private void ShapePonds(Terrain t)
+    {
+        TerrainData source = t.terrainData;
+        int n = source.heightmapResolution;
+        heights = source.GetHeights(0, 0, n, n);
+        Vector3 size = source.size, at = t.transform.position;
+        float top = 0f;
+        foreach (float h in heights) top = Mathf.Max(top, h);
+        float range = Mathf.Max(top * size.y * 1.05f, 2f); // a tighter range = much finer steps
+
+        // x, z, radius
+        var ponds = new[]
+        {
+            new Vector3(-9f, 9f, 5.5f), new Vector3(11f, 5f, 4f), new Vector3(3f, -11f, 4.6f), new Vector3(-17f, -8f, 4.6f),
+            new Vector3(19f, -15f, 5f), new Vector3(16f, 20f, 4.6f), new Vector3(-20f, 21f, 4f),
+            new Vector3(-33f, 4f, 4.6f), new Vector3(33f, 3f, 5f), new Vector3(3f, 33f, 4.6f), new Vector3(-6f, -34f, 5f),
+            new Vector3(42f, -26f, 4f), new Vector3(-41f, -31f, 4.4f), new Vector3(-31f, 41f, 4.4f), new Vector3(33f, 41f, 4.4f),
+        };
+        for (int j = 0; j < n; j++)
+        {
+            for (int i = 0; i < n; i++)
+            {
+                float x = at.x + size.x * i / (n - 1f), z = at.z + size.z * j / (n - 1f);
+                float h = at.y + heights[j, i] * size.y;
+                float dry = Mathf.Max(h, BaseWater + 0.05f + 0.03f * Mathf.PerlinNoise(x * 0.13f + 40f, z * 0.13f + 40f));
+                // A wobbly blob for each pond; where two are close they run together.
+                float wobble = (Mathf.PerlinNoise(x * 0.22f + 70f, z * 0.22f + 70f) - 0.5f) * 3.4f + (Mathf.PerlinNoise(x * 0.6f, z * 0.6f) - 0.5f) * 0.9f;
+                float inside = -99f;
+                foreach (Vector3 p in ponds)
+                {
+                    float d = Mathf.Sqrt((x - p.x) * (x - p.x) + (z - p.y) * (z - p.y));
+                    inside = Mathf.Max(inside, p.z - d + wobble);
+                }
+                // Keep the frog's starting spot dry, and leave hills and slopes alone.
+                inside -= Mathf.Clamp01(1f - Mathf.Sqrt(x * x + z * z) / 5f) * 6f;
+                float dip = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.6f, 2.2f, inside)) * Mathf.InverseLerp(BaseWater + 0.45f, BaseWater + 0.15f, h);
+                heights[j, i] = Mathf.Clamp01((Mathf.Lerp(dry, BaseWater - 0.27f, dip) - at.y) / range);
+            }
+        }
+        shaped = Instantiate(source);
+        shaped.name = source.name + " (ponds)";
+        shaped.hideFlags = HideFlags.DontSave;
+        shaped.size = new Vector3(size.x, range, size.z);
+        shaped.SetHeights(0, 0, heights);
+        t.terrainData = shaped;
+        var ground = t.GetComponent<TerrainCollider>();
+        if (ground != null) ground.terrainData = shaped;
+        Physics.SyncTransforms();
+        Debug.Log("[Storybook] Ground " + size + " (" + n + " points a side), water at " + BaseWater.ToString("0.00") + ", tallest hill " + (top * size.y).ToString("0.0") + " m");
+    }
+
+    private TerrainData shaped;
 
     // Quick ground height (no physics, no terrain call), for planting the meadow.
     public static float HeightAt(float x, float z)
@@ -227,6 +285,7 @@ public class Storybook : MonoBehaviour
 
     // Stylizer.BuildLook hands over the soft-focus effect: far-off ground melts away like the
     // edge of a miniature. Powerful computers only (High graphics in the desktop apps).
+    public static bool SoftFocus = true; // (the play tests switch it off for pictures of the menus)
     public void UseFocus(DepthOfField dof) { focus = dof; }
 
     // ------------------------------------------------------------ every frame
@@ -251,7 +310,7 @@ public class Storybook : MonoBehaviour
         if (pollen != null) pollen.transform.position = frog.transform.position + Vector3.up * 1.8f;
         if (focus != null)
         {
-            bool on = GraphicsManager.ActiveTier == GraphicsTier.High && FollowCamera.ActiveView == CameraView.Classic
+            bool on = SoftFocus && GraphicsManager.ActiveTier == GraphicsTier.High && FollowCamera.ActiveView == CameraView.Classic
                       && !Application.isMobilePlatform && Application.platform != RuntimePlatform.WebGLPlayer;
             if (focus.active != on) focus.active = on;
             if (on)

@@ -2810,6 +2810,8 @@ namespace FrogsNLogs.Tests
                 Assert.IsTrue((bool)GameType("StoryModel").GetMethod("Exists").Invoke(null, new object[] { model }), "Missing model " + model);
             foreach (string shader in new[] { "FrogsToon", "FrogsToonInk", "FrogsGrass", "FrogsToonWater", "FrogsStoryOverlay" })
                 Assert.IsTrue(Resources.Load<Shader>(shader).isSupported, shader + " should work here");
+            SetStaticField("Storybook", "SoftFocus", false); // (it would blur the menus in these pictures)
+            yield return null;
             yield return Screenshot("60-story-title");
 
             yield return StartGame();
@@ -2826,8 +2828,9 @@ namespace FrogsNLogs.Tests
             SetStaticField("ScoreCounter", "score", 7);
             yield return null;
             yield return Screenshot("61-story-pond");
+            SetStaticField("Storybook", "SoftFocus", true);
             Vector3 p = f.position;
-            yield return CloseUp("62-story-frog", p + f.forward * 3.4f + f.right * 1.6f + Vector3.up * 1.7f, p + Vector3.up * 0.55f);
+            yield return CloseUp("62-story-frog", p + f.forward * 3.4f + f.right * 1.8f + Vector3.up * 1.6f, p + Vector3.up * 0.5f);
             Transform dog = ((Component)GetStaticProp("HelperBuddy", "Current")).transform;
             yield return CloseUp("63-story-dog", dog.position + dog.forward * 3.4f + dog.right * 2f + Vector3.up * 1.7f, dog.position + Vector3.up * 0.6f);
             Component fly = FindOne("FlyKind");
@@ -2855,6 +2858,7 @@ namespace FrogsNLogs.Tests
                     if (h < 0.98f - 0.25f && d < bestD) { bestD = d; best = new Vector3(x, 1f, z); }
                 }
             yield return CloseUp("68-story-water", best + new Vector3(0f, 5f, -8f), best, 45f);
+            SetStaticField("Storybook", "SoftFocus", false);
 
             object ui = GetStaticProp("FrogsUI", "Instance");
             ui.GetType().GetMethod("OpenMenu").Invoke(ui, new object[] { true });
@@ -2873,6 +2877,7 @@ namespace FrogsNLogs.Tests
                 yield return new WaitForSeconds(3.2f);
                 yield return Screenshot((69 + level) + "-story-" + worlds[level - 2]);
             }
+            SetStaticField("Storybook", "SoftFocus", true);
             SetStaticProp("GameSettings", "HelperOn", false);
             SetStaticProp("GameSettings", "Graphics", Enum("GraphicsTier", "Auto"));
             PlayerPrefs.DeleteKey("FNL.hat");

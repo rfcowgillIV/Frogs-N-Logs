@@ -77,8 +77,8 @@ Shader "Frogs/ToonWater"
                 float2 xz = i.positionWS.xz;
                 float t = _Time.y * _Speed;
                 float depth = _FrogsHeightArea.w > 0.0 ? i.positionWS.y - StoryGround(xz) : 0.4;
-                float wob = (StoryNoise(xz * 1.7 + t * 0.5) - 0.5) * 0.05;
-                half deep = smoothstep(0.03, 0.42, depth + wob);
+                float wob = (StoryNoise(xz * 1.7 + t * 0.5) - 0.5) * 0.03;
+                half deep = smoothstep(0.02, 0.24, depth + wob);
                 half4 col = lerp(_ShallowColor, _DeepColor, deep);
                 float pools = StoryNoise(xz * 0.23 + float2(t * 0.08, -t * 0.05));
                 col.rgb *= 0.90 + 0.22 * pools;
@@ -86,7 +86,7 @@ Shader "Frogs/ToonWater"
                 float px = length(fwidth(xz)) * 1.3;                       // metres per pixel
                 half fine = saturate(1.5 - px * 9.0);                      // fade detail far away
                 half net = Net(xz * _RippleScale * 0.75 + wob * 3.0, t * 1.4) * fine;
-                half foam = 1.0 - smoothstep(0.018, 0.050, abs(depth - 0.055 + wob * 0.7));
+                half foam = 1.0 - smoothstep(0.006, 0.016, abs(depth - 0.020 + wob * 0.35));
                 // rings around whatever is splashing about
                 half ring = 0.0;
                 for (int k = 0; k < 8; k++)
@@ -105,7 +105,7 @@ Shader "Frogs/ToonWater"
                 half glint = saturate(net * 0.20 * (0.4 + 0.6 * deep) + foam * 0.75 + ring * 0.55 + sparkle);
                 col.rgb = lerp(col.rgb, _RippleColor.rgb, glint);
                 col.a = saturate(lerp(col.a * 0.75, col.a, deep) + glint * 0.35 + sky * 0.3);
-                col.a *= smoothstep(-0.004, 0.022, depth + wob * 0.3);      // no hard edge on the bank
+                col.a *= smoothstep(-0.002, 0.012, depth + wob * 0.15);      // no hard edge on the bank
                 Light l = GetMainLight();
                 col.rgb *= lerp(0.6, 1.1, saturate(l.direction.y)) * l.color * lerp(1.0, StoryDapple(xz), 0.5);
                 col.rgb = MixFog(col.rgb, i.fog);

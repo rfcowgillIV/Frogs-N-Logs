@@ -86,7 +86,7 @@ public class CharacterVisual : MonoBehaviour
         {
             float oldSize = Mathf.Max(old.size.x, old.size.z);
             float newSize = Mathf.Max(fresh.size.x, fresh.size.z);
-            if (newSize > 0.0001f) Visual.localScale = Vector3.one * (oldSize / newSize * sizeFactor) / Mathf.Max(transform.lossyScale.x, 0.0001f);
+            if (newSize > 0.0001f) Visual.localScale = Vector3.one * (oldSize / newSize * sizeFactor * (storybook ? 0.52f : 1f)) / Mathf.Max(transform.lossyScale.x, 0.0001f);
             BoundsOf(Visual, null, out fresh);
             // Stand on the same ground the old model stood on.
             Vector3 shift = new Vector3(old.center.x - fresh.center.x, old.min.y - fresh.min.y + hover, old.center.z - fresh.center.z);

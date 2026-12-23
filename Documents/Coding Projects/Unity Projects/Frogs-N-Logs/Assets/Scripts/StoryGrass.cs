@@ -33,7 +33,7 @@ public class StoryGrass : MonoBehaviour
         yield return null; // (after the scenery and the height map)
 
         bool lightDevice = Application.isMobilePlatform || Application.platform == RuntimePlatform.WebGLPlayer;
-        float perMetre = lightDevice ? 3.2f : 5f;
+        float perMetre = lightDevice ? 4.2f : 7.5f;
         float half = PlayArea.StageHalfSize[PlayArea.StageHalfSize.Length - 1] + 1f;
         int tiles = Mathf.CeilToInt(half * 2f / Tile);
         var random = new System.Random(20261223);
@@ -71,8 +71,8 @@ public class StoryGrass : MonoBehaviour
             if (random.NextDouble() > 0.45 + thick * 0.8) continue;
             float ground = Storybook.HeightAt(x, z);
             float above = ground - Storybook.BaseWater;
-            if (above < 0.07f) continue; // the bank is sandy
-            float shore = Mathf.InverseLerp(0.07f, 0.22f, above);
+            if (above < 0.022f) continue; // the bank is sandy
+            float shore = Mathf.InverseLerp(0.022f, 0.05f, above);
             float tall = Mathf.Lerp(0.14f, 0.34f, thick) * Mathf.Lerp(0.6f, 1f, shore) * (0.8f + 0.5f * (float)random.NextDouble());
             byte dry = (byte)(Mathf.Clamp01(Mathf.PerlinNoise(x * 0.09f + 9f, z * 0.09f + 9f) * 1.5f - 0.55f + (float)random.NextDouble() * 0.25f) * 255f);
             for (int b = 0; b < BladesPerTuft; b++)
@@ -80,7 +80,7 @@ public class StoryGrass : MonoBehaviour
                 float a = (float)random.NextDouble() * Mathf.PI * 2f, out_ = (float)random.NextDouble() * 0.11f;
                 float cx = Mathf.Cos(a), cz = Mathf.Sin(a);
                 float bh = tall * (0.65f + 0.5f * (float)random.NextDouble());
-                float w = 0.026f + 0.016f * (float)random.NextDouble();
+                float w = 0.030f + 0.020f * (float)random.NextDouble();
                 var root = new Vector3(x + cx * out_, ground - 0.02f, z + cz * out_);
                 var side = new Vector3(-cz * w, 0f, cx * w);
                 byte tint = (byte)random.Next(256), height = (byte)Mathf.Clamp(bh * 255f, 0f, 255f);

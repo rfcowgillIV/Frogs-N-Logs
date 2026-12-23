@@ -122,8 +122,8 @@ Shader "Frogs/Toon"
                         // sandy, pebbly banks around the water, and a few worn patches of earth
                         float above = i.positionWS.y - _FrogsHeightRange.z;
                         float rough = StoryNoise(xz * 2.6) * 0.10 + StoryNoise(xz * 7.0) * 0.05;
-                        half bank = 1.0 - smoothstep(0.02, 0.13, above + rough - 0.07);
-                        half worn = smoothstep(0.70, 0.78, StoryNoise(xz * 0.16 + 31.7) + rough * 0.5) * 0.8;
+                        half bank = 1.0 - smoothstep(0.016, 0.042, above + (rough - 0.07) * 0.16);
+                        half worn = smoothstep(0.78, 0.86, StoryNoise(xz * 0.16 + 31.7) + rough * 0.5) * 0.8;
                         half pebble = 0.80 + 0.36 * StoryNoise(xz * 9.0);
                         half amount = saturate(max(bank, worn)) * _FrogsShore.a;
                         tex.rgb = lerp(tex.rgb, _FrogsShore.rgb * pebble, amount * _Painterly);
