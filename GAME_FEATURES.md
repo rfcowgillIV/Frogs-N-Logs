@@ -439,3 +439,19 @@ Two old bugs found and fixed on the way (they're in the live game too, until thi
   Those never got eaten, so over a round nearly all the flies ended up there (level 6: 32 of 34). Flies and
   power-ups now only land where a frog can get to them (`PlayArea.CanReach`).
 - **The arrow on the mini map** was always black. It's the frog's own colour now.
+
+## Round 19 (Dec 24, 2026): cloud save, new icon, and the line for online play
+
+### Cloud save (`CloudSave.cs`, `CloudShelf.cs`, `FrogsUICloud.cs`)
+- Settings > Game > Cloud save. Off until you turn it on; until then nothing leaves the device.
+- No name, email or password. A new device shows a short code; type it in on a device that's already on.
+- The page kept in the cloud is a save code (now version 3: Chapter 2's stars too) plus a tally for each device of flies earned and spent, so nothing you buy is ever refunded and flies eaten offline on two devices add up.
+- Unity Authentication + Cloud Save. Needs the project ID in Project Settings > Services; without one the section doesn't show.
+- Test T67 (one game pretending to be two devices, `CloudPretend.cs`). `[cloud]` in a commit message runs just T41, T67 and T68.
+
+### New icon
+- The storybook frog on every app, Apple TV (layered icon and Top Shelf), the browser tab and iPad / iPhone home screens. `tools/make_tv_art.py` makes them all from `tools/icon/`.
+
+### The line for online play (`OnlineLine.cs`), not in the menus yet
+- One player hosts and gets a code; friends type it in. Unity's relay over a secure web socket, so web and app players can mix. No chat, no list of games.
+- Test T68 (two copies of the line on one computer).
