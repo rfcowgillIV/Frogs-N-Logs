@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.AI;
 
 // PartyInput (added Dec 2026): one player's controls when people are playing together (Party.cs).
 //
@@ -171,8 +172,11 @@ public class PartyRobot
     private int stuck;
     private StrikeZone leaptFrom;
     private float leapAt;
-    private GameObject given;           // a fly it can't get to
-    private float givenUntil;
+    private readonly Dictionary<GameObject, float> given = new Dictionary<GameObject, float>(); // flies it can't get to, and when to try again
+    private NavMeshPath path;
+    private float nextPath;
+    private Vector3 corner;
+    private bool routed;
     private Vector3 sidestep;
     private GameObject fancy;           // the fly it's after
     private float fancyUntil;
@@ -210,7 +214,9 @@ public class PartyRobot
             if (fly != null)
             {
                 want = Flat(fly.position) - at;
-                if (want.magnitude < FrogTongue.Range * 0.72f && now > nextFlick)
+                bool near = want.magnitude < FrogTongue.Range * 0.72f;
+                if (place == null && !near) want = Route(me.Position, fly.position, want);
+                if (near && now > nextFlick)
                 {
                     pad.Press(KeyBindings.Tongue);
                     nextFlick = now + (d == Difficulty.Easy ? 1.7f : d == Difficulty.Hard ? 0.85f : 1.2f) * Random.Range(0.8f, 1.3f);
@@ -269,9 +275,7 @@ public class PartyRobot
                 sidestep = Quaternion.Euler(0f, side * Random.Range(75f, 80f + 25f * Mathf.Min(stuck, 4)), 0f) * want.normalized;
                 sidestepUntil = now + 0.6f + 0.3f * Mathf.Min(stuck, 4);
                 pad.Press(KeyBindings.Jump);
-                given = fancy;
-                givenUntil = now + 8f;
-                fancy = null;
+                GiveUp(8f);
             }
             nextCheck = now + 0.9f;
             checkedAt = at;
@@ -323,6 +327,44 @@ public class PartyRobot
         if (m < reach) away += (m > 0.05f ? d / m : Vector3.right) * (reach - m) / reach * power;
     }
 
+    private void GiveUp(float seconds)
+    {
+        if (fancy == null) return;
+        if (given.Count > 40) given.Clear();
+        given[fancy] = Time.time + seconds;
+        fancy = null;
+    }
+
+    // Round the rocks and logs of the pond, the way the bird finds its way about.
+    private Vector3 Route(Vector3 from, Vector3 to, Vector3 straight)
+    {
+        if (Time.time > nextPath)
+        {
+            nextPath = Time.time + Random.Range(0.35f, 0.55f);
+            routed = false;
+            if (path == null) path = new NavMeshPath();
+            NavMeshHit a, b;
+            to.y = PowerUpSpawner.GroundHeight(to);
+            if (NavMesh.SamplePosition(from, out a, 3f, NavMesh.AllAreas))
+            {
+                if (!NavMesh.SamplePosition(to, out b, 3.4f, NavMesh.AllAreas) || !NavMesh.CalculatePath(a.position, b.position, NavMesh.AllAreas, path) || path.status != NavMeshPathStatus.PathComplete)
+                {
+                    GiveUp(15f); // (no way there)
+                    return straight;
+                }
+                foreach (Vector3 c in path.corners)
+                {
+                    if (Flat(c - from).magnitude < 0.9f) continue;
+                    corner = Flat(c);
+                    routed = true;
+                    break;
+                }
+            }
+        }
+        Vector3 way = corner - Flat(from);
+        return routed && way.magnitude > 0.3f ? way : straight;
+    }
+
     private Transform PickFly(Vector3 at)
     {
         if (fancy != null && fancy.activeInHierarchy && Time.time < fancyUntil) return fancy.transform;
@@ -333,7 +375,8 @@ public class PartyRobot
             if (fly == null || !fly.activeInHierarchy) continue;
             FlyKind kind = fly.GetComponent<FlyKind>();
             if (kind != null && kind.Kind == FlyKind.Type.Bee) continue;
-            if (fly == given && Time.time < givenUntil) continue;
+            float later;
+            if (given.TryGetValue(fly, out later) && Time.time < later) continue;
             float d = (Flat(fly.transform.position) - at).sqrMagnitude * Random.Range(0.7f, 1.3f);
             if (kind != null && kind.Points > 1) d *= 0.6f;
             if (d < best) { best = d; fancy = fly; }

@@ -760,6 +760,7 @@ public class Party : MonoBehaviour
         foreach (FrogState o in Frogs.All)
         {
             if (o == f || o.Bubbled || o.Object == null) continue;
+            if (!Seats[f.Index].Robot && Seats[o.Index].Robot) continue; // (robots have manners: they're the ones to budge)
             Vector3 d = Flat(f.Position - o.Position);
             float m = d.magnitude;
             if (m >= Room) continue;

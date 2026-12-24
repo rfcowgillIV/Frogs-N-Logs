@@ -178,7 +178,9 @@ namespace FrogsNLogs.Tests
             Want((int)Ask(GetStaticProp("LevelManager", "Instance"), "Level") == 5, "Versus should be in the place that was picked");
             KeepAllSafe();
 
-            // Each controller moves its own frog and nobody else's.
+            // Each controller moves its own frog and nobody else's. (The robot sits this one out.)
+            SetOn(PadOf(2), "Robot", null);
+            Steer(2, Vector2.zero);
             Vector3 a = Body(0).position, b = Body(1).position, d = Body(3).position;
             PadStick(two, Vector2.right); // (away from the others: two frogs in one spot budge up)
             yield return new WaitForSeconds(0.8f);
