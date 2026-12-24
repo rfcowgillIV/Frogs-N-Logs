@@ -190,5 +190,53 @@ namespace FrogsNLogs.Tests
                 PlayerPrefs.DeleteAll();
             }
         }
+
+        // The line friends play over (OnlineLine.cs), from this computer to itself.
+        [UnityTest, Timeout(60000)]
+        public IEnumerator T68_LineBetweenFriends()
+        {
+            Type lineType = GameType("NetLine");
+            object host = null, guest = null;
+            var hostHeard = new List<byte[]>();
+            var guestHeard = new List<byte[]>();
+            var joined = new List<int>();
+            var left = new List<int>();
+            bool lost = false;
+            Action<int, byte[], int> onHost = (from, data, length) => hostHeard.Add(data.Take(length).ToArray());
+            Action<int, byte[], int> onGuest = (from, data, length) => guestHeard.Add(data.Take(length).ToArray());
+            try
+            {
+                host = lineType.GetMethod("Next").Invoke(null, new object[] { true, (ushort)7841 });
+                lineType.GetEvent("Heard").AddEventHandler(host, onHost);
+                lineType.GetEvent("Joined").AddEventHandler(host, (Action<int>)(who => joined.Add(who)));
+                lineType.GetEvent("Left").AddEventHandler(host, (Action<int>)(who => left.Add(who)));
+                guest = lineType.GetMethod("Next").Invoke(null, new object[] { false, (ushort)7841 });
+                lineType.GetEvent("Heard").AddEventHandler(guest, onGuest);
+                lineType.GetEvent("Lost").AddEventHandler(guest, (Action)(() => lost = true));
+                yield return WaitFor(() => joined.Count > 0 && (bool)lineType.GetProperty("Open").GetValue(guest), 10f);
+                Assert.AreEqual(1, joined.Count, "Someone joins");
+
+                MethodInfo send = lineType.GetMethod("Send");
+                byte[] small = { 1, 2, 3 }, big = Enumerable.Range(0, 30000).Select(i => (byte)(i * 7)).ToArray();
+                send.Invoke(guest, new object[] { 0, small, 3, false });
+                send.Invoke(host, new object[] { -1, big, big.Length, true });
+                send.Invoke(host, new object[] { joined[0], small, 2, true });
+                yield return WaitFor(() => hostHeard.Count >= 1 && guestHeard.Count >= 2, 10f);
+                CollectionAssert.AreEqual(small, hostHeard[0], "The host hears the guest");
+                CollectionAssert.AreEqual(big, guestHeard[0], "A long message arrives whole");
+                CollectionAssert.AreEqual(new byte[] { 1, 2 }, guestHeard[1], "...and in order");
+
+                lineType.GetMethod("Close").Invoke(guest, null);
+                yield return WaitFor(() => left.Count > 0, 10f);
+                Assert.AreEqual(1, left.Count, "The host hears them hang up");
+                Assert.IsFalse(lost, "Hanging up isn't being cut off");
+            }
+            finally
+            {
+                if (guest != null) lineType.GetMethod("Close").Invoke(guest, null);
+                if (host != null) lineType.GetMethod("Close").Invoke(host, null);
+            }
+            yield return new WaitForSecondsRealtime(0.8f);
+        }
     }
 }

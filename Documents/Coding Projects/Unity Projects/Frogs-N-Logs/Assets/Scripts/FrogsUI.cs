@@ -1626,6 +1626,9 @@ public partial class FrogsUI : MonoBehaviour
         GameObject page = TabPage(parent, "Game");
         RectTransform rt = page.GetComponent<RectTransform>();
 
+        // Dec 2026: cloud save (FrogsUICloud.cs), first so that people find it.
+        BuildCloudSection(rt);
+
         Label(rt, "DIFFICULTY", 18, Muted, FontStyle.Bold, TextAnchor.MiddleLeft);
         RectTransform diff = Row("Difficulty", rt, 8f);
         foreach (Difficulty d in new[] { Difficulty.Easy, Difficulty.Medium, Difficulty.Hard })
@@ -1664,9 +1667,6 @@ public partial class FrogsUI : MonoBehaviour
             "Easy: " + GameSettings.GetBestScore(Difficulty.Easy)
             + "      Medium: " + GameSettings.GetBestScore(Difficulty.Medium)
             + "      Hard: " + GameSettings.GetBestScore(Difficulty.Hard));
-
-        // Dec 2026: cloud save (FrogsUICloud.cs).
-        BuildCloudSection(rt);
 
         // Nov 2026: save codes, to carry progress to another device (FrogsUISave.cs).
         BuildSaveTransferSection(rt);
