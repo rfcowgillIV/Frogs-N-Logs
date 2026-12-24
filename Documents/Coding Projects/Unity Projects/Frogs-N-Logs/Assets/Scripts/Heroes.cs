@@ -29,9 +29,9 @@ public static class Heroes
     public static readonly About[] All =
     {
         new About { hero = Hero.Frog, name = "Frog", trick = "Dodge hop: a quick leap out of trouble", voice = null, colour = new Color(0.55f, 0.85f, 0.30f) },
-        new About { hero = Hero.Biscuit, name = "Biscuit", trick = "Dodge hop: WOOF! Hunters nearby go dizzy", model = "Biscuit", voice = "Bark", rest = 1.5f, length = 1.75f, colour = new Color(0.96f, 0.72f, 0.36f) },
-        new About { hero = Hero.Marmalade, name = "Marmalade", trick = "Dodge hop: a long pounce that catches flies", model = "Cat", voice = "Meow", reach = 1.75f, rest = 1.2f, jump = 1.12f, length = 1.6f, helper = "helper.cat", colour = new Color(1f, 0.58f, 0.22f) },
-        new About { hero = Hero.Shadow, name = "Shadow", trick = "Dodge hop: out of sight for 2 seconds", model = "Wolf", voice = "Awoo", speed = 1.08f, rest = 1.4f, length = 2.1f, helper = "helper.wolf", colour = new Color(0.55f, 0.60f, 0.74f) },
+        new About { hero = Hero.Biscuit, name = "Biscuit", trick = "Dodge hop: WOOF! Hunters nearby go dizzy", model = "Biscuit", voice = "Bark", rest = 1.5f, length = 2.45f, colour = new Color(0.96f, 0.72f, 0.36f) },
+        new About { hero = Hero.Marmalade, name = "Marmalade", trick = "Dodge hop: a long pounce that catches flies", model = "Cat", voice = "Meow", reach = 1.75f, rest = 1.2f, jump = 1.12f, length = 2.25f, helper = "helper.cat", colour = new Color(1f, 0.58f, 0.22f) },
+        new About { hero = Hero.Shadow, name = "Shadow", trick = "Dodge hop: out of sight for 2 seconds", model = "Wolf", voice = "Awoo", speed = 1.08f, rest = 1.4f, length = 2.75f, helper = "helper.wolf", colour = new Color(0.55f, 0.60f, 0.74f) },
         new About { hero = Hero.Frog2017, name = "2017 frog", trick = "The very first one, just as he was", voice = null, colour = new Color(0.36f, 0.62f, 0.25f) },
     };
 
@@ -88,6 +88,7 @@ public static class Heroes
             if (GroundHunter.Active != null && Near(GroundHunter.Active.transform.position, at, BarkReach)) { GroundHunter.Active.Stun(2f); Stars(GroundHunter.Active.transform.position); }
             StoryPuffs.Ring(at + Vector3.up * 0.15f, BarkReach, new Color(1f, 0.93f, 0.7f, 0.8f));
         }
+        else if (f.Hero == Hero.Marmalade) Tricks++; // (the flies are caught on the way: Tick)
         else if (f.Hero == Hero.Shadow)
         {
             Tricks++;
@@ -111,7 +112,7 @@ public static class Heroes
             FlyPickUp p = fly.GetComponentInChildren<FlyPickUp>();
             if (p != null) catching.Add(p);
         }
-        foreach (FlyPickUp p in catching) if (p.Eat()) Tricks++;
+        foreach (FlyPickUp p in catching) p.Eat();
     }
 
     // Shadow is see-through while he's slipping away.

@@ -592,18 +592,26 @@ public partial class FrogsUI
 
     private void ShapeChips(int n)
     {
-        int shape = n * 2 + (ScreenLayout.IsPortrait ? 1 : 0);
+        bool thumbs = dodgeButton != null && dodgeButton.gameObject.activeSelf;
+        int shape = n * 4 + (ScreenLayout.IsPortrait ? 1 : 0) + (thumbs ? 2 : 0);
         if (shape == chipsShaped) return;
         chipsShaped = shape;
         bool tall = ScreenLayout.IsPortrait;
-        float w = tall ? 166f : 190f, h = tall ? 62f : 66f, gap = 10f;
+        float w = tall ? 166f : 190f, h = tall ? 62f : 66f, gap = 10f, x = 0f, y = 14f;
+        if (thumbs)
+        {
+            // Clear of the TONGUE and DODGE buttons: over to the left, or above them.
+            float half = root.rect.width * 0.5f, right = n * (w + gap) * 0.5f, edge = half - 330f;
+            if (right - (half - 20f - right) <= edge) x = Mathf.Min(0f, edge - right);
+            else y = 300f;
+        }
         for (int i = 0; i < chip.Length; i++)
         {
             var rt = chip[i].root.GetComponent<RectTransform>();
             rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0f);
             rt.pivot = new Vector2(0.5f, 0f);
             rt.sizeDelta = new Vector2(w, h);
-            rt.anchoredPosition = new Vector2((i - (n - 1) * 0.5f) * (w + gap), 14f);
+            rt.anchoredPosition = new Vector2(x + (i - (n - 1) * 0.5f) * (w + gap), y);
             chip[i].root.SetActive(i < n);
         }
     }

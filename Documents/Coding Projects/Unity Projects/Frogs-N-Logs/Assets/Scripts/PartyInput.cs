@@ -228,12 +228,12 @@ public class PartyRobot
         Vector3 away = Vector3.zero;
         float closest = 99f;
         BirdMovement bird = World.EagleAway || BirdMovement.IsStunned ? null : SceneRefs.Bird;
-        if (bird != null) Shy(at, bird.transform.position, 7.5f, 2.3f, ref away, ref closest);
+        if (bird != null) Shy(at, bird.transform.position, 9f, 2.8f, ref away, ref closest);
         foreach (GameObject e in Party.Hunters) if (e != null && e.activeInHierarchy) Shy(at, e.transform.position, 4.5f, 1.8f, ref away, ref closest);
         foreach (StrikeZone z in StrikeZone.All)
             if (z != null && !z.Struck) Shy(at, z.transform.position, z.Radius + 1f, 3f, ref away, ref closest, false);
         want += away;
-        if (closest < 2.2f && now >= me.DodgeReadyAt) pad.Press(KeyBindings.DodgeHop);
+        if (closest < 2.7f && now >= me.DodgeReadyAt) pad.Press(KeyBindings.DodgeHop);
         if (place != null) want += place.Caution(at);
 
         // 4. Stay in the pond, and with the others.

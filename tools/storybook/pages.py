@@ -1,9 +1,9 @@
-# The pictures on Chapter 2's turning pages: views of the real places, given a painted look and a ragged watercolour edge.
+# The pictures on the turning pages and in the scrapbook: views of the real places, given a painted look and a ragged watercolour edge.
 import cv2, numpy as np, sys
 src,out=sys.argv[1],sys.argv[2]
 def fb(h,w,s,seed):
     r=np.random.RandomState(seed); return cv2.resize(r.rand(max(2,h//s),max(2,w//s)).astype(np.float32),(w,h),interpolation=cv2.INTER_CUBIC)
-for n in range(7,16):
+for n in ([int(a) for a in sys.argv[3:]] or range(1,16)):
     im=cv2.imread(f'{src}/P{n:02d}.png')
     if im is None: print('missing',n); continue
     x=im.astype(np.float32)/255; x=np.clip((x-.03)*1.20,0,1)**.86; g=x.mean(2,keepdims=True); x=np.clip(g+(x-g)*1.22,0,1); x=(x*255).astype(np.uint8)

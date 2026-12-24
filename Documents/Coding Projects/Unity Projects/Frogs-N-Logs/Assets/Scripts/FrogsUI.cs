@@ -881,7 +881,7 @@ public partial class FrogsUI : MonoBehaviour
 
     public void Toast(string message)
     {
-        if (toastText == null || ClockMode.Active) return;
+        if (toastText == null || ClockMode.Active || Party.Staging) return; // (not over everyone's faces)
         toastText.text = message;
         toastText.rectTransform.anchoredPosition = new Vector2(0f, ToastHeight());
         toastText.color = Gold;

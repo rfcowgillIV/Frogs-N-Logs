@@ -221,6 +221,9 @@ public class TargetsGame : FairGame
     private float nextUp;
     private readonly float[] rest = new float[FrogState.Most];
 
+    // Still, and close enough to see every target.
+    public override bool PoseCamera(Camera cam) { return LogRollGame.Steady(cam, new Vector3(0f, 0f, -0.6f), 0.4f, 9.6f); }
+
     protected override void SetUp()
     {
         Sign();
@@ -349,6 +352,8 @@ public class TargetsGame : FairGame
         {
             if (!t.up || t.worth < 0) continue;
             float d = Flat(t.root.position - f.Position).magnitude - (t.worth == 3 ? 2.5f : 0f);
+            // (No sense in everybody going for the same one.)
+            foreach (FrogState o in Frogs.All) if (o != f && Flat(t.root.position - o.Position).magnitude < d - 0.5f) { d += 5f; break; }
             if (d < near) { near = d; best = t; }
         }
         if (best == null) return;
@@ -394,8 +399,8 @@ public class LogRollGame : FairGame
     private Roller log;
     private Transform barrel;
     private float roll, wantSpeed, nextTurn;
-    private struct Branch { public float x, angle; }
-    private readonly Branch[] branches = { new Branch { x = -3.6f, angle = 0f }, new Branch { x = 0.1f, angle = 130f }, new Branch { x = 3.7f, angle = 245f } };
+    private class Branch { public float x, angle, was; public Transform stub; }
+    private readonly Branch[] branches = { new Branch { x = -3.6f, angle = 60f }, new Branch { x = 0.1f, angle = 180f }, new Branch { x = 3.7f, angle = 300f } };
     private readonly bool[] dry = new bool[FrogState.Most];
     private readonly float[] knocked = new float[FrogState.Most], wobble = new float[FrogState.Most], botJump = new float[FrogState.Most];
     public float RollSpeed { get { return log != null ? log.speed : 0f; } }
@@ -419,7 +424,7 @@ public class LogRollGame : FairGame
         foreach (Branch b in branches)
         {
             // A stub of a branch, with a leaf left on it.
-            var stub = new GameObject("Branch").transform;
+            var stub = b.stub = new GameObject("Branch").transform;
             stub.SetParent(barrel, false);
             stub.localPosition = new Vector3(b.x, 0f, 0f);
             stub.localRotation = Quaternion.Euler(b.angle, 0f, 0f);
@@ -443,7 +448,7 @@ public class LogRollGame : FairGame
         if (Going && Clock > nextTurn)
         {
             // Faster and faster, and it changes its mind.
-            float hard = Mathf.Clamp01(Clock / 55f), size = Mathf.Lerp(1.1f, 3.9f, hard) * Random.Range(0.75f, 1.05f);
+            float hard = Mathf.Clamp01(Clock / 50f), size = Mathf.Lerp(1.1f, 4.4f, hard) * Random.Range(0.75f, 1.05f);
             wantSpeed = (Mathf.Abs(wantSpeed) < 0.1f ? (Random.value < 0.5f ? 1f : -1f) : Random.value < 0.72f ? -Mathf.Sign(wantSpeed) : Mathf.Sign(wantSpeed)) * size;
             nextTurn = Clock + Mathf.Lerp(4.2f, 1.9f, hard) * Random.Range(0.8f, 1.2f);
             AudioDirector.Play("Creak", 0.5f);
@@ -452,6 +457,13 @@ public class LogRollGame : FairGame
         log.speed = Mathf.MoveTowards(log.speed, wantSpeed, dt * Mathf.Lerp(3f, 6f, Clock / 60f));
         roll += log.speed / Radius * Mathf.Rad2Deg * dt;
         barrel.localRotation = Quaternion.Euler(roll, 0f, 0f);
+        foreach (Branch b in branches)
+        {
+            // Every time one goes under it comes up somewhere else: near somebody's feet.
+            float a = Mathf.Abs(FromTop(b));
+            if (Going && a > 150f && b.was <= 150f) Regrow(b);
+            b.was = a;
+        }
         log.transform.position = new Vector3(Middle.x, Biome.WaterLevel - 0.28f + Mathf.Sin(Time.time * 1.6f) * 0.04f, Middle.z);
         if (Mathf.Abs(log.speed) > 0.8f && Random.value < dt * 6f) StoryPuffs.Land(new Vector3(Random.Range(-HalfLong, HalfLong), 0f, Middle.z + Mathf.Sign(log.speed) * 1.2f), 0.4f, 0.3f);
         if (!Going) return;
@@ -464,6 +476,19 @@ public class LogRollGame : FairGame
             Score[i] = Clock;
         }
         if (on == 0 || (Frogs.All.Count > 1 && on == 1) || (people == 0 && AnyPeople)) Finish();
+    }
+
+    private void Regrow(Branch b)
+    {
+        int n = 0;
+        for (int i = 0; i < Frogs.All.Count; i++) if (dry[i]) n++;
+        if (n == 0) return;
+        int pick = Random.Range(0, n);
+        for (int i = 0; i < Frogs.All.Count; i++)
+            if (dry[i] && pick-- == 0) b.x = Mathf.Clamp(Frogs.All[i].Position.x + Random.Range(-1.3f, 1.3f), -HalfLong + 0.6f, HalfLong - 0.6f);
+        // (not two on top of each other)
+        foreach (Branch o in branches) if (o != b && Mathf.Abs(o.x - b.x) < 0.9f && Mathf.Abs(Mathf.DeltaAngle(o.angle, b.angle)) < 40f) b.x = Mathf.Clamp(b.x + 1.4f, -HalfLong + 0.6f, HalfLong - 0.6f);
+        b.stub.localPosition = new Vector3(b.x, 0f, 0f);
     }
 
     private static bool AnyPeople { get { foreach (PartySeat s in Party.Seats) if (!s.Robot) return true; return false; } }
@@ -511,18 +536,18 @@ public class LogRollGame : FairGame
         pad.Steering = Vector2.zero;
         if (!Going || !dry[i]) return;
         // Lean against the roll, a little late and a little wrong - and worse as it speeds up.
-        wobble[i] = Mathf.Lerp(wobble[i], Random.Range(-1f, 1f) * Skill(0.75f, 0.5f, 0.32f) * (0.6f + Clock / 30f), 1f - Mathf.Exp(-3f * Time.deltaTime));
+        wobble[i] = Mathf.Lerp(wobble[i], Random.Range(-1f, 1f) * Skill(0.75f, 0.5f, 0.32f) * (0.4f + Clock / 24f), 1f - Mathf.Exp(-3f * Time.deltaTime));
         float z = (Middle.z - f.Position.z) * 1.7f - log.speed / 4.5f + wobble[i];
         float x = 0f;
         foreach (Branch b in branches)
         {
             float d = f.Position.x - b.x, a = FromTop(b);
             float soon = Mathf.Abs(log.speed) > 0.3f ? -a / (log.speed / Radius * Mathf.Rad2Deg) : 9f; // seconds until it's on top
-            if (Mathf.Abs(d) < 0.9f) x += Mathf.Sign(d) * 0.5f;
+            if (Mathf.Abs(d) < 0.9f && soon > 0f && soon < 1.2f) x += Mathf.Sign(d) * 0.5f;
             if (Mathf.Abs(d) < 0.75f && soon > 0f && soon < 0.22f && Time.time > botJump[i])
             {
                 botJump[i] = Time.time + 0.7f;
-                if (Random.value < Skill(0.7f, 0.85f, 0.95f)) pad.Press(KeyBindings.Jump);
+                if (Random.value < Mathf.Lerp(1f, Skill(0.75f, 0.86f, 0.95f), Clock / 12f)) pad.Press(KeyBindings.Jump);
             }
         }
         if (Mathf.Abs(f.Position.x) > HalfLong - 0.8f) x = -Mathf.Sign(f.Position.x);
@@ -630,7 +655,7 @@ public class MoonBounceGame : FairGame
             h.landed += whole;
             if (Time.time - h.landed > 0.2f) h.landed = Time.time;
             h.squash = 1f;
-            h.botAim = Random.Range(-1f, 1f) * Skill(0.24f, 0.17f, 0.115f);
+            h.botAim = Random.value * Skill(0.20f, 0.178f, 0.155f);
             AudioDirector.Play("Bounce", Mathf.Lerp(0.25f, 0.6f, h.apex / 12f));
             t = Time.time - h.landed;
             whole = Flight(h.apex);
@@ -638,6 +663,12 @@ public class MoonBounceGame : FairGame
         float v = Mathf.Sqrt(2f * h.apex * Gravity), y = Mathf.Max(0f, v * t - 0.5f * Gravity * t * t);
         f.Perch = y + 0.10f;
         f.Tilt = h.streak >= 3 ? Mathf.SmoothStep(0f, 360f, Mathf.Clamp01(t / whole)) : 0f; // showing off
+        if (y > 19f && h.best <= 19f && Going)
+        {
+            FrogsUI.Pop(f, "To the moon!", new Color(1f, 0.95f, 0.7f));
+            AudioDirector.Play("Star", 0.8f);
+            StoryPuffs.Confetti(f.Position + Vector3.up * y, 26);
+        }
         if (y > h.best) { h.best = y; if (Going) Score[f.Index] = Mathf.Max(Score[f.Index], y); }
         h.squash = Mathf.MoveTowards(h.squash, 0f, dt * 3f);
         h.pad.localScale = new Vector3(1f + h.squash * 0.18f, 1f - h.squash * 0.5f, 1f + h.squash * 0.18f);
@@ -671,7 +702,7 @@ public class MoonBounceGame : FairGame
     private void Boost(FrogState f, Hopper h, float by, bool late, string word, Color colour)
     {
         float y = f.Perch - 0.10f;
-        h.apex = Mathf.Min(23f, h.apex * by / (late ? 0.8f : 1f));
+        h.apex = Mathf.Min(32f, h.apex * by / (late ? 0.8f : 1f));
         h.late = false;
         h.streak = by > 1.2f ? h.streak + 1 : 0;
         FrogsUI.Pop(f, h.streak >= 3 ? word + " x" + h.streak : word, colour);

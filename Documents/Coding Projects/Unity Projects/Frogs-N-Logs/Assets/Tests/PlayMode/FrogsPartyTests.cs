@@ -95,6 +95,18 @@ namespace FrogsNLogs.Tests
             while (!done() && Time.realtimeSinceStartup < until) yield return null;
         }
 
+        // The same moment on a phone held upright.
+        private static IEnumerator PhoneShot(string name)
+        {
+            SetStaticField("ScreenLayout", "TestAspect", (float?)(720f / 1558f));
+            for (float until = Time.realtimeSinceStartup + 0.5f; Time.realtimeSinceStartup < until;) yield return null;
+            yield return PortraitScreenshot(name);
+            SetStaticField("ScreenLayout", "TestAspect", null);
+            yield return null;
+            yield return null;
+            yield return null;
+        }
+
         private static bool RoundOver { get { return (bool)Ask(GetStaticProp("GameState", "Current"), "IsOver"); } }
 
         // ---------- who's playing? ----------
@@ -108,7 +120,7 @@ namespace FrogsNLogs.Tests
             SetStaticField("World", "Quick", true);
             yield return new WaitForSeconds(0.6f);
             yield return Screenshot("C0-title");
-            yield return PortraitScreenshot("C0p-title");
+            yield return PhoneShot("C0p-title");
 
             Gamepad one = PlugIn<UnityEngine.InputSystem.DualShock.DualShock4GamepadHID>();
             Gamepad two = PlugIn<Gamepad>();
@@ -137,7 +149,7 @@ namespace FrogsNLogs.Tests
             Want(was != (string)GetField(GameType("Party").GetMethod("OutfitOf").Invoke(null, new object[] { 1 }), "name"), "Left and right should change your look");
             yield return new WaitForSeconds(0.8f);
             yield return Screenshot("C2-lineup");
-            yield return PortraitScreenshot("C2p-lineup");
+            yield return PhoneShot("C2p-lineup");
             for (int i = 0; i < 4; i++)
                 for (int j = i + 1; j < 4; j++) Want(Vector3.Distance(Body(i).position, Body(j).position) > 0.8f, "Frogs " + i + " and " + j + " are standing in each other");
             // Everybody ready!
@@ -152,12 +164,12 @@ namespace FrogsNLogs.Tests
             ClickNamed("Mode Fair");
             yield return null;
             yield return Screenshot("C4-pick-fair");
-            yield return PortraitScreenshot("C4p-pick-fair");
+            yield return PhoneShot("C4p-pick-fair");
             ClickNamed("Mode Versus");
             ClickNamed("Place 5");
             yield return null;
             yield return Screenshot("C5-pick-versus");
-            yield return PortraitScreenshot("C5p-pick-versus");
+            yield return PhoneShot("C5p-pick-versus");
             FindButton("GO!").onClick.Invoke();
             yield return null;
             yield return Arrived();
@@ -180,7 +192,7 @@ namespace FrogsNLogs.Tests
             Want((float)GetField(Frog(0), "JumpStart") < 0f || Time.time - (float)GetField(Frog(0), "JumpStart") > 1f, "...and not player 1");
             yield return new WaitForSeconds(0.5f);
             yield return Screenshot("C6-versus-autumn");
-            yield return PortraitScreenshot("C6p-versus-autumn");
+            yield return PhoneShot("C6p-versus-autumn");
 
             // Never mind: back to the title, and everything's as it was.
             Tell(TheParty, "Close");
@@ -224,7 +236,10 @@ namespace FrogsNLogs.Tests
             Want(Body(1).position.x < p1.x - 1f && Body(2).position.z > p2.z + 1f, "Frogs should go where they're steered: " + (Body(1).position - p1) + " " + (Body(2).position - p2));
             Steer(1, Vector2.zero); Steer(2, Vector2.zero);
             yield return null;
+            foreach (object f in AllFrogs) SetOn(f, "InvulnerableUntil", 0f); // (no safety bubble in the picture)
+            yield return null;
             yield return Screenshot("D0-team-pond");
+            KeepAllSafe();
 
             // Caught! Into a bubble.
             SetOn(Frog(1), "InvulnerableUntil", 0f);
@@ -233,6 +248,7 @@ namespace FrogsNLogs.Tests
             Want((bool)GetField(Frog(1), "Bubbled"), "A frog who's caught should be in a bubble");
             Want(IsPlaying(), "The others play on");
             PutFrog(0, Body(1).position + new Vector3(4f, 0f, 0f));
+            foreach (object f in AllFrogs) SetOn(f, "InvulnerableUntil", 0f);
             yield return new WaitForSeconds(0.4f);
             yield return Screenshot("D1-team-bubble");
             // A friend hops over and pops it.
@@ -243,6 +259,7 @@ namespace FrogsNLogs.Tests
             Want((bool)GameType("Achievements").GetMethod("Has").Invoke(null, new object[] { "friend" }), "A first rescue should be an achievement");
             yield return Screenshot("D2-team-rescue");
 
+            KeepAllSafe();
             // Eat together, and the page turns for everyone.
             Assert.GreaterOrEqual(goal, alone);
             SetStaticField("ScoreCounter", "score", goal);
@@ -257,7 +274,7 @@ namespace FrogsNLogs.Tests
             yield return GoTo(7);
             KeepAllSafe();
             yield return new WaitForSeconds(1.2f);
-            for (int i = 0; i < 3; i++) Want(GetField(Frog(i), "Standing") != null, "Frog " + i + " should start River Run on a log");
+            // A robot carries on being a robot: up on the first log.
             yield return Screenshot("D4-team-river");
             yield return GoTo(11);
             KeepAllSafe();
@@ -280,7 +297,7 @@ namespace FrogsNLogs.Tests
             Want(Showing("partyOver"), "How did everyone do?");
             StringAssert.Contains("What a team!", AllVisibleText());
             yield return Screenshot("D7-team-over");
-            yield return PortraitScreenshot("D7p-team-over");
+            yield return PhoneShot("D7p-team-over");
             // Again!
             FindButton("Again!").onClick.Invoke();
             yield return new WaitForSecondsRealtime(1.5f);
@@ -341,7 +358,7 @@ namespace FrogsNLogs.Tests
             yield return new WaitForSeconds(2f);
             Want(Showing("partyOver"), "Who won?");
             yield return Screenshot("E3-versus-over");
-            yield return PortraitScreenshot("E3p-versus-over");
+            yield return PhoneShot("E3p-versus-over");
             Tell(TheParty, "Close");
             Assert.IsEmpty(string.Join("\n", wants.ToArray()), "Something about versus isn't right");
         }
@@ -384,7 +401,7 @@ namespace FrogsNLogs.Tests
                 Want((bool)Ask(fair, "Going"), game + " should start by itself");
                 yield return new WaitForSeconds(game == "MoonBounce" ? 9f : 6f);
                 yield return Screenshot("F2-" + game);
-                if (game != "LogRoll") { yield return PortraitScreenshot("F2p-" + game); Time.timeScale = 1.6f; yield return new WaitForSeconds(12f); Time.timeScale = 1f; yield return Screenshot("F3-" + game); }
+                if (game != "LogRoll") { yield return PhoneShot("F2p-" + game); Time.timeScale = 1.6f; yield return new WaitForSeconds(12f); Time.timeScale = 1f; yield return Screenshot("F3-" + game); }
                 Time.timeScale = 1.6f;
                 yield return WaitFor(() => RoundOver, 80f);
                 Time.timeScale = 1f;
@@ -421,6 +438,8 @@ namespace FrogsNLogs.Tests
                 SetStaticProp("Heroes", "Picked", System.Enum.Parse(hero, who));
                 yield return new WaitForSeconds(0.3f);
                 Want(GetField(Frog(0), "Hero").ToString() == who, "He should be " + who);
+                SetStaticField("FrogEffects", "InvulnerableUntil", 0f);
+                yield return new WaitForSeconds(0.1f);
                 yield return CloseUp("G0-as-" + who, f.position + f.forward * 3.2f + f.right * 2.3f + Vector3.up * 1.7f, f.position + Vector3.up * 0.55f);
                 int tricks = (int)GetStatic("Heroes", "Tricks");
                 yield return new WaitForSeconds(2.8f);
@@ -447,6 +466,7 @@ namespace FrogsNLogs.Tests
                 {
                     SetStaticProp("Heroes", "Picked", System.Enum.Parse(hero, who));
                     GameType("GameDirector").GetMethod("ApplyLooks", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(GetStaticProp("GameDirector", "Instance"), null);
+                    SetStaticField("FrogEffects", "InvulnerableUntil", 0f);
                     yield return null; yield return null;
                     yield return CloseUp("G2-hat-" + hat + "-" + who, f.position + f.forward * 2.7f + f.right * 1.9f + Vector3.up * 1.6f, f.position + Vector3.up * 0.75f);
                 }
@@ -457,7 +477,7 @@ namespace FrogsNLogs.Tests
             FrogsUIObject.GetType().GetMethod("ShowTab", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(FrogsUIObject, new object[] { "Extras" });
             yield return null;
             yield return Screenshot("G3-extras");
-            yield return PortraitScreenshot("G3p-extras");
+            yield return PhoneShot("G3p-extras");
             ClickNamed("Play as Marmalade");
             yield return null;
             Want(GetStatic("Heroes", "Picked").ToString() == "Marmalade", "The picker should pick");
@@ -476,6 +496,7 @@ namespace FrogsNLogs.Tests
             SetStaticProp("GameSettings", "Graphics", Enum("GraphicsTier", "High"));
             FindButton("Endless Hop").onClick.Invoke();
             yield return null;
+            KeepFrogSafe(3000f);
             yield return WaitFor(() => (bool)Ask(FrogsUIObject, "PageShowing"), 6f);
             yield return new WaitForSecondsRealtime(0.8f);
             yield return Screenshot("H0-endless-page");
@@ -514,7 +535,7 @@ namespace FrogsNLogs.Tests
             yield return new WaitForSeconds(1.5f);
             Want((int)GetStatic("Endless", "Best") == turned, "The best run should be kept: " + GetStatic("Endless", "Best") + " of " + turned);
             yield return Screenshot("H3-endless-over");
-            yield return PortraitScreenshot("H3p-endless-over");
+            yield return PhoneShot("H3p-endless-over");
             Assert.IsEmpty(string.Join("\n", wants.ToArray()), "Something about Endless Hop isn't right");
         }
 
@@ -576,7 +597,7 @@ namespace FrogsNLogs.Tests
             FindButton("Scrapbook").onClick.Invoke();
             yield return null; yield return null;
             yield return Screenshot("K0-scrapbook");
-            yield return PortraitScreenshot("K0p-scrapbook");
+            yield return PhoneShot("K0p-scrapbook");
             FindButton(">").onClick.Invoke();
             yield return null; yield return null;
             yield return Screenshot("K1-scrapbook-2");

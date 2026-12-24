@@ -404,7 +404,7 @@ public class Party : MonoBehaviour
 
     private class Bubble { public Transform ball; public float since, until; public bool ferry; public Vector3 drift; }
     private readonly Bubble[] bubbles = new Bubble[FrogState.Most];
-    private static Material film;
+    private static Material film, shine;
     private float overAt = -1f;
     private readonly float[] safeUntil = new float[FrogState.Most], lostFor = new float[FrogState.Most];
 
@@ -441,15 +441,44 @@ public class Party : MonoBehaviour
         f.Hidden = false;
         f.Meter = -1f;
         Seats[f.Index].Pad.LetGo();
-        if (film == null) film = PowerUpSpawner.Glow(new Color(0.72f, 0.94f, 1f, 0.26f), 2.4f);
+        if (film == null) film = PowerUpSpawner.Glow(new Color(0.72f, 0.94f, 1f, 0.32f), 1.6f);
         GameObject ball = GameObject.CreatePrimitive(PrimitiveType.Sphere);
         ball.name = "Bubble";
         Destroy(ball.GetComponent<Collider>());
         var r = ball.GetComponent<Renderer>();
         r.sharedMaterial = film;
         r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        Shine(ball.transform);
         bubbles[f.Index] = new Bubble { ball = ball.transform, since = Time.time, until = seconds >= 9999f ? float.MaxValue : Time.time + seconds, ferry = ferry };
         AudioDirector.Play("Bubbles", 0.8f);
+    }
+
+    // A bright edge and a glint, turned to face us.
+    private static void Shine(Transform ball)
+    {
+        Arc(ball, 0f, 360f, 0.5f, 0.055f);
+        Arc(ball, 105f, 165f, 0.41f, 0.085f);
+        Arc(ball, 290f, 318f, 0.41f, 0.05f);
+    }
+
+    private static void Arc(Transform ball, float from, float to, float r, float width)
+    {
+        var go = new GameObject("Shine");
+        go.transform.SetParent(ball, false);
+        var line = go.AddComponent<LineRenderer>();
+        int n = Mathf.Max(6, Mathf.RoundToInt((to - from) / 9f));
+        line.useWorldSpace = false;
+        line.positionCount = n + 1;
+        for (int i = 0; i <= n; i++)
+        {
+            float a = Mathf.Lerp(from, to, i / (float)n) * Mathf.Deg2Rad;
+            line.SetPosition(i, new Vector3(Mathf.Cos(a) * r, Mathf.Sin(a) * r, -0.12f));
+        }
+        line.numCapVertices = 3;
+        line.widthMultiplier = width;
+        line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        if (shine == null) shine = PowerUpSpawner.Glow(new Color(0.94f, 1f, 1f, 0.95f), 0.6f);
+        line.sharedMaterial = shine;
     }
 
     // Out you come.
@@ -517,7 +546,8 @@ public class Party : MonoBehaviour
         {
             b.ball.position = at + Vector3.up * (0.45f + f.Perch);
             float wob = Mathf.Sin(Time.time * 5f + f.Index) * 0.05f;
-            b.ball.localScale = new Vector3(1.95f + wob, 1.95f - wob, 1.95f + wob) * Mathf.Lerp(0.3f, 1f, rise);
+            b.ball.localScale = new Vector3(2.15f + wob, 2.15f - wob, 2.15f + wob) * Mathf.Lerp(0.3f, 1f, rise);
+            if (Camera.main != null) b.ball.rotation = Camera.main.transform.rotation;
         }
         if (Time.time - b.since < 0.6f) return;
         if (b.ferry && to.magnitude < 3.5f) { Pop(f); return; }
@@ -601,8 +631,9 @@ public class Party : MonoBehaviour
         foreach (FrogState f in Frogs.All)
         {
             Bubble b = bubbles[f.Index];
-            if (b != null) Float(f, b);
-            else if (FairGame.Active == null) KeepInView(f);
+            if (b != null) { Float(f, b); continue; }
+            if (FairGame.Active == null) KeepInView(f); else f.Nudge = Vector3.zero;
+            if (!(FairGame.Active is MoonBounceGame)) Elbows(f);
         }
 
         if (TeamUp)
@@ -670,7 +701,7 @@ public class Party : MonoBehaviour
 
     // ------------------------------------------------------------ one screen for everybody
 
-    public const float MostZoom = 1.9f;
+    public const float MostZoom = 1.75f;
     public static float Zoom { get; private set; } = 1f;
 
     // How far back the camera needs to be to fit everyone in (FollowCamera.cs).
@@ -716,6 +747,24 @@ public class Party : MonoBehaviour
         f.Nudge = back.normalized * Mathf.Lerp(3f, 8f, Mathf.Clamp01(out_ * 12f));
         lostFor[f.Index] += Time.deltaTime;
         if (out_ > 0.10f && lostFor[f.Index] > 1.6f || lostFor[f.Index] > 3.5f) BubbleUp(f, 5f, true);
+    }
+
+    // Two frogs in one spot budge up a little. (They don't bump into each other: Gather.)
+    private const float Room = 1.15f;
+
+    private static void Elbows(FrogState f)
+    {
+        using (Frogs.TurnOf(f)) if (PlayerMovement.Dodging || PlayerMovement.Airborne || f.Falling) return;
+        foreach (FrogState o in Frogs.All)
+        {
+            if (o == f || o.Bubbled || o.Object == null) continue;
+            Vector3 d = Flat(f.Position - o.Position);
+            float m = d.magnitude;
+            if (m >= Room) continue;
+            Vector3 way = m > 0.05f ? d / m : (f.Index < o.Index ? Vector3.left : Vector3.right);
+            if (f.Standing != null) way = new Vector3(way.x, 0f, FairGame.Active is LogRollGame ? 0f : way.z * 0.4f); // (along the log, not off it)
+            f.Nudge += way * (Room - m) * (f.Standing != null ? 1.4f : 3.2f);
+        }
     }
 
     // ------------------------------------------------------------ rings and name tags
