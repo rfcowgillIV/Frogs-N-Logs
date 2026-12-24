@@ -281,7 +281,7 @@ public class Party : MonoBehaviour
 
     // ------------------------------------------------------------ the line-up
 
-    private const float StageGap = 1.6f;
+    private const float StageGap = 2.25f;
 
     private Vector3 StageSpot(int i)
     {
@@ -310,7 +310,8 @@ public class Party : MonoBehaviour
         float fov = Mathf.Clamp(ScreenFitCamera.Fov * 0.62f, 34f, 56f);
         cam.fieldOfView = fov;
         float tan = Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad), aspect = ScreenLayout.Aspect;
-        float distance = Mathf.Clamp(StageGap / (2f * tan * aspect * FrogsUI.CardPitch), 4f, 22f);
+        // (0.9: they're looking at us, so their faces are that much closer than their middles)
+        float distance = 0.9f + Mathf.Clamp(StageGap / (2f * tan * aspect * FrogsUI.CardPitch), 4f, 30f);
         Vector3 subject = home + Vector3.up * 0.45f;
         Vector3 at = subject + facing * distance + Vector3.up * (0.10f * distance);
         at.y = Mathf.Max(at.y, PowerUpSpawner.GroundHeight(at) + 0.35f);
@@ -722,7 +723,7 @@ public class Party : MonoBehaviour
             for (; zoom < MostZoom; zoom += 0.03f)
             {
                 Vector3 p = middle * zoom + d;
-                if (p.z > 0.5f && Mathf.Abs(p.x) < p.z * wide * 0.78f && Mathf.Abs(p.y) < p.z * tan * 0.70f) break;
+                if (p.z > 0.5f && Mathf.Abs(p.x) < p.z * wide * 0.80f && p.y < p.z * tan * 0.70f && p.y > -p.z * tan * 0.56f) break; // (the scores sit along the bottom)
             }
         }
         Zoom = Mathf.Lerp(Zoom, zoom, 1f - Mathf.Exp(-3f * Time.deltaTime));
@@ -737,7 +738,7 @@ public class Party : MonoBehaviour
         Camera cam = Camera.main;
         if (cam == null || !Frogs.Several || World.Arriving) { f.Nudge = Vector3.zero; return; }
         Vector3 v = cam.WorldToViewportPoint(f.Position + Vector3.up * 0.4f);
-        float left = 0.045f - v.x, right = v.x - 0.955f, down = 0.05f - v.y, up = v.y - 0.93f;
+        float left = 0.045f - v.x, right = v.x - 0.955f, down = 0.15f - v.y, up = v.y - 0.93f;
         float out_ = Mathf.Max(Mathf.Max(left, right), Mathf.Max(down, up));
         if (out_ <= 0f || Zoom < MostZoom - 0.12f) { f.Nudge = Vector3.zero; lostFor[f.Index] = 0f; return; }
         Vector3 back = Vector3.zero;

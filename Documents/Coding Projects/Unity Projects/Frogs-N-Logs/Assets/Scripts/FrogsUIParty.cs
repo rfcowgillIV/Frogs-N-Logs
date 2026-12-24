@@ -407,6 +407,24 @@ public partial class FrogsUI
             who.text = string.Join("     ", names.ToArray());
         });
 
+        // Which buttons are whose.
+        Text keys = Label(card, "", 17, Muted, FontStyle.Normal, TextAnchor.MiddleCenter);
+        refreshers.Add(() =>
+        {
+            if (!Party.Active) return;
+            var lines = new List<string>();
+            for (int i = 0; i < Party.Seats.Count; i++)
+            {
+                PartyPad pad = Party.Seats[i].Pad;
+                if (pad.Type != PartyPad.Kind.LeftKeys && pad.Type != PartyPad.Kind.RightKeys && pad.Type != PartyPad.Kind.Controller) continue;
+                lines.Add("<color=#" + ColorUtility.ToHtmlStringRGB(Party.ColourOf(i)) + ">P" + (i + 1) + "</color>  " + pad.ButtonFor(KeyBindings.Tongue) + " tongue,  " + pad.ButtonFor(KeyBindings.Jump) + " jump,  " + pad.ButtonFor(KeyBindings.DodgeHop) + " dodge");
+            }
+            string gap = ScreenLayout.IsPortrait ? "\n" : "        ", text = "";
+            for (int i = 0; i < lines.Count; i++) text += (i == 0 ? "" : !ScreenLayout.IsPortrait && i % 2 == 0 ? "\n" : gap) + lines[i];
+            keys.text = text;
+            keys.gameObject.SetActive(text != "");
+        });
+
         RectTransform modes = Row("Modes", card, 12f);
         portraitRows.Add(modes);
         refreshers.Add(() => { SetRowVertical(modes, ScreenLayout.IsPortrait); modes.gameObject.SetActive(!partySolo); });
@@ -677,8 +695,7 @@ public partial class FrogsUI
 
     private void UpdateTags()
     {
-        bool staging = Party.Staging && lineUp.activeSelf;
-        bool show = Party.Active && Party.Seats.Count > 0 && !PageShowing && !menuPanel.activeSelf && !pickPanel.activeSelf && (staging || (GameState.Current != null && GameState.Current.HasStarted));
+        bool show = Party.Active && Party.Seats.Count > 0 && !PageShowing && !menuPanel.activeSelf && !pickPanel.activeSelf && GameState.Current != null && GameState.Current.HasStarted;
         for (int i = 0; i < tags.Length; i++)
         {
             Vector2 at;

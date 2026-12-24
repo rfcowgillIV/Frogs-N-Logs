@@ -85,7 +85,7 @@ public partial class FrogsUI
     // ---- every frame (from Update) ----
     private void UpdateTutorial()
     {
-        bool playing = GameState.Current != null && GameState.Current.IsPlaying && !ClockMode.Active
+        bool playing = GameState.Current != null && GameState.Current.IsPlaying && !ClockMode.Active && !Party.Active
                        && (menuPanel == null || !menuPanel.activeSelf) && !CreditsShowing;
         if (!playing || TutorialDone)
         {

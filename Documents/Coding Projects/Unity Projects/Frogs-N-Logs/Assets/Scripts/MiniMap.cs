@@ -216,10 +216,10 @@ public class MiniMap : MonoBehaviour
         if (Party.Active)
         {
             foreach (FrogState f in Frogs.All)
-                if (f.Object != null) Dot(f.Position, f.Bubbled ? Color.white : Party.ColourOf(f.Index), 15f, true, f.Object.transform.eulerAngles.y);
+                if (f.Object != null) Dot(f.Position, f.Bubbled ? Color.white : Party.ColourOf(f.Index), 18f, true, f.Object.transform.eulerAngles.y);
         }
         else if (player != null)
-            Dot(player.transform.position, FrogColor, 15f, true, player.transform.eulerAngles.y);
+            Dot(player.transform.position, FrogColor, 18f, true, player.transform.eulerAngles.y);
 
         for (int i = used; i < pool.Count; i++) if (pool[i].enabled) pool[i].enabled = false;
         VisibleDots = used;
@@ -342,7 +342,7 @@ public class MiniMap : MonoBehaviour
             for (int x = 0; x < n; x++)
             {
                 float fx = (x + 0.5f) / n * 2f - 1f, fy = (y + 0.5f) / n * 2f - 1f;
-                float a;
+                float a, edge = 0f;
                 if (arrow)
                 {
                     // A rounded arrowhead pointing up (+y).
@@ -350,13 +350,14 @@ public class MiniMap : MonoBehaviour
                     float halfWidth = Mathf.Lerp(0.9f, 0.05f, t);
                     float inside = halfWidth - Mathf.Abs(fx);
                     a = Mathf.Clamp01(inside * 12f) * Mathf.Clamp01((fy + 0.95f) * 12f);
+                    edge = Mathf.Min(inside, fy + 0.95f);
                 }
                 else
                 {
                     a = Mathf.Clamp01((1f - Mathf.Sqrt(fx * fx + fy * fy)) * 10f);
                 }
                 // dark rim so dots stand out on the grass
-                float rim = arrow ? 1f : Mathf.Clamp01((Mathf.Sqrt(fx * fx + fy * fy) - 0.72f) * 8f);
+                float rim = arrow ? 1f - Mathf.Clamp01((edge - 0.12f) * 9f) : Mathf.Clamp01((Mathf.Sqrt(fx * fx + fy * fy) - 0.72f) * 8f);
                 byte c = (byte)Mathf.RoundToInt(Mathf.Lerp(255f, 40f, rim));
                 px[y * n + x] = new Color32(c, c, c, (byte)Mathf.RoundToInt(a * 255f));
             }
