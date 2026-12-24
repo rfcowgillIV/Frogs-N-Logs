@@ -63,7 +63,7 @@ public class WorldBackyard : World
     private class Sprinkler { public Transform head; public ParticleSystem jet; public float middle, phase, sweep; }
     private readonly List<Sprinkler> sprinklers = new List<Sprinkler>();
     private const float JetReach = 8.2f;
-    private float wetUntil;
+    private readonly float[] wetUntil = new float[FrogState.Most];
     public static int Soakings { get; private set; }
 
     private Transform mower;
@@ -201,8 +201,8 @@ public class WorldBackyard : World
 
     // ------------------------------------------------------------ every frame
 
-    private Vector3 hidAt;
-    private float hidFor;
+    private readonly Vector3[] hidAt = new Vector3[FrogState.Most];
+    private readonly float[] hidFor = new float[FrogState.Most];
 
     protected override void Tick(float dt)
     {
@@ -215,28 +215,37 @@ public class WorldBackyard : World
         }
         if (mownChanged && Time.time >= nextApply) ApplyMown();
 
-        // Sitting still in the tall grass hides you, but not for ever in one place.
-        PlayerMovement move = PlayerMovement.Instance;
-        if (TallAt(Frog.position) && move != null && move.CurrentSpeed < 1.2f && !FrogUp)
-        {
-            if (FlatDistance(hidAt, Frog.position) > 3f) { hidAt = Frog.position; hidFor = 0f; }
-            hidFor += dt;
-            if (hidFor < 5f) HidingSpot.HideHere();
-        }
-
-        foreach (Sprinkler s in sprinklers) Spray(s);
+        foreach (Sprinkler s in sprinklers) Turn(s);
         DriveMower(dt);
         MindThePorch(dt);
     }
 
-    private void Spray(Sprinkler s)
+    protected override void TickFrog(float dt)
+    {
+        // Sitting still in the tall grass hides you, but not for ever in one place.
+        PlayerMovement move = Frogs.Now.Body;
+        int me = Frogs.Now.Index;
+        if (TallAt(Frog.position) && move != null && move.CurrentSpeed < 1.2f && !FrogUp)
+        {
+            if (FlatDistance(hidAt[me], Frog.position) > 3f) { hidAt[me] = Frog.position; hidFor[me] = 0f; }
+            hidFor[me] += dt;
+            if (hidFor[me] < 5f) HidingSpot.HideHere();
+        }
+        foreach (Sprinkler s in sprinklers) Spray(s);
+    }
+
+    private static void Turn(Sprinkler s)
     {
         float yaw = s.middle + Mathf.Sin(Time.time * 0.55f + s.phase) * s.sweep;
         s.head.rotation = Quaternion.Euler(0f, yaw, 0f);
+    }
+
+    private void Spray(Sprinkler s)
+    {
         Vector3 to = Flat(Frog.position - s.head.position);
-        if (Time.time < wetUntil || to.magnitude > JetReach || to.magnitude < 0.5f) return;
+        if (Time.time < wetUntil[Frogs.Now.Index] || to.magnitude > JetReach || to.magnitude < 0.5f) return;
         if (Vector3.Angle(s.head.forward, to) > 11f) return;
-        wetUntil = Time.time + 1.1f;
+        wetUntil[Frogs.Now.Index] = Time.time + 1.1f;
         Soakings++;
         Shove(s.head.forward * 7.5f, 0.42f);
         StoryPuffs.Land(Frog.position, 0.8f, 0.4f);
@@ -256,7 +265,7 @@ public class WorldBackyard : World
             if (lane == null && mowerWait < 1.7f)
             {
                 // Pick a stripe: often the one the frog is in.
-                mowerZ = Random.value < 0.6f ? Mathf.Clamp(Frog.position.z + Random.Range(-2f, 2f), -20f, 14f) : Random.Range(-20f, 14f);
+                mowerZ = Random.value < 0.6f ? Mathf.Clamp(Frogs.Any().Position.z + Random.Range(-2f, 2f), -20f, 14f) : Random.Range(-20f, 14f);
                 foreach (Sprinkler s in sprinklers) if (Mathf.Abs(s.head.position.z - mowerZ) < 1.9f) mowerZ = s.head.position.z + 2.4f;
                 mowerDir = Random.value < 0.5f ? 1f : -1f;
                 float y = Storybook.BaseWater + 0.24f;

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -162,7 +163,114 @@ public class CharacterVisual : MonoBehaviour
         anim[clip].speed = speed;
     }
 
+    // ------------------------------------------------------------ Dec 2026: who he is (Heroes.cs)
+
+    public Hero Wearing { get; private set; } = Hero.Frog;
+    private Transform frogVisual, petVisual, oldRoot;
+    private Vector3 frogPosition, frogScale, oldPosition;
+    private readonly List<Renderer> oldModel = new List<Renderer>();
+
+    // A friend joining in (Party.cs): the same size and place on the body as the first frog's.
+    public static CharacterVisual Copy(GameObject host, CharacterVisual like)
+    {
+        var v = host.GetComponent<CharacterVisual>();
+        if (v == null) v = host.AddComponent<CharacterVisual>();
+        // (what was copied along with the body can't move: its parts don't know each other)
+        foreach (StorybookFrog f in host.GetComponentsInChildren<StorybookFrog>(true)) DestroyImmediate(f.gameObject);
+        foreach (StorybookDog d in host.GetComponentsInChildren<StorybookDog>(true)) DestroyImmediate(d.gameObject);
+        GameObject model = StorybookFrog.Create(host.transform);
+        if (model == null) return v;
+        model.name = "Frog (new model)";
+        v.modelName = "Frog";
+        v.Visual = model.transform;
+        v.baseLocalPosition = like.frogVisual != null ? like.frogPosition : like.baseLocalPosition;
+        v.baseLocalScale = like.frogVisual != null ? like.frogScale : like.baseLocalScale;
+        v.Visual.localPosition = v.baseLocalPosition;
+        v.Visual.localScale = v.baseLocalScale;
+        v.Visual.localRotation = Quaternion.identity;
+        v.body = host.GetComponent<Rigidbody>();
+        v.frogMovement = host.GetComponent<PlayerMovement>();
+        v.lastPosition = host.transform.position;
+        foreach (Renderer r in host.GetComponentsInChildren<Renderer>(true))
+            if (!r.transform.IsChildOf(v.Visual) && !(r is ParticleSystemRenderer)) r.enabled = false;
+        return v;
+    }
+
+    // Change into somebody else.
+    public void Wear(Hero hero)
+    {
+        if (Visual == null || frogMovement == null || hero == Wearing) return;
+        if (frogVisual == null) { frogVisual = Visual; frogPosition = baseLocalPosition; frogScale = baseLocalScale; }
+        Wearing = hero;
+        if (petVisual != null) { petVisual.gameObject.SetActive(false); Destroy(petVisual.gameObject); petVisual = null; }
+        ShowOld(hero == Hero.Frog2017);
+        Heroes.About who = Heroes.Of(hero);
+        GameObject pet = who.model != null ? StorybookDog.Create(transform, who.model) : null;
+        frogVisual.gameObject.SetActive(pet == null && hero != Hero.Frog2017);
+        if (pet == null)
+        {
+            Visual = frogVisual;
+            baseLocalPosition = frogPosition;
+            baseLocalScale = frogScale;
+            return;
+        }
+        // Stand him where the frog stands.
+        frogVisual.localPosition = frogPosition;
+        frogVisual.localScale = frogScale;
+        frogVisual.gameObject.SetActive(true);
+        Bounds feet;
+        float ground = BoundsOf(frogVisual, null, out feet) ? feet.min.y : transform.position.y;
+        frogVisual.gameObject.SetActive(false);
+        pet.name = who.name + " (hero)";
+        petVisual = Visual = pet.transform;
+        Quaternion facing = transform.rotation;
+        transform.rotation = Quaternion.identity; // (just to measure him, nose to tail)
+        Visual.localRotation = Quaternion.identity;
+        Bounds size;
+        if (BoundsOf(Visual, null, out size))
+        {
+            Visual.localScale *= who.length / Mathf.Max(size.size.z, 0.01f);
+            BoundsOf(Visual, null, out size);
+            Visual.position += Vector3.up * (ground - size.min.y);
+        }
+        transform.rotation = facing;
+        baseLocalPosition = Visual.localPosition;
+        baseLocalScale = Visual.localScale;
+    }
+
+    // The 2017 frog has been here all along, just not drawn.
+    private void ShowOld(bool show)
+    {
+        if (oldModel.Count == 0)
+        {
+            if (!show) return;
+            foreach (SkinnedMeshRenderer r in GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                if (r.transform.IsChildOf(frogVisual)) continue;
+                Stylizer.ToToon(r);
+                r.updateWhenOffscreen = true;
+                oldModel.Add(r);
+                if (oldRoot == null && r.rootBone != null)
+                {
+                    oldRoot = r.rootBone;
+                    while (oldRoot.parent != null && oldRoot.parent != transform) oldRoot = oldRoot.parent;
+                    oldPosition = oldRoot.localPosition;
+                }
+            }
+        }
+        foreach (Renderer r in oldModel) if (r != null) r.enabled = show;
+        Animator animator = GetComponent<Animator>();
+        if (animator != null) animator.cullingMode = show ? AnimatorCullingMode.AlwaysAnimate : AnimatorCullingMode.CullCompletely;
+        if (!show && oldRoot != null) oldRoot.localPosition = oldPosition;
+    }
+
     void LateUpdate()
+    {
+        if (frogMovement != null && frogMovement.State != null) { using (Frogs.TurnOf(frogMovement.State)) Move(); }
+        else Move();
+    }
+
+    private void Move()
     {
         if (Visual == null) return;
 
@@ -186,7 +294,9 @@ public class CharacterVisual : MonoBehaviour
         {
             float lift = PlayerMovement.JumpLift;
             // (World.Perch: standing up on a log or a leaf. World.Tilt: tumbling as he falls.)
-            Visual.localPosition = baseLocalPosition + Vector3.up * (lift + World.Perch) / Mathf.Max(transform.lossyScale.y, 0.0001f);
+            Vector3 up = Vector3.up * (lift + World.Perch) / Mathf.Max(transform.lossyScale.y, 0.0001f);
+            Visual.localPosition = baseLocalPosition + up;
+            if (Wearing == Hero.Frog2017 && oldRoot != null) oldRoot.localPosition = oldPosition + up;
             Visual.localRotation = Quaternion.Euler(World.Tilt, yaw, 0f);
             Visual.localScale = baseLocalScale * (1f + 0.15f * lift / PlayerMovement.JumpHeight);
         }

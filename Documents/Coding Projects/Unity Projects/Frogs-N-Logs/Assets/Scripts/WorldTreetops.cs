@@ -153,16 +153,20 @@ public class WorldTreetops : World
             FrogEffects.Say("A gust of wind! Sit tight!");
             AudioDirector.Play("Wind", 0.6f);
         }
-        // He holds on tight when he's sitting still; it only carries him off while he's hopping about.
-        if (blows) Shove(gust * (PlayerMovement.Instance == null || PlayerMovement.Instance.CurrentSpeed > 0.6f || FrogUp ? 1f : 0.06f), 0.1f);
         var emission = blowing.emission;
         emission.rateOverTime = blows ? 45f : 0f;
         if (gust != Vector3.zero)
         {
             blowing.transform.rotation = Quaternion.LookRotation(gust);
-            blowing.transform.position = Frog.position - gust.normalized * 11f + Vector3.up * 1.5f;
+            blowing.transform.position = Frogs.Middle - gust.normalized * 11f + Vector3.up * 1.5f;
         }
         foreach (Trap t in traps) Mind(t, dt);
+    }
+
+    protected override void TickFrog(float dt)
+    {
+        // He holds on tight when he's sitting still; it only carries him off while he's hopping about.
+        if (Time.time < gustEnds) Shove(gust * (Frogs.Now.Body == null || Frogs.Now.Body.CurrentSpeed > 0.6f || FrogUp ? 1f : 0.06f), 0.1f);
     }
 
     private void Mind(Trap t, float dt)
@@ -175,7 +179,10 @@ public class WorldTreetops : World
         if (t.jawR != null) t.jawR.localRotation = Quaternion.Euler(wide * 0.6f, 0f, 0f);
         Vector3 mouth = t.root.position + t.root.forward * 0.5f;
         // Too close for too long.
-        if (FlatDistance(mouth, Frog.position) < 1.9f && !FrogUp && t.zone == null && since > 1.6f)
+        FrogState near = Frogs.Nearest(mouth) ?? Frogs.One;
+        bool sitting;
+        using (Frogs.TurnOf(near)) sitting = FlatDistance(mouth, near.Position) < 1.9f && !FrogUp;
+        if (sitting && t.zone == null && since > 1.6f)
         {
             t.near += dt;
             if (t.near > 0.7f)
@@ -195,7 +202,7 @@ public class WorldTreetops : World
         {
             if (fly == null || FlatDistance(fly.transform.position, mouth) > 3f) continue;
             t.snapAt = Time.time;
-            if (FlatDistance(mouth, Frog.position) < 14f) AudioDirector.Play("Snap", 0.5f);
+            if (FlatDistance(mouth, near.Position) < 14f) AudioDirector.Play("Snap", 0.5f);
             FlySpawner.Recycle(fly);
             break;
         }

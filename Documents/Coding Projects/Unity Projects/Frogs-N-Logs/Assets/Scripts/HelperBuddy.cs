@@ -42,8 +42,11 @@ public class HelperBuddy : MonoBehaviour
 
     public static void Refresh()
     {
-        bool want = GameSettings.HelperOn && GameState.Current != null;
+        bool want = GameSettings.HelperOn && GameState.Current != null && !Party.Active; // (friends do that job in a party)
         string id = Shop.Owns(Shop.EquippedHelper) ? Shop.EquippedHelper : "helper.dog";
+        // Playing as Biscuit? Then the frog comes along to look after him instead.
+        string me = Heroes.Of(Heroes.Picked).model;
+        if (me != null && me == (id == "helper.cat" ? "Cat" : id == "helper.wolf" ? "Wolf" : "Biscuit")) id = FrogId;
         if (Current != null && (!want || Current.HelperName != NameFor(id)))
         {
             Destroy(Current.gameObject);
@@ -59,8 +62,11 @@ public class HelperBuddy : MonoBehaviour
         }
     }
 
+    private const string FrogId = "helper.frog";
+
     private static string NameFor(string id)
     {
+        if (id == FrogId) return "Frog the frog";
         Shop.Item item = Shop.Find(id);
         return item != null ? item.name : "Biscuit the dog";
     }
@@ -78,6 +84,17 @@ public class HelperBuddy : MonoBehaviour
         transform.position = frog.position + followSide;
         lastPosition = transform.position;
 
+        if (id == FrogId)
+        {
+            GameObject pal = StorybookFrog.Create(transform);
+            if (pal != null)
+            {
+                pal.name = "Frog (helper model)";
+                visual = pal.transform;
+                FitModel(pal, transform, 1.25f);
+                return;
+            }
+        }
         // Dec 2026: Biscuit, Marmalade and Shadow were all sculpted for this game (StorybookDog.cs).
         GameObject friend = StorybookDog.Create(transform, model == "Dog" ? "Biscuit" : model);
         if (friend != null)
@@ -317,7 +334,7 @@ public class HelperBuddy : MonoBehaviour
     }
 
     // Arf! Meow! Awoo!
-    private string Voice { get { return HelperName.Contains("Marmalade") ? "Meow" : HelperName.Contains("Shadow") ? "Awoo" : "Bark"; } }
+    private string Voice { get { return HelperName.StartsWith("Frog") ? "Ribbit1" : HelperName.Contains("Marmalade") ? "Meow" : HelperName.Contains("Shadow") ? "Awoo" : "Bark"; } }
 
     private void Play(string clip, float speed)
     {

@@ -6,6 +6,9 @@ using UnityEngine;
 public class StorybookDog : MonoBehaviour
 {
     private Transform rig, head, earL, earR, tail, fl, fr, bl, br;
+    // Hats sit here (GameDirector.BuildHat); Brim is how wide his head is.
+    public Transform HatSpot { get; private set; }
+    public float Brim { get; private set; }
     private Vector3 last;
     private float phase, speed;
     private bool floppy; // Biscuit's ears flap; pointy ones only twitch
@@ -31,6 +34,11 @@ public class StorybookDog : MonoBehaviour
         tail = rig.Find("Tail");
         fl = rig.Find("LegFL"); fr = rig.Find("LegFR"); bl = rig.Find("LegBL"); br = rig.Find("LegBR");
         last = transform.position;
+        Bounds b = head.GetComponent<MeshFilter>().sharedMesh.bounds;
+        HatSpot = new GameObject("Hat spot").transform;
+        HatSpot.SetParent(head, false);
+        HatSpot.localPosition = new Vector3(0f, b.max.y, Mathf.Lerp(b.min.z, b.max.z, 0.36f));
+        Brim = b.size.x;
     }
 
     void LateUpdate()

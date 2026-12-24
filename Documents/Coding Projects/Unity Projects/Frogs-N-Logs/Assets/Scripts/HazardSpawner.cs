@@ -108,7 +108,7 @@ public class HazardSpawner : MonoBehaviour
     // Somewhere in the water within a few metres of the frog (the pike's lunge).
     private static bool WaterSpotNearFrog(out Vector3 spot)
     {
-        GameObject frog = SceneRefs.Player;
+        GameObject frog = Frogs.Any().Object;
         spot = Vector3.zero;
         if (frog == null) return false;
         for (int i = 0; i < 30; i++)
@@ -127,11 +127,11 @@ public class HazardSpawner : MonoBehaviour
 
     private static bool FarSpot(float minDistance, out Vector3 spot)
     {
-        GameObject frog = SceneRefs.Player;
         for (int i = 0; i < 25; i++)
         {
             Vector3 p = PlayArea.RandomPoint(6f);
             p.y = PowerUpSpawner.GroundHeight(p);
+            GameObject frog = (Frogs.Nearest(p) ?? Frogs.One).Object;
             if (frog == null || Vector3.Distance(frog.transform.position, p) >= minDistance)
             {
                 spot = p;

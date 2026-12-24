@@ -42,7 +42,7 @@ public class WorldStreet : World
     private readonly List<Walker> walkers = new List<Walker>();
     private Material ghost;
     private readonly List<Transform> drains = new List<Transform>();
-    private float onDrain, drainRest;
+    private readonly float[] onDrain = new float[FrogState.Most], drainRest = new float[FrogState.Most];
     public static int Whooshes { get; private set; }
 
     private class Bike { public Transform root, front, back; public float at, dir, z; public bool riding; public LineRenderer lane; public float wait; public float splashAt; }
@@ -158,6 +158,13 @@ public class WorldStreet : World
     {
         Walk(dt);
         foreach (Bike b in bikes) Ride(b, dt);
+    }
+
+    protected override void TickFrog(float dt)
+    {
+        foreach (Walker w in walkers)
+            if (FlatDistance(w.root.position, Frog.position) < 1.55f && !FrogUp) HidingSpot.HideHere(); // keep up with it and stay hidden
+        foreach (Bike b in bikes) Splash(b);
         MindTheDrains(dt);
     }
 
@@ -178,12 +185,7 @@ public class WorldStreet : World
                 w.bootR.localPosition = new Vector3(0.24f, Mathf.Max(0f, -Mathf.Sin(w.step)) * 0.22f, -Mathf.Cos(w.step) * 0.34f);
             }
             if (w.canopy != null) w.canopy.localRotation = Quaternion.Euler(6f + Mathf.Sin(w.step) * 2f, 0f, Mathf.Cos(w.step) * 2.5f);
-            bool under = FlatDistance(p, Frog.position) < 1.55f;
-            if (under)
-            {
-                PlayerMovement m = PlayerMovement.Instance;
-                if (m != null && !FrogUp) HidingSpot.HideHere(); // keep up with it and stay hidden
-            }
+            bool under = FlatDistance(p, Near(p).position) < 1.55f;
             if (under != w.seeThrough && w.cloth != null)
             {
                 w.seeThrough = under; // so you can see yourself
@@ -220,12 +222,6 @@ public class WorldStreet : World
             b.splashAt = Time.time + 0.07f;
             StoryPuffs.Land(p, Storybook.HeightAt(p.x, p.z) < Biome.WaterLevel ? 1.1f : 0.35f, 0.4f);
         }
-        // A good soaking if you're standing beside it.
-        Vector3 off = Flat(Frog.position - p);
-        if (off.magnitude < 2.7f && Mathf.Abs(off.z) > 0.9f && Time.time > FrogEffects.InvulnerableUntil && !FrogUp)
-        {
-            Shove(new Vector3(0f, 0f, Mathf.Sign(off.z) * 6f), 0.3f);
-        }
         if (b.dir * b.at > 47f)
         {
             b.riding = false;
@@ -235,22 +231,34 @@ public class WorldStreet : World
         }
     }
 
+    // A good soaking if you're standing beside it.
+    private void Splash(Bike b)
+    {
+        if (!b.riding) return;
+        Vector3 off = Flat(Frog.position - b.root.position);
+        if (off.magnitude < 2.7f && Mathf.Abs(off.z) > 0.9f && Time.time > FrogEffects.InvulnerableUntil && !FrogUp)
+        {
+            Shove(new Vector3(0f, 0f, Mathf.Sign(off.z) * 6f), 0.3f);
+        }
+    }
+
     private void MindTheDrains(float dt)
     {
-        drainRest -= dt;
+        int me = Frogs.Now.Index;
+        drainRest[me] -= dt;
         int here = -1;
         for (int i = 0; i < drains.Count; i++) if (FlatDistance(drains[i].position, Frog.position) < 0.95f) here = i;
-        if (here < 0 || drainRest > 0f || FrogUp) { onDrain = 0f; return; }
-        onDrain += dt;
-        if (onDrain < 0.32f) return;
+        if (here < 0 || drainRest[me] > 0f || FrogUp) { onDrain[me] = 0f; return; }
+        onDrain[me] += dt;
+        if (onDrain[me] < 0.32f) return;
         Whoosh(here);
     }
 
     // Down one drain and up another: the one farthest from the eagle.
     public void Whoosh(int from)
     {
-        onDrain = 0f;
-        drainRest = 3.5f;
+        onDrain[Frogs.Now.Index] = 0f;
+        drainRest[Frogs.Now.Index] = 3.5f;
         Whooshes++;
         int to = (from + 1) % drains.Count;
         BirdMovement bird = SceneRefs.Bird;
@@ -273,7 +281,7 @@ public class WorldStreet : World
 
     public override void Ripple(Storybook book)
     {
-        foreach (Bike b in bikes) if (b.riding && FlatDistance(b.root.position, Frog.position) < 16f) book.Press(b.root.position, 1.4f);
+        foreach (Bike b in bikes) if (b.riding && FlatDistance(b.root.position, Near(b.root.position).position) < 16f) book.Press(b.root.position, 1.4f);
     }
 
     public override FlyKind.Type FlyRoll(float roll) { return roll < 0.18f ? FlyKind.Type.Dragonfly : FlyKind.Type.Fly; }

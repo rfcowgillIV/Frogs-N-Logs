@@ -176,6 +176,9 @@ public partial class FrogsUI
     {
         if (ClockShowing) return clockOptions.activeSelf ? clockOptions.transform : null;
         if (CreditsShowing) return creditsPanel.transform;
+        if (scrapbook != null && scrapbook.activeSelf) return scrapbook.transform;
+        if (partyOver != null && partyOver.activeSelf) return partyOver.transform;
+        if (pickPanel != null && pickPanel.activeSelf) return pickPanel.transform;
         if (menuPanel != null && menuPanel.activeSelf) return menuPanel.transform;
         if (titlePanel != null && titlePanel.activeSelf) return titlePanel.transform;
         return null;
@@ -221,6 +224,8 @@ public partial class FrogsUI
     private GameObject DefaultFocus()
     {
         if (focusScope == titlePanel.transform && IsFocusable(playButton)) return playButton;
+        if (focusScope == pickPanel.transform && IsFocusable(pickGo)) return pickGo;
+        if (focusScope == partyOver.transform && IsFocusable(againButton)) return againButton;
         if (focusScope == menuPanel.transform && IsFocusable(resumeButton.gameObject)) return resumeButton.gameObject;
         if (focusScope == creditsPanel.transform)
         {
@@ -307,6 +312,16 @@ public partial class FrogsUI
         if (CreditsShowing)
         {
             CloseCredits();
+            return true;
+        }
+        if (scrapbook != null && scrapbook.activeSelf)
+        {
+            CloseScrapbook();
+            return true;
+        }
+        if (pickPanel != null && pickPanel.activeSelf)
+        {
+            if (partySolo) ClosePartyMenus(); else ShowLineUp();
             return true;
         }
         if (menuPanel != null && menuPanel.activeSelf)

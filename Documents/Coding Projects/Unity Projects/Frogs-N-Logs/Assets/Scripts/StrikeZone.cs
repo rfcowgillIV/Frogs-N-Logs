@@ -14,6 +14,9 @@ public class StrikeZone : MonoBehaviour
     public float Radius { get; private set; }
     public bool Struck { get; private set; }
     public static int Active { get; private set; }
+    public static readonly System.Collections.Generic.List<StrikeZone> All = new System.Collections.Generic.List<StrikeZone>();
+    void OnEnable() { All.Add(this); }
+    void OnDisable() { All.Remove(this); }
     public static event System.Action<StrikeZone> Striking;
 
     private float warn, born;
@@ -105,12 +108,14 @@ public class StrikeZone : MonoBehaviour
             fish = body.transform;
         }
 
-        GameObject frog = SceneRefs.Player;
-        if (frog == null || !frog.activeInHierarchy) return;
-        Vector3 d = frog.transform.position - transform.position;
-        d.y = 0f;
-        if (d.magnitude > Radius) return;
-        PlayerHealth health = frog.GetComponent<PlayerHealth>();
-        if (health != null) health.Catch(null);
+        foreach (FrogState f in Frogs.All.ToArray())
+        {
+            if (!f.Alive) continue;
+            Vector3 d = f.Position - transform.position;
+            d.y = 0f;
+            if (d.magnitude > Radius) continue;
+            PlayerHealth health = f.Object.GetComponent<PlayerHealth>();
+            if (health != null) health.Catch(null);
+        }
     }
 }

@@ -15,6 +15,7 @@ public class BossOwl : MonoBehaviour
 
     private float endAt, nextDive;
     private Transform frog, model;
+    private FrogState prey;
     private StrikeZone currentDive;
     private float angle;
     private bool leaving;
@@ -96,6 +97,7 @@ public class BossOwl : MonoBehaviour
     {
         if (Active != this) return;
         GameState game = GameState.Current;
+        if (Frogs.Several && !leaving) frog = (prey != null && prey.Alive ? prey : prey = Frogs.Any()).Object.transform;
         if (game == null || !game.IsPlaying || frog == null || !frog.gameObject.activeInHierarchy) return;
 
         if (leaving)
@@ -131,6 +133,8 @@ public class BossOwl : MonoBehaviour
 
         if (Time.time >= nextDive && (currentDive == null || currentDive.Struck))
         {
+            // (Playing together: somebody different each time.)
+            if (Frogs.Several) { prey = Frogs.Any(); frog = prey.Object.transform; }
             // Aim a little ahead of where the frog is going.
             Vector3 lead = frog.position;
             PlayerMovement move = frog.GetComponent<PlayerMovement>();

@@ -34,16 +34,26 @@ public class StorybookFrog : MonoBehaviour
         blinkAt = Time.time + 2f;
     }
 
+    private PlayerMovement frog;
+    private Vector3 last;
+
     void LateUpdate()
     {
         if (rig == null) return;
-        PlayerMovement frog = PlayerMovement.Instance;
+        if (frog == null) frog = GetComponentInParent<PlayerMovement>();
+        using (Frogs.TurnOf(frog != null ? frog.State : Frogs.One)) Move();
+    }
+
+    private void Move()
+    {
         float dt = Time.deltaTime;
-        float speed = frog != null && frog.enabled ? frog.CurrentSpeed : 0f;
+        // (As somebody's buddy he has no controls of his own, so go by how far he's moved.)
+        float speed = frog != null ? (frog.enabled ? frog.CurrentSpeed : 0f) : (transform.position - last).magnitude / Mathf.Max(dt, 0.0001f);
+        last = transform.position;
         moving = Mathf.Lerp(moving, speed > 0.3f ? 1f : 0f, 1f - Mathf.Exp(-10f * dt));
 
         float lift = 0f, pitch = 0f, kick = 0f, squash = 0f;
-        bool jumping = PlayerMovement.Airborne;
+        bool jumping = frog != null && PlayerMovement.Airborne;
         if (jumping)
         {
             // Up: long and stretched. Down: legs reaching for the ground.
@@ -68,9 +78,10 @@ public class StorybookFrog : MonoBehaviour
         }
         // Landing from a jump, and pushing off for a dodge hop.
         if (wasJumping && !jumping) { StoryPuffs.Land(transform.position, 1f, 0.5f); AudioDirector.Play("Land", 0.4f); }
-        if (PlayerMovement.Dodging && !wasDodging) StoryPuffs.Land(transform.position, 0.8f, 0.4f);
+        bool dodging = frog != null && PlayerMovement.Dodging;
+        if (dodging && !wasDodging) StoryPuffs.Land(transform.position, 0.8f, 0.4f);
         wasJumping = jumping;
-        wasDodging = PlayerMovement.Dodging;
+        wasDodging = dodging;
         // Breathing.
         squash += Mathf.Sin(Time.time * 2.4f) * 0.018f * (1f - moving);
 

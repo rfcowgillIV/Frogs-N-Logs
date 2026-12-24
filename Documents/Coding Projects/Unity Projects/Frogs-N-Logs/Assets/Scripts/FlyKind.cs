@@ -30,7 +30,7 @@ public class FlyKind : MonoBehaviour
     }
 
     // The frog is slowed after a bee sting until this time.
-    public static float StungUntil;
+    public static float StungUntil { get { return Frogs.Now.StungUntil; } set { Frogs.Now.StungUntil = value; } }
 
     private GameObject glow;
     private Vector3 baseScale = Vector3.one;
@@ -123,7 +123,7 @@ public class FlyKind : MonoBehaviour
 
     public void Sting()
     {
-        ScoreCounter.score = Mathf.Max(0, ScoreCounter.score - 2);
+        Frogs.Lose(2, 0);
         StungUntil = Time.time + 2f;
         FrogEffects.Say("Ouch! A bee! -2 flies");
         AudioDirector.Play("Ouch", 0.9f);

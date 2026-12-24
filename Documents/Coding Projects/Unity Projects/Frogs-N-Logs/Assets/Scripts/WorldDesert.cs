@@ -41,7 +41,9 @@ public class WorldDesert : World
         return e > 0.4f && e < 3.4f ? 1.25f * Mathf.InverseLerp(3.4f, 1.2f, e) + 0.25f : 0f;
     }
 
-    private float water = 1f, thirst;
+    private readonly float[] waters = { 1f, 1f, 1f, 1f }, thirsts = new float[FrogState.Most];
+    private float water { get { return waters[Frogs.Now.Index]; } set { waters[Frogs.Now.Index] = value; } }
+    private float thirst { get { return thirsts[Frogs.Now.Index]; } set { thirsts[Frogs.Now.Index] = value; } }
     private readonly List<Vector4> shades = new List<Vector4>();     // x, z, radius
     private class Melon { public Transform at; public float ripeAt; public float size; }
     private readonly List<Melon> melons = new List<Melon>();
@@ -55,10 +57,9 @@ public class WorldDesert : World
 
     protected override void Build()
     {
-        water = 1f;
         MeterName = "Water";
         MeterColor = new Color(0.32f, 0.72f, 1f);
-        Meter = 1f;
+        foreach (FrogState f in Frogs.All) f.Meter = 1f;
         foreach (Vector3 p in Pools)
         {
             int n = p.z > 3.8f ? 4 : 3;
@@ -126,12 +127,42 @@ public class WorldDesert : World
         if (mine && GroundHunter.Active != null) Destroy(GroundHunter.Active.gameObject);
     }
 
+    public override Vector3? Refuge(Vector3 at)
+    {
+        Vector3 best = Vector3.zero;
+        float near = 999f;
+        foreach (Vector3 p in Pools)
+        {
+            float d = new Vector2(p.x - at.x, p.y - at.z).magnitude;
+            if (d < near) { near = d; best = new Vector3(p.x, 0f, p.y); }
+        }
+        return best;
+    }
+
     protected override Vector3 OpenPush(Vector3 at)
     {
         return Storming ? wind.normalized * 1.7f : Vector3.zero;
     }
 
     protected override void Tick(float dt)
+    {
+        foreach (Weed w in weeds) Roll(w, dt);
+        Weather_(dt);
+        foreach (Melon m in melons) m.at.localScale = Vector3.one * Mathf.Lerp(0.35f, 1f, Mathf.Clamp01(1f - (m.ripeAt - Time.time) / 18f));
+        if (GroundHunter.Active == null && Time.time > scorpionAt)
+        {
+            scorpionAt = Time.time + 20f;
+            Vector3 spot = PlayArea.RandomPoint(6f);
+            if (FlatDistance(spot, Near(spot).position) > 16f)
+            {
+                spot.y = PowerUpSpawner.GroundHeight(spot);
+                GroundHunter.Create(spot, "Scorpion", 1.15f).BelongsHere = true;
+            }
+            else scorpionAt = Time.time + 0.5f;
+        }
+    }
+
+    protected override void TickFrog(float dt)
     {
         Vector3 at = Frog.position;
         bool wet = Storybook.HeightAt(at.x, at.z) < Biome.WaterLevel - 0.04f, shady = false;
@@ -141,7 +172,6 @@ public class WorldDesert : World
         foreach (Melon m in melons)
         {
             float ripe = Mathf.Clamp01(1f - (m.ripeAt - Time.time) / 18f);
-            m.at.localScale = Vector3.one * Mathf.Lerp(0.35f, 1f, ripe);
             if (ripe >= 1f && water < 0.92f && FlatDistance(m.at.position, at) < 1.35f)
             {
                 m.ripeAt = Time.time + 18f;
@@ -162,19 +192,7 @@ public class WorldDesert : World
         }
         else thirst = 1.8f;
 
-        foreach (Weed w in weeds) Roll(w, dt);
-        Weather_(dt);
-        if (GroundHunter.Active == null && Time.time > scorpionAt)
-        {
-            scorpionAt = Time.time + 20f;
-            Vector3 spot = PlayArea.RandomPoint(6f);
-            if (FlatDistance(spot, at) > 16f)
-            {
-                spot.y = PowerUpSpawner.GroundHeight(spot);
-                GroundHunter.Create(spot, "Scorpion", 1.15f).BelongsHere = true;
-            }
-            else scorpionAt = Time.time + 0.5f;
-        }
+        foreach (Weed w in weeds) Bowl(w);
     }
 
     private void Roll(Weed w, float dt)
@@ -187,6 +205,13 @@ public class WorldDesert : World
         w.at.position = p;
         w.at.Rotate(Vector3.Cross(Vector3.up, w.way), speed * dt * 75f, Space.World);
         if (p.x > 41f) Launch(w, false);
+    }
+
+    // Bowled over.
+    private void Bowl(Weed w)
+    {
+        Vector3 p = w.at.position;
+        float speed = w.speed * (Storming ? 2f : 1f);
         if (FlatDistance(p, Frog.position) < 1.15f && !FrogUp && Time.time > FrogEffects.InvulnerableUntil)
         {
             Shove(w.way * speed * 1.6f, 0.35f);
@@ -199,7 +224,7 @@ public class WorldDesert : World
         if (!Storming && Time.time > stormAt) StartStorm(8f);
         var emission = sand.emission;
         emission.rateOverTime = Storming ? (GraphicsManager.ActiveTier == GraphicsTier.Low ? 70f : 170f) : 0f;
-        sand.transform.position = Frog.position + new Vector3(-17f, 1.4f, -3f);
+        sand.transform.position = Frogs.Middle + new Vector3(-17f, 1.4f, -3f);
         sand.transform.rotation = Quaternion.LookRotation(wind);
         RenderSettings.fogDensity = Mathf.MoveTowards(RenderSettings.fogDensity, Storming ? 0.045f : Style.fogDensity, dt * 0.02f);
     }

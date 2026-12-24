@@ -159,6 +159,17 @@ public class PlayArea : MonoBehaviour
         instance.ApplyWalls(HalfSize);
     }
 
+    // Back at the pond, as big as it is in that level.
+    public static void Home(int level)
+    {
+        custom = Vector2.zero;
+        if (instance == null) return;
+        Stage = Mathf.Clamp(level, 1, StageHalfSize.Length);
+        HalfSize = instance.from = instance.to = StageHalfSize[Stage - 1];
+        instance.blend = 1f;
+        instance.ApplyWalls(HalfSize);
+    }
+
     public static void RebuildMap()
     {
         if (map == null) return;
@@ -168,7 +179,7 @@ public class PlayArea : MonoBehaviour
 
     private void OnLevelChanged(int level, string name)
     {
-        if (WorldStyles.IsChapterTwo(level)) return;
+        if (WorldStyles.IsChapterTwo(level) || Endless.Running) return;
         int stage = Mathf.Clamp(level, 1, StageHalfSize.Length);
         if (stage <= Stage) return;
         Stage = stage;

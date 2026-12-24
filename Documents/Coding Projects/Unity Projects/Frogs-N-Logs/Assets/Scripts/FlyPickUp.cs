@@ -21,8 +21,9 @@ public class FlyPickUp : MonoBehaviour {
 
 	void OnTriggerEnter(Collider other) {
 		//If the colider other is tagged with "player"...
-		if (other.CompareTag ("Player")) {
-			Eat ();
+		FrogState frog;
+		if (Frogs.Is (other, out frog)) {
+			using (Frogs.TurnOf (frog)) Eat ();
 		}
 	}
 
@@ -51,7 +52,7 @@ public class FlyPickUp : MonoBehaviour {
 			kind.Sting ();
 		} else {
 			int points = kind != null ? kind.Points : 1;
-			ScoreCounter.score += points * Shop.PointsMultiplier;
+			Frogs.Eat (points * Shop.PointsMultiplier);
 			AudioDirector.Play ("FlyEat", 0.45f);
 			AudioDirector.PlayNextNote ();
 			if (World.Active != null) World.Active.FlyEaten (kind != null ? kind.Kind : FlyKind.Type.Fly);

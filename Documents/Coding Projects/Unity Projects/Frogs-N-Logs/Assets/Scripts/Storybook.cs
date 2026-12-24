@@ -168,6 +168,7 @@ public class Storybook : MonoBehaviour
         shaped.hideFlags = HideFlags.DontSave;
         shaped.size = new Vector3(size.x, range, size.z);
         shaped.SetHeights(0, 0, heights);
+        pond = (float[,])heights.Clone();
         t.terrainData = shaped;
         var ground = t.GetComponent<TerrainCollider>();
         if (ground != null) ground.terrainData = shaped;
@@ -176,6 +177,17 @@ public class Storybook : MonoBehaviour
     }
 
     private TerrainData shaped;
+    private static float[,] pond; // the pond's own shape, to come home to (Endless Hop)
+
+    public static void ReshapeToPond()
+    {
+        Terrain t = Terrain.activeTerrain;
+        if (Instance == null || Instance.shaped == null || t == null || pond == null) return;
+        heights = (float[,])pond.Clone();
+        Instance.shaped.SetHeights(0, 0, heights);
+        Instance.TellShaders(t);
+        Physics.SyncTransforms();
+    }
 
     // Dec 2026: Chapter 2 - give the whole ground a new shape. "ground" says how high each spot is
     // above the water line (in metres; negative is under water).
@@ -401,7 +413,7 @@ public class Storybook : MonoBehaviour
         }
         GameObject frog = SceneRefs.Player;
         if (frog == null) return;
-        if (pollen != null) pollen.transform.position = frog.transform.position + Vector3.up * 1.8f;
+        if (pollen != null) pollen.transform.position = Frogs.Middle + Vector3.up * 1.8f;
         if (focus != null)
         {
             bool on = SoftFocus && GraphicsManager.ActiveTier == GraphicsTier.High && FollowCamera.ActiveView == CameraView.Classic
@@ -419,8 +431,9 @@ public class Storybook : MonoBehaviour
     private void Push()
     {
         int n = 0;
-        GameObject frog = SceneRefs.Player;
-        if (frog != null) Add(ref n, frog.transform.position, PlayerMovement.Airborne ? 0.6f : 1.15f);
+        foreach (FrogState f in Frogs.All)
+            using (Frogs.TurnOf(f))
+                if (f.Object != null && f.Object.activeInHierarchy) Add(ref n, f.Position, f.Bubbled ? 0f : PlayerMovement.Airborne ? 0.6f : 1.15f);
         if (HelperBuddy.Current != null) Add(ref n, HelperBuddy.Current.transform.position, 0.95f);
         BirdMovement bird = SceneRefs.Bird;
         if (bird != null) Add(ref n, bird.transform.position, 2.6f * (1f - StoryEagle.Height / StoryEagle.GlideHeight));

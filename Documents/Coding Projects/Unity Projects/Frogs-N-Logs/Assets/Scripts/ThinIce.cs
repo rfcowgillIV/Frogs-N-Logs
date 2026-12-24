@@ -51,7 +51,13 @@ public class ThinIce : MonoBehaviour
 
     void OnTriggerStay(Collider other)
     {
-        if (!other.CompareTag("Player") || Broken) return;
+        FrogState frog;
+        if (!Frogs.Is(other, out frog) || Broken) return;
+        using (Frogs.TurnOf(frog)) StoodOn();
+    }
+
+    private void StoodOn()
+    {
         GameState game = GameState.Current;
         if (game == null || !game.IsPlaying) return;
         if (PlayerMovement.Dodging || PlayerMovement.Airborne) return; // leaping or jumping over it is fine

@@ -10,14 +10,12 @@ public class HidingSpot : MonoBehaviour
     public const float SneakSpeed = 2.2f;   // move slower than this to stay hidden
     public const float Cooldown = 8f;
 
-    private static float lastInside = -10f;
-    private static HidingSpot current;
-    private static float hiddenFor;
     private float spottedAt = -100f;
 
     // Is the frog hidden right now? (Read by BirdMovement and GroundHunter.)
-    public static bool FrogHidden { get; private set; }
-    public static float HiddenSecondsLeft { get { return Mathf.Max(0f, MaxHideSeconds - hiddenFor); } }
+    // (The one whose turn it is: FrogState.cs.)
+    public static bool FrogHidden { get { return Frogs.Now.Hidden; } }
+    public static float HiddenSecondsLeft { get { return Mathf.Max(0f, MaxHideSeconds - Frogs.Now.HiddenFor); } }
 
     public static HidingSpot Create(Vector3 position, Transform parent)
     {
@@ -56,23 +54,27 @@ public class HidingSpot : MonoBehaviour
     }
 
     // Dec 2026: other good places to hide (tall grass, under an umbrella: Chapter 2).
-    public static void HideHere() { lastInside = Time.time; current = null; }
+    public static void HideHere() { Frogs.Now.LastInside = Time.time; Frogs.Now.Spot = null; }
 
     void Awake()
     {
-        FrogHidden = false;
-        hiddenFor = 0f;
-        lastInside = -10f;
+        foreach (FrogState f in Frogs.All)
+        {
+            f.Hidden = false;
+            f.HiddenFor = 0f;
+            f.LastInside = -10f;
+        }
     }
 
     void OnTriggerStay(Collider other)
     {
-        if (!other.CompareTag("Player")) return;
+        FrogState frog;
+        if (!Frogs.Is(other, out frog)) return;
         if (Time.time - spottedAt < Cooldown) return;
         PlayerMovement move = other.GetComponentInParent<PlayerMovement>();
         if (move == null || move.CurrentSpeed > SneakSpeed) return;
-        lastInside = Time.time;
-        current = this;
+        frog.LastInside = Time.time;
+        frog.Spot = this;
     }
 
     // The shared "hidden" state is updated once per frame (by whichever spot runs first).
@@ -82,26 +84,31 @@ public class HidingSpot : MonoBehaviour
     {
         if (updatedFrame == Time.frameCount) return;
         updatedFrame = Time.frameCount;
-        bool inside = Time.time - lastInside < 0.15f;
+        foreach (FrogState f in Frogs.All) Check(f);
+    }
+
+    private static void Check(FrogState f)
+    {
+        bool inside = Time.time - f.LastInside < 0.15f;
         GameState game = GameState.Current;
         if (game == null || !game.IsPlaying) inside = false;
         if (inside)
         {
-            hiddenFor += Time.deltaTime;
-            if (hiddenFor >= MaxHideSeconds && current != null)
+            f.HiddenFor += Time.deltaTime;
+            if (f.HiddenFor >= MaxHideSeconds && f.Spot != null)
             {
-                current.spottedAt = Time.time;
+                f.Spot.spottedAt = Time.time;
                 FrogEffects.Say("Spotted! Find another hiding place");
-                hiddenFor = 0f;
+                f.HiddenFor = 0f;
                 inside = false;
-                lastInside = -10f;
+                f.LastInside = -10f;
             }
         }
         else
         {
-            hiddenFor = Mathf.Max(0f, hiddenFor - Time.deltaTime * 0.5f);
+            f.HiddenFor = Mathf.Max(0f, f.HiddenFor - Time.deltaTime * 0.5f);
         }
-        if (inside && !FrogHidden) FrogEffects.Say("Hiding... keep still");
-        FrogHidden = inside;
+        if (inside && !f.Hidden) FrogEffects.Say("Hiding... keep still");
+        f.Hidden = inside;
     }
 }

@@ -76,6 +76,7 @@ public class LilyPad : MonoBehaviour
 
     void OnTriggerStay(Collider other)
     {
-        if (other.CompareTag("Player")) Biome.LastOnPad = Time.time;
+        FrogState frog;
+        if (Frogs.Is(other, out frog)) frog.LastOnPad = Time.time;
     }
 }

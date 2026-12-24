@@ -62,12 +62,12 @@ public class PowerUpSpawner : MonoBehaviour
 
     public static bool FindSpot(out Vector3 position)
     {
-        GameObject frog = SceneRefs.Player;
         for (int attempt = 0; attempt < 20; attempt++)
         {
             float area = Mathf.Max(Area, PlayArea.Inner(6f)); // the pond grows each level
             Vector3 p = new Vector3(UnityEngine.Random.Range(-area, area), 0f, UnityEngine.Random.Range(-area, area));
             if (World.Active != null) p = World.Active.GoodieSpot(); // Chapter 2
+            GameObject frog = (Frogs.Nearest(p) ?? Frogs.One).Object;
             if (frog != null && Vector3.Distance(new Vector3(frog.transform.position.x, 0f, frog.transform.position.z), p) < MinDistanceFromFrog)
                 continue;
             p.y = GroundHeight(p) + 1f;

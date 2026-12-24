@@ -41,7 +41,7 @@ public class WorldCave : World
     {
         Swoops = 0;
         glow = 0.75f;
-        Meter = glow;
+        foreach (FrogState f in Frogs.All) f.Meter = glow;
         MeterName = "Glow";
         MeterColor = new Color(0.72f, 1f, 0.45f);
         // Walls: big rocks and stalagmites all the way round, more pillars inside.
@@ -146,7 +146,7 @@ public class WorldCave : World
     {
         glow = Mathf.Max(0f, glow - dt / WorldBits.Hard(26f, 20f, 15f) * (glow > 0.12f ? 1f : 0.35f));
         if (Shop.EquippedHat == "hat.lamp") glow = Mathf.Max(glow, 0.45f); // the miner's lamp really works
-        Meter = glow;
+        foreach (FrogState f in Frogs.All) f.Meter = glow;
         float pulse = 1f + 0.03f * Mathf.Sin(Time.time * 3f);
         FrogLamp = Mathf.Lerp(3.0f, 11.5f, glow) * pulse;
         FrogLampColor = Color.Lerp(new Color(0.55f, 0.60f, 0.45f), new Color(1.15f, 1.20f, 0.85f), Mathf.Sqrt(glow));
@@ -170,13 +170,13 @@ public class WorldCave : World
         {
             nextProwl = Time.time + Random.Range(7f, 11f);
             Vector2 o = Random.insideUnitCircle * 2.5f;
-            Swoop(Frog.position + new Vector3(o.x, 0f, o.y), 1.6f);
+            Swoop(Frogs.Any().Position + new Vector3(o.x, 0f, o.y), 1.6f);
         }
         if (Time.time > nextRock)
         {
             nextRock = Time.time + Random.Range(9f, 15f);
             Vector2 o = Random.insideUnitCircle * 5f;
-            StrikeZone.Create(OnGround(Frog.position + new Vector3(o.x, 0f, o.y)), 1.35f, 1.5f, StrikeZone.Kind.Rock);
+            StrikeZone.Create(OnGround(Frogs.Any().Position + new Vector3(o.x, 0f, o.y)), 1.35f, 1.5f, StrikeZone.Kind.Rock);
         }
         foreach (Bat b in bats) Fly(b, dt);
     }
@@ -206,7 +206,7 @@ public class WorldCave : World
     private void Fly(Bat b, float dt)
     {
         b.turn += dt * 0.7f;
-        Vector3 goal = Frog.position + new Vector3(Mathf.Cos(b.turn) * 8f, 0f, Mathf.Sin(b.turn * 1.13f) * 6f);
+        Vector3 goal = Frogs.Middle + new Vector3(Mathf.Cos(b.turn) * 8f, 0f, Mathf.Sin(b.turn * 1.13f) * 6f);
         goal.y = Storybook.BaseWater + 4.4f + Mathf.Sin(b.turn * 3f) * 0.6f;
         float quick = 2.2f;
         if (b.dive != null)

@@ -20,7 +20,7 @@ name: Unity upgrade & build
 
 on:
   push:
-    branches: [ "master", "unity6-upgrade", "storybook" ]
+    branches: [ "master", "unity6-upgrade", "storybook", "party" ]
   pull_request:
     branches: [ "master" ]
 
@@ -110,7 +110,7 @@ jobs:
           set +e
           docker run --rm \
             -e UNITY_SERIAL -e UNITY_EMAIL -e UNITY_PASSWORD -e UNITY_LICENSE \
-            -e LOOK_ONLY="${{ contains(github.event.head_commit.message, '[look]') && 'T53' || contains(github.event.head_commit.message, '[chapter]') && 'T5[45]' || '' }}" \
+            -e LOOK_ONLY="${{ contains(github.event.head_commit.message, '[look]') && 'T53' || contains(github.event.head_commit.message, '[chapter]') && 'T5[45]' || contains(github.event.head_commit.message, '[party]') && 'T(5[6-9]|6)' || '' }}" \
             -e PROJECT_PATH -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" \
             -e FROGS_BUILD_PATH="/work/unity-build/FrogsNLogs.x86_64" \
             -e FROGS_SCREENSHOT_DIR="/work/playtest-screenshots" \
@@ -152,7 +152,7 @@ jobs:
                 echo "== Play testing the level"
                 # Hard 40-minute cap so a stuck test can never hang the whole run.
                 # "[look]" in the commit message: only the Storybook pictures, no web build.
-                # "[chapter]": only the tour of Chapter 2.
+                # "[chapter]": only the tour of Chapter 2. "[party]": only the party update's tests.
                 filter=""; [ -n "$LOOK_ONLY" ] && filter="-testFilter $LOOK_ONLY"
                 timeout --signal=KILL 2400 unity-editor -batchmode -accept-apiupdate \
                   -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD" \
@@ -284,6 +284,7 @@ jobs:
           # The Storybook test version keeps its pictures apart from the live game's.
           branch=playtest-screenshots
           [ "$GITHUB_REF_NAME" = "storybook" ] && branch=storybook-screenshots
+          [ "$GITHUB_REF_NAME" = "party" ] && branch=party-screenshots
           tmp=$(mktemp -d)
           cd "$tmp"
           git init -q -b "$branch"
@@ -327,7 +328,7 @@ jobs:
       # Deploy from a branch -> gh-pages / root). Runs for master and for pull requests
       # (so a PR can be tried on a phone or iPad before merging).
       - name: Publish web version to GitHub Pages
-        if: success() && hashFiles('web-build/index.html') != '' && github.ref != 'refs/heads/unity6-upgrade' && github.ref != 'refs/heads/storybook'
+        if: success() && hashFiles('web-build/index.html') != '' && github.ref != 'refs/heads/unity6-upgrade' && github.ref != 'refs/heads/storybook' && github.ref != 'refs/heads/party'
         run: |
           site=$(mktemp -d)
           cp -r web-build/. "$site/"
@@ -345,21 +346,22 @@ jobs:
             echo "Play it at https://rfcowgilliv.github.io/Frogs-N-Logs/ (once Pages is set to the gh-pages branch)."
           } >> "$GITHUB_STEP_SUMMARY"
 
-      # The Storybook test version (Dec 2026) goes in its own folder next to the live game, which
-      # is left exactly as it is: https://rfcowgilliv.github.io/Frogs-N-Logs/storybook/
-      - name: Publish the Storybook preview
-        if: success() && hashFiles('web-build/index.html') != '' && github.ref == 'refs/heads/storybook'
+      # Test versions (Dec 2026) go in their own folders next to the live game, which is left
+      # exactly as it is: https://rfcowgilliv.github.io/Frogs-N-Logs/storybook/ and .../party/
+      - name: Publish a preview
+        if: success() && hashFiles('web-build/index.html') != '' && (github.ref == 'refs/heads/storybook' || github.ref == 'refs/heads/party')
         run: |
           site=$(mktemp -d)
           url="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
           git clone -q --depth 1 -b gh-pages "$url" "$site"
           cd "$site"
-          rm -rf storybook
-          cp -r "$GITHUB_WORKSPACE/web-build" storybook
-          python3 "$GITHUB_WORKSPACE/.github/scripts/web-fullscreen.py" storybook/index.html
+          folder="$GITHUB_REF_NAME"
+          rm -rf "$folder"
+          cp -r "$GITHUB_WORKSPACE/web-build" "$folder"
+          python3 "$GITHUB_WORKSPACE/.github/scripts/web-fullscreen.py" "$folder/index.html"
           git add -A
-          # Only ever touch the storybook folder.
-          if git diff --cached --name-only | grep -qv '^storybook/'; then echo "::error::Would change the live game"; exit 1; fi
+          # Only ever touch this preview's own folder.
+          if git diff --cached --name-only | grep -qv "^$folder/"; then echo "::error::Would change the live game"; exit 1; fi
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-            commit -q -m "Storybook preview @ ${GITHUB_SHA:0:7}"
+            commit -q -m "Preview of $folder @ ${GITHUB_SHA:0:7}"
           git push -q "$url" HEAD:gh-pages

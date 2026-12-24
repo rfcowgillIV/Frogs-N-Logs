@@ -11,8 +11,9 @@ public class GameDirector : MonoBehaviour
 {
     public static GameDirector Instance { get; private set; }
 
-    private GameObject bubble;
-    private Transform frog;
+    private readonly GameObject[] bubbles = new GameObject[FrogState.Most];
+    // (The frog whose turn it is: FrogState.cs.)
+    private static Transform frog { get { return Frogs.Now.Object != null ? Frogs.Now.Object.transform : null; } }
     private int lastScore;
     private float roundTime;
 
@@ -23,11 +24,6 @@ public class GameDirector : MonoBehaviour
     public bool LaserReady { get { return Shop.HasLaser && Time.time >= LaserReadyAt; } }
     private LineRenderer beam;
     private float beamUntil;
-
-    // ---- looks ----
-    private GameObject hat;
-    private string appliedHat;
-
 
     // ---- effects ----
     private AudioSource voice;
@@ -71,8 +67,6 @@ public class GameDirector : MonoBehaviour
 
     void Start()
     {
-        GameObject player = SceneRefs.Player;
-        if (player != null) frog = player.transform;
         lastScore = ScoreCounter.score;
         voice = gameObject.AddComponent<AudioSource>();
         voice.playOnAwake = false;
@@ -98,6 +92,7 @@ public class GameDirector : MonoBehaviour
 
     private void OnRoundEnded(int score, bool newBest)
     {
+        if (Party.Active) return; // (nobody lost: Party.cs)
         AudioDirector.Play("Croak", 0.8f);
         AudioDirector.Play("GameOver", 0.7f);
         Shake(0.45f);
@@ -106,6 +101,7 @@ public class GameDirector : MonoBehaviour
 
     private void OnLevelChanged(int level, string name)
     {
+        if (Party.Versus || Party.AtFair || Endless.Running) return; // (they can go anywhere, so it's no achievement)
         if (level >= 2) Achievements.Unlock("swamp");
         if (level >= 3) Achievements.Unlock("night");
         if (level >= 4) Achievements.Unlock("lake");
@@ -132,35 +128,45 @@ public class GameDirector : MonoBehaviour
 
     void Update()
     {
-        PlayerMovement.SpeedMultiplier = Shop.SpeedMultiplier * (FrogEffects.Boosted ? FrogEffects.BoostMultiplier : 1f)
-            * Biome.SpeedFactor * World.SpeedFactor * (FlyKind.StungUntil > Time.time ? 0.6f : 1f);
-        UpdateBubble();
+        foreach (FrogState f in Frogs.All)
+            using (Frogs.TurnOf(f))
+            {
+                PlayerMovement.SpeedMultiplier = Shop.SpeedMultiplier * (FrogEffects.Boosted ? FrogEffects.BoostMultiplier : 1f)
+                    * Biome.SpeedFactor * World.SpeedFactor * (FlyKind.StungUntil > Time.time ? 0.6f : 1f) * Heroes.SpeedScale;
+                UpdateBubble(f);
+            }
 
         GameState game = GameState.Current;
         bool playing = game != null && game.IsPlaying;
         if (playing)
         {
             roundTime += Time.deltaTime;
-            if (roundTime >= 60f) Achievements.Unlock("survivor");
+            if (roundTime >= 60f && !Party.Active) Achievements.Unlock("survivor");
+            if (roundTime > 0.5f) World.MeasureFooting();
 
             // Wallet + achievements follow the score.
             int score = ScoreCounter.score;
             if (score > lastScore)
             {
                 if (!ClockMode.Active) Shop.Earn(score - lastScore);
-                if (!ClockMode.Active) Controllers.Rumble(0f, 0.35f, 0.07f); // a fly: a tiny tick
+                if (!ClockMode.Active && !Party.Active) Controllers.Rumble(0f, 0.35f, 0.07f); // a fly: a tiny tick
                 lastScore = score;
                 if (score >= 1) Achievements.Unlock("first");
-                if (score >= 25) Achievements.Unlock("fiend");
-                CountCombo();
+                if (score >= 25 && !Party.Active) Achievements.Unlock("fiend");
+                if (!Party.Versus) CountCombo();
             }
             if (combo > 0 && Time.time - lastFlyTime > ComboWindow) combo = 0;
             LevelManager levels = LevelManager.Instance;
-            if (!ClockMode.Active) DailyChallenge.Check(ScoreCounter.score, roundTime, levels != null ? levels.Level : 1, HelperBuddy.ChasesThisRound);
+            if (!ClockMode.Active && !Party.Active) DailyChallenge.Check(ScoreCounter.score, roundTime, levels != null ? levels.Level : 1, HelperBuddy.ChasesThisRound);
 
-            UpdateMagnet();
+            foreach (FrogState f in Frogs.All)
+                using (Frogs.TurnOf(f))
+                {
+                    if (!f.Bubbled) UpdateMagnet();
+                    Heroes.Tick(f);
+                }
             UpdateSwoopRumble();
-            if (KeyBindings.LaserPressed() || AutoZapDue()) FireLaser();
+            if (!Party.Active && (KeyBindings.LaserPressed() || AutoZapDue())) FireLaser();
         }
 
         if (beam != null && beam.enabled && Time.time > beamUntil) beam.enabled = false;
@@ -218,7 +224,7 @@ public class GameDirector : MonoBehaviour
 
     private void UpdateSwoopRumble()
     {
-        if (ClockMode.Active || frog == null || Time.time < swoopCheckAt) return;
+        if (ClockMode.Active || Party.Active || frog == null || Time.time < swoopCheckAt) return;
         swoopCheckAt = Time.time + 0.1f;
         BirdMovement bird = BirdMovement.IsStunned || World.EagleAway ? null : SceneRefs.Bird;
         bool close = bird != null && Vector3.Distance(bird.transform.position, frog.position) < SwoopRumbleRange;
@@ -236,13 +242,14 @@ public class GameDirector : MonoBehaviour
 
     // ---------------------------------------------------------------- shield bubble
 
-    private void UpdateBubble()
+    private void UpdateBubble(FrogState f)
     {
-        bool show = frog != null && frog.gameObject.activeInHierarchy
+        GameObject bubble = bubbles[f.Index];
+        bool show = frog != null && frog.gameObject.activeInHierarchy && !f.Bubbled
                     && (FrogEffects.ShieldActive || Time.time < FrogEffects.InvulnerableUntil);
         if (show && bubble == null)
         {
-            bubble = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            bubble = bubbles[f.Index] = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             bubble.name = "Shield Bubble";
             Destroy(bubble.GetComponent<Collider>());
             bubble.GetComponent<Renderer>().sharedMaterial = PowerUpSpawner.Glow(new Color(0.4f, 1f, 0.5f, 0.18f), 1.8f);
@@ -382,20 +389,39 @@ public class GameDirector : MonoBehaviour
 
     private void ApplyLooks()
     {
-        if (frog == null)
-        {
-            GameObject player = SceneRefs.Player;
-            if (player == null) return;
-            frog = player.transform;
-        }
-
+        if (Party.Active) return; // (everyone's picked their own: Party.cs)
         Shop.Item skin = Shop.Find(Shop.EquippedSkin);
-        Color tint = skin != null ? skin.tint : Color.white;
-        bool golden = skin != null && skin.id == "skin.gold";
+        Dress(Frogs.One, Heroes.Picked, skin != null ? skin.tint : Color.white, skin != null && skin.id == "skin.gold", Shop.EquippedHat);
+        SpecialCoat.On(Frogs.One, Shop.EquippedSkin);
+        HelperBuddy.Refresh();
+    }
+
+    // Dec 2026: who a frog is, what colour, and what's on his head.
+    public void Dress(FrogState f, Hero hero, Color tint, bool golden, string hatId)
+    {
+        using (Frogs.TurnOf(f)) DressUp(f, hero, tint, golden, hatId);
+    }
+
+    private void DressUp(FrogState f, Hero hero, Color tint, bool golden, string hatId)
+    {
+        if (frog == null) return;
+        CharacterVisual visual = frog.GetComponent<CharacterVisual>();
+        if (visual != null && visual.Wearing != hero)
+        {
+            if (f.Hat != null) Destroy(f.Hat);
+            f.Hat = null;
+            f.HatOn = null;
+            visual.Wear(hero);
+        }
+        f.Hero = hero;
+
         var block = new MaterialPropertyBlock();
+        bool animal = Heroes.Of(hero).model != null;
         foreach (Renderer r in frog.GetComponentsInChildren<Renderer>(true))
         {
-            if (hat != null && r.transform.IsChildOf(hat.transform)) continue;
+            if (f.Hat != null && r.transform.IsChildOf(f.Hat.transform)) continue;
+            if (r is LineRenderer || r is ParticleSystemRenderer) continue;
+            if (animal && r.GetComponentInParent<StorybookDog>() != null) continue; // (they have their own coats)
             r.GetPropertyBlock(block);
             if (tint == Color.white) block.Clear();
             else
@@ -410,13 +436,12 @@ public class GameDirector : MonoBehaviour
             r.SetPropertyBlock(block);
         }
 
-        string hatId = Shop.EquippedHat;
-        if (hatId == appliedHat) return;
-        appliedHat = hatId;
-        if (hat != null) Destroy(hat);
-        hat = null;
+        if (hatId == f.HatOn) return;
+        f.HatOn = hatId;
+        if (f.Hat != null) Destroy(f.Hat);
+        f.Hat = null;
         if (hatId == "hat.none") return;
-        hat = BuildHat(hatId);
+        f.Hat = BuildHat(hatId);
     }
 
     private GameObject BuildHat(string id)
@@ -445,19 +470,43 @@ public class GameDirector : MonoBehaviour
             top += head.rotation * new Vector3(0f, id == "hat.halo" ? 0.02f : -0.03f, -0.17f) * head.lossyScale.x; // behind his eyes
         }
 
+        // ...and so have his friends.
+        StorybookDog animal = frog.GetComponentInChildren<StorybookDog>();
+        if (animal != null)
+        {
+            head = animal.HatSpot;
+            top = head.position + head.rotation * new Vector3(0f, -0.03f, 0f) * head.lossyScale.x;
+            size = animal.Brim * 0.62f * head.lossyScale.x;
+        }
+
         var root = new GameObject("Frog Hat");
         root.transform.position = top;
-        if (storybook != null) root.transform.rotation = head.rotation;
+        if (storybook != null || animal != null) root.transform.rotation = head.rotation;
         if (id == "hat.acorn")
         {
             GameObject cap = StoryModel.Build("AcornCap", root.transform, 0.15f);
-            if (cap != null) cap.transform.localScale = Vector3.one * (head != null ? head.lossyScale.x : 1f);
+            float grown = storybook == null ? size / 0.47f : head.lossyScale.x;
+            if (cap != null) cap.transform.localScale = Vector3.one * grown;
             if (cap != null)
             {
                 // Pushed back on his head, clear of his eyes.
-                cap.transform.localPosition = new Vector3(0f, -0.015f, -0.03f) * (head != null ? head.lossyScale.x : 1f);
+                cap.transform.localPosition = new Vector3(0f, -0.015f, -0.03f) * grown;
                 cap.transform.localScale *= 0.86f;
                 cap.transform.localRotation = Quaternion.Euler(-12f, 0f, 0f);
+            }
+        }
+        else if (ModelHat(id) != null)
+        {
+            // Dec 2026: the party update's hats are little models of their own (tools/storybook/critters.py).
+            GameObject hat = StoryModel.Build(ModelHat(id), root.transform, 0.3f);
+            float grown = storybook == null ? size / 0.47f : head.lossyScale.x;
+            if (hat != null)
+            {
+                hat.transform.localPosition = new Vector3(0f, -0.01f, -0.02f) * grown;
+                hat.transform.localScale = Vector3.one * grown * (id == "hat.ringmaster" ? 0.84f : id == "hat.party" ? 0.96f : 0.92f);
+                hat.transform.localRotation = Quaternion.Euler(-8f, 0f, 0f);
+                Transform prop = FindChild(hat.transform, "Prop");
+                if (prop != null) prop.gameObject.AddComponent<Propeller>();
             }
         }
         else if (id == "hat.top")
@@ -553,6 +602,19 @@ public class GameDirector : MonoBehaviour
         }
         root.transform.SetParent(head != null ? head : frog, true);
         return root;
+    }
+
+    private static string ModelHat(string id)
+    {
+        switch (id)
+        {
+            case "hat.party": return "HatParty";
+            case "hat.ringmaster": return "HatRingmaster";
+            case "hat.captain": return "HatCaptain";
+            case "hat.propeller": return "HatPropeller";
+            case "hat.explorer": return "HatExplorer";
+        }
+        return null;
     }
 
     private static void Piece(GameObject parent, PrimitiveType type, Vector3 localPos, Vector3 scale, Color color)

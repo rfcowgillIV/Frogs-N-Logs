@@ -11,8 +11,8 @@ using UnityEngine;
 // code is the whole save.
 //
 // What travels: fly wallet and lifetime counters, best scores, levels reached and stars on
-// every difficulty, shop items and what's equipped, achievements, and whether the tutorial
-// was seen. Device settings (volume, graphics, keys) stay with each device.
+// every difficulty, shop items and what's equipped, achievements, the critter scrapbook, the
+// best Endless Hop and fair game scores, and whether the tutorial was seen. Device settings (volume, graphics, keys) stay with each device.
 //
 // Loading a code combines it with what's already there and keeps the best of both (more
 // flies, more stars, every item and achievement from either), so a code can never make you
@@ -26,7 +26,7 @@ using UnityEngine;
 public static class SaveTransfer
 {
     public const string CodePrefix = "FROG-";
-    private const byte Version = 1;
+    private const byte Version = 2; // (2: Dec 2026, adds Endless Hop, the fair games and the scrapbook at the end)
     private const string Alphabet = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"; // Crockford base 32: no I, L, O or U
 
     private static readonly string[] DifficultyNames = { "Easy", "Medium", "Hard" };
@@ -68,6 +68,19 @@ public static class SaveTransfer
             bytes.Add(b);
         }
 
+        WriteNumber(bytes, Endless.Best);
+        WriteNumber(bytes, Endless.BestFlies);
+        WriteNumber(bytes, FairGame.Titles.Length);
+        for (int i = 0; i < FairGame.Titles.Length; i++) WriteNumber(bytes, Mathf.RoundToInt(FairGame.Best((FairGame.Kind)i) * 10f));
+        string found = Scrapbook.Bits;
+        WriteNumber(bytes, found.Length);
+        for (int i = 0; i < found.Length; i += 8)
+        {
+            byte b = 0;
+            for (int j = 0; j < 8 && i + j < found.Length; j++) if (found[i + j] == '1') b |= (byte)(1 << j);
+            bytes.Add(b);
+        }
+
         ushort check = Checksum(bytes);
         bytes.Add((byte)(check & 0xFF));
         bytes.Add((byte)(check >> 8));
@@ -90,7 +103,8 @@ public static class SaveTransfer
         try
         {
             int at = 0;
-            if (bytes[at++] != Version)
+            byte version = bytes[at++];
+            if (version < 1 || version > Version)
             {
                 message = "That code is from a newer version of the game. Update this one first.";
                 return false;
@@ -114,6 +128,22 @@ public static class SaveTransfer
             int achCount = ReadNumber(bytes, ref at);
             var achBytes = new byte[(achCount + 7) / 8];
             for (int i = 0; i < achBytes.Length; i++) achBytes[i] = bytes[at++];
+            int pages = 0, pageFlies = 0;
+            var fair = new int[0];
+            var found = new StringBuilder();
+            if (version >= 2)
+            {
+                pages = ReadNumber(bytes, ref at);
+                pageFlies = ReadNumber(bytes, ref at);
+                fair = new int[Mathf.Min(ReadNumber(bytes, ref at), 64)];
+                for (int i = 0; i < fair.Length; i++) fair[i] = ReadNumber(bytes, ref at);
+                int finds = ReadNumber(bytes, ref at);
+                for (int i = 0; i < finds; i += 8)
+                {
+                    byte b = bytes[at++];
+                    for (int j = 0; j < 8 && i + j < finds; j++) found.Append((b & (1 << j)) != 0 ? '1' : '0');
+                }
+            }
             if (at != bytes.Length) throw new FormatException("leftover bytes");
 
             // Everything read fine: now combine, keeping the best of both.
@@ -131,6 +161,9 @@ public static class SaveTransfer
                 Max("shop." + Shop.Items[i].id, Mathf.Min(levels[i], Shop.Items[i].costs.Length));
             for (int i = 0; i < achCount && i < Achievements.All.Length; i++)
                 if ((achBytes[i / 8] & (1 << (i % 8))) != 0) PlayerPrefs.SetInt("FNL.ach." + Achievements.All[i][0], 1);
+            Endless.Merge(pages, pageFlies);
+            for (int i = 0; i < fair.Length && i < FairGame.Titles.Length; i++) FairGame.Merge((FairGame.Kind)i, fair[i] / 10f);
+            Scrapbook.Add(found.ToString());
             PlayerPrefs.Save();
 
             foreach (int index in new[] { skin, hat, helper })

@@ -54,8 +54,8 @@ public class LevelManager : MonoBehaviour
     {
         get
         {
-            if (HasFinished || BossActive || Level == WorldStyles.Fair) return -1;
-            return LevelStartScore + GoalFor(Level);
+            if (HasFinished || BossActive || Level == WorldStyles.Fair || Party.Versus) return -1;
+            return LevelStartScore + (Endless.Running ? Endless.Goal : GoalFor(Level));
         }
     }
 
@@ -64,8 +64,9 @@ public class LevelManager : MonoBehaviour
     {
         Difficulty d = GameSettings.Difficulty;
         WorldStyle w = WorldStyles.For(level);
-        if (w != null) return d == Difficulty.Easy ? w.easy : d == Difficulty.Hard ? w.hard : w.medium;
-        return Goals(d)[Mathf.Clamp(level - 1, 0, WorldStyles.ChapterOneLevels - 1)];
+        int goal = w != null ? (d == Difficulty.Easy ? w.easy : d == Difficulty.Hard ? w.hard : w.medium)
+            : Goals(d)[Mathf.Clamp(level - 1, 0, WorldStyles.ChapterOneLevels - 1)];
+        return Party.TeamGoal(goal); // (more frogs, bigger jar)
     }
 
     // Flies needed IN each level of the first chapter (not totals), for Easy / Medium / Hard.
@@ -154,11 +155,11 @@ public class LevelManager : MonoBehaviour
             GoToLevel(ClockMode.LevelFor(ClockMode.Now));
             return;
         }
-        int start = LevelProgress.StartLevel;
+        int start = Party.AtFair ? WorldStyles.Fair : Party.Active ? Party.Place : Endless.Running ? Endless.First : LevelProgress.StartLevel;
         if (start > 1 && Level == 1)
         {
             GoToLevel(start);
-            FrogEffects.Say("Starting at Level " + start + ": " + LevelName);
+            if (!Party.Active && !Endless.Running) FrogEffects.Say("Starting at Level " + start + ": " + LevelName);
         }
     }
 
@@ -209,7 +210,9 @@ public class LevelManager : MonoBehaviour
         int goal = NextGoal;
         if (goal >= 0 && score >= goal)
         {
-            LevelProgress.Complete(Level, Time.time - LevelStartTime, GoalFor(Level));
+            if (Endless.Running) { Endless.Onward(); return; }
+            if (!Party.Active) LevelProgress.Complete(Level, Time.time - LevelStartTime, GoalFor(Level));
+            else FrogEffects.Say("Jar's full! Onward!");
             if (Level == WorldStyles.UnderPond)
             {
                 BossActive = true;
@@ -236,7 +239,7 @@ public class LevelManager : MonoBehaviour
             int steps = Mathf.Max(0, (score - LevelStartScore) / 10);
             speed = Mathf.Min(1.5f, speed + 0.08f * steps);
         }
-        BirdMovement.SpeedMultiplier = speed * Weather.BirdFactor;
+        BirdMovement.SpeedMultiplier = speed * Weather.BirdFactor * Endless.BirdFactor;
     }
 
     // Called by BossOwl.cs when you survive the Great Owl: credits roll!
@@ -304,7 +307,8 @@ public class LevelManager : MonoBehaviour
         Level = level;
         LevelStartScore = ScoreCounter.score;
         LevelStartTime = Time.time;
-        if (!ClockMode.Active) LevelProgress.Reached(level); // the clock doesn't unlock levels
+        // The clock doesn't unlock levels; nor do versus, the fair games or Endless Hop, which go anywhere.
+        if (!ClockMode.Active && !Party.Versus && !Party.AtFair && !Endless.Running) LevelProgress.Reached(level);
 
         from = Capture();
         to = LookFor(level);

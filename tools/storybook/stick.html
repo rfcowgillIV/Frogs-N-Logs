@@ -1,0 +1,18 @@
+<!doctype html><body style="margin:0;background:transparent"><canvas id=c></canvas><script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
+<script type=module>
+import * as T from 'three';
+const R=new T.WebGLRenderer({canvas:document.getElementById('c'),antialias:true,alpha:true,preserveDrawingBuffer:true});R.setSize(900,900);R.setPixelRatio(1);R.outputColorSpace=T.LinearSRGBColorSpace;
+const toon=()=>new T.ShaderMaterial({vertexShader:`attribute vec3 col;varying vec3 vN,vC,vP;void main(){vN=normalize(mat3(modelMatrix)*normal);vC=col;vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+fragmentShader:`varying vec3 vN,vC,vP;void main(){vec3 n=normalize(vN),l=normalize(vec3(.45,.8,.5)),v=normalize(cameraPosition-vP);float d=dot(n,l);float lit=smoothstep(-.05,.35,d);vec3 c=vC*mix(vec3(.55,.56,.70),vec3(1.06,1.02,.92),lit);c+=pow(1.-max(dot(n,v),0.),3.)*.22*vec3(1.,.95,.8)*(.4+.6*lit);c+=smoothstep(.965,.985,dot(n,normalize(l+v)))*.18*lit;gl_FragColor=vec4(c,1.);}`});
+const ink=()=>new T.ShaderMaterial({side:T.BackSide,vertexShader:`void main(){vec3 n=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);w.xyz+=n*.011;gl_Position=projectionMatrix*viewMatrix*w;}`,fragmentShader:`void main(){gl_FragColor=vec4(.16,.09,.05,1.);}`});
+async function load(n,tint,gain){const b=await(await fetch('/out/'+n+'.bytes')).arrayBuffer(),d=new DataView(b);let o=4;const np=d.getInt32(o,1);o+=4;const g=new T.Group();
+for(let i=0;i<np;i++){const L=d.getUint8(o++);const nm=new TextDecoder().decode(new Uint8Array(b,o,L));o+=L;const pv=[0,1,2].map(k=>d.getFloat32(o+k*4,1));o+=12;const v=d.getInt32(o,1),ic=d.getInt32(o+4,1);o+=8;
+const f=n=>{const a=new Float32Array(n);for(let k=0;k<n;k++)a[k]=d.getFloat32(o+k*4,1);o+=n*4;return a};const p=f(v*3),nn=f(v*3),c=new Float32Array(v*3);for(let k=0;k<v;k++){for(let j=0;j<3;j++)c[k*3+j]=d.getUint8(o+k*4+j)/255;const mk=d.getUint8(o+k*4+3)/255;if(tint){const l=Math.min(1,(c[k*3]*.299+c[k*3+1]*.587+c[k*3+2]*.114)*gain);for(let j=0;j<3;j++)c[k*3+j]=c[k*3+j]*(1-mk*.9)+tint[j]*l*mk*.9}p[k*3+2]*=-1;nn[k*3+2]*=-1}o+=v*4;
+const ix=new Uint16Array(ic);for(let k=0;k<ic;k++)ix[k]=d.getUint16(o+k*2,1);o+=ic*2;/* unity cross(b-a,c-a) outward in LH; mirrored z flips */for(let k=0;k<ic;k+=3){const t=ix[k+1];ix[k+1]=ix[k+2];ix[k+2]=t}
+const G=new T.BufferGeometry();G.setAttribute('position',new T.BufferAttribute(p,3));G.setAttribute('normal',new T.BufferAttribute(nn,3));G.setAttribute('col',new T.BufferAttribute(c,3));G.setIndex(new T.BufferAttribute(ix,1));
+const h=new T.Group();h.name=nm;h.position.set(pv[0],pv[1],-pv[2]);h.add(new T.Mesh(G,toon()));if(nm!='Scarf'||1)h.add(new T.Mesh(G,ink()));g.add(h)}return g}
+const S=new T.Scene();;R.setClearColor(0,0);
+const cam=new T.PerspectiveCamera(30,1,.1,200);
+window.show=async(items,c)=>{while(S.children.length)S.remove(S.children[0]);for(const it of items){const g=await load(it.m,it.tint,it.gain);g.position.set(it.x||0,it.y||0,it.z||0);g.scale.setScalar(it.s||1);g.rotation.set(it.rx||0,it.ry||0,it.rz||0,'YXZ');for(const[k,r]of Object.entries(it.parts||{})){const h=g.children.find(q=>q.name==k);if(h)h.rotation.set(...r)}S.add(g)}
+cam.fov=c.fov||30;cam.updateProjectionMatrix();cam.position.set(...c.p);cam.lookAt(...c.t);S.updateMatrixWorld(true);const B=new T.Box3();S.traverse(o=>{if(o.isMesh&&o.material.side!=T.BackSide)B.expandByObject(o)});const mid=B.getCenter(new T.Vector3()),sz=B.getSize(new T.Vector3()).length();const dir=new T.Vector3(...c.d).normalize();cam.position.copy(mid).addScaledVector(dir,sz*1.75);cam.lookAt(mid);R.render(S,cam)};window.ready=1;
+</script>

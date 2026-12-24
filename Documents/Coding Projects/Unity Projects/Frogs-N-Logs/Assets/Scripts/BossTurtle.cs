@@ -154,10 +154,10 @@ public class BossTurtle : World
 
     protected override void Tick(float dt)
     {
-        if (Standing != null) SpeedFactor = 1f;
         foreach (BossLog l in logs) l.Drift(dt);
         float t = Time.time - since;
-        Vector3 to = Flat(Frog.position - at);
+        if (mood != Mood.Lunging) prey = Frogs.Quarry(prey, at);
+        Vector3 to = Flat(prey.Position - at);
         switch (mood)
         {
             case Mood.Asleep:
@@ -236,6 +236,10 @@ public class BossTurtle : World
         }
     }
 
+    private FrogState prey;
+
+    protected override void TickFrog(float dt) { if (Standing != null) SpeedFactor = 1f; }
+
     private static Vector3 InWater(Vector3 p)
     {
         for (int i = 0; i < 12 && Shore(p.x, p.z) > -3.4f; i++) p *= 0.97f;
@@ -251,9 +255,13 @@ public class BossTurtle : World
         AudioDirector.Play("Growl", 1f);
         if (GameDirector.Instance != null) GameDirector.Instance.Shake(1.2f);
         Controllers.Rumble(0.8f, 0.4f, 0.8f);
-        FrogEffects.InvulnerableUntil = Mathf.Max(FrogEffects.InvulnerableUntil, Time.time + 3f);
-        // Tips you off its back.
-        if (Standing == shell) Shove((Flat(Frog.position - at).normalized + Vector3.back * 0.5f).normalized * 7f, 0.6f);
+        foreach (FrogState f in Frogs.All)
+            using (Frogs.TurnOf(f))
+            {
+                FrogEffects.InvulnerableUntil = Mathf.Max(FrogEffects.InvulnerableUntil, Time.time + 3f);
+                // Tips you off its back.
+                if (Standing == shell) Shove((Flat(Frog.position - at).normalized + Vector3.back * 0.5f).normalized * 7f, 0.6f);
+            }
         if (AudioDirector.Instance != null) AudioDirector.Instance.PlayMusic(AudioDirector.BossTrack);
     }
 
@@ -261,8 +269,9 @@ public class BossTurtle : World
 
     public void Lunge()
     {
-        Vector3 lead = Frog.position;
-        if (PlayerMovement.Instance != null) lead += Frog.forward * PlayerMovement.Instance.CurrentSpeed * 0.3f;
+        prey = Frogs.Quarry(prey, at);
+        Vector3 lead = prey.Position;
+        if (prey.Body != null) lead += prey.Body.transform.forward * prey.Body.CurrentSpeed * 0.3f;
         lead.y = Mathf.Max(PowerUpSpawner.GroundHeight(lead), Biome.WaterLevel);
         bite = StrikeZone.Create(lead, 2.5f, WorldBits.Hard(1.7f, 1.35f, 1.05f), StrikeZone.Kind.Turtle);
         struckAt = -1f;
@@ -300,7 +309,7 @@ public class BossTurtle : World
     {
         FrogEffects.Say(why);
         AudioDirector.Play("Win", 0.9f);
-        FrogEffects.InvulnerableUntil = Time.time + 8f;
+        foreach (FrogState f in Frogs.All) f.InvulnerableUntil = Time.time + 8f;
         Be(Mood.Leaving);
     }
 

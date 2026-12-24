@@ -106,6 +106,8 @@ public partial class FrogsUI : MonoBehaviour
         go.AddComponent<LevelManager>();
         go.AddComponent<HazardSpawner>();
         go.AddComponent<PowerUpSpawner>();
+        go.AddComponent<Party>();         // playing together
+        go.AddComponent<Scrapbook>();     // little things hidden in every place
         go.AddComponent<FrogsUI>();
     }
 
@@ -163,14 +165,23 @@ public partial class FrogsUI : MonoBehaviour
         BuildGameOver();
         BuildCredits();
         BuildClock();
+        BuildParty();       // playing together (FrogsUIParty.cs)
+        BuildScrapbook();   // the critter scrapbook (FrogsUIScrapbook.cs)
         BuildFocus();       // remote / controller highlight (FrogsUIFocus.cs), on top of the rest
         RefreshAll();
 
-        if (startOnNextLoad)
+        if (ResumeParty()) { }
+        else if (startOnNextLoad)
         {
             startOnNextLoad = false;
             ShowTitle(false);
             if (GameState.Current != null) GameState.Current.RequestStart();
+        }
+        else if (Endless.OnNextLoad)
+        {
+            Endless.OnNextLoad = false;
+            ShowTitle(false);
+            StartEndless();
         }
         else
         {
@@ -259,6 +270,9 @@ public partial class FrogsUI : MonoBehaviour
         // Typing a save code: letters like P mustn't pause or close the menu.
         if (TypingInField()) return;
 
+        // Playing together: the line-up has its own controls (FrogsUIParty.cs).
+        if (UpdateParty() && lineUp.activeSelf) return;
+
         // Shoulder buttons / triggers flip between menu tabs (before the highlight moves).
         UpdateTabSwitching();
 
@@ -272,7 +286,7 @@ public partial class FrogsUI : MonoBehaviour
         }
 
         // Dec 2026: switch camera view during a round.
-        if (!menuPanel.activeSelf && GameState.Current != null && GameState.Current.IsPlaying && !ClockMode.Active
+        if (!menuPanel.activeSelf && GameState.Current != null && GameState.Current.IsPlaying && !ClockMode.Active && !Party.Active
             && KeyBindings.CameraViewPressed())
         {
             FollowCamera.NextView();
@@ -330,9 +344,19 @@ public partial class FrogsUI : MonoBehaviour
 
     private void OnRoundEnded(int score, bool newBest)
     {
-        hud.SetActive(false);
         if (menuPanel.activeSelf) CloseMenu();
+        hud.SetActive(false);
+        if (Party.Active) { ShowPartyOver(score); return; }
         Difficulty d = GameSettings.Difficulty;
+        if (Endless.Running)
+        {
+            Endless.End(score);
+            gameOverText.text = "You turned " + Endless.Pages + (Endless.Pages == 1 ? " page" : " pages") + " and ate " + score + (score == 1 ? " fly" : " flies")
+                                + "\nBest on " + d + ": " + Endless.Best + (Endless.Best == 1 ? " page" : " pages")
+                                + (Endless.NewBest && Endless.Pages > 0 ? "\n<color=#FFD152>New best!</color>" : "");
+            gameOverPanel.SetActive(true);
+            return;
+        }
         string reached = LevelManager.Instance != null && LevelManager.Instance.Level > 1
             ? "Made it to Level " + LevelManager.Instance.Level + ": " + LevelManager.Instance.LevelName + "\n" : "";
         gameOverText.text = reached + "You ate " + score + (score == 1 ? " fly" : " flies")
@@ -495,6 +519,22 @@ public partial class FrogsUI : MonoBehaviour
         MakeButton(buttons, "Credits", 24, () => ShowCredits(false), 140f, 76f);
         // Nov 2026: the frog plays by itself under a big clock (FrogsUIClock.cs).
         MakeButton(buttons, "Clock", 24, EnterClock, 130f, 76f);
+
+        // Dec 2026: more ways to play.
+        RectTransform more = Row("More Ways", card, 10f);
+        Button together = MakeButton(more, "Play together", 21, OpenParty, 192f, 56f);
+        together.GetComponent<Image>().color = new Color(0.95f, 0.72f, 0.30f, 1f);
+        together.GetComponentInChildren<Text>().color = Ink;
+        MakeButton(more, "Fair games", 20, OpenFair, 156f, 56f);
+        MakeButton(more, "Endless Hop", 20, StartEndless, 168f, 56f);
+        MakeButton(more, "Scrapbook", 20, () => OpenScrapbook(), 156f, 56f);
+    }
+
+    public void StartEndless()
+    {
+        if (GameState.Current == null || GameState.Current.HasStarted) return;
+        Endless.Begin();
+        GameState.Current.RequestStart();
     }
 
     private const float TitleCell = 109f; // one level button
@@ -687,7 +727,8 @@ public partial class FrogsUI : MonoBehaviour
         // Nov 2026: dodge hop and tongue flick buttons (keyboard: Shift and E).
         dodgeButton = MakeButton(hud.GetComponent<RectTransform>(), "DODGE", 22, () =>
         {
-            if (PlayerMovement.Instance != null) PlayerMovement.Instance.Dodge();
+            if (Party.Active) Party.TouchPress(KeyBindings.DodgeHop);
+            else if (PlayerMovement.Instance != null) PlayerMovement.Instance.Dodge();
         }, 110f, 110f);
         var drt = dodgeButton.GetComponent<RectTransform>();
         drt.anchorMin = drt.anchorMax = new Vector2(1f, 0f);
@@ -698,7 +739,8 @@ public partial class FrogsUI : MonoBehaviour
 
         tongueButton = MakeButton(hud.GetComponent<RectTransform>(), "TONGUE", 20, () =>
         {
-            if (FrogTongue.Instance != null) FrogTongue.Instance.Flick();
+            if (Party.Active) Party.TouchPress(KeyBindings.Tongue);
+            else if (FrogTongue.Instance != null) FrogTongue.Instance.Flick();
         }, 110f, 110f);
         var trt = tongueButton.GetComponent<RectTransform>();
         trt.anchorMin = trt.anchorMax = new Vector2(1f, 0f);
@@ -709,7 +751,8 @@ public partial class FrogsUI : MonoBehaviour
         // Nov 2026: jump (keyboard: Space or J). No recharge, so no countdown on the button.
         jumpButton = MakeButton(hud.GetComponent<RectTransform>(), "JUMP", 22, () =>
         {
-            if (PlayerMovement.Instance != null) PlayerMovement.Instance.Jump();
+            if (Party.Active) Party.TouchPress(KeyBindings.Jump);
+            else if (PlayerMovement.Instance != null) PlayerMovement.Instance.Jump();
         }, 110f, 110f);
         jumpButton.gameObject.name = "Jump Button";
         var jrt = jumpButton.GetComponent<RectTransform>();
@@ -866,22 +909,40 @@ public partial class FrogsUI : MonoBehaviour
         }
         if (!hud.activeSelf || levelText == null) return;
         ArrangeHud();
-        if (flySignText != null) flySignText.text = ScoreCounter.score.ToString();
+        if (flySignText != null)
+        {
+            flySignText.text = ScoreCounter.score.ToString();
+            bool shared = !Party.Versus && !Party.AtFair; // (everyone has their own count then)
+            GameObject sign = flySignText.transform.parent.gameObject;
+            if (sign.activeSelf != shared) sign.SetActive(shared);
+        }
 
         LevelManager levels = LevelManager.Instance;
         if (levels != null)
         {
             int goal = levels.NextGoal;
             string next = levels.Level == WorldStyles.ChapterOneLevels ? "face the Great Owl" : levels.Level == WorldStyles.UnderPond ? "get home" : levels.IsFinalLevel ? "" : (levels.Level > WorldStyles.ChapterOneLevels ? "" : "reach ") + LevelManager.Names[levels.Level];
-            string goalText, place = World.Active != null ? World.Active.GoalText : null;
+            string goalText, place = PartyLine() ?? (World.Active != null ? World.Active.GoalText : null);
+            if (Endless.Running) next = "turn the page";
             if (place != null) goalText = "     " + place;
             else if (levels.BossActive && BossOwl.Active != null) goalText = "     Survive the Great Owl: " + Mathf.CeilToInt(BossOwl.Active.SecondsLeft) + "s";
             else if (goal > 0) goalText = "     " + ScoreCounter.score + " / " + goal + " flies to " + next;
             else goalText = "     Bonus round: how long can you last?";
-            levelText.text = (World.Active is BossTurtle ? "Home at Last?" : "Level " + levels.Level + " · " + levels.LevelName) + (ScreenLayout.IsPortrait ? "\n" + goalText.Trim() : goalText);
+            string here = World.Active is BossTurtle ? "Home at Last?" : FairGame.Active != null ? FairGame.Titles[(int)FairGame.Active.What] : Party.Versus ? levels.LevelName
+                : Endless.Running ? "Page " + (Endless.Pages + 1) + " · " + levels.LevelName : "Level " + levels.Level + " · " + levels.LevelName;
+            levelText.text = here + (ScreenLayout.IsPortrait ? "\n" + goalText.Trim() : goalText);
         }
 
         string status = "";
+        if (Party.Active)
+        {
+            // (Everyone's own news is on their score card.)
+            statusText.text = (BirdMovement.IsStunned && BossOwl.Active == null && !World.EagleAway ? "Bird is dizzy!   " : "") + (Weather.Raining ? "Rainstorm   " : "")
+                + (Party.TeamUp && GameDirector.Instance != null && GameDirector.Instance.Combo >= 2 ? "Combo x" + GameDirector.Instance.Combo : "");
+            if (dodgeLabel != null) dodgeLabel.text = "DODGE";
+            if (zapButton != null && zapButton.gameObject.activeSelf) zapButton.gameObject.SetActive(false);
+            return;
+        }
         if (FrogEffects.Boosted) status += "Speed boost " + Mathf.CeilToInt(FrogEffects.BoostSecondsLeft) + "s   ";
         if (FrogEffects.ShieldActive) status += "Lily-pad shield up   ";
         if (BirdMovement.IsStunned && BossOwl.Active == null) status += "Bird is dizzy!   ";
@@ -1439,6 +1500,29 @@ public partial class FrogsUI : MonoBehaviour
         RectTransform rt = page.GetComponent<RectTransform>();
         page.GetComponent<VerticalLayoutGroup>().spacing = 8f;
 
+        // Dec 2026: who you play as (Heroes.cs).
+        Label(rt, "PLAY AS", 18, Muted, FontStyle.Bold, TextAnchor.MiddleLeft);
+        RectTransform cast = Row("Play As", rt, 8f);
+        foreach (Heroes.About about in Heroes.All)
+        {
+            Heroes.About who = about;
+            Button b = MakeButton(cast, who.name, 19, () =>
+            {
+                if (Heroes.Unlocked(who.hero)) Heroes.Picked = who.hero;
+                else Toast("Make friends with " + who.name + " in the Shop first");
+            }, 142f, 48f);
+            b.gameObject.name = "Play as " + who.name;
+            Image img = b.GetComponent<Image>();
+            var fade = b.gameObject.AddComponent<CanvasGroup>();
+            refreshers.Add(() =>
+            {
+                SetSelected(img, Heroes.Picked == who.hero);
+                fade.alpha = Heroes.Unlocked(who.hero) ? 1f : 0.45f;
+            });
+        }
+        Text castNote = Label(rt, "", 17, Muted, FontStyle.Italic, TextAnchor.MiddleLeft);
+        refreshers.Add(() => castNote.text = Heroes.Of(Heroes.Picked).trick + ".");
+
         Label(rt, "HELPER BUDDY", 18, Muted, FontStyle.Bold, TextAnchor.MiddleLeft);
         ToggleRow(rt, "Bring a helper buddy (chases the bird and snakes away)", () => GameSettings.HelperOn, on => GameSettings.HelperOn = on);
         Text buddyNote = Label(rt, "", 17, Muted, FontStyle.Italic, TextAnchor.MiddleLeft);
@@ -1707,6 +1791,17 @@ public partial class FrogsUI : MonoBehaviour
 
     private void ReloadLevel(bool startImmediately)
     {
+        // Restarting or leaving in the middle of a party or an endless run.
+        if (Party.Active && !Party.Resuming)
+        {
+            if (startImmediately) { Party.PlayAgain(); startImmediately = false; }
+            else Party.Instance.Close();
+        }
+        if (Endless.Running)
+        {
+            Endless.Stop();
+            if (startImmediately) { Endless.OnNextLoad = true; startImmediately = false; }
+        }
         startOnNextLoad = startImmediately;
         Time.timeScale = 1f;
         AudioListener.pause = false;

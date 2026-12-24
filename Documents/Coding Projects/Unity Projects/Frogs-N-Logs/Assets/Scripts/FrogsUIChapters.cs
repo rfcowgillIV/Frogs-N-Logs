@@ -86,9 +86,7 @@ public partial class FrogsUI
             PageShowing = true;
             hud.SetActive(false);
             bool home = level == WorldStyles.TurtlePond;
-            pageTop.text = "CHAPTER 2  ·  THE LONG WAY HOME" + (home || level == WorldStyles.Fair ? "" : "  ·  " + (level - WorldStyles.ChapterOneLevels) + " OF 7");
-            pageTitle.text = home ? "Home at Last?" : LevelManager.Names[level - 1];
-            pageHint.text = w == null ? "" : ScreenLayout.IsPortrait ? w.hint.Replace("\n", " ") : w.hint;
+            PageWords(level, home, w); // (FrogsUIScrapbook.cs)
             pageGo.text = "";
             Sprite picture = StoryArt.Get("Page" + level);
             pagePicture.enabled = picture != null;
@@ -170,6 +168,7 @@ public partial class FrogsUI
 
     private void UpdateChapters()
     {
+        UpdateSticker();
         if (wash != null && wash.gameObject.activeSelf)
         {
             Color c = wash.color;
@@ -177,7 +176,7 @@ public partial class FrogsUI
             wash.color = c;
             if (c.a <= 0f) wash.gameObject.SetActive(false);
         }
-        bool show = World.Active != null && World.Meter >= 0f;
+        bool show = World.Active != null && World.Meter >= 0f && !Party.Active; // (in a party it's on everyone's score card)
         if (show && meter == null) BuildMeter();
         if (meter == null) return;
         if (meter.activeSelf != show) meter.SetActive(show);

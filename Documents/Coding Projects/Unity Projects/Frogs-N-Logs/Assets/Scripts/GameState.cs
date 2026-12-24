@@ -95,7 +95,8 @@ public class GameState : MonoBehaviour {
 			StartGame();
 		}
 		//if the player is no longer alive....
-		if(playerHealth.alive == false) {
+		// (Playing together, Party.cs decides when it's over, and shows how everyone did.)
+		if(playerHealth.alive == false && !Party.Active) {
 			//... end the game. (BUG FIX 2026: only once - this used to run every
 			//single frame, re-setting the text and hiding the player 60x a second.)
 			if (gameOver == false) {
@@ -147,6 +148,16 @@ public class GameState : MonoBehaviour {
 			if (RoundStarted != null) {
 				RoundStarted ();
 			}
+		}
+
+		// Dec 2026: the end of a round when people are playing together (Party.cs, FairGames.cs).
+		public void FinishRound() {
+			if (!IsPlaying) return;
+			gameStarted = false;
+			gameOver = true;
+			gameStateText.color = Color.clear;
+			foreach (FrogState f in Frogs.All) if (f.Body != null) f.Body.enabled = false;
+			if (RoundEnded != null) RoundEnded (ScoreCounter.score, false);
 		}
 
 		private void EndGame() {

@@ -43,7 +43,7 @@ public class Platform : MonoBehaviour
     }
 
     // How fast this spot on the platform is moving.
-    public Vector3 VelocityAt(Vector3 p)
+    public virtual Vector3 VelocityAt(Vector3 p)
     {
         if (Spin == 0f) return Velocity;
         Vector3 d = p - transform.position;

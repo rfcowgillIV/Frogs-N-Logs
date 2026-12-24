@@ -19,12 +19,12 @@ public class Biome : MonoBehaviour
     public static Biome Instance { get; private set; }
 
     // Multiplies the frog's speed (wading through the lake is slower).
-    public static float SpeedFactor { get; private set; } = 1f;
-    public static bool InWater { get; private set; }
+    // (Of the frog whose turn it is: FrogState.cs.)
+    public static float SpeedFactor { get { return Frogs.Now.WadeFactor; } private set { Frogs.Now.WadeFactor = value; } }
+    public static bool InWater { get { return Frogs.Now.InWater; } private set { Frogs.Now.InWater = value; } }
     // LilyPad.cs stamps the time while the frog is on a pad (physics runs less often than
     // frames on fast screens, so a timestamp is steadier than a flag).
-    public static float LastOnPad = -10f;
-    public static bool OnLilyPad { get { return Time.time - LastOnPad < 0.12f; } }
+    public static bool OnLilyPad { get { return Time.time - Frogs.Now.LastOnPad < 0.12f; } }
     public static int Current { get; private set; } = 1;
     public static float WaterLevel { get; private set; } = 0.98f;
 
@@ -37,16 +37,12 @@ public class Biome : MonoBehaviour
     private float baseWaterLevel = 0.98f;
     private GameObject levelRoot;
     private ParticleSystem snow;
-    private Transform frog;
     private int applyLevel = -1;
     private float applyAt;
 
     void Awake()
     {
         Instance = this;
-        SpeedFactor = 1f;
-        InWater = false;
-        LastOnPad = -10f;
         Current = 1;
         ResetPlants();
         LevelManager.LevelChanged += OnLevelChanged;
@@ -99,7 +95,7 @@ public class Biome : MonoBehaviour
 
     private void OnLevelChanged(int level, string name)
     {
-        if (WorldStyles.IsChapterTwo(level))
+        if (WorldStyles.IsChapterTwo(level) || Endless.Running)
         {
             // Chapter 2 (World.cs): somewhere completely different, so turn a page.
             applyLevel = -1;
@@ -118,7 +114,7 @@ public class Biome : MonoBehaviour
             Apply(applyLevel);
             applyLevel = -1;
         }
-        UpdateFrog();
+        foreach (FrogState f in Frogs.All) using (Frogs.TurnOf(f)) UpdateFrog();
     }
 
     // For the play tests: switch straight to a level's world.
@@ -150,6 +146,8 @@ public class Biome : MonoBehaviour
             return;
         }
 
+        if (World.Active != null || Endless.Running) World.BackToPond(level);
+        if (Endless.Running && LevelManager.Instance != null) LevelManager.Instance.SnapLook(null);
         switch (level)
         {
             case 4: BuildLake(); break;
@@ -234,7 +232,7 @@ public class Biome : MonoBehaviour
 
     private Vector3 Spot(float clearOfFrog)
     {
-        Vector3 frogPos = frog != null ? frog.position : Vector3.zero;
+        Vector3 frogPos = Frogs.Middle;
         Vector3 p = Vector3.zero;
         for (int i = 0; i < 30; i++)
         {
@@ -346,13 +344,9 @@ public class Biome : MonoBehaviour
 
     private void UpdateFrog()
     {
-        if (frog == null)
-        {
-            GameObject p = SceneRefs.Player;
-            if (p == null) return;
-            frog = p.transform;
-        }
-        float ground = PowerUpSpawner.GroundHeight(frog.position);
+        GameObject p = SceneRefs.Player;
+        if (p == null) return;
+        float ground = PowerUpSpawner.GroundHeight(p.transform.position);
         InWater = ground < WaterLevel - 0.08f;
 
         if (Current == 4)

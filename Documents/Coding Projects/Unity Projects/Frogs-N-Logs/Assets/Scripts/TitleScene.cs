@@ -72,6 +72,13 @@ public class TitleScene : MonoBehaviour
         if (frog == null || FollowCamera.Instance == null) return;
         Showing = posed = true;
         FollowCamera.Instance.ShowSky(true);
+        if (Party.Staging && Party.Instance != null)
+        {
+            // Everybody lining up to play together (Party.cs).
+            Party.Instance.PoseCamera(cam);
+            if (Time.frameCount % 10 == 0) HideNearFlies(transform.position, 6f);
+            return;
+        }
         // A longer lens than the game's, so faces look right.
         float fov = Mathf.Clamp(ScreenFitCamera.Fov * 0.62f, 34f, 56f);
         cam.fieldOfView = fov;

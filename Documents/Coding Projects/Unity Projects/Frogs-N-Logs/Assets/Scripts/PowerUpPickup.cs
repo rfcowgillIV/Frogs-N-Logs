@@ -42,9 +42,10 @@ public class PowerUpPickup : MonoBehaviour
 
     void OnTriggerEnter(Collider other)
     {
-        if (taken || !other.CompareTag("Player")) return;
+        FrogState frog;
+        if (taken || !Frogs.Is(other, out frog)) return;
         taken = true;
-        FrogEffects.Collect(type);
+        using (Frogs.TurnOf(frog)) FrogEffects.Collect(type);
         Destroy(gameObject);
     }
 }

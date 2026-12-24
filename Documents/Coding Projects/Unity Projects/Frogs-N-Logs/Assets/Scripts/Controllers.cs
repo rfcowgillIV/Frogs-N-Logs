@@ -181,6 +181,104 @@ public static class Controllers
         return Vector2.ClampMagnitude(best, 1f);
     }
 
+    // ---------------------------------------------------------------- Dec 2026: one each
+
+    // When people are playing together everyone has their own controller (PartyInput.cs), so
+    // these ask about just one of them.
+    public static void PadIds(List<int> ids)
+    {
+        ids.Clear();
+#if ENABLE_INPUT_SYSTEM
+        foreach (Gamepad pad in Gamepad.all) ids.Add(pad.deviceId);
+#endif
+    }
+
+#if ENABLE_INPUT_SYSTEM
+    private static Gamepad Pad(int id)
+    {
+        foreach (Gamepad pad in Gamepad.all) if (pad.deviceId == id) return pad;
+        return null;
+    }
+#endif
+
+    public static bool PadThere(int id)
+    {
+#if ENABLE_INPUT_SYSTEM
+        return Pad(id) != null;
+#else
+        return false;
+#endif
+    }
+
+    public static string PadName(int id)
+    {
+#if ENABLE_INPUT_SYSTEM
+        return NameOf(Pad(id));
+#else
+        return Name(ControllerKind.None);
+#endif
+    }
+
+    public static ControllerKind PadKind(int id)
+    {
+#if ENABLE_INPUT_SYSTEM
+        return KindOf(Pad(id));
+#else
+        return ControllerKind.None;
+#endif
+    }
+
+    public static bool PadDown(int id, Button b)
+    {
+#if ENABLE_INPUT_SYSTEM
+        Gamepad pad = Pad(id);
+        ButtonControl c = pad != null ? Control(pad, b) : null;
+        return c != null && c.wasPressedThisFrame;
+#else
+        return false;
+#endif
+    }
+
+    public static bool PadActionDown(int id, string action)
+    {
+        int m = Mask(action);
+        for (int b = 0; b <= (int)Button.R1; b++)
+        {
+            if ((m & (1 << b)) != 0 && PadDown(id, (Button)b)) return true;
+        }
+        return false;
+    }
+
+    public static Vector2 PadStick(int id)
+    {
+#if ENABLE_INPUT_SYSTEM
+        Gamepad pad = Pad(id);
+        if (pad == null) return Vector2.zero;
+        Vector2 s = pad.leftStick.ReadValue();
+        if (s.magnitude < 0.2f) s = Vector2.zero;
+        Vector2 d = pad.dpad.ReadValue();
+        return Vector2.ClampMagnitude(d.sqrMagnitude > s.sqrMagnitude ? d : s, 1f);
+#else
+        return Vector2.zero;
+#endif
+    }
+
+    // Just this player's controller buzzes. (In a browser and on Apple devices the game can't
+    // choose which one, so nobody's does there.)
+    public static void RumblePad(int id, float low, float high, float seconds)
+    {
+        if (!GameSettings.Rumble) return;
+        RumbleCount++;
+#if ENABLE_INPUT_SYSTEM && !((UNITY_WEBGL || UNITY_IOS || UNITY_TVOS) && !UNITY_EDITOR)
+        Gamepad pad = Pad(id);
+        if (pad == null) return;
+        pad.SetMotorSpeeds(Mathf.Clamp01(low), Mathf.Clamp01(high));
+        rumbleUntil = Mathf.Max(rumbleUntil, Time.unscaledTime + seconds);
+        rumbling = true;
+        RumbleStopper.Ensure();
+#endif
+    }
+
     // ---------------------------------------------------------------- names
 
     public static string Name(ControllerKind kind)

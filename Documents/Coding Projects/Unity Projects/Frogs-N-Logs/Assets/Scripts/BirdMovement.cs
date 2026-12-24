@@ -48,6 +48,8 @@ public class BirdMovement : MonoBehaviour {
 	}
 	
 	// Update is called once per frame
+	public static FrogState Quarry { get; private set; } = Frogs.One;
+	private float nextPick;
 	private Vector3 lastSeen;
 	private float nextSearch;
 
@@ -55,9 +57,17 @@ public class BirdMovement : MonoBehaviour {
 
 		ApplySpeed ();
 
+		// Dec 2026: with several frogs about, it goes for the nearest one it can see (FrogState.cs).
+		if (Frogs.Several && Time.time > nextPick) {
+			nextPick = Time.time + 0.4f;
+			Quarry = Frogs.Quarry (Quarry, transform.position);
+		}
+		if (!Frogs.Several) Quarry = Frogs.One;
+		if (Quarry.Object != null) target = Quarry.Object.transform;
+
 		//Set the birds destination
 		// Nov 2026: if the frog is hiding in the reeds, search around where it was last seen.
-		if (!HidingSpot.FrogHidden) {
+		if (!Quarry.Hidden) {
 			lastSeen = target.position;
 			birdAgent.SetDestination (target.position);
 		} else if (Time.time > nextSearch) {

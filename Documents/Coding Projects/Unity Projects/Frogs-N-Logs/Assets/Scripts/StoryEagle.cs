@@ -28,7 +28,7 @@ public class StoryEagle : MonoBehaviour
     void Update()
     {
         if (shadow == null) return;
-        GameObject frog = SceneRefs.Player;
+        GameObject frog = (Frogs.Nearest(transform.position) ?? Frogs.One).Object;
         float away = 99f;
         if (frog != null)
         {

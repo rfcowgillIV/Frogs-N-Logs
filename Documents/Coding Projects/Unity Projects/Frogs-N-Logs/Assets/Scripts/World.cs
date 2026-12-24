@@ -44,7 +44,10 @@ public abstract class World : MonoBehaviour
     public virtual string GoalText { get { return null; } }
 
     protected abstract void Build();
+    // What the place itself does, once a frame...
     protected virtual void Tick(float dt) { }
+    // ...and what it does to a frog: once a frame for each of them (Frog is the one whose turn it is).
+    protected virtual void TickFrog(float dt) { }
     // The frog is down, and not on a platform: what does this spot do to him?
     protected virtual Vector3 OpenPush(Vector3 at) { return Vector3.zero; }
     protected virtual bool FallsAt(Vector3 at) { return false; }
@@ -53,29 +56,60 @@ public abstract class World : MonoBehaviour
     public virtual void Dodged() { }
     // Return true if the place deals with a jump itself (swimming).
     public virtual bool TakesJump() { return false; }
+    // For the robots (PartyInput.cs): where to go when the meter's running low, and which way is trouble.
+    public virtual Vector3? Refuge(Vector3 at) { return null; }
+    public virtual Vector3 Caution(Vector3 at) { return Vector3.zero; }
     // Things that bend the grass or make rings on the water (book.Press).
     public virtual void Ripple(Storybook book) { }
 
     // ---- shared by all of them ----
-    public static Vector3 Push { get; private set; }      // PlayerMovement.cs adds this to the frog's own speed
-    public static float Perch { get; protected set; }     // how far his picture is lifted (CharacterVisual.cs)
-    public static float Tilt { get; private set; }        // tumbling, while he falls
-    public static float SpeedFactor { get; protected set; } = 1f;
-    public static float Meter { get; protected set; } = -1f;   // 0-1, or -1 for no meter
+    // (All of these are about the frog whose turn it is: FrogState.cs.)
+    public static Vector3 Push { get { return Frogs.Now.Push; } private set { Frogs.Now.Push = value; } }        // PlayerMovement.cs adds this to the frog's own speed
+    public static float Perch { get { return Frogs.Now.Perch; } protected set { Frogs.Now.Perch = value; } }     // how far his picture is lifted (CharacterVisual.cs)
+    public static float Tilt { get { return Frogs.Now.Tilt; } private set { Frogs.Now.Tilt = value; } }          // tumbling, while he falls
+    public static float SpeedFactor { get { return Frogs.Now.GroundSpeed; } protected set { Frogs.Now.GroundSpeed = value; } }
+    public static float Meter { get { return Frogs.Now.Meter; } protected set { Frogs.Now.Meter = value; } }     // 0-1, or -1 for no meter
     public static string MeterName { get; protected set; } = "";
     public static Color MeterColor { get; protected set; } = Color.white;
-    public Platform Standing { get; private set; }
-    public bool Falling { get; private set; }
+    public Platform Standing { get { return Frogs.Now.Standing; } private set { Frogs.Now.Standing = value; } }
+    public bool Falling { get { return Frogs.Now.Falling; } private set { Frogs.Now.Falling = value; } }
     // Nothing that bites is where the eagle lives (caves, under water, the fair).
     public static bool EagleAway { get; private set; }
 
-    protected Transform Frog { get; private set; }
+    protected Transform Frog { get { return Frogs.Now.Object != null ? Frogs.Now.Object.transform : null; } }
+    // The frog nearest to something (for whatever is chasing, or looking).
+    protected static Transform Near(Vector3 at)
+    {
+        FrogState f = Frogs.Nearest(at) ?? Frogs.One;
+        return f.Object != null ? f.Object.transform : null;
+    }
     protected System.Random Dice;
     protected float Range(float a, float b) { return a + (float)Dice.NextDouble() * (b - a); }
-    private Vector3 shove, lastSafe;
-    private float shoveUntil, offSince = -1f, fallStart;
     private static float footing;
     private static bool footingKnown;
+
+    // How far a frog's middle is above the ground when he's sitting on it. (Measured on him, so
+    // it's only taken when his feet are down; otherwise it's worked out from his shape.)
+    public static void MeasureFooting()
+    {
+        FrogState f = Frogs.One;
+        if (footingKnown || f.Object == null) return;
+        Transform t = f.Object.transform;
+        bool up;
+        using (Frogs.TurnOf(f)) up = PlayerMovement.Airborne;
+        if (!up && Active == null)
+        {
+            float here = t.position.y - PowerUpSpawner.GroundHeight(t.position);
+            if (here > 0f && here < 1.2f)
+            {
+                footing = here;
+                footingKnown = true;
+                return;
+            }
+        }
+        Collider c = f.Object.GetComponent<Collider>();
+        if (c != null) footing = t.position.y - c.bounds.min.y;
+    }
 
     // ------------------------------------------------------------ arriving
 
@@ -84,7 +118,7 @@ public abstract class World : MonoBehaviour
     {
         Arriving = true;
         FrogsUI ui = FrogsUI.Instance;
-        FrogEffects.InvulnerableUntil = Mathf.Max(FrogEffects.InvulnerableUntil, Time.time + 6f);
+        foreach (FrogState f in Frogs.All) f.InvulnerableUntil = Mathf.Max(f.InvulnerableUntil, Time.time + 6f);
         Time.timeScale = 0f;
         if (ui != null) yield return ui.TurnPage(true, level);
         float shown = Time.realtimeSinceStartup;
@@ -99,9 +133,12 @@ public abstract class World : MonoBehaviour
             yield return null;
         }
         if (ui == null || !ui.IsPaused) Time.timeScale = 1f;
-        if (Active != null) Active.PlaceFrog(Active.StartSpot);
-        FrogEffects.InvulnerableUntil = Time.time + 2.5f;
-        PlayerMovement.JumpReadyAt = Time.time + 0.25f; // (the press that turned the page doesn't jump)
+        if (Active != null) Active.PlaceEveryone();
+        foreach (FrogState f in Frogs.All)
+        {
+            f.InvulnerableUntil = Time.time + 2.5f;
+            f.JumpReadyAt = Time.time + 0.25f; // (the press that turned the page doesn't jump)
+        }
         Arriving = false;
         if (ui != null) yield return ui.TurnPage(false, level);
     }
@@ -120,7 +157,7 @@ public abstract class World : MonoBehaviour
             case WorldStyles.Treetops: w = root.AddComponent<WorldTreetops>(); break;
             case WorldStyles.Cave: w = root.AddComponent<WorldCave>(); break;
             case WorldStyles.UnderPond: w = root.AddComponent<WorldUnderPond>(); break;
-            case WorldStyles.Fair: w = root.AddComponent<WorldFair>(); break;
+            case WorldStyles.Fair: w = Party.AtFair ? FairGame.Set(root, Party.Game) : root.AddComponent<WorldFair>(); break;
             default: w = root.AddComponent<BossTurtle>(); break;
         }
         w.Begin(level);
@@ -134,13 +171,7 @@ public abstract class World : MonoBehaviour
         Style = WorldStyles.For(level);
         Dice = new System.Random(7000 + level);
         ResetShared();
-        GameObject p = SceneRefs.Player;
-        Frog = p != null ? p.transform : null;
-        if (Frog != null && !footingKnown)
-        {
-            footing = Frog.position.y - PowerUpSpawner.GroundHeight(Frog.position);
-            footingKnown = true;
-        }
+        MeasureFooting();
 
         if (KeepsHome) ShowHome(); else HideHome();
         Storybook.Reshape(Ground);
@@ -154,7 +185,7 @@ public abstract class World : MonoBehaviour
         Build();
         if (StoryGrass.Instance != null) StoryGrass.Instance.Regrow(ShowsGround ? Grass : (System.Func<float, float, float>)null, GrassUnderwater);
         PlayArea.RebuildMap();
-        PlaceFrog(StartSpot);
+        PlaceEveryone();
         PlaceEagle();
         FlySpawner.Scatter();
         Debug.Log("[Worlds] Arrived: " + level + " " + Style.shortName + ", " + Platform.All.Count + " platforms");
@@ -162,13 +193,13 @@ public abstract class World : MonoBehaviour
 
     private static void ResetShared()
     {
-        Push = Vector3.zero;
-        Perch = 0f;
-        Tilt = 0f;
-        SpeedFactor = 1f;
-        Meter = -1f;
-        PlayerMovement.Grip = 1f;
-        PlayerMovement.EndGlide();
+        foreach (FrogState f in Frogs.All)
+        {
+            f.ClearFooting();
+            f.Grip = 1f;
+            f.GlideStart = -10f;
+            f.Afloat = false;
+        }
         lamps.Clear();
         // A clean page: no dark, no river, no road painted on the ground, nothing mown.
         Shader.SetGlobalVector("_FrogsGloom", Vector4.zero);
@@ -221,6 +252,56 @@ public abstract class World : MonoBehaviour
         }
     }
 
+    // From one of these places back to the pond (Endless Hop goes there and back all the time).
+    public static void BackToPond(int level)
+    {
+        ShowHome();
+        ResetShared();
+        Active = null; // (it's on its way out)
+        EagleAway = false;
+        Storybook.ReshapeToPond();
+        Terrain t = Terrain.activeTerrain;
+        if (t != null) t.drawHeightmap = true;
+        PlayArea.Home(level);
+        if (StoryGrass.Instance != null) StoryGrass.Instance.Regrow(null, false, true);
+        if (HelperBuddy.Current != null) HelperBuddy.Current.gameObject.SetActive(true);
+        PlayArea.RebuildMap();
+        SettleAtPond();
+        BirdMovement bird = SceneRefs.Bird;
+        if (bird != null)
+        {
+            var agent = bird.GetComponent<NavMeshAgent>();
+            Vector3 far = new Vector3(0f, 0f, PlayArea.HalfSize * 0.75f);
+            far.y = PowerUpSpawner.GroundHeight(far);
+            NavMeshHit hit;
+            if (NavMesh.SamplePosition(far, out hit, 14f, NavMesh.AllAreas)) far = hit.position;
+            bird.transform.position = far;
+            if (agent != null) { agent.enabled = true; if (agent.isOnNavMesh) agent.Warp(far); }
+            if (GameState.Current != null && GameState.Current.IsPlaying) bird.enabled = true;
+        }
+        FlySpawner.Scatter();
+    }
+
+    // The frog's usual spot in the middle of the pond.
+    public static void SettleAtPond()
+    {
+        MeasureFooting();
+        int n = Frogs.All.Count;
+        for (int i = 0; i < n; i++)
+        {
+            FrogState f = Frogs.All[i];
+            if (f.Object == null) continue;
+            Vector3 at = Party.Beside(i, n);
+            at.y = PowerUpSpawner.GroundHeight(at) + footing;
+            var body = f.Object.GetComponent<Rigidbody>();
+            f.Object.transform.position = at;
+            if (body != null) { body.position = at; if (!body.isKinematic) body.linearVelocity = Vector3.zero; }
+            f.ClearFooting();
+        }
+        if (HelperBuddy.Current != null) HelperBuddy.Current.transform.position = Frogs.One.Position + new Vector3(-1.4f, 0f, -0.8f);
+        if (FollowCamera.Instance != null) FollowCamera.Instance.Snap();
+    }
+
     private static void ShowHome()
     {
         foreach (Renderer r in hiddenRenderers) if (r != null) r.enabled = true;
@@ -257,6 +338,16 @@ public abstract class World : MonoBehaviour
         if (GameState.Current != null && GameState.Current.IsPlaying) bird.enabled = true;
     }
 
+    // Everybody at the start, side by side.
+    public void PlaceEveryone()
+    {
+        int n = Frogs.All.Count;
+        for (int i = 0; i < n; i++)
+            using (Frogs.TurnOf(Frogs.All[i])) PlaceFrog(StartFor(i, n));
+    }
+
+    protected virtual Vector3 StartFor(int i, int n) { return n == 1 ? StartSpot : StartSpot + Party.Beside(i, n); }
+
     public void PlaceFrog(Vector3 at)
     {
         if (Frog == null) return;
@@ -264,15 +355,15 @@ public abstract class World : MonoBehaviour
         var body = Frog.GetComponent<Rigidbody>();
         Frog.position = at;
         if (body != null) { body.position = at; if (!body.isKinematic) body.linearVelocity = Vector3.zero; }
-        Push = shove = Vector3.zero;
+        Push = Frogs.Now.Shove = Vector3.zero;
         Falling = false;
         Tilt = 0f;
-        offSince = -1f;
-        lastSafe = at;
+        Frogs.Now.OffSince = -1f;
+        Frogs.Now.LastSafe = at;
         Platform under = Platform.Under(at);
         Perch = under != null ? under.Height - (at.y - footing) : 0f;
         if (HelperBuddy.Current != null && BuddyComes) HelperBuddy.Current.transform.position = at + new Vector3(-1.4f, 0f, -0.8f);
-        if (FollowCamera.Instance != null) FollowCamera.Instance.Snap();
+        if (FollowCamera.Instance != null && (!Frogs.Several || Arriving)) FollowCamera.Instance.Snap();
     }
 
     // ------------------------------------------------------------ every step
@@ -280,9 +371,14 @@ public abstract class World : MonoBehaviour
     protected bool Playing { get { return GameState.Current != null && GameState.Current.IsPlaying && !Arriving && Frog != null && Frog.gameObject.activeInHierarchy; } }
     protected static bool FrogUp { get { return PlayerMovement.Airborne || PlayerMovement.Dodging; } }
 
-    void FixedUpdate()
+    protected virtual void FixedUpdate()
     {
-        if (!Playing) { Push = Vector3.zero; return; }
+        foreach (FrogState f in Frogs.All) using (Frogs.TurnOf(f)) Carry(f);
+    }
+
+    private void Carry(FrogState now)
+    {
+        if (!Playing || now.Bubbled) { Push = Vector3.zero; return; }
         float dt = Time.fixedDeltaTime;
         Vector3 at = Frog.position;
         if (Falling) { Fall(); return; }
@@ -293,29 +389,29 @@ public abstract class World : MonoBehaviour
         {
             // In the air: keep the speed he left with.
             Standing = null;
-            carried = Vector3.MoveTowards(steady, Vector3.zero, dt * 1.5f);
+            carried = Vector3.MoveTowards(now.Steady, Vector3.zero, dt * 1.5f);
             if (under != null) Lift(under.Height - ground, dt);
-            offSince = -1f;
+            now.OffSince = -1f;
         }
         else if (under != null)
         {
-            if (Standing != under) { rideFrom = under.transform.position; ridden = Vector3.zero; }
+            if (Standing != under) { now.RideFrom = under.transform.position; now.Ridden = Vector3.zero; }
             Standing = under;
             under.Stood(dt);
             carried = under.VelocityAt(at);
             if (under.Spin == 0f && under.Velocity != Vector3.zero)
             {
                 // Never slip: make up any difference between how far it has gone and how far it has carried him.
-                Vector3 slip = Flat(under.transform.position - rideFrom) - ridden;
-                if (slip.magnitude > 6f) { rideFrom = under.transform.position; ridden = slip = Vector3.zero; } // (it went over the falls)
-                ridden += Flat(carried) * dt;
+                Vector3 slip = Flat(under.transform.position - now.RideFrom) - now.Ridden;
+                if (slip.magnitude > 6f) { now.RideFrom = under.transform.position; now.Ridden = slip = Vector3.zero; } // (it went over the falls)
+                now.Ridden += Flat(carried) * dt;
                 carried += Vector3.ClampMagnitude(slip * 4f, 3f);
-                ridden += Vector3.ClampMagnitude(slip * 4f, 3f) * dt;
+                now.Ridden += Vector3.ClampMagnitude(slip * 4f, 3f) * dt;
             }
             if (under.Spin != 0f) Frog.Rotate(0f, under.Spin * dt, 0f);
             Lift(under.Height - ground, dt);
-            lastSafe = under.transform.position;
-            offSince = -1f;
+            now.LastSafe = under.transform.position;
+            now.OffSince = -1f;
         }
         else
         {
@@ -324,16 +420,15 @@ public abstract class World : MonoBehaviour
             if (!Swims) Lift(0f, dt);
             if (FallsAt(at))
             {
-                if (offSince < 0f) offSince = Time.time;
-                if (Time.time - offSince > 0.10f) { StartFall(); return; }
+                if (now.OffSince < 0f) now.OffSince = Time.time;
+                if (Time.time - now.OffSince > 0.10f) { StartFall(); return; }
             }
-            else { offSince = -1f; if (!FallsNear(at)) lastSafe = at; }
+            else { now.OffSince = -1f; if (!FallsNear(at)) now.LastSafe = at; }
         }
-        steady = carried;
-        Push = carried + (Time.time < shoveUntil ? shove : Vector3.zero);
+        now.Steady = carried;
+        Push = carried + (Time.time < now.ShoveUntil ? now.Shove : Vector3.zero);
     }
 
-    private Vector3 steady, rideFrom, ridden;
     protected virtual bool FallsNear(Vector3 at) { return false; }
 
     private static void Lift(float to, float dt) { Perch = Mathf.Lerp(Perch, to, 1f - Mathf.Exp(-18f * dt)); }
@@ -341,13 +436,17 @@ public abstract class World : MonoBehaviour
     // A sudden push: a sprinkler, a splash from a bike.
     public void Shove(Vector3 velocity, float seconds)
     {
-        shove = velocity;
-        shoveUntil = Time.time + seconds;
+        Frogs.Now.Shove = velocity;
+        Frogs.Now.ShoveUntil = Time.time + seconds;
     }
 
     void Update()
     {
-        if (Playing) Tick(Time.deltaTime);
+        // (If the first frog is out of it for a moment, the place carries on for the others.)
+        FrogState lead = Frogs.One.Alive ? Frogs.One : Frogs.Nearest(Frogs.One.Position) ?? Frogs.One;
+        using (Frogs.TurnOf(lead)) if (Playing) Tick(Time.deltaTime);
+        foreach (FrogState f in Frogs.All)
+            if (!f.Bubbled) using (Frogs.TurnOf(f)) if (Playing) TickFrog(Time.deltaTime);
     }
 
     void LateUpdate() { PushLamps(); }
@@ -364,7 +463,7 @@ public abstract class World : MonoBehaviour
     {
         if (Falling) return;
         Falling = true;
-        fallStart = Time.time;
+        Frogs.Now.FallStart = Time.time;
         PlayerMovement.StuckUntil = Time.time + 1.0f;
         FrogEffects.InvulnerableUntil = Mathf.Max(FrogEffects.InvulnerableUntil, Time.time + 2.5f);
         AudioDirector.Play("Dodge", 0.7f);
@@ -372,13 +471,13 @@ public abstract class World : MonoBehaviour
 
     private void Fall()
     {
-        float t = Time.time - fallStart;
+        float t = Time.time - Frogs.Now.FallStart;
         Push = Vector3.zero;
         Perch -= (1.5f + 16f * t) * Time.fixedDeltaTime;
         Tilt = t * 420f;
         if (t < 0.85f) return;
         Lose(FallCost, FallText);
-        PlaceFrog(SafeSpot(lastSafe));
+        PlaceFrog(SafeSpot(Frogs.Now.LastSafe));
         PlayerMovement.StuckUntil = Time.time + 0.25f;
     }
 
@@ -388,7 +487,7 @@ public abstract class World : MonoBehaviour
     protected static void Lose(int flies, string message)
     {
         int floor = LevelManager.Instance != null ? LevelManager.Instance.LevelStartScore : 0;
-        ScoreCounter.score = Mathf.Max(Mathf.Min(floor, ScoreCounter.score), ScoreCounter.score - flies);
+        Frogs.Lose(flies, floor);
         FrogEffects.Say(message);
         AudioDirector.Play("Ouch", 0.8f);
         if (GameDirector.Instance != null) GameDirector.Instance.Shake(0.25f);
@@ -437,11 +536,16 @@ public abstract class World : MonoBehaviour
         Shader.SetGlobalVector("_FrogsGloom", new Vector4(gloom.r, gloom.g, gloom.b, MapPicture ? gloom.a * 0.35f : gloom.a));
         if (gloom.a <= 0f) return;
         int n = 0;
-        Vector3 eye = Frog != null ? Frog.position : Vector3.zero;
+        Vector3 eye = Frogs.Middle;
         if (FrogLamp > 0.05f)
         {
-            lampAt[n] = new Vector4(eye.x, eye.y + 0.6f + Perch, eye.z, FrogLamp);
-            lampColor[n++] = FrogLampColor;
+            foreach (FrogState f in Frogs.All)
+            {
+                if (f.Object == null || !f.Object.activeInHierarchy) continue;
+                Vector3 p = f.Position;
+                lampAt[n] = new Vector4(p.x, p.y + 0.6f + f.Perch, p.z, FrogLamp);
+                lampColor[n++] = FrogLampColor;
+            }
         }
         nearest.Clear();
         for (int i = 0; i < lamps.Count; i++)

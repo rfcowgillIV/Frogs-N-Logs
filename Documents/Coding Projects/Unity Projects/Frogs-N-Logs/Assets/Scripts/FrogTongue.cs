@@ -14,15 +14,22 @@ public class FrogTongue : MonoBehaviour
     private Transform frog;
     private LineRenderer line;
     private FlyPickUp target;
+    private FrogState friend;
+    private FairTarget treat;
     public static int SecondCatches; // for the play tests
     private FlyPickUp secondTarget; // Sticky tongue reward: a second fly caught on the same flick
     private Vector3 targetPoint;
     private float flickStart = -10f;
     private const float OutSeconds = 0.09f, BackSeconds = 0.12f;
 
+    // Dec 2026: whose tongue it is. (The first one lives with the menus; friends bring their own.)
+    public FrogState Owner { get; private set; } = Frogs.One;
+
     void Awake()
     {
-        Instance = this;
+        if (PlayerMovement.Joining != null) Owner = PlayerMovement.Joining;
+        else Instance = this;
+        Owner.Tongue = this;
     }
 
     void OnDestroy()
@@ -34,20 +41,20 @@ public class FrogTongue : MonoBehaviour
     {
         get
         {
-            if (frog == null)
-            {
-                GameObject p = SceneRefs.Player;
-                if (p != null) frog = p.transform;
-            }
+            if (frog == null && Owner.Object != null) frog = Owner.Object.transform;
             return frog;
         }
     }
 
     void Update()
     {
-        GameState game = GameState.Current;
-        if (game != null && game.IsPlaying && !PauseLocked() && KeyBindings.TonguePressed()) Flick();
-        Animate();
+        using (Frogs.TurnOf(Owner))
+        {
+            GameState game = GameState.Current;
+            bool pressed = Party.Active ? Party.Pressed(Owner, KeyBindings.Tongue) : KeyBindings.TonguePressed();
+            if (game != null && game.IsPlaying && !PauseLocked() && pressed) Flick();
+            Animate();
+        }
     }
 
     private static bool PauseLocked() { return Time.timeScale == 0f; }
@@ -55,8 +62,11 @@ public class FrogTongue : MonoBehaviour
     // Returns true if a fly was in reach.
     public static int Flicks { get; private set; } // Dec 2026: for the tutorial (FrogsUITutorial.cs)
 
-    public bool Flick()
+    public bool Flick() { using (Frogs.TurnOf(Owner)) return TryFlick(); }
+
+    private bool TryFlick()
     {
+        if (Owner.Bubbled) return false;
         if (Time.time < ReadyAt || Frog == null || !Frog.gameObject.activeInHierarchy) return false;
         GameState game = GameState.Current;
         if (game == null || !game.IsPlaying) return false;
@@ -95,6 +105,27 @@ public class FrogTongue : MonoBehaviour
         }
 
         AudioDirector.Play("Tongue", 0.8f);
+        // At the fair: a wooden fly (FairGames.cs).
+        treat = FairGame.Active != null ? FairGame.Active.Aim(Owner) : null;
+        if (treat != null)
+        {
+            target = secondTarget = null;
+            friend = null;
+            flickStart = Time.time;
+            Vector3 way = Flat(treat.Spot - Frog.position);
+            if (way.sqrMagnitude > 0.01f) Frog.rotation = Quaternion.LookRotation(way.normalized, Vector3.up);
+            return true;
+        }
+        // Playing together: a friend's bubble, or a rival's flies, if they're closer (Party.cs).
+        friend = Party.Active ? Party.TongueTarget(Owner, bestD) : null;
+        if (friend != null)
+        {
+            target = secondTarget = null;
+            flickStart = Time.time;
+            Vector3 to = Flat(friend.Position - Frog.position);
+            if (to.sqrMagnitude > 0.01f) Frog.rotation = Quaternion.LookRotation(to.normalized, Vector3.up);
+            return true;
+        }
         target = best;
         targetPoint = best != null ? best.transform.position : mouth + Frog.forward * 2f;
         flickStart = Time.time;
@@ -131,11 +162,23 @@ public class FrogTongue : MonoBehaviour
         if (!showing) return;
 
         if (target != null && target.gameObject.activeInHierarchy) targetPoint = target.transform.position;
+        if (treat != null && treat.root != null) targetPoint = treat.Spot;
+        if (friend != null) targetPoint = friend.Position + Vector3.up * (0.5f + friend.Perch);
         float reach = t < OutSeconds ? t / OutSeconds : 1f - (t - OutSeconds) / BackSeconds;
         Vector3 mouth = Mouth();
         line.SetPosition(0, mouth);
         line.SetPosition(1, Vector3.Lerp(mouth, targetPoint, Mathf.Clamp01(reach)));
 
+        if (t >= OutSeconds && treat != null)
+        {
+            if (FairGame.Active != null) FairGame.Active.Hit(treat, Owner);
+            treat = null;
+        }
+        if (t >= OutSeconds && friend != null)
+        {
+            Party.Licked(Owner, friend);
+            friend = null;
+        }
         // Got it at full stretch.
         if (t >= OutSeconds && target != null)
         {

@@ -37,7 +37,8 @@ public class WorldRiver : World
 
     private readonly List<Drifter> drifters = new List<Drifter>();
     private Transform mist;
-    private float washed = -10f, lastHint = -30f;
+    private readonly float[] washed = { -10f, -10f, -10f, -10f };
+    private float lastHint = -30f;
     public static int Washes { get; private set; }
 
     protected override void Build()
@@ -137,6 +138,9 @@ public class WorldRiver : World
         ps.Play();
     }
 
+    // (Robots keep well back from the edge.)
+    public override Vector3 Caution(Vector3 at) { return at.x > FallsAt - 14f ? Vector3.left * 2.5f * Mathf.InverseLerp(FallsAt - 14f, FallsAt - 6f, at.x) : Vector3.zero; }
+
     private bool InStream(Vector3 at) { return Storybook.HeightAt(at.x, at.z) < Biome.WaterLevel - 0.10f; }
 
     protected override Vector3 OpenPush(Vector3 at)
@@ -151,10 +155,14 @@ public class WorldRiver : World
 
     protected override void Tick(float dt)
     {
-        if (Standing != null) SpeedFactor = 1f;
         foreach (Drifter d in drifters) d.Drift(dt);
+    }
+
+    protected override void TickFrog(float dt)
+    {
+        if (Standing != null) SpeedFactor = 1f;
         Vector3 at = Frog.position;
-        if (at.x > FallsAt - 0.5f && InStream(at) && !FrogUp && Time.time - washed > 2f) OverTheFalls();
+        if (at.x > FallsAt - 0.5f && InStream(at) && !FrogUp && Time.time - washed[Frogs.Now.Index] > 2f) OverTheFalls();
         else if (at.x > FallsAt - 13f && InStream(at) && Time.time - lastHint > 20f)
         {
             lastHint = Time.time;
@@ -165,13 +173,13 @@ public class WorldRiver : World
     // Down he goes, round and round, and comes up spluttering where he started.
     public void OverTheFalls()
     {
-        washed = Time.time;
+        washed[Frogs.Now.Index] = Time.time;
         Washes++;
         AudioDirector.Play("Splash", 1f);
         StoryPuffs.Land(Frog.position, 1.4f, 0.8f);
         Lose(3, "Over the falls! -3 flies");
         if (FrogsUI.Instance != null) FrogsUI.Instance.WashOver(new Color(0.75f, 0.93f, 1f));
-        PlaceFrog(StartSpot);
+        PlaceFrog(Party.BackWithFriends(StartSpot));
         FrogEffects.InvulnerableUntil = Time.time + 2.5f;
         PlayerMovement.StuckUntil = Time.time + 0.5f;
     }
@@ -180,7 +188,7 @@ public class WorldRiver : World
     public override void Ripple(Storybook book)
     {
         foreach (Drifter d in drifters)
-            if (d.Solid && FlatDistance(d.transform.position, Frog.position) < 7f) book.Press(d.transform.position, 1.6f);
+            if (d.Solid && FlatDistance(d.transform.position, Near(d.transform.position).position) < 7f) book.Press(d.transform.position, 1.6f);
     }
 
     public override Vector3 FlySpot()

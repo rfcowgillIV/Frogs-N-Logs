@@ -213,7 +213,12 @@ public class MiniMap : MonoBehaviour
         }
         if (GameSettings.MapHelper && HelperBuddy.Current != null)
             Dot(HelperBuddy.Current.transform.position, HelperColor, 10f, false, 0f);
-        if (player != null)
+        if (Party.Active)
+        {
+            foreach (FrogState f in Frogs.All)
+                if (f.Object != null) Dot(f.Position, f.Bubbled ? Color.white : Party.ColourOf(f.Index), 15f, true, f.Object.transform.eulerAngles.y);
+        }
+        else if (player != null)
             Dot(player.transform.position, FrogColor, 15f, true, player.transform.eulerAngles.y);
 
         for (int i = used; i < pool.Count; i++) if (pool[i].enabled) pool[i].enabled = false;

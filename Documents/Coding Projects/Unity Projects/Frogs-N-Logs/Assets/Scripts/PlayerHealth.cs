@@ -14,19 +14,31 @@ public class PlayerHealth : MonoBehaviour {
 		alive = true;
 	}
 
+	// Dec 2026: whose health it is (there can be several frogs: FrogState.cs).
+	private PlayerMovement body;
+	private FrogState State {
+		get {
+			if (body == null) body = GetComponent<PlayerMovement> ();
+			return body != null && body.State != null ? body.State : Frogs.One;
+		}
+	}
+
 	// Nov 2026: snakes, foxes and other ground hunters the frog jumped over. If one is still
 	// underneath when the frog lands, it catches it after all.
 	private readonly HashSet<Collider> jumpedOver = new HashSet<Collider> ();
 	public static int JumpedOverCount { get; private set; }
 
-	void OnTriggerEnter(Collider other) {
+	void OnTriggerEnter(Collider other) { using (Frogs.TurnOf (State)) Touched (other); }
+	void OnTriggerStay(Collider other) { using (Frogs.TurnOf (State)) Touching (other); }
+
+	private void Touched(Collider other) {
 		if (other.CompareTag ("Enemy")) {
 			if (JumpsOver (other)) return;
 			Catch (other);
 		}
 	}
 
-	void OnTriggerStay(Collider other) {
+	private void Touching(Collider other) {
 		if (jumpedOver.Count == 0 || !jumpedOver.Contains (other)) return;
 		if (JumpsOver (other)) return;
 		jumpedOver.Remove (other);
@@ -47,12 +59,19 @@ public class PlayerHealth : MonoBehaviour {
 
 	// Nov 2026: also used by attacks that aren't touching (the pike, the Great Owl's dive).
 	// attacker may be null.
-	public void Catch (Collider attacker) {
+	public void Catch (Collider attacker) { using (Frogs.TurnOf (State)) CatchHim (attacker); }
+
+	private void CatchHim (Collider attacker) {
 		if (!alive) {
 			return;
 		}
 		// A lily-pad shield, a dodge hop (or the moment right after either) saves the frog.
 		if (FrogEffects.TryAbsorbHit (attacker)) {
+			return;
+		}
+		// Playing together: into a bubble, for a friend to pop (Party.cs).
+		if (Party.Active) {
+			Party.CaughtOne (State);
 			return;
 		}
 		alive = false;

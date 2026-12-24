@@ -5,6 +5,7 @@ using UnityEngine;
 public class BouncePad : MonoBehaviour
 {
     private float lastBounce = -10f;
+    private readonly float[] bouncedAt = { -10f, -10f, -10f, -10f };
     private Transform cap;
     private Vector3 capScale;
 
@@ -48,10 +49,11 @@ public class BouncePad : MonoBehaviour
 
     void OnTriggerEnter(Collider other)
     {
-        if (!other.CompareTag("Player") || Time.time - lastBounce < 0.8f) return;
+        FrogState who;
+        if (!Frogs.Is(other, out who) || Time.time - bouncedAt[who.Index] < 0.8f) return;
         PlayerMovement frog = other.GetComponentInParent<PlayerMovement>();
         if (frog == null || !frog.enabled) return;
-        lastBounce = Time.time;
+        lastBounce = bouncedAt[who.Index] = Time.time;
         frog.Bounce(0.38f);
         AudioDirector.Play("Bounce", 0.8f);
         if (World.Active is WorldFair) AudioDirector.Play("Popcorn", 0.8f);

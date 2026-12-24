@@ -53,7 +53,8 @@ public class LeafPile : MonoBehaviour
 
     void OnTriggerEnter(Collider other)
     {
-        if (!other.CompareTag("Player") || Time.time - scatteredAt < 15.5f) return;
+        FrogState frog;
+        if (!Frogs.Is(other, out frog) || Time.time - scatteredAt < 15.5f) return;
         GameState game = GameState.Current;
         if (game == null || !game.IsPlaying) return;
         scatteredAt = Time.time;
@@ -62,7 +63,7 @@ public class LeafPile : MonoBehaviour
         if (hasFly)
         {
             hasFly = false;
-            ScoreCounter.score += 2 * Shop.PointsMultiplier;
+            using (Frogs.TurnOf(frog)) Frogs.Eat(2 * Shop.PointsMultiplier);
             FrogEffects.Say("A fly was hiding in the leaves! +2");
             AudioDirector.Play("FlyEat", 0.45f);
             AudioDirector.PlayNextNote();

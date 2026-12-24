@@ -76,6 +76,14 @@ public static class Shop
         new Item { id = "skin.river", name = "River frog", description = "Clear as snowmelt", costs = new int[0], group = "skin", tint = new Color(0.35f, 1.2f, 1.35f), unlockedBy = "river" },
         new Item { id = "hat.lamp", name = "Miner's lamp", description = "Never be in the dark again", costs = new int[0], group = "hat", unlockedBy = "cave" },
         new Item { id = "hat.shell", name = "Turtle shell", description = "A gift from an old grump", costs = new int[0], group = "hat", unlockedBy = "turtle" },
+        // Dec 2026: the party update's rewards.
+        new Item { id = "hat.party", name = "Party hat", description = "For a frog with friends", costs = new int[0], group = "hat", unlockedBy = "friend" },
+        new Item { id = "hat.ringmaster", name = "Ringmaster's hat", description = "Roll up, roll up!", costs = new int[0], group = "hat", unlockedBy = "targets" },
+        new Item { id = "hat.captain", name = "Captain's hat", description = "Master of the log", costs = new int[0], group = "hat", unlockedBy = "logroll" },
+        new Item { id = "hat.propeller", name = "Propeller cap", description = "Whirrrr!", costs = new int[0], group = "hat", unlockedBy = "bounce" },
+        new Item { id = "hat.explorer", name = "Explorer's hat", description = "For a frog who looks closely", costs = new int[0], group = "hat", unlockedBy = "scrapbook" },
+        new Item { id = "skin.rainbow", name = "Rainbow frog", description = "Every colour, one after another", costs = new int[0], group = "skin", tint = new Color(1f, 0.6f, 1.2f), unlockedBy = "critters" },
+        new Item { id = "skin.comet", name = "Comet frog", description = "Been a long, long way", costs = new int[0], group = "skin", tint = new Color(0.55f, 0.75f, 1.6f), unlockedBy = "endless" },
     };
 
     // ---- wallet ----
@@ -218,6 +226,14 @@ public static class Achievements
         new[] { "river", "Log rider", "Reach River Run, the start of Chapter 2" },
         new[] { "cave", "Night light", "Reach Glowworm Cave" },
         new[] { "turtle", "Turtle tamer", "Outsmart the snapping turtle" },
+        // Dec 2026, the party update
+        new[] { "friend", "Good friend", "Let a friend out of a bubble" },
+        new[] { "targets", "Sharp tongue", "Win silver at Tongue Targets" },
+        new[] { "logroll", "Log legend", "Win silver at Roll With It" },
+        new[] { "bounce", "Over the moon", "Win silver at Moon Bounce" },
+        new[] { "scrapbook", "Curious frog", "Find 14 things for the scrapbook" },
+        new[] { "critters", "Friend to all", "Fill the whole scrapbook" },
+        new[] { "endless", "Long hopper", "Turn 8 pages in Endless Hop" },
     };
 
     public static bool Has(string id) { return PlayerPrefs.GetInt("FNL.ach." + id, 0) == 1; }

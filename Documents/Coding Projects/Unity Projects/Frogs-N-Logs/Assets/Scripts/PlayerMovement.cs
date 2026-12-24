@@ -33,8 +33,13 @@ public class PlayerMovement : MonoBehaviour {
 	[SerializeField]
 	private float acceleration = 45f;
 
+	// Dec 2026: what this frog is up to (FrogState.cs). The statics below are about the frog whose
+	// turn it is (Frogs.Now), which is the only frog there is unless you're playing together.
+	public FrogState State { get; private set; }
+	public static FrogState Joining; // the next frog to wake up is this one (Party.cs)
+
 	// Power-ups and shop upgrades multiply this (1 = normal speed).
-	public static float SpeedMultiplier = 1f;
+	public static float SpeedMultiplier { get { return Frogs.Now.SpeedMultiplier; } set { Frogs.Now.SpeedMultiplier = value; } }
 
 	// For the automated play tests: pretend a direction is being held.
 	public static Vector3? TestMoveOverride;
@@ -53,11 +58,9 @@ public class PlayerMovement : MonoBehaviour {
 	// while leaping. Recharges in a couple of seconds.
 	public const float DodgeSpeed = 18f;
 	public const float DodgeSeconds = 0.22f;
-	public static float DodgeCooldown { get { return Rewards.DodgeCooldown; } } // 2.5 s (Quick dodge reward: 1.6 s)
-	public static float DodgeReadyAt;
-	private static float dodgeUntil;
-	private static Vector3 dodgeDirection;
-	public static bool Dodging { get { return Time.time < dodgeUntil; } }
+	public static float DodgeCooldown { get { return Rewards.DodgeCooldown * Heroes.DodgeRest; } } // 2.5 s (Quick dodge reward: 1.6 s)
+	public static float DodgeReadyAt { get { return Frogs.Now.DodgeReadyAt; } set { Frogs.Now.DodgeReadyAt = value; } }
+	public static bool Dodging { get { return Time.time < Frogs.Now.DodgeUntil; } }
 	public static int DodgeCount { get; private set; } // Dec 2026: for the tutorial
 
 	// ---- Nov 2026: jump ----
@@ -68,52 +71,51 @@ public class PlayerMovement : MonoBehaviour {
 	// the model rises (CharacterVisual.cs).
 	// 0.55 s and 1.3 m (Super jump reward: 0.7 s and 1.9 m).
 	public static float JumpSeconds { get { return Rewards.JumpSeconds; } }
-	public static float JumpHeight { get { return Rewards.JumpHeight; } }
+	public static float JumpHeight { get { return Rewards.JumpHeight * Heroes.JumpScale; } }
 	private const float JumpBuffer = 0.15f;
-	private static float jumpStart = -10f;
-	private static float jumpQueuedUntil;
-	public static float JumpReadyAt;
+	public static float JumpReadyAt { get { return Frogs.Now.JumpReadyAt; } set { Frogs.Now.JumpReadyAt = value; } }
 	public static int JumpCount { get; private set; }
-	public static bool Airborne { get { return Time.time < jumpStart + JumpSeconds || Gliding || Afloat; } }
+	public static bool Airborne { get { return Time.time < Frogs.Now.JumpStart + JumpSeconds || Gliding || Afloat; } }
 
 	// ---- Dec 2026, Chapter 2 (World.cs) ----
 	// Treetops: press jump again in the air and the frog glides on a leaf, further and slower down.
 	public const float GlideSeconds = 1.25f;
 	public const float GlideSpeed = 1.45f;
-	private static float glideStart = -10f, glideFrom;
-	public static bool Gliding { get { return Time.time < glideStart + GlideSeconds; } }
-	public static void EndGlide () { glideStart = -10f; }
+	public static bool Gliding { get { return Time.time < Frogs.Now.GlideStart + GlideSeconds; } }
+	public static void EndGlide () { Frogs.Now.GlideStart = -10f; }
 	// Under the Pond: high enough off the bottom to pass over things.
-	public static bool Afloat;
+	public static bool Afloat { get { return Frogs.Now.Afloat; } set { Frogs.Now.Afloat = value; } }
 
 	// How high the frog is right now (metres): a smooth arc up and back down.
 	public static float JumpLift {
 		get {
-			if (Gliding) return glideFrom * (1f - Mathf.Pow ((Time.time - glideStart) / GlideSeconds, 2.2f));
-			float t = (Time.time - jumpStart) / JumpSeconds;
+			if (Gliding) return Frogs.Now.GlideFrom * (1f - Mathf.Pow ((Time.time - Frogs.Now.GlideStart) / GlideSeconds, 2.2f));
+			float t = (Time.time - Frogs.Now.JumpStart) / JumpSeconds;
 			if (t < 0f || t >= 1f) return 0f;
 			return JumpHeight * 4f * t * (1f - t);
 		}
 	}
 
 	// Returns true if the frog left the ground (false while already in the air or stuck).
-	public bool Jump () {
+	public bool Jump () { using (Frogs.TurnOf (State)) return TryJump (); }
+
+	private bool TryJump () {
 		if (!enabled || Time.timeScale == 0f || Time.time < JumpReadyAt) return false; // not while paused
 		if (World.Active != null && World.Active.TakesJump ()) return true; // swimming
 		if (Airborne) {
 			if (World.Active != null && World.Active.CanGlide && !Gliding && JumpLift > 0.25f) {
-				glideFrom = Mathf.Max (JumpLift, JumpHeight * 0.75f);
-				glideStart = Time.time;
-				jumpStart = -10f;
+				State.GlideFrom = Mathf.Max (JumpLift, JumpHeight * 0.75f);
+				State.GlideStart = Time.time;
+				State.JumpStart = -10f;
 				AudioDirector.Play ("Glide", 0.7f);
 				return true;
 			}
-			jumpQueuedUntil = Time.time + JumpBuffer; // jump again on landing
+			State.JumpQueuedUntil = Time.time + JumpBuffer; // jump again on landing
 			return false;
 		}
 		if (Stuck) return false;
-		jumpStart = Time.time;
-		jumpQueuedUntil = 0f;
+		State.JumpStart = Time.time;
+		State.JumpQueuedUntil = 0f;
 		JumpCount++;
 		if (World.Active != null) World.Active.Jumped (); // (the bats heard that)
 		AudioDirector.Play ("Hop", 0.55f);
@@ -139,52 +141,57 @@ public class PlayerMovement : MonoBehaviour {
 
 	// 1 = normal grip. Lower = slippery (Winter ice): the frog takes longer to speed up,
 	// turn and stop, so it slides.
-	public static float Grip = 1f;
+	public static float Grip { get { return Frogs.Now.Grip; } set { Frogs.Now.Grip = value; } }
 
 	public static PlayerMovement Instance { get; private set; }
 
 	void Awake () {
-		Instance = this;
-		DodgeReadyAt = 0f;
-		dodgeUntil = 0f;
-		jumpStart = -10f;
-		jumpQueuedUntil = 0f;
-		JumpReadyAt = 0f;
-		Grip = 1f;
-		StuckUntil = 0f;
-		EndGlide ();
-		Afloat = false;
+		State = Joining ?? Frogs.One;
+		if (State == Frogs.One) {
+			Instance = this;
+			Frogs.JustOne ();
+		}
+		State.Reset ();
+		State.Body = this;
+		State.Object = gameObject;
 	}
 
 	// Giant mushrooms (Autumn Woods) launch the frog forward. Not limited by the dodge recharge.
-	public void Bounce (float seconds = 0.35f) {
+	public void Bounce (float seconds = 0.35f) { using (Frogs.TurnOf (State)) BounceOn (seconds); }
+
+	private void BounceOn (float seconds) {
 		Vector3 dir = movement.sqrMagnitude > 0.01f ? movement.normalized : transform.forward;
 		dir.y = 0f;
-		dodgeDirection = dir.sqrMagnitude > 0.01f ? dir.normalized : Vector3.forward;
-		dodgeUntil = Time.time + seconds;
+		State.DodgeDirection = dir.sqrMagnitude > 0.01f ? dir.normalized : Vector3.forward;
+		State.DodgeUntil = Time.time + seconds;
+		State.DodgePace = 1f;
 		FrogEffects.InvulnerableUntil = Mathf.Max (FrogEffects.InvulnerableUntil, Time.time + seconds);
 	}
 
 	// Thin ice (Winter Freeze): stuck for a moment after falling through.
-	public static float StuckUntil;
+	public static float StuckUntil { get { return Frogs.Now.StuckUntil; } set { Frogs.Now.StuckUntil = value; } }
 	public static bool Stuck { get { return Time.time < StuckUntil; } }
 
 	// Leap in the direction you're steering (or the way you're facing). Returns true if it
 	// happened (false while recharging).
-	public bool Dodge () {
+	public bool Dodge () { using (Frogs.TurnOf (State)) return TryDodge (); }
+
+	private bool TryDodge () {
 		if (!enabled || Time.time < DodgeReadyAt) return false;
 		Vector3 dir = movement.sqrMagnitude > 0.01f ? movement.normalized : transform.forward;
 		dir.y = 0f;
 		if (dir.sqrMagnitude < 0.01f) dir = Vector3.forward;
-		dodgeDirection = dir.normalized;
-		dodgeUntil = Time.time + DodgeSeconds;
+		State.DodgeDirection = dir.normalized;
+		State.DodgeUntil = Time.time + DodgeSeconds;
+		State.DodgePace = Heroes.DodgeReach;
 		DodgeReadyAt = Time.time + DodgeCooldown;
 		DodgeCount++;
 		if (World.Active != null) World.Active.Dodged ();
 		// Can't be caught mid-leap (and for a moment after landing).
 		FrogEffects.InvulnerableUntil = Mathf.Max (FrogEffects.InvulnerableUntil, Time.time + DodgeSeconds + 0.15f);
-		velocity = dodgeDirection * hopSpeed * SpeedMultiplier;
+		velocity = State.DodgeDirection * hopSpeed * SpeedMultiplier;
 		AudioDirector.Play ("Dodge", 0.7f);
+		Heroes.Dodged (State); // (Biscuit barks, Marmalade pounces...)
 		return true;
 	}
 
@@ -199,8 +206,8 @@ public class PlayerMovement : MonoBehaviour {
 
 	void OnEnable () {
 		// The Start / A press that began the round shouldn't also dodge.
-		DodgeReadyAt = Mathf.Max (DodgeReadyAt, Time.time + 0.3f);
-		JumpReadyAt = Time.time + 0.3f; // ...or jump (Space starts a round too)
+		State.DodgeReadyAt = Mathf.Max (State.DodgeReadyAt, Time.time + 0.3f);
+		State.JumpReadyAt = Time.time + 0.3f; // ...or jump (Space starts a round too)
 	}
 
 	void OnDisable () {
@@ -219,9 +226,14 @@ public class PlayerMovement : MonoBehaviour {
 	}
 
 	// Update is called once per frame
-	void Update () {
+	void Update () { using (Frogs.TurnOf (State)) Steer (); }
 
-		if (TestMoveOverride.HasValue) {
+	private void Steer () {
+
+		if (Party.Active) {
+			// Playing together: everyone has their own controls (PartyInput.cs).
+			movement = Party.MoveFor (State);
+		} else if (TestMoveOverride.HasValue) {
 			movement = TestMoveOverride.Value;
 		} else if (ClockMode.Active) {
 			// Clock mode: the frog plays by itself (ClockPilot.cs).
@@ -248,11 +260,11 @@ public class PlayerMovement : MonoBehaviour {
 			movement.Normalize ();
 		}
 
-		if (KeyBindings.DodgePressed ()) {
+		if (Party.Active ? Party.Pressed (State, KeyBindings.DodgeHop) : KeyBindings.DodgePressed ()) {
 			Dodge ();
 		}
 
-		if (KeyBindings.JumpPressed () || (!Airborne && Time.time < jumpQueuedUntil)) {
+		if ((Party.Active ? Party.Pressed (State, KeyBindings.Jump) : KeyBindings.JumpPressed ()) || (!Airborne && Time.time < State.JumpQueuedUntil)) {
 			Jump ();
 		}
 	}
@@ -265,7 +277,9 @@ public class PlayerMovement : MonoBehaviour {
 		}
 	}
 
-	void FixedUpdate () {
+	void FixedUpdate () { using (Frogs.TurnOf (State)) Hop (); }
+
+	private void Hop () {
 		bool moving = movement != Vector3.zero;
 
 		if (!ClassicRootMotion) {
@@ -276,7 +290,7 @@ public class PlayerMovement : MonoBehaviour {
 			Vector3 target = movement * hopSpeed * SpeedMultiplier * (Gliding ? GlideSpeed : 1f);
 			velocity = Vector3.MoveTowards (velocity, target, acceleration * Mathf.Clamp (Grip, 0.05f, 1f) * Time.fixedDeltaTime);
 			// (World.Push: riding a log, a current, the wind - Chapter 2.)
-			Vector3 pace = (Dodging ? dodgeDirection * DodgeSpeed : velocity) + World.Push;
+			Vector3 pace = (Dodging ? State.DodgeDirection * DodgeSpeed * State.DodgePace : velocity) + World.Push + State.Nudge;
 			if (pace != Vector3.zero) playerRigidbody.MovePosition (playerRigidbody.position + pace * Time.fixedDeltaTime);
 			// No leftover sliding from bumps.
 			playerRigidbody.linearVelocity = new Vector3 (0f, playerRigidbody.linearVelocity.y, 0f);

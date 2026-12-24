@@ -66,7 +66,7 @@ public class FollowCamera : MonoBehaviour {
 
 	// The view in use right now (Classic in clock mode).
 	public static CameraView ActiveView {
-		get { return ClockMode.Active ? CameraView.Classic : GameSettings.CameraView; }
+		get { return ClockMode.Active || Party.Active ? CameraView.Classic : GameSettings.CameraView; }
 	}
 
 	// The direction "up" on the stick means, flattened onto the ground.
@@ -120,6 +120,12 @@ public class FollowCamera : MonoBehaviour {
 	// Dec 2026: jump straight to the frog (he's just been put somewhere new).
 	public void Snap () {
 		if (player == null) return;
+		if (Party.Active) {
+			Party.ResetZoom ();
+			transform.rotation = classicRotation;
+			transform.position = Frogs.Middle + offset * DistanceScale;
+			return;
+		}
 		if (ActiveView == CameraView.Classic) {
 			transform.rotation = classicRotation;
 			transform.position = player.position + offset * DistanceScale;
@@ -145,6 +151,16 @@ public class FollowCamera : MonoBehaviour {
 		if (view != shownView || needsSwitch) {
 			needsSwitch = false;
 			SwitchTo (view);
+		}
+
+		// Playing together: everyone in view (Party.cs), unless the game has a camera of its own (FairGames.cs).
+		if (Party.Active) {
+			if (FairGame.Active != null && FairGame.Active.PoseCamera (cam)) return;
+			Vector3 away = offset * DistanceScale;
+			transform.rotation = classicRotation;
+			Vector3 at = Party.Heart + away * Party.ZoomFor (cam, classicRotation, away);
+			transform.position = Vector3.Lerp (transform.position, at, cameraFollowSpeed * Time.deltaTime);
+			return;
 		}
 
 		if (view == CameraView.Classic) {

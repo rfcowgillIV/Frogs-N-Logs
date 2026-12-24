@@ -28,6 +28,9 @@ public class WorldFair : World
 
     private static readonly Vector3[] Cups = { new Vector3(-13f, 6.5f, 3f), new Vector3(13f, 6.5f, 3f), new Vector3(-13f, -11f, 2.6f) };
 
+    // The booths (FairGames.cs) are set up in the middle of the same fair, with the rides packed away.
+    protected virtual bool Rides { get { return true; } }
+
     private float left = Seconds;
     private bool done;
     public float SecondsLeft { get { return left; } set { left = value; } }
@@ -72,7 +75,7 @@ public class WorldFair : World
             WorldBits.Paint(tent, hues[i * 2 % hues.Length]);
         }
         // Teacups you can ride.
-        for (int i = 0; i < Cups.Length; i++)
+        for (int i = 0; i < Cups.Length && Rides; i++)
         {
             var go = new GameObject("Teacup ride");
             go.transform.SetParent(transform, false);
@@ -103,7 +106,7 @@ public class WorldFair : World
             GameObject candy = Prop("CottonCandy", c.x, c.y, Range(0f, 360f), 1.5f, 0.4f);
             WorldBits.Paint(candy, c.x > 0f ? new Color(1f, 0.62f, 0.82f) : new Color(0.60f, 0.86f, 1f));
         }
-        foreach (Vector2 c in new[] { new Vector2(6f, 3.5f), new Vector2(-7f, 1.5f), new Vector2(15f, -12f), new Vector2(-18f, -8f), new Vector2(19f, 9f) }) Popcorn(c.x, c.y);
+        if (Rides) foreach (Vector2 c in new[] { new Vector2(6f, 3.5f), new Vector2(-7f, 1.5f), new Vector2(15f, -12f), new Vector2(-18f, -8f), new Vector2(19f, 9f) }) Popcorn(c.x, c.y);
 
         // Strings of lights between posts.
         var posts = new List<Vector3>();
@@ -132,7 +135,7 @@ public class WorldFair : World
             l.position = Vector3.Lerp(posts[i], posts[i + 1], 0.5f) + Vector3.down * 2f;
             AddLamp(l, Vector3.zero, 10f, new Color(0.95f, 0.72f, 0.42f));
         }
-        for (int i = 0; i < Cups.Length; i++)
+        for (int i = 0; i < Cups.Length && Rides; i++)
         {
             var l = new GameObject("Ride light").transform;
             l.SetParent(transform, false);
@@ -210,21 +213,25 @@ public class WorldFair : World
             b.at.rotation = Quaternion.Euler(Mathf.Sin(b.sway * 1.7f) * 7f, 0f, Mathf.Cos(b.sway * 1.4f) * 7f);
             float up = p.y - Storybook.HeightAt(p.x, p.z);
             if (up > 9f) { Release(b); continue; }
-            if (up > 3.2f + PlayerMovement.JumpLift || FlatDistance(p, Frog.position) > 1.15f) continue;
+            if (!Rides) continue;
+            FrogState f = Frogs.Nearest(p) ?? Frogs.One;
+            float reach;
+            using (Frogs.TurnOf(f)) reach = 3.2f + PlayerMovement.JumpLift;
+            if (up > reach || FlatDistance(p, f.Position) > 1.15f) continue;
             Popped++;
-            ScoreCounter.score += 1;
+            using (Frogs.TurnOf(f)) Frogs.Eat(1);
             AudioDirector.Play("BalloonPop", 0.7f);
             Burst(p + Vector3.up * 0.8f, bulbColours[Popped % bulbColours.Length].GetColor("_Color"), 14, 0.4f);
             Release(b);
         }
         if (Time.time > nextRocket)
         {
-            nextRocket = Time.time + (left < 8f ? 0.35f : Random.Range(1.2f, 2.6f));
-            Vector3 at = Frog.position + new Vector3(Random.Range(-13f, 13f), Random.Range(4f, 7f), Random.Range(5f, 13f));
+            nextRocket = Time.time + (left < 8f ? 0.35f : Random.Range(1.2f, 2.6f)) * (Rides ? 1f : 3f);
+            Vector3 at = Frogs.Middle + new Vector3(Random.Range(-13f, 13f), Random.Range(4f, 7f), Random.Range(5f, 13f));
             Burst(at, Color.HSVToRGB(Random.value, 0.65f, 1f), 46, 1f);
             AudioDirector.Play("Firework", 0.45f);
         }
-        if (done) return;
+        if (done || !Rides) return;
         left -= dt;
         if (left > 0f) return;
         done = true;
@@ -232,7 +239,7 @@ public class WorldFair : World
         if (LevelManager.Instance != null) LevelManager.Instance.FinishGame();
     }
 
-    private void Burst(Vector3 at, Color color, int sparks, float power)
+    protected void Burst(Vector3 at, Color color, int sparks, float power)
     {
         for (int i = 0; i < sparks; i++)
         {

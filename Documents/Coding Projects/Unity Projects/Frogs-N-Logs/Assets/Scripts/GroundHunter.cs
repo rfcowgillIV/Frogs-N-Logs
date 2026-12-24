@@ -13,6 +13,7 @@ public class GroundHunter : MonoBehaviour
 
     private NavMeshAgent agent;
     private Transform frog;
+    private FrogState quarry;
     private float stunnedUntil;
     private Animation anim;
     private string runClip, idleClip, playing;
@@ -87,12 +88,9 @@ public class GroundHunter : MonoBehaviour
 
     void Update()
     {
-        if (frog == null)
-        {
-            GameObject p = SceneRefs.Player;
-            if (p == null) return;
-            frog = p.transform;
-        }
+        quarry = Frogs.Quarry(quarry, transform.position);
+        if (quarry.Object == null) return;
+        frog = quarry.Object.transform;
         if (agent == null || !agent.isOnNavMesh)
         {
             NavMeshHit hit;
@@ -105,8 +103,8 @@ public class GroundHunter : MonoBehaviour
         agent.speed = 3.6f * difficulty * (Cheats.SlowBird ? 0.5f : 1f);
         agent.isStopped = !playing || Stunned;
 
-        if (!HidingSpot.FrogHidden) lastSeen = frog.position;
-        if (HidingSpot.FrogHidden)
+        if (!quarry.Hidden) lastSeen = frog.position;
+        if (quarry.Hidden)
         {
             // Sniff around where it last saw you.
             if (Time.time > wanderPick)

@@ -108,6 +108,86 @@ public static class StoryPuffs
         }
     }
 
+    // A ring that sweeps outwards along the ground (Biscuit's bark, a bubble popping).
+    public static void Ring(Vector3 at, float radius, Color color)
+    {
+        if (Time.timeScale == 0f || Storybook.Instance == null) return;
+        if (dust == null) dust = Make("Dust", 0f, 60);
+        var main = dust.main;
+        if (main.maxParticles < 200) main.maxParticles = 200;
+        const float seconds = 0.45f;
+        for (int i = 0; i < 40; i++)
+        {
+            float a = i / 40f * Mathf.PI * 2f;
+            var dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+            dust.Emit(new ParticleSystem.EmitParams
+            {
+                position = at + dir * 0.4f,
+                velocity = dir * (radius - 0.4f) / seconds,
+                startColor = color,
+                startSize = 0.5f,
+                startLifetime = seconds,
+            }, 1);
+        }
+    }
+
+    // Something's hiding here...
+    public static void Twinkle(Vector3 at, int count)
+    {
+        if (Time.timeScale == 0f || Storybook.Instance == null) return;
+        if (dust == null) dust = Make("Dust", 0f, 60);
+        for (int i = 0; i < count; i++)
+        {
+            dust.Emit(new ParticleSystem.EmitParams
+            {
+                position = at + Random.insideUnitSphere * 0.45f,
+                velocity = Vector3.up * Random.Range(0.5f, 1.1f) + Random.insideUnitSphere * 0.3f,
+                startColor = new Color(1f, 0.95f, 0.55f, 1f),
+                startSize = Random.Range(0.14f, 0.26f),
+                startLifetime = Random.Range(0.7f, 1.2f),
+            }, 1);
+        }
+    }
+
+    public static void Hearts(Vector3 at, int count)
+    {
+        if (Time.timeScale == 0f || Storybook.Instance == null) return;
+        if (dust == null) dust = Make("Dust", 0f, 60);
+        for (int i = 0; i < count; i++)
+        {
+            dust.Emit(new ParticleSystem.EmitParams
+            {
+                position = at + Random.insideUnitSphere * 0.4f,
+                velocity = Vector3.up * Random.Range(0.8f, 1.6f) + Random.insideUnitSphere * 0.4f,
+                startColor = Random.value < 0.6f ? new Color(1f, 0.45f, 0.58f, 1f) : new Color(1f, 0.78f, 0.84f, 1f),
+                startSize = Random.Range(0.18f, 0.32f),
+                startLifetime = Random.Range(0.8f, 1.3f),
+            }, 1);
+        }
+    }
+
+    // Hooray!
+    public static void Confetti(Vector3 at, int count, float power = 1f)
+    {
+        if (Storybook.Instance == null) return;
+        if (bits == null) bits = Make("Splashes and grass", 0.9f, 160);
+        var main = bits.main;
+        if (main.maxParticles < 500) main.maxParticles = 500;
+        for (int i = 0; i < count; i++)
+        {
+            Vector3 dir = Random.insideUnitSphere;
+            dir.y = Mathf.Abs(dir.y) * 1.3f + 0.5f;
+            bits.Emit(new ParticleSystem.EmitParams
+            {
+                position = at,
+                velocity = dir * Random.Range(3f, 6.5f) * power,
+                startColor = Color.HSVToRGB(Random.value, 0.62f, 1f),
+                startSize = Random.Range(0.10f, 0.22f),
+                startLifetime = Random.Range(0.9f, 1.6f),
+            }, 1);
+        }
+    }
+
     // A pile of leaves goes flying.
     public static void Leaves(Vector3 at)
     {

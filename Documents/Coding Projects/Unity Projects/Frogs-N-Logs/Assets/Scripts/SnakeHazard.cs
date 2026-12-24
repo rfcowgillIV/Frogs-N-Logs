@@ -22,6 +22,7 @@ public class SnakeHazard : MonoBehaviour
     private readonly List<Transform> body = new List<Transform>();
     private readonly List<Vector3> trail = new List<Vector3>();
     private Transform frog;
+    private FrogState quarry;
     private float stunnedUntil;
     private float wanderTimer;
     private float baseSpeed;
@@ -178,6 +179,8 @@ public class SnakeHazard : MonoBehaviour
 
         if (playing && !IsStunned)
         {
+            quarry = Frogs.Quarry(quarry, transform.position);
+            if (quarry.Object != null) frog = quarry.Object.transform;
             bool chasing = frog != null && frog.gameObject.activeInHierarchy
                            && Vector3.Distance(frog.position, transform.position) < ChaseRange;
             if (chasing)

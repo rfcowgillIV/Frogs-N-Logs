@@ -29,7 +29,11 @@ public class WorldUnderPond : World
         return n > 0.56f ? 2.7f : n > 0.48f ? 0.5f : 0f;
     }
 
-    private float air = 1f, rise, gasped;
+    private readonly float[] airs = { 1f, 1f, 1f, 1f }, rises = new float[FrogState.Most], kicks = new float[FrogState.Most], gasps = new float[FrogState.Most];
+    private float air { get { return airs[Frogs.Now.Index]; } set { airs[Frogs.Now.Index] = value; } }
+    private float rise { get { return rises[Frogs.Now.Index]; } set { rises[Frogs.Now.Index] = value; } }
+    private float kick { get { return kicks[Frogs.Now.Index]; } set { kicks[Frogs.Now.Index] = value; } }
+    private float gasped { get { return gasps[Frogs.Now.Index]; } set { gasps[Frogs.Now.Index] = value; } }
     public float Air { get { return air; } set { air = value; } }
     public float Depth { get { return rise; } }
     private readonly List<Transform> vents = new List<Transform>();
@@ -44,12 +48,13 @@ public class WorldUnderPond : World
 
     protected override void Build()
     {
-        air = 1f;
-        rise = 0f;
         MeterName = "Air";
         MeterColor = new Color(0.62f, 0.93f, 1f);
-        Meter = 1f;
-        PlayerMovement.Grip = 0.24f; // everything's slow and floaty
+        foreach (FrogState f in Frogs.All)
+        {
+            f.Meter = 1f;
+            f.Grip = 0.24f; // everything's slow and floaty
+        }
         string[] rocks = { "Rock_Medium_1", "Rock_Medium_2", "Rock_Medium_3" };
         for (int i = 0; i < 26; i++) Plant(rocks[i % 3], Range(-35f, 35f), Range(-28f, 28f), Range(0.7f, 1.5f), i % 2 == 0);
         for (int i = 0; i < 54; i++)
@@ -120,7 +125,7 @@ public class WorldUnderPond : World
     {
         bool mine = Active == this;
         base.OnDestroy();
-        if (mine) PlayerMovement.Afloat = false;
+        if (mine) foreach (FrogState f in Frogs.All) f.Afloat = false;
     }
 
     // Jump is a kick towards the surface.
@@ -130,13 +135,24 @@ public class WorldUnderPond : World
         kick = Mathf.Min(kick + 3.4f, 4.6f);
         PlayerMovement.JumpReadyAt = Time.time + 0.18f;
         AudioDirector.Play("Bubbles", 0.5f);
+        trail.transform.position = Frog.position + Vector3.up * (0.7f + rise);
         for (int i = 0; i < 6; i++) trail.Emit(1);
         return true;
     }
 
-    private float kick;
-
     protected override void Tick(float dt)
+    {
+        foreach (Bubble b in bubbles) Float(b, dt);
+        foreach (Clam c in clams) Mind(c);
+        foreach (School s in schools) Swim(s, dt);
+        foreach (Pike p in pikes)
+        {
+            FrogState f = Frogs.Nearest(p.transform.position) ?? Frogs.One;
+            using (Frogs.TurnOf(f)) p.Hunt(Frog, rise, dt);
+        }
+    }
+
+    protected override void TickFrog(float dt)
     {
         PlayerMovement.Grip = 0.24f;
         SpeedFactor = 1.05f;
@@ -150,10 +166,15 @@ public class WorldUnderPond : World
         trail.transform.position = Frog.position + Vector3.up * (0.7f + rise);
 
         Breathe(dt);
-        foreach (Bubble b in bubbles) Float(b, dt);
-        foreach (Clam c in clams) Mind(c);
-        foreach (School s in schools) Swim(s, dt);
-        foreach (Pike p in pikes) p.Hunt(Frog, rise, dt);
+        foreach (Bubble b in bubbles) Catch(b);
+        foreach (Clam c in clams) Pearl(c);
+    }
+
+    public override Vector3? Refuge(Vector3 at)
+    {
+        Transform best = null;
+        foreach (Transform v in vents) if (best == null || FlatDistance(v.position, at) < FlatDistance(best.position, at)) best = v;
+        return best != null ? best.position : (Vector3?)null;
     }
 
     private void Breathe(float dt)
@@ -175,7 +196,7 @@ public class WorldUnderPond : World
     private void Send(Bubble b)
     {
         Vector2 o = Random.insideUnitCircle * 14f;
-        Vector3 p = Frog != null ? Frog.position + new Vector3(o.x, 0f, o.y) : new Vector3(o.x, 0f, o.y);
+        Vector3 p = Frogs.Any().Position + new Vector3(o.x, 0f, o.y);
         p.x = Mathf.Clamp(p.x, -34f, 34f);
         p.z = Mathf.Clamp(p.z, -27f, 27f);
         p.y = Storybook.HeightAt(p.x, p.z) + 0.2f;
@@ -189,7 +210,13 @@ public class WorldUnderPond : World
         p.x += Mathf.Sin(Time.time * 1.7f + b.speed * 40f) * 0.25f * dt;
         b.at.position = p;
         float ground = Storybook.HeightAt(p.x, p.z);
-        if (p.y - ground > 4.6f) { Send(b); return; }
+        if (p.y - ground > 4.6f) Send(b);
+    }
+
+    private void Catch(Bubble b)
+    {
+        Vector3 p = b.at.position;
+        float ground = Storybook.HeightAt(p.x, p.z);
         // Close enough, and about the right height?
         if (FlatDistance(p, Frog.position) > 1.0f || Mathf.Abs(p.y - ground - rise - 0.5f) > 1.15f) return;
         air = Mathf.Clamp01(air + 0.30f);
@@ -199,13 +226,19 @@ public class WorldUnderPond : World
 
     private void Mind(Clam c)
     {
-        float open = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.1f, 0.5f, Mathf.Sin(Time.time * 0.8f + c.phase)));
+        float open = Open(c);
         if (c.lid != null) c.lid.localRotation = Quaternion.Euler(-58f * open, 0f, 0f);
         bool has = Time.time > c.emptyUntil;
         if (c.pearl.activeSelf != has) c.pearl.SetActive(has);
-        if (!has || open < 0.55f || rise > 1.2f || FlatDistance(c.root.position, Frog.position) > 1.15f) return;
+    }
+
+    private static float Open(Clam c) { return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.1f, 0.5f, Mathf.Sin(Time.time * 0.8f + c.phase))); }
+
+    private void Pearl(Clam c)
+    {
+        if (Time.time <= c.emptyUntil || Open(c) < 0.55f || rise > 1.2f || FlatDistance(c.root.position, Frog.position) > 1.15f) return;
         c.emptyUntil = Time.time + 20f;
-        ScoreCounter.score += 3 * Shop.PointsMultiplier;
+        Frogs.Eat(3 * Shop.PointsMultiplier);
         AudioDirector.Play("Pearl", 0.8f);
         FrogEffects.Say("A pearl! +" + 3 * Shop.PointsMultiplier);
     }
@@ -213,7 +246,7 @@ public class WorldUnderPond : World
     private void Swim(School s, float dt)
     {
         if (Time.time > s.turnAt) { s.turnAt = Time.time + Random.Range(2f, 5f); s.way = Quaternion.Euler(0f, Random.Range(-70f, 70f), 0f) * s.way; }
-        Vector3 away = Flat(s.at - Frog.position);
+        Vector3 away = Flat(s.at - Near(s.at).position);
         if (away.magnitude < 4f) s.way = Vector3.Lerp(s.way, away.normalized, 4f * dt).normalized; // scatter from the frog
         s.at += s.way * (away.magnitude < 5f ? 5f : 1.8f) * dt;
         if (Mathf.Abs(s.at.x) > 31f || Mathf.Abs(s.at.z) > 24f) { s.way = Flat(-s.at).normalized; s.at = new Vector3(Mathf.Clamp(s.at.x, -31f, 31f), 0f, Mathf.Clamp(s.at.z, -24f, 24f)); }

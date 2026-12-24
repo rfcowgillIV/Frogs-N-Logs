@@ -21,9 +21,10 @@ public static class FrogEffects
 {
     public static event Action<string> Announce; // short message for the HUD ("Speed boost!")
 
-    public static float BoostUntil;
-    public static bool ShieldActive;
-    public static float InvulnerableUntil;
+    // (Of the frog whose turn it is: FrogState.cs.)
+    public static float BoostUntil { get { return Frogs.Now.BoostUntil; } set { Frogs.Now.BoostUntil = value; } }
+    public static bool ShieldActive { get { return Frogs.Now.ShieldActive; } set { Frogs.Now.ShieldActive = value; } }
+    public static float InvulnerableUntil { get { return Frogs.Now.InvulnerableUntil; } set { Frogs.Now.InvulnerableUntil = value; } }
 
     public const float BoostMultiplier = 1.6f;
     public const float BoostSeconds = 6f;
@@ -33,9 +34,7 @@ public static class FrogEffects
 
     public static void ResetRound()
     {
-        BoostUntil = 0f;
-        ShieldActive = false;
-        InvulnerableUntil = 0f;
+        foreach (FrogState f in Frogs.All) f.ClearEffects();
     }
 
     public static void Say(string message)
@@ -50,7 +49,7 @@ public static class FrogEffects
         switch (type)
         {
             case PowerUpType.GoldenFly:
-                ScoreCounter.score += 5 * Shop.PointsMultiplier;
+                Frogs.Eat(5 * Shop.PointsMultiplier);
                 Achievements.Unlock("golden");
                 Say("Golden fly! +" + (5 * Shop.PointsMultiplier));
                 break;

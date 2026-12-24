@@ -33,7 +33,7 @@ using Object = UnityEngine.Object;
 
 namespace FrogsNLogs.Tests
 {
-    public class FrogsPlayTests
+    public partial class FrogsPlayTests
     {
         private const string ScenePath = "Assets/_Scenes.unity";
 
@@ -63,12 +63,16 @@ namespace FrogsNLogs.Tests
 
         private static object GetStatic(string typeName, string field)
         {
-            return GameType(typeName).GetField(field, BindingFlags.Public | BindingFlags.Static).GetValue(null);
+            // (Dec 2026: things about the frog moved to FrogState, and are properties here now.)
+            FieldInfo f = GameType(typeName).GetField(field, BindingFlags.Public | BindingFlags.Static);
+            return f != null ? f.GetValue(null) : GameType(typeName).GetProperty(field, BindingFlags.Public | BindingFlags.Static).GetValue(null);
         }
 
         private static object GetField(object obj, string field)
         {
-            return obj.GetType().GetField(field, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance).GetValue(obj);
+            const BindingFlags any = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
+            FieldInfo f = obj.GetType().GetField(field, any);
+            return f != null ? f.GetValue(obj) : obj.GetType().GetProperty(field, any).GetValue(obj);
         }
 
         private static void Call(object obj, string method)
@@ -89,7 +93,9 @@ namespace FrogsNLogs.Tests
 
         private static void SetStaticField(string typeName, string field, object value)
         {
-            GameType(typeName).GetField(field, BindingFlags.Public | BindingFlags.Static).SetValue(null, value);
+            FieldInfo f = GameType(typeName).GetField(field, BindingFlags.Public | BindingFlags.Static);
+            if (f != null) f.SetValue(null, value);
+            else GameType(typeName).GetProperty(field, BindingFlags.Public | BindingFlags.Static).SetValue(null, value);
         }
 
         private static object Enum(string typeName, string value)
@@ -881,14 +887,14 @@ namespace FrogsNLogs.Tests
             Component pad = SpawnPowerUp("Shield");
             pad.SendMessage("OnTriggerEnter", frogCollider);
             yield return null;
-            Assert.IsTrue((bool)GameType("FrogEffects").GetField("ShieldActive").GetValue(null), "Shield should be up");
+            Assert.IsTrue((bool)GetStatic("FrogEffects", "ShieldActive"), "Shield should be up");
 
             Component health = FindOne("PlayerHealth");
             Collider birdCollider = GameObject.FindWithTag("Enemy").GetComponentInChildren<Collider>();
             health.SendMessage("OnTriggerEnter", birdCollider);
             yield return null;
             Assert.IsTrue((bool)GetField(health, "alive"), "Shield should save the frog");
-            Assert.IsFalse((bool)GameType("FrogEffects").GetField("ShieldActive").GetValue(null), "Shield should be used up");
+            Assert.IsFalse((bool)GetStatic("FrogEffects", "ShieldActive"), "Shield should be used up");
             Assert.IsTrue((bool)GetStaticProp("BirdMovement", "IsStunned"), "The bird should be dizzy after hitting the shield");
         }
 
@@ -3392,7 +3398,7 @@ namespace FrogsNLogs.Tests
                     }
                     if (Time.time < roundUntil) want = Quaternion.Euler(0f, 95f * side, 0f) * want;
                     SetStaticField("PlayerMovement", "TestMoveOverride", (Vector3?)(want.sqrMagnitude > 0.04f ? want.normalized : Vector3.zero));
-                    bool safe = Time.time < (float)GameType("FrogEffects").GetField("InvulnerableUntil", BindingFlags.Public | BindingFlags.Static).GetValue(null) - 0.7f;
+                    bool safe = Time.time < (float)GetStatic("FrogEffects", "InvulnerableUntil") - 0.7f;
                     if (safe && !wasSafe) hits++;
                     wasSafe = safe;
                     if (Score() > last) eaten += Score() - last; else if (Score() < last) lost += last - Score();

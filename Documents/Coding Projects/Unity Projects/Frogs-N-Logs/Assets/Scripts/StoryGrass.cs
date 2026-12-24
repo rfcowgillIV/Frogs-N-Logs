@@ -31,7 +31,7 @@ public class StoryGrass : MonoBehaviour
     private bool underwater;
     private Coroutine growing;
 
-    public void Regrow(System.Func<float, float, float> newField, bool growsUnderwater)
+    public void Regrow(System.Func<float, float, float> newField, bool growsUnderwater, bool meadow = false) // (meadow: the pond's own)
     {
         if (growing != null) StopCoroutine(growing);
         foreach (Patch p in patches)
@@ -43,7 +43,7 @@ public class StoryGrass : MonoBehaviour
         BladeCount = 0;
         field = newField;
         underwater = growsUnderwater;
-        finished = field == null || material == null;
+        finished = (field == null && !meadow) || material == null;
         if (!finished) growing = StartCoroutine(GrowAll(16));
     }
 

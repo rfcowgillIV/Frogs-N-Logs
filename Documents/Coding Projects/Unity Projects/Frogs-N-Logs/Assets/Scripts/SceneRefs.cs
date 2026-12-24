@@ -13,11 +13,14 @@ public static class SceneRefs
     private static BirdMovement bird;
     private static FlySpawner flySpawner;
 
-    // The frog (tagged "Player"), or null if there isn't one.
+    // The frog (tagged "Player"), or null if there isn't one. When people are playing together,
+    // the one whose turn it is (FrogState.cs).
     public static GameObject Player
     {
         get
         {
+            GameObject now = Frogs.Now.Object;
+            if (now != null) return now.activeInHierarchy ? now : null;
             if (player == null || !player.activeInHierarchy) player = GameObject.FindWithTag("Player");
             return player;
         }

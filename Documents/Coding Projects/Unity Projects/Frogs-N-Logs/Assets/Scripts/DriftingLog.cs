@@ -25,12 +25,12 @@ public class DriftingLog : MonoBehaviour
     private Rigidbody body;
     private Transform visual;
     private Collider solid;
-    private Collider[] frogColliders;
-    private GameObject frogSeen;
-    private bool ignoring;
+    private readonly Collider[][] frogColliders = new Collider[FrogState.Most][];
+    private readonly GameObject[] frogSeen = new GameObject[FrogState.Most];
+    private readonly bool[] ignoring = new bool[FrogState.Most];
 
     // For the play tests: true while this log lets a jumping frog pass over it.
-    public bool LettingFrogOver { get { return ignoring; } }
+    public bool LettingFrogOver { get { return ignoring[0]; } }
 
     public static DriftingLog Create(Material bark)
     {
@@ -120,23 +120,29 @@ public class DriftingLog : MonoBehaviour
         if (travelled >= distance) Destroy(gameObject);
     }
 
-    // While the frog is in the air, it and this log don't bump into each other.
+    // While a frog is in the air, he and this log don't bump into each other.
     private void LetJumpingFrogOver()
     {
-        GameObject frog = SceneRefs.Player;
-        if (frog == null || solid == null) return;
-        if (frog != frogSeen)
+        if (solid == null) return;
+        foreach (FrogState f in Frogs.All)
         {
-            frogSeen = frog;
-            frogColliders = frog.GetComponentsInChildren<Collider>();
-            ignoring = false;
-        }
-        bool over = PlayerMovement.Airborne;
-        if (over == ignoring) return;
-        ignoring = over;
-        foreach (Collider c in frogColliders)
-        {
-            if (c != null && !c.isTrigger) Physics.IgnoreCollision(solid, c, over);
+            GameObject frog = f.Object;
+            if (frog == null || !frog.activeInHierarchy) continue;
+            int i = f.Index;
+            if (frog != frogSeen[i])
+            {
+                frogSeen[i] = frog;
+                frogColliders[i] = frog.GetComponentsInChildren<Collider>();
+                ignoring[i] = false;
+            }
+            bool over;
+            using (Frogs.TurnOf(f)) over = PlayerMovement.Airborne || f.Bubbled;
+            if (over == ignoring[i]) continue;
+            ignoring[i] = over;
+            foreach (Collider c in frogColliders[i])
+            {
+                if (c != null && !c.isTrigger) Physics.IgnoreCollision(solid, c, over);
+            }
         }
     }
 }
