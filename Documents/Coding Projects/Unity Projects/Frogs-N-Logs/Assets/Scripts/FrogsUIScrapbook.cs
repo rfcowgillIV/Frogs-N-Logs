@@ -54,7 +54,7 @@ public partial class FrogsUI
         p.picture.raycastTarget = false;
         p.picture.preserveAspect = true;
         Slot(p.picture.rectTransform, 0.10f, 0.90f, 0.535f, 0.885f);
-        p.count = CardText(p.root.transform, 18, new Color(0.55f, 0.36f, 0.18f), FontStyle.Italic, 0.06f, 0.94f, 0.485f, 0.535f);
+        p.count = CardText(p.root.transform, 18, new Color(0.45f, 0.28f, 0.12f), FontStyle.Italic, 0.06f, 0.94f, 0.485f, 0.535f);
         for (int i = 0; i < 3; i++)
         {
             float l = 0.035f + i * 0.3167f, r = l + 0.297f;
@@ -67,7 +67,7 @@ public partial class FrogsUI
             p.stickers[i].preserveAspect = true;
             Slot(p.stickers[i].rectTransform, l + 0.012f, r - 0.012f, 0.215f, 0.475f);
             p.names[i] = CardText(p.root.transform, 17, PaperInk, FontStyle.Bold, l + 0.008f, r - 0.008f, 0.135f, 0.215f);
-            p.abouts[i] = CardText(p.root.transform, 14, new Color(0.45f, 0.32f, 0.20f), FontStyle.Italic, l + 0.008f, r - 0.008f, 0.035f, 0.135f);
+            p.abouts[i] = CardText(p.root.transform, 15, new Color(0.36f, 0.24f, 0.13f), FontStyle.Italic, l + 0.008f, r - 0.008f, 0.035f, 0.135f);
         }
         return p;
     }

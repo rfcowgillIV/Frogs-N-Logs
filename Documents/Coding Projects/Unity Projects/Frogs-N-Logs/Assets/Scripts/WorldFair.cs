@@ -189,6 +189,7 @@ public class WorldFair : World
     private void Release(Balloon b)
     {
         float x = Random.Range(-24f, 24f), z = Random.Range(-19f, 12f);
+        if (!Rides) { x = Random.Range(11f, 24f) * (Random.value < 0.5f ? -1f : 1f); z = Random.Range(3f, 14f); } // (a fair game: not in front of the camera)
         b.at.position = new Vector3(x, Storybook.HeightAt(x, z) + 0.6f, z);
     }
 

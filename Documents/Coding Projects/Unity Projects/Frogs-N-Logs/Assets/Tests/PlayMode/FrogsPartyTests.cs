@@ -180,10 +180,10 @@ namespace FrogsNLogs.Tests
 
             // Each controller moves its own frog and nobody else's.
             Vector3 a = Body(0).position, b = Body(1).position, d = Body(3).position;
-            PadStick(one, Vector2.right);
+            PadStick(one, Vector2.left); // (away from the others: two frogs in one spot budge up)
             yield return new WaitForSeconds(0.8f);
             PadStick(one, Vector2.zero);
-            Want(Body(0).position.x > a.x + 1f, "Player 1's stick should move player 1 (" + (Body(0).position - a) + ")");
+            Want(Body(0).position.x < a.x - 1f, "Player 1's stick should move player 1 (" + (Body(0).position - a) + ")");
             Want(Vector3.Distance(Body(1).position, b) < 0.6f, "...and not player 2");
             Want(Vector3.Distance(Body(3).position, d) < 0.6f, "...or player 4");
             float jump = (float)GetField(Frog(1), "JumpStart");
@@ -634,6 +634,9 @@ namespace FrogsNLogs.Tests
                 int before = Score(), caught = Enumerable.Range(0, 4).Sum(i => (int)GetField(Frog(i), "Caught")), rescues = Enumerable.Range(0, 4).Sum(i => (int)GetField(Frog(i), "Rescues"));
                 Time.timeScale = 1.6f;
                 float until = Time.time + 24f, least = 99f;
+                var went = new float[4];
+                Vector3[] was = Enumerable.Range(0, 4).Select(i => Body(i).position).ToArray();
+                float nextLook = Time.time + 1f;
                 while (Time.time < until && IsPlaying())
                 {
                     // (If everyone's in a bubble it's over, and there'd be nothing left to see.)
@@ -641,6 +644,11 @@ namespace FrogsNLogs.Tests
                     foreach (object f in AllFrogs) if (!(bool)GetField(f, "Bubbled")) up++;
                     least = Mathf.Min(least, up);
                     if (up <= 1) foreach (object f in AllFrogs) if (!(bool)GetField(f, "Bubbled")) SetOn(f, "InvulnerableUntil", Time.time + 3f);
+                    if (Time.time > nextLook)
+                    {
+                        nextLook = Time.time + 1f;
+                        for (int i = 0; i < 4; i++) { went[i] += Vector3.Distance(was[i], Body(i).position); was[i] = Body(i).position; }
+                    }
                     // Don't let the page turn just yet.
                     if ((int)Ask(GetStaticProp("LevelManager", "Instance"), "Level") != level) break;
                     yield return null;
@@ -648,7 +656,9 @@ namespace FrogsNLogs.Tests
                 Time.timeScale = 1f;
                 int ate = Enumerable.Range(0, 4).Sum(i => (int)GetField(Frog(i), "Flies"));
                 Debug.Log("[Playtest] PARTY level " + level + ": jar " + before + " > " + Score() + ", each " + string.Join(", ", Enumerable.Range(0, 4).Select(i => GetField(Frog(i), "Flies").ToString()).ToArray())
-                    + "; caught " + (Enumerable.Range(0, 4).Sum(i => (int)GetField(Frog(i), "Caught")) - caught) + ", rescues " + (Enumerable.Range(0, 4).Sum(i => (int)GetField(Frog(i), "Rescues")) - rescues) + ", fewest up " + least);
+                    + "; caught " + (Enumerable.Range(0, 4).Sum(i => (int)GetField(Frog(i), "Caught")) - caught) + ", rescues " + (Enumerable.Range(0, 4).Sum(i => (int)GetField(Frog(i), "Rescues")) - rescues) + ", fewest up " + least + "; went " + string.Join(", ", went.Select(w => w.ToString("0")).ToArray()) + " m; at " + string.Join(" ", Enumerable.Range(0, 4).Select(i => Body(i).position.ToString("0")).ToArray()));
+                if (IsPlaying() && level != 13) Want(Score() > before, "The robots should eat something at level " + level);
+                if (level == 6) yield return CloseUp("L06-near", Body(1).position + new Vector3(2f, 6f, -7f), Body(1).position);
                 total = ate;
                 yield return Screenshot("L" + level.ToString("00") + "-party");
             }

@@ -399,7 +399,7 @@ public class LogRollGame : FairGame
     private Roller log;
     private Transform barrel;
     private float roll, wantSpeed, nextTurn;
-    private class Branch { public float x, angle, was; public Transform stub; }
+    private class Branch { public float x, angle, was, before; public bool over; public Transform stub; }
     private readonly Branch[] branches = { new Branch { x = -3.6f, angle = 60f }, new Branch { x = 0.1f, angle = 180f }, new Branch { x = 3.7f, angle = 300f } };
     private readonly bool[] dry = new bool[FrogState.Most];
     private readonly float[] knocked = new float[FrogState.Most], wobble = new float[FrogState.Most], botJump = new float[FrogState.Most];
@@ -460,9 +460,12 @@ public class LogRollGame : FairGame
         foreach (Branch b in branches)
         {
             // Every time one goes under it comes up somewhere else: near somebody's feet.
-            float a = Mathf.Abs(FromTop(b));
+            float now = FromTop(b), a = Mathf.Abs(now);
             if (Going && a > 150f && b.was <= 150f) Regrow(b);
+            // Right over the top, or it went over since the last picture?
+            b.over = a < 13f || (Mathf.Abs(b.before) < 100f && a < 100f && Mathf.Sign(b.before) != Mathf.Sign(now));
             b.was = a;
+            b.before = now;
         }
         log.transform.position = new Vector3(Middle.x, Biome.WaterLevel - 0.28f + Mathf.Sin(Time.time * 1.6f) * 0.04f, Middle.z);
         if (Mathf.Abs(log.speed) > 0.8f && Random.value < dt * 6f) StoryPuffs.Land(new Vector3(Random.Range(-HalfLong, HalfLong), 0f, Middle.z + Mathf.Sign(log.speed) * 1.2f), 0.4f, 0.3f);
@@ -504,7 +507,7 @@ public class LogRollGame : FairGame
         {
             foreach (Branch b in branches)
             {
-                if (Mathf.Abs(f.Position.x - b.x) > 0.62f || Mathf.Abs(FromTop(b)) > 13f || Time.time < knocked[i] || Mathf.Abs(log.speed) < 0.3f) continue;
+                if (Mathf.Abs(f.Position.x - b.x) > 0.62f || !b.over || Time.time < knocked[i] || Mathf.Abs(log.speed) < 0.3f) continue;
                 knocked[i] = Time.time + 0.8f;
                 Shove(new Vector3(0f, 0f, Mathf.Sign(log.speed) * 5.5f), 0.32f);
                 AudioDirector.Play("Ouch", 0.7f);
@@ -544,7 +547,7 @@ public class LogRollGame : FairGame
             float d = f.Position.x - b.x, a = FromTop(b);
             float soon = Mathf.Abs(log.speed) > 0.3f ? -a / (log.speed / Radius * Mathf.Rad2Deg) : 9f; // seconds until it's on top
             if (Mathf.Abs(d) < 0.9f && soon > 0f && soon < 1.2f) x += Mathf.Sign(d) * 0.5f;
-            if (Mathf.Abs(d) < 0.75f && soon > 0f && soon < 0.22f && Time.time > botJump[i])
+            if (Mathf.Abs(d) < 0.75f && soon > 0f && soon < Mathf.Max(0.22f, Time.deltaTime * 1.6f) && Time.time > botJump[i])
             {
                 botJump[i] = Time.time + 0.7f;
                 if (Random.value < Mathf.Lerp(1f, Skill(0.75f, 0.86f, 0.95f), Clock / 12f)) pad.Press(KeyBindings.Jump);

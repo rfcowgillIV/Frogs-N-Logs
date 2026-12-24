@@ -166,8 +166,11 @@ public class PartyPad
 // has a think now and then, and on Easy it thinks for longer.
 public class PartyRobot
 {
-    private Vector3 wander, lastPosition;
-    private float wanderUntil, nextFlick, stuckFor, daydreamUntil, nextDream, sidestepUntil;
+    private Vector3 wander, checkedAt;
+    private float wanderUntil, nextFlick, nextCheck, daydreamUntil, nextDream, sidestepUntil, side = 1f, wanting;
+    private int stuck;
+    private GameObject given;           // a fly it can't get to
+    private float givenUntil;
     private Vector3 sidestep;
     private GameObject fancy;           // the fly it's after
     private float fancyUntil;
@@ -244,15 +247,25 @@ public class PartyRobot
         if (home.magnitude > 11f) want += home.normalized * Mathf.InverseLerp(11f, 17f, home.magnitude) * 1.4f;
 
         // 5. Something in the way? Step round it.
-        if (want.magnitude > 0.4f && (at - lastPosition).magnitude < 0.4f * Time.deltaTime) stuckFor += Time.deltaTime; else stuckFor = Mathf.Max(0f, stuckFor - Time.deltaTime * 2f);
-        lastPosition = at;
-        if (stuckFor > 0.5f)
+        if (want.magnitude > 0.4f && now > me.StuckUntil) wanting += Time.deltaTime;
+        if (now > nextCheck)
         {
-            stuckFor = 0f;
-            sidestep = Quaternion.Euler(0f, Random.value < 0.5f ? 80f : -80f, 0f) * want.normalized;
-            sidestepUntil = now + 0.7f;
-            pad.Press(KeyBindings.Jump);
-            fancy = null;
+            // Trying to get somewhere for a second, but hardly any further on?
+            bool jammed = wanting > 0.6f && (at - checkedAt).magnitude < 0.9f && now > sidestepUntil;
+            stuck = jammed ? stuck + 1 : 0;
+            if (jammed)
+            {
+                if (stuck % 2 == 1) side = Random.value < 0.5f ? 1f : -1f; else side = -side;
+                sidestep = Quaternion.Euler(0f, side * Random.Range(75f, 80f + 25f * Mathf.Min(stuck, 4)), 0f) * want.normalized;
+                sidestepUntil = now + 0.6f + 0.3f * Mathf.Min(stuck, 4);
+                pad.Press(KeyBindings.Jump);
+                given = fancy;
+                givenUntil = now + 8f;
+                fancy = null;
+            }
+            nextCheck = now + 0.9f;
+            checkedAt = at;
+            wanting = 0f;
         }
         if (now < sidestepUntil) want = sidestep;
         if (want.magnitude > 1f) want.Normalize();
@@ -310,6 +323,7 @@ public class PartyRobot
             if (fly == null || !fly.activeInHierarchy) continue;
             FlyKind kind = fly.GetComponent<FlyKind>();
             if (kind != null && kind.Kind == FlyKind.Type.Bee) continue;
+            if (fly == given && Time.time < givenUntil) continue;
             float d = (Flat(fly.transform.position) - at).sqrMagnitude * Random.Range(0.7f, 1.3f);
             if (kind != null && kind.Points > 1) d *= 0.6f;
             if (d < best) { best = d; fancy = fly; }

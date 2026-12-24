@@ -197,6 +197,8 @@ public class Scrapbook : MonoBehaviour
         { "Crab", 1.5f }, { "Mouse", 1.35f }, { "Robin", 2.0f }, { "Mole", 2.3f },
     };
 
+    private const float Big = 1.5f; // (so you can spot them from up where the camera is)
+
     public static GameObject Make(Find f, Transform parent)
     {
         float gain;
@@ -204,7 +206,7 @@ public class Scrapbook : MonoBehaviour
         GameObject body = StoryModel.Build(f.model, parent, f.treasure ? 0.8f : 0.2f, gain);
         if (body == null) return null;
         if (f.paint.a > 0f) WorldBits.Paint(body, f.paint, 0.9f);
-        body.transform.localScale = Vector3.one * f.size;
+        body.transform.localScale = Vector3.one * f.size * Big;
         return body;
     }
 
@@ -273,15 +275,15 @@ public class Scrapbook : MonoBehaviour
             float joy = Mathf.Clamp01(1f - (t - h.met) / 2.2f), beat = Mathf.Sin(t * (joy > 0f ? 13f : 3.2f) + h.phase);
             float up = Mathf.Max(0f, beat) * (joy > 0f ? 0.34f : 0.06f * h.what.hop), squash = Mathf.Max(0f, -beat) * (joy > 0f ? 0.16f : 0.05f);
             h.body.localPosition = Vector3.up * up;
-            h.body.localScale = new Vector3(1f + squash * 0.6f, 1f - squash, 1f + squash * 0.6f) * h.what.size;
+            h.body.localScale = new Vector3(1f + squash * 0.6f, 1f - squash, 1f + squash * 0.6f) * h.what.size * Big;
             if (d < 7f && d > 0.2f) h.root.rotation = Quaternion.Slerp(h.root.rotation, Quaternion.LookRotation(to), 1f - Mathf.Exp(-3.5f * Time.deltaTime));
         }
         if (!h.known && t > h.nextTwinkle)
         {
             h.nextTwinkle = t + Random.Range(1.6f, 3.2f);
-            StoryPuffs.Twinkle(h.root.position + Vector3.up * 0.7f, 5);
+            StoryPuffs.Twinkle(h.root.position + Vector3.up * 0.9f, 6);
         }
-        if (d > 1.35f || t - h.met < 4f) return;
+        if (d > 1.5f || t - h.met < 4f) return;
         h.met = t;
         Meet(h, near);
     }

@@ -544,9 +544,9 @@ public class Party : MonoBehaviour
         f.InvulnerableUntil = Time.time + 0.5f;
         if (b.ball != null)
         {
-            b.ball.position = at + Vector3.up * (0.45f + f.Perch);
+            b.ball.position = at + Vector3.up * (0.38f + f.Perch);
             float wob = Mathf.Sin(Time.time * 5f + f.Index) * 0.05f;
-            b.ball.localScale = new Vector3(2.15f + wob, 2.15f - wob, 2.15f + wob) * Mathf.Lerp(0.3f, 1f, rise);
+            b.ball.localScale = new Vector3(2.9f + wob, 2.9f - wob, 2.9f + wob) * Mathf.Lerp(0.3f, 1f, rise);
             if (Camera.main != null) b.ball.rotation = Camera.main.transform.rotation;
         }
         if (Time.time - b.since < 0.6f) return;
