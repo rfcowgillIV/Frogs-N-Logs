@@ -79,7 +79,7 @@ public static class WorldStyles
             };
             case Backyard: return new WorldStyle
             {
-                shortName = "Backyard", music = "Backyard", easy = 13, medium = 19, hard = 25, bird = 1.05f,
+                shortName = "Yard", music = "Backyard", easy = 13, medium = 19, hard = 25, bird = 1.05f,
                 hint = "Somebody's garden at dusk! Hide in the tall grass before it's mown.\nFlies gather whenever the porch light comes on.",
                 ground = "Worlds/Ground_Lawn", groundTint = Color.white, tiling = 26f, fog = C(0xE6C4A6), fogDensity = 0.0015f, sun = C(0xFFDCB4), sunStrength = 1.05f, ambient = C(0xA8AEDC),
                 tint = new Color(1.02f, 0.98f, 0.97f), grassLow = C(0x2F6A24), grassHigh = C(0x7FC043), grassDry = C(0x9CCB4E), wind = 0.7f, dapple = 0.25f, motes = 9f, mote = C(0xE8FF7A, 0.9f), saturation = 16f,
@@ -108,7 +108,7 @@ public static class WorldStyles
             };
             case Treetops: return new WorldStyle
             {
-                shortName = "Treetops", music = "Treetops", easy = 12, medium = 18, hard = 24, bird = 1.0f,
+                shortName = "Trees", music = "Treetops", easy = 12, medium = 18, hard = 24, bird = 1.0f,
                 hint = "It's a long way down! Leap from leaf to leaf.\nPress jump again in the air to glide. Flytraps snap!",
                 fog = C(0x6FA88C), fogDensity = 0.022f, ambient = C(0x9FD0B8), sun = C(0xFFF3C4), sunStrength = 1.05f,
                 tint = new Color(0.98f, 1.03f, 0.95f), dapple = 0.5f, motes = 12f, mote = C(0xF4FFB0, 0.8f),

@@ -88,7 +88,7 @@ public partial class FrogsUI
             bool home = level == WorldStyles.TurtlePond;
             pageTop.text = "CHAPTER 2  ·  THE LONG WAY HOME" + (home || level == WorldStyles.Fair ? "" : "  ·  " + (level - WorldStyles.ChapterOneLevels) + " OF 7");
             pageTitle.text = home ? "Home at Last?" : LevelManager.Names[level - 1];
-            pageHint.text = w != null ? w.hint : "";
+            pageHint.text = w == null ? "" : ScreenLayout.IsPortrait ? w.hint.Replace("\n", " ") : w.hint;
             pageGo.text = "";
             Sprite picture = StoryArt.Get("Page" + level);
             pagePicture.enabled = picture != null;

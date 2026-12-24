@@ -249,6 +249,7 @@ public class AudioDirector : MonoBehaviour
         to.time = 0f;
         to.volume = 0f;
         to.Play();
+        startedAt = Time.realtimeSinceStartup;
         if (crossfade != null) StopCoroutine(crossfade);
         crossfade = StartCoroutine(Crossfade(from, to));
     }
@@ -260,18 +261,37 @@ public class AudioDirector : MonoBehaviour
         float at;
         if (!LoopAt.TryGetValue(current, out at)) return;
         bool over = !activeMusic.isPlaying && crossfade == null;
-        if (!over && activeMusic.time < at) return;
+        if (!over && Position < at) return;
         if (crossfade != null) { StopCoroutine(crossfade); crossfade = null; }
-        float late = over ? 0f : Mathf.Clamp(activeMusic.time - at, 0f, 0.5f);
+        float late = over || Browser ? 0f : Mathf.Clamp(activeMusic.time - at, 0f, 0.5f);
         AudioSource next = activeMusic == musicA ? musicB : musicA;
         next.Stop();
         next.loop = false;
         next.clip = activeMusic.clip;
         next.volume = MusicLevel * MusicScale;
-        next.time = late;
+        if (late > 0f) next.time = late;
         next.Play();
+        startedAt = Time.realtimeSinceStartup;
         activeMusic = next;
         LoopsPlayed++;
+    }
+
+    // How far into the tune we are. Browsers don't say (AudioSource.time isn't kept up to date for
+    // music there), so on the web it's timed by the clock instead.
+    private const bool Browser =
+#if UNITY_WEBGL && !UNITY_EDITOR
+        true;
+#else
+        false;
+#endif
+    private float startedAt, awayAt = -1f;
+    private float Position { get { return Browser ? Time.realtimeSinceStartup - startedAt : activeMusic.time; } }
+
+    // (The clock doesn't count while a phone has put the game away.)
+    void OnApplicationPause(bool away)
+    {
+        if (away) awayAt = Time.realtimeSinceStartup;
+        else if (awayAt >= 0f) { startedAt += Time.realtimeSinceStartup - awayAt; awayAt = -1f; }
     }
 
     public int LoopsPlayed { get; private set; }

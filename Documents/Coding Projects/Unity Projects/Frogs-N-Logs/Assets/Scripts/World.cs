@@ -91,7 +91,7 @@ public abstract class World : MonoBehaviour
         swap();
         yield return null;
         yield return null;
-        float least = Quick ? 0.05f : 1.1f, most = Quick ? 0.1f : 4.2f;
+        float least = Quick ? 0.05f : 1.1f, most = Quick ? 0.1f : 6.5f;
         while (StoryGrass.Instance != null && !StoryGrass.Instance.Ready && Time.realtimeSinceStartup - shown < 12f) yield return null;
         while (Time.realtimeSinceStartup - shown < most)
         {
