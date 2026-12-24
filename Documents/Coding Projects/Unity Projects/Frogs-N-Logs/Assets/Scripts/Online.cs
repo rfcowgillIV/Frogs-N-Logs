@@ -438,7 +438,7 @@ public class Online : MonoBehaviour
     // Everybody who's here gets a frog, as long as nobody's started yet.
     private static void SeatFriends()
     {
-        if (!Party.Staging) return;
+        if (!Party.Staging || Party.Seats.Count == 0) return; // (whoever's at home goes first: they're Player 1)
         foreach (Friend f in friends)
         {
             if (SeatOf(f.id) != null) continue;

@@ -1759,7 +1759,7 @@ public partial class FrogsUI : MonoBehaviour
             Time.timeScale = 0f;
             AudioListener.pause = true;
         }
-        menuTitle.text = !paused ? "Settings" : Online.Guest ? "Having a rest" : "Paused";
+        menuTitle.text = !paused ? "Settings" : Online.Guest ? "Having a rest" : "Paused" + CodeReminder;
         quitButtonLabel.text = Online.Guest ? "Leave" : "Quit to title";
         resumeButton.GetComponentInChildren<Text>().text = paused ? "Resume" : "Back";
         restartButton.gameObject.SetActive(paused && !Online.Guest);

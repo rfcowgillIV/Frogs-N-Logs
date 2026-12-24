@@ -140,6 +140,9 @@ public partial class FrogsUI
     // "K7QP2M" is easier to read out as "K7Q P2M".
     private static string Spaced(string code) { return code != null && code.Length == 6 ? code.Substring(0, 3) + " " + code.Substring(3) : code; }
 
+    // On the pause screen, for somebody who's dropped out and wants to come back.
+    private static string CodeReminder { get { return Online.Hosting && !string.IsNullOrEmpty(Online.Code) ? "     <size=20><color=#F0DDB4>Friends' code: " + Spaced(Online.Code) + "</color></size>" : ""; } }
+
     // Somebody's come, gone, or changed their hat (Online.cs).
     public void FriendsChanged()
     {
@@ -437,7 +440,7 @@ public partial class FrogsUI
 
     private string FriendHint()
     {
-        if (Online.MySeat < 0) return "They're in the middle of a game. You'll hop in next time!";
+        if (Online.MySeat < 0) return hostPicking ? "They've just finished a game. You'll hop in for the next one!" : "You're here! Now your friend has to hop in...";
         if (!hostPicking)
             return Party.Seats[Online.MySeat].Ready ? "Waiting for the others..." : KeyBindings.IsTV || TouchScreen.Present ? "Pick a look and a hat, then say when you're ready"
                 : "Left / right: change your look     Up / down: hats\n" + KeyBindings.KeyName(KeyBindings.Get(KeyBindings.Tongue)) + " when you're ready";

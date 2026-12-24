@@ -369,6 +369,15 @@ public partial class FrogsUI
         else if (Time.unscaledTime - everyoneReadyAt > 0.7f) ShowPick();
     }
 
+    private static string JoinHint
+    {
+        get
+        {
+            return KeyBindings.IsTV ? "Press the bottom button on a controller to join"
+                : "Join with a controller's bottom button, the " + KeyBindings.KeyName(KeyBindings.Get(KeyBindings.Tongue)) + " key, or Enter";
+        }
+    }
+
     private void RefreshLineUp()
     {
         for (int i = 0; i < cards.Length; i++)
@@ -397,10 +406,9 @@ public partial class FrogsUI
                 ? Controllers.ButtonName(Controllers.Button.South, Controllers.PadKind(s.Pad.Id)) + " when ready" : s.Pad.ButtonFor(KeyBindings.Tongue) + " when ready";
             SetSelected(c.readyImage, s.Ready && !s.Robot);
         }
-        lineUpHint.text = Online.Guest ? FriendHint() : Party.Seats.Count >= FrogState.Most ? "That's a full pond! Everybody ready?"
-            : KeyBindings.IsTV ? "Press the bottom button on a controller to join"
-            : "Join with a controller's bottom button, the " + KeyBindings.KeyName(KeyBindings.Get(KeyBindings.Tongue)) + " key, or Enter"
-              + (Party.Seats.Count > 0 ? "\nLeft / right: change your look     Up / down: hats" : "");
+        lineUpHint.text = Online.Guest ? FriendHint() : Online.Friends.Count > 0 && Party.Seats.Count == 0 ? "Your friend's here! Now you hop in.\n" + JoinHint : Party.Seats.Count >= FrogState.Most ? "That's a full pond! Everybody ready?"
+            : KeyBindings.IsTV ? JoinHint
+            : JoinHint + (Party.Seats.Count > 0 ? "\nLeft / right: change your look     Up / down: hats" : "");
         lineUpNext.gameObject.SetActive(People() > 0 && !Online.Guest);
         RefreshCodeBoard();
     }

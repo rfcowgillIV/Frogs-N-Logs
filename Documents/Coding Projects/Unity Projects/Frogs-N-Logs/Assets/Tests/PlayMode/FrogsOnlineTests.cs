@@ -82,9 +82,12 @@ namespace FrogsNLogs.Tests
                 Want(said.Contains("Couldn't") || said.Contains("internet"), "It should say why there's no code: " + said);
                 yield return Screenshot("O2-no-code");
 
-                // Now with a friend who picks up.
-                Sit("LeftKeys");
+                // Now with a friend who picks up (and gets there first).
                 GameType("OnlinePretend").GetMethod("Host").Invoke(null, null);
+                yield return null;
+                yield return null;
+                Want(((IList)GetStatic("Party", "Seats")).Count == 0 && ((Text)GetField(FrogsUIObject, "lineUpHint")).text.Contains("friend's here"), "The host goes first: " + ((Text)GetField(FrogsUIObject, "lineUpHint")).text);
+                Sit("LeftKeys");
                 yield return null;
                 yield return null;
                 Want(OnlineIs("Hosting"), "We're hosting");
@@ -127,6 +130,10 @@ namespace FrogsNLogs.Tests
                 yield return new WaitForSeconds(0.5f);
                 Want((Body(1).position - b).magnitude < 0.4f, "It stops when nothing's heard from them");
 
+                UiDo("OpenMenu", true);
+                yield return new WaitForSecondsRealtime(0.3f);
+                yield return Screenshot("O4a-paused");
+                UiDo("CloseMenu");
                 // They have to go: a robot takes over.
                 Tell(Pal, "HangUp");
                 yield return null;
