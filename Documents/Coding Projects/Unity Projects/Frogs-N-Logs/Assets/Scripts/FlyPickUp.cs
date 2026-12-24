@@ -52,7 +52,8 @@ public class FlyPickUp : MonoBehaviour {
 		} else {
 			int points = kind != null ? kind.Points : 1;
 			ScoreCounter.score += points * Shop.PointsMultiplier;
-			AudioDirector.Play ("FlyEat", 0.6f);
+			AudioDirector.Play ("FlyEat", 0.45f);
+			AudioDirector.PlayNextNote ();
 			if (World.Active != null) World.Active.FlyEaten (kind != null ? kind.Kind : FlyKind.Type.Fly);
 		}
 

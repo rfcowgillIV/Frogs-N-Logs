@@ -33,28 +33,36 @@ CC0 doesn't require credit, but they deserve it.
 
 ## Music
 
-"Fluffing a Duck" (title and credits), "Carefree" (The Pond), "Sneaky Snitch" (The Swamp),
-"Investigations" (Night), "Easy Lemon" (Lily Pad Lake), "Thatched Villagers" (Autumn Woods),
-"Frost Waltz" (Winter Freeze), "Volatile Reaction" (the Great Owl) — **Kevin MacLeod (incompetech.com)**
-Licensed under Creative Commons: By Attribution 4.0 License
-http://creativecommons.org/licenses/by/4.0/
+An original soundtrack of 18 tunes, written for this game in code (`tools/storybook/music/songs.py`,
+Dec 2026) by Claude (Anthropic): "Hop Along Home" (title), "Lily Pad Hop" (The Pond), "Mudpuddle Strut"
+(The Swamp), "Firefly Lullaby" (Night), "Skipping Stones" (Lily Pad Lake), "Acorn Parade" (Autumn Woods),
+"Snowflake Waltz" (Winter Freeze), "The Great Owl", "River Run", "Porch Light Swing" (The Backyard),
+"Umbrella Cafe" (Rainy Street), "Melon Siesta" (Desert Oasis), "Leaf to Leaf" (Treetops), "Glowworm Music
+Box" (Glowworm Cave), "Bubble Waltz" (Under the Pond), "Snap!" (the Snapping Turtle), "Carousel Day"
+(County Fair) and "Home Again" (credits).
 
-## Sound effects (all CC0, from OpenGameArt.org)
+Played with these sound banks, both under the MIT License: **FluidR3 GM** by Frank Wen, and **MuseScore
+General** by S. Christian Collins (built on FluidR3, mono version by Michael Cowgill). The ukulele, the
+whistling, the drips and the singing frog are made from scratch (`band.py`).
+
+(The music before Dec 2026, by Kevin MacLeod under CC BY 4.0, is on the `classic-look` branch.)
+
+## Sound effects
+
+Made for this game in code (`tools/storybook/music/sfx.py` and `tools/storybook/sounds.py`, Dec 2026):
+hops, landings, the gulp and the notes a run of flies plays, the tongue, dodge, glide, Biscuit's bark,
+Marmalade's meow, Shadow's howl, the owl's hoot, the turtle's snore and growl, the wooden menu clicks, every
+jingle, and the sounds all round you (rain, stream, drips, underwater, birds, crickets, breeze, the fair);
+page turn, lawnmower, bicycle bell, wind, snapping jaws, bat, bubbles, crunching log and fireworks.
+
+From OpenGameArt.org (all CC0):
 
 | Sound | Asset | Author |
 |---|---|---|
 | Ribbits, croak | "Ribbit Frog Sounds", "Frog Croaks" | EZduzziteh |
-| Fly gulp | "Gem collect SFX" | Bobjt |
-| Menu clicks, level-up and game-over jingles | "Interface Sounds", "Music Jingles" | Kenney (kenney.nl) |
-| Power-up | "New thing get!" | congusbongus |
-| Win jingle | "Win Jingle" | Fupi |
-| Laser zap, shield pop, tongue, dodge, splash, ice crack, bounce, bee sting, leaf rustle | "100 CC0 SFX" | rubberduck |
-| Night crickets | "Bird, cricket, frog and mosquito sounds" | Aj_ |
+| Laser zap, shield pop, splash, ice crack, strike, leaf rustle | "100 CC0 SFX" | rubberduck |
 
 The bird calls, footsteps, swamp ambience and fly buzz are from the original 2017 project.
-
-Made for this game in code (`tools/storybook/sounds.py`, Dec 2026): page turn, lawnmower, bicycle bell,
-wind, snapping jaws, bat, bubbles, crunching log and fireworks.
 
 ## Font
 

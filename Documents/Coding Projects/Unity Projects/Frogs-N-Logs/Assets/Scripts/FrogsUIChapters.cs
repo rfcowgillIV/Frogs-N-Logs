@@ -96,6 +96,7 @@ public partial class FrogsUI
             page.gameObject.SetActive(true);
             page.SetAsLastSibling();
             AudioDirector.Play("PageTurn", 0.9f);
+            AudioDirector.Play("Turn", 0.45f);
         }
         float wide = ((RectTransform)root.parent).rect.width + 90f, seconds = World.Quick ? 0.05f : 0.42f;
         for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime / seconds)

@@ -146,7 +146,7 @@ public class WorldDesert : World
             {
                 m.ripeAt = Time.time + 18f;
                 water += 0.45f;
-                AudioDirector.Play("PowerUp", 0.5f);
+                AudioDirector.Play("Slurp", 0.8f);
                 StoryPuffs.Land(m.at.position, 0.8f, 0.4f);
                 FrogEffects.Say("Slurp! Juicy melon");
             }

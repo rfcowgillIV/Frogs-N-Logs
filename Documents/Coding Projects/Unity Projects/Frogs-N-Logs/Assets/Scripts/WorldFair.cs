@@ -213,7 +213,7 @@ public class WorldFair : World
             if (up > 3.2f + PlayerMovement.JumpLift || FlatDistance(p, Frog.position) > 1.15f) continue;
             Popped++;
             ScoreCounter.score += 1;
-            AudioDirector.Play("ShieldPop", 0.7f);
+            AudioDirector.Play("BalloonPop", 0.7f);
             Burst(p + Vector3.up * 0.8f, bulbColours[Popped % bulbColours.Length].GetColor("_Color"), 14, 0.4f);
             Release(b);
         }

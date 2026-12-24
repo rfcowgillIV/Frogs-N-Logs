@@ -309,12 +309,15 @@ public class HelperBuddy : MonoBehaviour
         PlayerPrefs.SetInt("FNL.buddyChases", total);
         if (total >= 5) Achievements.Unlock("buddy");
         if (ChasesThisRound == 1) FrogEffects.Say(HelperName.Split(' ')[0] + " chased it off!");
-        AudioDirector.Play("ShieldPop", 0.7f);
+        AudioDirector.Play(Voice, 0.8f);
 
         State = Mode.Return;
         target = null;
         ReadyAt = Time.time + Shop.HelperCooldown;
     }
+
+    // Arf! Meow! Awoo!
+    private string Voice { get { return HelperName.Contains("Marmalade") ? "Meow" : HelperName.Contains("Shadow") ? "Awoo" : "Bark"; } }
 
     private void Play(string clip, float speed)
     {

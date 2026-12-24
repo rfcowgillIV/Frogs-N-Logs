@@ -275,7 +275,7 @@ public class WorldRiver : World
             }
             else
             {
-                if (ridden > RollAfter && !warned) { warned = true; AudioDirector.Play("Rustle", 0.8f); }
+                if (ridden > RollAfter && !warned) { warned = true; AudioDirector.Play("Creak", 0.9f); }
                 if (ridden < TipAfter) return;
             }
             sunkAt = Time.time;

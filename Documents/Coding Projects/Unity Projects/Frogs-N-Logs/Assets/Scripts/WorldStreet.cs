@@ -187,6 +187,7 @@ public class WorldStreet : World
             if (under != w.seeThrough && w.cloth != null)
             {
                 w.seeThrough = under; // so you can see yourself
+                if (under) AudioDirector.Play("Fwump", 0.5f);
                 for (int k = 0; k < w.cloth.Length; k++) w.cloth[k].sharedMaterial = under ? ghost : w.normal[k];
             }
         }
@@ -259,7 +260,7 @@ public class WorldStreet : World
             float d = i == from ? -2f : bird != null ? FlatDistance(drains[i].position, bird.transform.position) : i;
             if (d > best) { best = d; to = i; }
         }
-        AudioDirector.Play("Splash", 0.9f);
+        AudioDirector.Play("Drain", 0.9f);
         if (FrogsUI.Instance != null) FrogsUI.Instance.WashOver(new Color(0.30f, 0.42f, 0.55f));
         Vector3 at = drains[to].position + new Vector3(0f, 0f, -Mathf.Sign(drains[to].position.z) * 1.3f);
         PlaceFrog(at);

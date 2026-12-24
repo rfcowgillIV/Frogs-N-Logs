@@ -1063,16 +1063,26 @@ namespace FrogsNLogs.Tests
         public IEnumerator T16_NewSoundsAndMusicAreThere()
         {
             yield return LoadLevel();
-            foreach (string name in new[] { "Ribbit1", "Croak", "FlyEat", "PowerUp", "Click", "LevelUp", "GameOver", "Win", "Zap", "ShieldPop", "Crickets" })
+            foreach (string name in new[] { "Ribbit1", "Croak", "FlyEat", "PowerUp", "Click", "LevelUp", "GameOver", "Win", "Zap", "ShieldPop", "Crickets",
+                "Hop", "Land", "Glide", "Note", "Bark", "Meow", "Awoo", "Hoot", "Snore", "Growl", "Slurp", "Pearl", "Fwump", "Drain", "Sprinkler", "LampOn", "Popcorn", "BalloonPop", "Creak", "Star", "Turn",
+                "Rain", "Stream", "Drips", "Underwater", "Birds", "Breeze", "Crowd" })
             {
                 Assert.IsNotNull(Resources.Load<AudioClip>("Audio/" + name), "Missing sound " + name);
             }
-            foreach (string track in new[] { "FluffingaDuck", "Carefree", "SneakySnitch", "Investigations" })
+            foreach (string track in new[] { "Title", "Pond", "Swamp", "Night", "Lake", "Autumn", "Winter", "Owl", "River", "Backyard", "Street", "Desert", "Treetops", "Cave", "UnderPond", "Turtle", "Fair", "Credits" })
             {
                 Assert.IsTrue(File.Exists(Path.Combine(Application.streamingAssetsPath, "Music/" + track + ".mp3")), "Missing music " + track);
             }
             object director = GetStaticProp("AudioDirector", "Instance");
             Assert.IsNotNull(director, "The music player should start with the game");
+
+            // The title tune plays, and comes round again without a gap.
+            Type audio = GameType("AudioDirector");
+            for (float until = Time.realtimeSinceStartup + 20f; (string)audio.GetProperty("CurrentTrack").GetValue(director) != "Title" && Time.realtimeSinceStartup < until;) yield return null;
+            Assert.AreEqual("Title", (string)audio.GetProperty("CurrentTrack").GetValue(director), "The title tune should be playing");
+            audio.GetMethod("SkipToLoop").Invoke(director, null);
+            for (float until = Time.realtimeSinceStartup + 12f; (int)audio.GetProperty("LoopsPlayed").GetValue(director) < 1 && Time.realtimeSinceStartup < until;) yield return null;
+            Assert.GreaterOrEqual((int)audio.GetProperty("LoopsPlayed").GetValue(director), 1, "The tune should come round again");
         }
 
         [UnityTest, Timeout(90000)]
@@ -1109,7 +1119,7 @@ namespace FrogsNLogs.Tests
             Component ui = FindOne("FrogsUI");
             Assert.IsTrue((bool)ui.GetType().GetProperty("CreditsShowing").GetValue(ui), "Credits should roll");
             string text = AllVisibleText();
-            StringAssert.Contains("Kevin MacLeod", text, "Music should be credited");
+            StringAssert.Contains("Hop Along Home", text, "Music should be credited");
             StringAssert.Contains("Quaternius", text, "Models should be credited");
             yield return Screenshot("14-credits");
         }

@@ -87,7 +87,8 @@ public class BossOwl : MonoBehaviour
 
         // The regular bird backs off while the Great Owl hunts.
         BirdMovement.Stun(Duration + 2f);
-        if (AudioDirector.Instance != null) AudioDirector.Instance.PlayMusic("VolatileReaction");
+        if (AudioDirector.Instance != null) AudioDirector.Instance.PlayMusic(AudioDirector.OwlTrack);
+        AudioDirector.Play("Hoot", 0.9f);
         FrogEffects.Say("The Great Owl! Survive " + Mathf.RoundToInt(Duration) + " seconds!");
     }
 

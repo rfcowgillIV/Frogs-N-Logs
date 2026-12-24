@@ -105,7 +105,7 @@ public class PlayerMovement : MonoBehaviour {
 				glideFrom = Mathf.Max (JumpLift, JumpHeight * 0.75f);
 				glideStart = Time.time;
 				jumpStart = -10f;
-				AudioDirector.Play ("Dodge", 0.35f);
+				AudioDirector.Play ("Glide", 0.7f);
 				return true;
 			}
 			jumpQueuedUntil = Time.time + JumpBuffer; // jump again on landing
@@ -116,7 +116,7 @@ public class PlayerMovement : MonoBehaviour {
 		jumpQueuedUntil = 0f;
 		JumpCount++;
 		if (World.Active != null) World.Active.Jumped (); // (the bats heard that)
-		AudioDirector.Play ("Bounce", 0.45f);
+		AudioDirector.Play ("Hop", 0.55f);
 		return true;
 	}
 

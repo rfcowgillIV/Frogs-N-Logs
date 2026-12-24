@@ -378,3 +378,20 @@ ground, water, grass, scenery, light, music and rules (`World.cs`, `WorldStyles.
 - **Known limit:** save codes (moving progress to another device) carry Chapter 1 stars only.
 - **Quick test runs:** `[chapter]` in the commit message runs only the Chapter 2 tour and robot.
 - Tests T54 (a tour of every place, with pictures) and T55 (a robot plays each level for 40 seconds).
+
+## Round 17 (Dec 2026): an original soundtrack and new sounds
+
+- **18 tunes written for this game** (`tools/storybook/music/songs.py`): one for the title, every level,
+  both bosses, the fair and the credits. A five-note hop from the main theme turns up in many of them; the fair
+  plays the whole theme as a carousel waltz, and the credits play it slowly, by the fire.
+- **The band** (`band.py`): sampled instruments (MIT-licensed sound banks) plus a ukulele, a whistler and a
+  ribbiting frog made from scratch. Each file is one loop plus its last notes ringing out; the game starts
+  the next time round underneath them, so there's no gap (`AudioDirector.LoopAt`).
+- **Flies play a tune:** every fly in a quick run plays the next note up, in the key of the music.
+- **About 40 new sounds** (`sfx.py`): a soft hop and plop, a gulp, Biscuit's bark (Marmalade meows, Shadow
+  howls), wooden menu clicks, new jingles, a hooting owl, a snoring "island", slurped melons, pearls, popcorn...
+- **Every place has its own background:** birds, crickets, a stream, rain on the street, drips in the cave,
+  the hush under water, a murmur at the fair.
+- To change a tune: edit `songs.py`, run `python3 songs.py Name` (needs FluidSynth, lame and the sound
+  banks), copy `out/Name.mp3` to `StreamingAssets/Music` and its length to `LoopAt`.
+- Test T16.

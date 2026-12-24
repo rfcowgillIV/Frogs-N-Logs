@@ -206,7 +206,7 @@ public class WorldUnderPond : World
         if (!has || open < 0.55f || rise > 1.2f || FlatDistance(c.root.position, Frog.position) > 1.15f) return;
         c.emptyUntil = Time.time + 20f;
         ScoreCounter.score += 3 * Shop.PointsMultiplier;
-        AudioDirector.Play("PowerUp", 0.7f);
+        AudioDirector.Play("Pearl", 0.8f);
         FrogEffects.Say("A pearl! +" + 3 * Shop.PointsMultiplier);
     }
 

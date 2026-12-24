@@ -64,7 +64,8 @@ public class LeafPile : MonoBehaviour
             hasFly = false;
             ScoreCounter.score += 2 * Shop.PointsMultiplier;
             FrogEffects.Say("A fly was hiding in the leaves! +2");
-            AudioDirector.Play("FlyEat", 0.6f);
+            AudioDirector.Play("FlyEat", 0.45f);
+            AudioDirector.PlayNextNote();
         }
     }
 }

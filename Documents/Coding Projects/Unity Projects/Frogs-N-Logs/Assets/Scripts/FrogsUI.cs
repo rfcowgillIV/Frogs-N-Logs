@@ -461,7 +461,7 @@ public partial class FrogsUI : MonoBehaviour
                 b.interactable = open;
                 WorldStyle place = WorldStyles.For(level);
                 string called = place != null ? place.shortName : shortNames[level - 1];
-                t.fontSize = place != null ? 13 : 16;
+                t.fontSize = place == null ? 16 : open ? 13 : 20;
                 t.text = open ? level + (place != null ? " " : "  ") + called : level + (place != null ? "" : "  (locked)");
                 t.color = open ? Soft : Muted;
                 SetSelected(img, LevelProgress.StartLevel == level);
@@ -1002,7 +1002,7 @@ public partial class FrogsUI : MonoBehaviour
             hud.SetActive(false);
             AudioDirector.Play("Win", 0.9f);
         }
-        if (AudioDirector.Instance != null) AudioDirector.Instance.PlayMusic(AudioDirector.TitleTrack);
+        if (AudioDirector.Instance != null) AudioDirector.Instance.PlayMusic(AudioDirector.CreditsTrack);
     }
 
     public void CloseCredits()

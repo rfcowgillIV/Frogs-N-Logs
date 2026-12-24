@@ -163,6 +163,7 @@ public class BossTurtle : World
             case Mood.Asleep:
                 headOut = 0f; mouth = 0f;
                 Pose(0f);
+                if (Time.time > nextSnore) { nextSnore = Time.time + 4.6f; AudioDirector.Play("Snore", 0.7f); } // (odd, for an island)
                 if (t > 14f || to.magnitude < 3.4f && t > 1.2f) Wake();
                 break;
             case Mood.Waking:
@@ -247,7 +248,7 @@ public class BossTurtle : World
         Be(Mood.Waking);
         startedAt = Time.time;
         FrogEffects.Say("That's no island...");
-        AudioDirector.Play("Croak", 0.9f);
+        AudioDirector.Play("Growl", 1f);
         if (GameDirector.Instance != null) GameDirector.Instance.Shake(1.2f);
         Controllers.Rumble(0.8f, 0.4f, 0.8f);
         FrogEffects.InvulnerableUntil = Mathf.Max(FrogEffects.InvulnerableUntil, Time.time + 3f);
@@ -256,7 +257,7 @@ public class BossTurtle : World
         if (AudioDirector.Instance != null) AudioDirector.Instance.PlayMusic(AudioDirector.BossTrack);
     }
 
-    private float struckAt = -1f;
+    private float struckAt = -1f, nextSnore;
 
     public void Lunge()
     {

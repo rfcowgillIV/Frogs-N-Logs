@@ -67,7 +67,7 @@ public class StorybookFrog : MonoBehaviour
             pitch = Mathf.Cos(phase * Mathf.PI * 2f + 0.6f) * -7f * moving;
         }
         // Landing from a jump, and pushing off for a dodge hop.
-        if (wasJumping && !jumping) StoryPuffs.Land(transform.position, 1f, 0.5f);
+        if (wasJumping && !jumping) { StoryPuffs.Land(transform.position, 1f, 0.5f); AudioDirector.Play("Land", 0.4f); }
         if (PlayerMovement.Dodging && !wasDodging) StoryPuffs.Land(transform.position, 0.8f, 0.4f);
         wasJumping = jumping;
         wasDodging = PlayerMovement.Dodging;

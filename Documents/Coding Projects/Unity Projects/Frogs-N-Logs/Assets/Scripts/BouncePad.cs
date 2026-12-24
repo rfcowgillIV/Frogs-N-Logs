@@ -54,6 +54,7 @@ public class BouncePad : MonoBehaviour
         lastBounce = Time.time;
         frog.Bounce(0.38f);
         AudioDirector.Play("Bounce", 0.8f);
+        if (World.Active is WorldFair) AudioDirector.Play("Popcorn", 0.8f);
         FrogEffects.Say("Boing!");
     }
 }

@@ -240,7 +240,8 @@ public class WorldBackyard : World
         Soakings++;
         Shove(s.head.forward * 7.5f, 0.42f);
         StoryPuffs.Land(Frog.position, 0.8f, 0.4f);
-        AudioDirector.Play("Splash", 0.6f);
+        AudioDirector.Play("Sprinkler", 0.8f);
+        AudioDirector.Play("Splash", 0.4f);
         if (Soakings % 4 == 1) FrogEffects.Say("Sprinkler!");
         Controllers.Rumble(0.3f, 0.3f, 0.15f);
     }
@@ -310,7 +311,7 @@ public class WorldBackyard : World
         porchChange = Time.time + (on ? 13f : 14f);
         bulb.sharedMaterial = on ? bulbOn : bulbOff;
         SetLamp(porchLamp, on ? 15f : 0f, new Color(1.5f, 1.15f, 0.6f));
-        AudioDirector.Play("Click", 0.8f);
+        AudioDirector.Play("LampOn", 0.8f);
         gathering.Clear();
         if (!on) return;
         FrogEffects.Say("The porch light's on! Flies love it");

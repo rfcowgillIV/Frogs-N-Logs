@@ -60,6 +60,7 @@ public static class LevelProgress
             PlayerPrefs.SetInt(Key("stars" + level), stars);
             PlayerPrefs.Save();
         }
+        AudioDirector.Play("Star", 0.6f);
         FrogEffects.Say("Level " + level + " done: " + stars + (stars == 1 ? " star" : " stars"));
         if (TotalStars() >= ChapterOne * 3) Achievements.Unlock("allstars");
         return stars;
