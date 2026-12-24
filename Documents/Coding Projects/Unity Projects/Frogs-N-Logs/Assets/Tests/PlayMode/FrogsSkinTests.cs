@@ -35,6 +35,7 @@ namespace FrogsNLogs.Tests
             wear("hat.none");
             wear("skin.classic");
             yield return null;
+            yield return new WaitForSeconds(3f); // (the camera's still coming down from the start screen)
             Transform f = Body(0);
             Mesh green = BodyMesh(0);
 

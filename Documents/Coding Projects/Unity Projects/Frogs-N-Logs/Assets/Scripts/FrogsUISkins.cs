@@ -90,7 +90,7 @@ public partial class FrogsUI
         photo.preserveAspect = true;
         photo.raycastTarget = false;
         var size = photo.gameObject.AddComponent<LayoutElement>();
-        size.preferredWidth = size.minWidth = 50f;
+        size.preferredWidth = size.minWidth = 42f;
         refreshers.Add(() => photo.color = Shop.Owns(item.id) ? Color.white : new Color(0.12f, 0.07f, 0.04f, 0.75f)); // (a mystery until you've earned it)
     }
 }

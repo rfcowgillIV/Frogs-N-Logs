@@ -235,7 +235,7 @@ public static class Achievements
         new[] { "allstars", "Star frog", "Earn all 3 stars on every level" },
         new[] { "tongue", "Long tongue", "Catch 25 flies with your tongue" },
         // Dec 2026, Chapter 2 (always add new ones at the end: save codes store them in order)
-        new[] { "river", "Log rider", "Reach River Run, the start of Chapter 2" },
+        new[] { "river", "Log rider", "Reach River Run" },
         new[] { "cave", "Night light", "Reach Glowworm Cave" },
         new[] { "turtle", "Turtle tamer", "Outsmart the snapping turtle" },
         // Dec 2026, the party update
