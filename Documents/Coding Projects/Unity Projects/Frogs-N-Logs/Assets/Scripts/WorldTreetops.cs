@@ -150,10 +150,11 @@ public class WorldTreetops : World
             gust = Quaternion.Euler(0f, a, 0f) * Vector3.forward * 1.5f;
             gustEnds = Time.time + 2.6f;
             gustAt = Time.time + Random.Range(13f, 20f);
-            FrogEffects.Say("Hold on, a gust of wind!");
+            FrogEffects.Say("A gust of wind! Sit tight!");
             AudioDirector.Play("Wind", 0.6f);
-            Shove(gust, 2.6f);
         }
+        // He holds on tight when he's sitting still; it only carries him off while he's hopping about.
+        if (blows) Shove(gust * (PlayerMovement.Instance == null || PlayerMovement.Instance.CurrentSpeed > 0.6f || FrogUp ? 1f : 0.06f), 0.1f);
         var emission = blowing.emission;
         emission.rateOverTime = blows ? 45f : 0f;
         if (gust != Vector3.zero)

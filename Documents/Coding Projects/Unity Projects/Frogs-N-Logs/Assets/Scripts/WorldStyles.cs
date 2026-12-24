@@ -112,7 +112,7 @@ public static class WorldStyles
                 hint = "It's a long way down! Leap from leaf to leaf.\nPress jump again in the air to glide. Flytraps snap!",
                 fog = C(0x6FA88C), fogDensity = 0.022f, ambient = C(0x9FD0B8), sun = C(0xFFF3C4), sunStrength = 1.05f,
                 tint = new Color(0.98f, 1.03f, 0.95f), dapple = 0.5f, motes = 12f, mote = C(0xF4FFB0, 0.8f),
-                skyTop = C(0x4FA8D8), skyLow = C(0xCDEBC8), cloud = C(0xFFFFFF, 0.9f), beam = C(0xF0FFC0, 0.14f),
+                skyTop = C(0x4FA8D8), skyLow = C(0xB2DDB4), cloud = C(0xFFFFFF, 0.9f), beam = C(0xF0FFC0, 0.14f),
             };
             case Cave: return new WorldStyle
             {
