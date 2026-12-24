@@ -4,10 +4,26 @@ import sys
 version = sys.argv[1] if len(sys.argv) > 1 else "1.0.0"
 failed = (sys.argv[2] if len(sys.argv) > 2 else "").split()
 
+# What's new, by version (leave a version out and the section doesn't show).
+NEW = {
+    "1.8.0": """
+## What's new
+
+- **Chapter 2, The Long Way Home:** eight new places, from River Run to the County Fair, and a second boss
+- **Play together:** 2 to 4 frogs on one screen, as a team or against each other, with robot frogs to fill in
+- **Fair games:** Tongue Targets, Roll With It and Moon Bounce
+- **Critter scrapbook:** 42 creatures and treasures to find
+- **Endless Hop,** and playing as Biscuit, Marmalade or Shadow
+- **Ten patterned frogs** in the shop, which shows you a picture of each one now
+- **An original soundtrack** and all new sounds
+- Later pond levels have more flies you can actually reach
+""",
+}
+
 print(f"""# Frogs-N-Logs {version}
 
 Play in your browser any time: https://rfcowgilliv.github.io/Frogs-N-Logs/
-
+{NEW.get(version, "")}
 These are free test builds. They aren't in any app store yet, so your device will ask you to
 confirm the first time you open them.
 

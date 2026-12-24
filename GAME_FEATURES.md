@@ -467,3 +467,15 @@ Two old bugs found and fixed on the way (they're in the live game too, until thi
 
 ### Fixed
 - Flies could still land out of reach while the frog was wedged against the rocks: what can be reached is measured from the middle of the pond now, not from the frog (`PlayArea.CanReach`, test T66).
+
+## Round 20 (Dec 24, 2026): patterned frogs, and a shop with pictures
+
+- **Ten new frogs** in the shop, 80 to 250 flies: Bumblebee, Moo, Strawberry, Watermelon, Koi, Tree, Gingerbread, Candy cane,
+  Patchwork and Galaxy (he twinkles). They have their own eyes, tummies and toes. At a party everybody can wear any of them, online too.
+- **How they work:** a coat is a colour for every point of the same frog model (`Resources/Storybook/Coats`, painted by
+  `tools/storybook/coats.py`), so it costs nothing extra to draw. `StoryModel.Repaint` puts one on. To add one: paint it in `coats.py`,
+  add it at the END of `Shop.Items` and `Party.Outfits`, draw its picture (`skins.py`), and raise `Online.Version`.
+- **The shop shows every frog** (`FrogsUISkins.cs`). Reward frogs have a picture too: a dark shape until you've earned it.
+- **Clean cheeks:** the one-colour frogs (pink, gold, blue...) had muddy green rings round their cheeks and toes.
+- When you're out as Biscuit, Marmalade or Shadow, the frog who comes along wears his own coat now.
+- Test T73. `[skins]` in a commit message runs T50, T56 and T73.
