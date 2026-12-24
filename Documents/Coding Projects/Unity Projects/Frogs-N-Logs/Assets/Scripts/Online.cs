@@ -39,6 +39,7 @@ public class Online : MonoBehaviour
     // Is there anywhere to meet? (Unity's servers need the project to be registered: OnlineLine.cs.)
     public static bool Available { get { return Pretend || (!Never && !string.IsNullOrEmpty(Application.cloudProjectId)); } }
     public static bool Pretend, Never;  // (for the play tests)
+    public static void Puppet() { Mine = new PartyPad(PartyPad.Kind.Robot) { Robot = null }; } // (nobody at the controls: OnlineRehearsal.cs)
     public static double HostClock { get { return Now; } }
 
     public enum Quick { Frame = 1, Moves, Stick }
@@ -125,6 +126,7 @@ public class Online : MonoBehaviour
         waiting.Clear();
         shots.Clear();
         clockSet = false;
+        PlayTime = 0;
         loading = false;
         hello = welcome = false;
         room = null;
@@ -146,7 +148,7 @@ public class Online : MonoBehaviour
     // Hang up (and say goodbye first).
     public static void Leave()
     {
-        if (!On) return;
+        if (Line == null) return;
         if (Hosting) { TellAll(Word.Bye, null); Flush(true); }
         ILine was = Line;
         Drop();
@@ -511,10 +513,12 @@ public class Online : MonoBehaviour
     {
         WriteRoom(roomWire.Start());
         TellOne(f.id, Word.Room, w => w.Append(roomWire));
-        if (StageNow() != Stage.Playing) return;
-        LevelManager levels = LevelManager.Instance;
-        TellOne(f.id, Word.Scene, w => WriteScene(w, levels.Level, World.Active is BossTurtle));
-        if (sender.Place > 0) TellOne(f.id, Word.Place, sender.DescribePlace);
+        if (StageNow() == Stage.Playing)
+        {
+            LevelManager levels = LevelManager.Instance;
+            TellOne(f.id, Word.Scene, w => WriteScene(w, levels.Level, World.Active is BossTurtle));
+            if (sender.Place > 0) TellOne(f.id, Word.Place, sender.DescribePlace);
+        }
         sender.IntroduceEveryone(write => TellOne(f.id, Word.Enter, write));
     }
 

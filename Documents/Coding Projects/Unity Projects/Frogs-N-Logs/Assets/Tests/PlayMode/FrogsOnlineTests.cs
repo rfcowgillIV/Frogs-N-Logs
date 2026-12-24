@@ -210,7 +210,7 @@ namespace FrogsNLogs.Tests
             Want(looks > seconds * 2f, name + ": only " + looks + " looks");
             Want((float)Ask(Pal, "FrogsOff") < 0.25f, name + ": the frogs are " + Ask(Pal, "FrogsOff") + " m out");
             Want((float)Ask(Pal, "SceneryOff") < 0.12f, name + ": the scenery's " + Ask(Pal, "SceneryOff") + " m out");
-            Want((int)Ask(Pal, "CastWorst") <= 8, name + ": " + Ask(Pal, "CastWorst") + " flies and things out");
+            Want((int)Ask(Pal, "CastWorst") <= 4, name + ": " + Ask(Pal, "CastWorst") + " flies and things out");
             HangUpAll();
             yield return new WaitForSecondsRealtime(0.6f);
         }
@@ -302,7 +302,7 @@ namespace FrogsNLogs.Tests
             Want((bool)Ask(GetStaticProp("GameState", "Current"), "IsPlaying"), "The friend's playing");
             // Our buttons go down the line.
             IList said = (IList)GetStatic("OnlinePretend", "Said");
-            Tell(GetStaticProp("Online", "Mine"), "Press", "Jump");
+            Tell(GetStaticProp("Online", "Mine"), "Press", GetStatic("KeyBindings", "Jump"));
             yield return null;
             Want(said.Contains("Press"), "The friend's jump is sent");
             yield return null;

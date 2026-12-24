@@ -51,7 +51,7 @@ public partial class FrogsUI
         if (Online.Available) ShowTogether(); else OpenPartyHere();
     }
 
-    private void OpenPartyHere()
+    public void OpenPartyHere()
     {
         if (Party.Instance == null || GameState.Current == null || GameState.Current.HasStarted) return;
         togetherPanel.SetActive(false);
@@ -813,7 +813,7 @@ public partial class FrogsUI
             overRows[i] = Label(tray, "", 25, Soft, FontStyle.Bold, TextAnchor.MiddleCenter);
         }
         RectTransform row = Row("Over Buttons", card, 10f);
-        Button again = MakeButton(row, "Again!", 28, () => { Party.PlayAgain(); ReloadLevel(false); }, 180f, 68f);
+        Button again = MakeButton(row, "Again!", 28, GoAgain, 180f, 68f);
         again.GetComponent<Image>().color = Accent;
         again.GetComponentInChildren<Text>().color = Ink;
         againButton = again.gameObject;
@@ -821,6 +821,8 @@ public partial class FrogsUI
         overLeave = MakeButton(row, "Title", 21, () => { Party.Instance.Close(); ReloadLevel(false); }, 120f, 68f).GetComponentInChildren<Text>();
         partyOver.SetActive(false);
     }
+
+    public void GoAgain() { Party.PlayAgain(); ReloadLevel(false); }
 
     private void ShowPartyOver(int score)
     {

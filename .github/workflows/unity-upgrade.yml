@@ -110,7 +110,7 @@ jobs:
           set +e
           docker run --rm \
             -e UNITY_SERIAL -e UNITY_EMAIL -e UNITY_PASSWORD -e UNITY_LICENSE \
-            -e LOOK_ONLY="${{ contains(github.event.head_commit.message, '[look]') && 'T53' || contains(github.event.head_commit.message, '[chapter]') && 'T5[45]' || contains(github.event.head_commit.message, '[ending]') && 'T6[36]' || contains(github.event.head_commit.message, '[cloud]') && 'T(41|6[78])' || contains(github.event.head_commit.message, '[online]') && 'T(69|7[0-2])' || contains(github.event.head_commit.message, '[party]') && 'T(5[6-9]|6)' || '' }}" \
+            -e LOOK_ONLY="${{ contains(github.event.head_commit.message, '[look]') && 'T53' || contains(github.event.head_commit.message, '[chapter]') && 'T5[45]' || contains(github.event.head_commit.message, '[ending]') && 'T6[36]' || contains(github.event.head_commit.message, '[cloud]') && 'T(41|6[78])' || contains(github.event.head_commit.message, '[online]') && 'T(69|7[0-2])' || contains(github.event.head_commit.message, '[rehearsal]') && 'T68' || contains(github.event.head_commit.message, '[party]') && 'T(5[6-9]|6)' || '' }}" \
             -e FROGS_LONG="${{ contains(github.event.head_commit.message, '[online]') && '1' || '' }}" \
             -e PROJECT_PATH -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" \
             -e FROGS_BUILD_PATH="/work/unity-build/FrogsNLogs.x86_64" \
@@ -277,6 +277,19 @@ jobs:
                   print(f"::error title={name} {result}::{full}%0A{notes}"[:60000])
           raise SystemExit(1 if failed else 0)
           PY
+
+      # Two real copies of the Linux build play each other online, with nobody at the controls.
+      - name: Online rehearsal
+        if: always() && (contains(github.event.head_commit.message, '[online]') || contains(github.event.head_commit.message, '[rehearsal]'))
+        run: |
+          [ -f unity-build/FrogsNLogs.x86_64 ] || { echo "No build to rehearse with"; exit 0; }
+          sudo apt-get update -q >/dev/null; sudo apt-get install -y -q xvfb libgl1 libgl1-mesa-dri libglx-mesa0 >/dev/null
+          code=0; python3 tools/online_rehearsal.py unity-build/FrogsNLogs.x86_64 rehearsal > rehearsal.txt 2>&1 || code=$?
+          cat rehearsal.txt
+          tail -n 25 rehearsal/host.log > tails.txt || true
+          msg=$(tail -c 14000 rehearsal.txt | sed 's/%/%25/g' | awk '{printf "%s%%0A",$0}')
+          [ $code -eq 0 ] && echo "::notice title=Playtest rehearsal passed::$msg" || echo "::error title=Playtest rehearsal failed::$msg%0A$(sed 's/%/%25/g' tails.txt | awk '{printf "%s%%0A",$0}')"
+          exit $code
 
       # Screenshots go to the "playtest-screenshots" branch so they can be viewed on GitHub.
       - name: Save play test screenshots
