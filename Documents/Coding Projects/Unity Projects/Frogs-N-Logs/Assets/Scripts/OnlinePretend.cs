@@ -103,12 +103,13 @@ public class OnlinePretend : ILine
 
     private readonly Queue<Action> answers = new Queue<Action>();
     private float sayItAllAt;
+    private static double saidItAll;                // (when the host last said where everything is)
 
     // Once a frame, while it's the host.
     public void Listen()
     {
         while (answers.Count > 0) answers.Dequeue()();
-        if (sayItAllAt > 0f && Time.unscaledTime > sayItAllAt) { sayItAllAt = 0f; FriendSays(Online.Word.SayItAll, o => { }); }
+        if (sayItAllAt > 0f && Time.unscaledTime > sayItAllAt) { sayItAllAt = 0f; saidItAll = Time.unscaledTimeAsDouble - began; FriendSays(Online.Word.SayItAll, o => { }); }
         if (!Hosting || stopped || Party.Staging || GameState.Current == null || !GameState.Current.IsPlaying || World.Arriving || Biome.Changing) return;
         if (Online.Sender == null || Online.Sender.Place == 0) return;
         double t = Time.unscaledTimeAsDouble - began;
@@ -190,7 +191,7 @@ public class OnlinePretend : ILine
     private int checks, noted;
     private float frogOff, frogWorst, birdWorst, sceneryWorst;
     private double sceneryOff, sceneryTwist;
-    private int twisted, kindsWrong;
+    private int twisted, kindsWrong, castWrong;
     private string mostTwisted = "", kindsSeen = "";
     private long sceneryChecks, sceneryWrong;
     private int bubblesWrong, castWorst, fliesWorst, scoreWorst;
@@ -216,6 +217,7 @@ public class OnlinePretend : ILine
         }
         if (SceneRefs.Bird != null) birdWorst = Mathf.Max(birdWorst, (SceneRefs.Bird.transform.position - n.bird).magnitude - slack);
         castWorst = Mathf.Max(castWorst, Mathf.Abs(Online.Receiver.CastCount - n.cast));
+        castWrong += Mathf.Abs(Online.Receiver.CastCount - n.cast);
         fliesWorst = Mathf.Max(fliesWorst, Mathf.Abs(FlySpawner.ActiveFlies.Count - n.flies));
         string kinds = Kinds();
         if (kinds != n.kinds) { kindsWrong++; kindsSeen = n.kinds + " looks like " + kinds; }
@@ -230,7 +232,8 @@ public class OnlinePretend : ILine
             if (d > 0.5f) sceneryWrong++;
             else
             {
-                float a = Quaternion.Angle(s.rotation, n.turned[i]);
+                // (A real friend asks where everything is as soon as their place is built. The tape gets round to it a bit later.)
+                float a = n.when > saidItAll + 0.5 ? Quaternion.Angle(s.rotation, n.turned[i]) : 0f;
                 sceneryTwist += Mathf.Min(a, 45f);
                 if (a > 25f && d < 0.05f && s.GetComponentInParent<StoryBird>() == null) { twisted++; mostTwisted = (s.parent != null ? s.parent.name + "/" : "") + s.name; }
             }
@@ -244,6 +247,7 @@ public class OnlinePretend : ILine
     public float BirdWorst { get { return birdWorst; } }
     public float SceneryOff { get { return sceneryChecks > 0 ? (float)(sceneryOff / sceneryChecks) : 0f; } }
     public int CastWorst { get { return castWorst; } }
+    public float CastOff { get { return checks > 2 ? castWrong / (float)(checks - 2) : 99f; } }
     public float SceneryTwist { get { return sceneryChecks > 0 ? (float)(sceneryTwist / sceneryChecks) : 0f; } }
     public float KindsWrong { get { return checks > 2 ? kindsWrong / (float)(checks - 2) : 1f; } }
 
@@ -253,7 +257,7 @@ public class OnlinePretend : ILine
         s.Append(checks).Append(" looks: frogs ").Append(FrogsOff.ToString("0.000")).Append(" m out on average, ").Append(frogWorst.ToString("0.00")).Append(" at worst; eagle ").Append(birdWorst.ToString("0.00"));
         s.Append("; scenery ").Append(SceneryOff.ToString("0.0000")).Append(", ").Append(sceneryWorst.ToString("0.00")).Append(" at worst (").Append(worstScenery).Append("), ").Append(sceneryWrong).Append(" of ").Append(sceneryChecks).Append(" more than half a metre");
         s.Append(", turned ").Append(SceneryTwist.ToString("0.00")).Append(" degrees out on average (").Append(twisted).Append(" a lot: ").Append(mostTwisted).Append("); kinds of fly wrong ").Append(kindsWrong).Append(" times (").Append(kindsSeen).Append(")");
-        s.Append("; cast ").Append(castWorst).Append(" out, flies ").Append(fliesWorst).Append(", score ").Append(scoreWorst).Append(", bubbles ").Append(bubblesWrong).Append(" wrong");
+        s.Append("; cast ").Append(CastOff.ToString("0.0")).Append(" out on average, ").Append(castWorst).Append(" at worst, flies ").Append(fliesWorst).Append(", score ").Append(scoreWorst).Append(", bubbles ").Append(bubblesWrong).Append(" wrong");
         return s.ToString();
     }
 

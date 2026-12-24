@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
@@ -152,6 +153,23 @@ namespace FrogsNLogs.Tests
             Assert.IsEmpty(string.Join("\n", wants.ToArray()), "Something about the online menus isn't right");
         }
 
+        // Everything that's planted or put down for good: where it is and how big. (Nobody's told
+        // about these, so they have to come out the same all by themselves.)
+        private static List<string> StillLife()
+        {
+            var all = new List<string>();
+            var roots = new List<Transform>();
+            foreach (UnityEngine.Object o in UnityEngine.Object.FindObjectsByType(GameType("SceneDressing"), FindObjectsSortMode.None)) roots.Add(((Component)o).transform);
+            foreach (object o in (IEnumerable)GetStatic("OnlineScenery", "StillLife")) if (o as Transform != null) roots.Add((Transform)o);
+            foreach (Transform root in roots)
+                foreach (MeshRenderer r in root.GetComponentsInChildren<MeshRenderer>(true))
+                {
+                    Vector3 p = r.transform.position;
+                    all.Add(r.gameObject.name + " (" + r.transform.parent.name + ") at " + p.x.ToString("0.0") + ", " + p.y.ToString("0.0") + ", " + p.z.ToString("0.0") + ", size " + r.transform.lossyScale.x.ToString("0.00"));
+                }
+            return all;
+        }
+
         // One go at a place: host it with robots and a friend, then watch it as the friend.
         private static IEnumerator ThereAndBack(string name, string mode, int place, string game, float seconds, Action<float> during = null, Action start = null)
         {
@@ -188,6 +206,7 @@ namespace FrogsNLogs.Tests
             long bytes = (long)GetStaticProp("OnlinePretend", "TapeBytes");
             double length = (double)GetStaticProp("OnlinePretend", "TapeSeconds");
             int scenery = (int)Ask(GetStaticProp("Online", "Sender"), "SceneryCount");
+            List<string> still = StillLife();
             HangUpAll();
             SetStaticField("Online", "Pretend", true);
 
@@ -212,14 +231,18 @@ namespace FrogsNLogs.Tests
             Want((int)Ask(GetStaticProp("LevelManager", "Instance"), "Level") == level, name + ": the friend's at level " + Ask(GetStaticProp("LevelManager", "Instance"), "Level") + ", the host's at " + level);
             object receiver = GetStaticProp("Online", "Receiver");
             if (receiver != null) Want((bool)Ask(receiver, "Matches"), name + ": the scenery came out differently");
+            List<string> still2 = StillLife(), odd = still2.Except(still).ToList();
+            Debug.Log("[Playtest] ONLINE " + name + ": " + still.Count + " and " + still2.Count + " things standing still, " + odd.Count + " of them in different places" + (odd.Count > 0 ? ": " + string.Join("; ", odd.Take(6).ToArray()) : ""));
+            Want(still.Count > 50 && still.Count == still2.Count && odd.Count == 0, name + ": " + odd.Count + " of " + still2.Count + " rocks and plants are somewhere else (the host has " + still.Count + ")");
             Want(RoundOver == ended, name + ": the round should be " + (ended ? "over" : "still going"));
             int looks = (int)Ask(Pal, "Checks");
             Want(looks > seconds * 2f, name + ": only " + looks + " looks");
             Want((float)Ask(Pal, "FrogsOff") < 0.25f, name + ": the frogs are " + Ask(Pal, "FrogsOff") + " m out");
             Want((float)Ask(Pal, "SceneryOff") < 0.03f, name + ": the scenery's " + Ask(Pal, "SceneryOff") + " m out");
-            Want((float)Ask(Pal, "SceneryTwist") < 3f, name + ": the scenery's turned " + Ask(Pal, "SceneryTwist") + " degrees the wrong way");
+            Want((float)Ask(Pal, "SceneryTwist") < 2f, name + ": the scenery's turned " + Ask(Pal, "SceneryTwist") + " degrees the wrong way");
             Want((float)Ask(Pal, "KindsWrong") < 0.35f, name + ": the wrong kinds of fly");
-            Want((int)Ask(Pal, "CastWorst") <= 4, name + ": " + Ask(Pal, "CastWorst") + " flies and things out");
+            // (A few can come or go between one look and the next. It mustn't stay that way.)
+            Want((float)Ask(Pal, "CastOff") < 1.5f && (int)Ask(Pal, "CastWorst") <= 8, name + ": " + Ask(Pal, "CastOff") + " flies and things out on average, " + Ask(Pal, "CastWorst") + " at worst");
             HangUpAll();
             yield return new WaitForSecondsRealtime(0.6f);
         }

@@ -284,7 +284,12 @@ jobs:
         run: |
           [ -f unity-build/FrogsNLogs.x86_64 ] || { echo "No build to rehearse with"; exit 0; }
           sudo apt-get update -q >/dev/null; sudo apt-get install -y -q xvfb libgl1 libgl1-mesa-dri libglx-mesa0 >/dev/null
-          code=0; python3 tools/online_rehearsal.py unity-build/FrogsNLogs.x86_64 rehearsal > rehearsal.txt 2>&1 || code=$?
+          # ([online] and [rehearsal] commits go through it a few times, to catch what only goes wrong now and then.)
+          code=0; : > rehearsal.txt
+          for go in ${{ (contains(github.event.head_commit.message, '[online]') || contains(github.event.head_commit.message, '[rehearsal]')) && '1 2 3 4 5' || '1' }}; do
+            [ $code -eq 0 ] || break
+            python3 tools/online_rehearsal.py unity-build/FrogsNLogs.x86_64 rehearsal >> rehearsal.txt 2>&1 || code=$?
+          done
           cat rehearsal.txt
           tail -n 25 rehearsal/host.log > tails.txt || true
           msg=$(tail -c 14000 rehearsal.txt | sed 's/%/%25/g' | awk '{printf "%s%%0A",$0}')

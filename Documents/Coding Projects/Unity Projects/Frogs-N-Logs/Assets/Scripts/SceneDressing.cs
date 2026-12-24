@@ -100,6 +100,8 @@ public class SceneDressing : MonoBehaviour
     {
         instance = this;
         random = new System.Random(20171128); // the day the original game's Unity license was activated
+        Random.State dice = Random.state;
+        Random.InitState(20171128);            // (for the reeds, which roll Unity's own dice)
         var root = new GameObject("Scenery (Stylized Nature MegaKit)").transform;
         root.SetParent(transform, false);
 
@@ -138,6 +140,7 @@ public class SceneDressing : MonoBehaviour
         }
 
         ReplaceOldRocks();
+        Random.state = dice;
         ApplyTier(GraphicsManager.ActiveTier);
     }
 
@@ -255,10 +258,15 @@ public class SceneDressing : MonoBehaviour
     // Swap the level's 2017 rocks for the new cartoon rocks (keeping their collisions).
     private void ReplaceOldRocks()
     {
+        // (Always one after the other by name: Unity hands them over in any old order, and friends
+        // playing online would each get different rocks.)
+        var olds = new List<MeshRenderer>();
+        foreach (MeshRenderer r in FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
+            if (r.gameObject.name.StartsWith("Rock") && !r.transform.IsChildOf(transform)) olds.Add(r);
+        olds.Sort((a, b) => string.CompareOrdinal(a.gameObject.name, b.gameObject.name));
         int swapped = 0;
-        foreach (MeshRenderer old in FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
+        foreach (MeshRenderer old in olds)
         {
-            if (!old.gameObject.name.StartsWith("Rock") || old.transform.IsChildOf(transform)) continue;
             Bounds b = old.bounds;
             GameObject rock = StoryPlant(Rocks[swapped % Rocks.Length], b.center, Range(0f, 360f), 1f, transform);
             if (rock == null) continue;

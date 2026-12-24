@@ -39,7 +39,8 @@ for name, p in (("host", host), ("join", join)):
 def read(path):
     said, notes = [], []
     text = open(path, errors="replace").read() if os.path.exists(path) else ""
-    for line in text.splitlines():
+    lines = text.splitlines()
+    for i, line in enumerate(lines):
         if "[Rehearsal]" in line and " at " in line and " place " in line:
             v = lambda k, l=line: re.search(rf" {k} (\S+)", l)
             notes.append(dict(t=float(v("at").group(1)), place=int(v("place").group(1)), score=int(v("score").group(1)),
@@ -51,6 +52,7 @@ def read(path):
             said.append(line.strip())
         elif "Exception" in line:
             said.append("!! " + line.strip())
+            said.extend("      " + more.strip() for more in lines[i + 1:i + 9] if more.strip())
     return said, notes
 
 
