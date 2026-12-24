@@ -823,6 +823,8 @@ public partial class FrogsUI
         else
         {
             overTitle.text = "What a team!";
+            // "Again!" carries on from the place they'd got to.
+            if (LevelManager.Instance != null) Party.Place = Mathf.Min(LevelManager.Instance.Level, WorldStyles.UnderPond);
             overBody.text = (LevelManager.Instance != null ? "You made it to Level " + LevelManager.Instance.Level + ": " + LevelManager.Instance.LevelName : "") + "\nand ate " + score + (score == 1 ? " fly" : " flies") + " between you";
         }
         int friend = -1, most = 0;

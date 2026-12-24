@@ -310,6 +310,7 @@ namespace FrogsNLogs.Tests
             yield return new WaitForSecondsRealtime(1.5f);
             for (int i = 0; i < 20; i++) yield return null;
             yield return Arrived();
+            Want((int)Ask(GetStaticProp("LevelManager", "Instance"), "Level") == 9, "...from the place they'd got to");
             Want(IsPlaying() && AllFrogs.Count == 3 && PartyIs("Active"), "Again should be the same three, straight in (" + AllFrogs.Count + ")");
             Tell(TheParty, "Close");
             Assert.IsEmpty(string.Join("\n", wants.ToArray()), "Something about teaming up isn't right");
@@ -706,6 +707,7 @@ namespace FrogsNLogs.Tests
                 yield return new WaitForSeconds(7f);
                 yield return Screenshot("M0-team-owl");
                 // The first frog's out of it: the others play on, and so does the owl.
+                foreach (object f in AllFrogs) Tell(TheParty, "Pop", f);
                 if (!(bool)GetField(Frog(0), "Bubbled")) GameType("Party").GetMethod("CaughtOne").Invoke(null, new[] { Frog(0) });
                 for (int i = 1; i < 3; i++) SetOn(Frog(i), "InvulnerableUntil", Time.time + 60f);
                 int dives = (int)Ask(owl, "Dives");

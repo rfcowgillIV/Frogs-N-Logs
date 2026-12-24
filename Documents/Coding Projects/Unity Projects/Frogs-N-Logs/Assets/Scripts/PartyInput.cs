@@ -169,6 +169,8 @@ public class PartyRobot
     private Vector3 wander, checkedAt;
     private float wanderUntil, nextFlick, nextCheck, daydreamUntil, nextDream, sidestepUntil, side = 1f, wanting;
     private int stuck;
+    private StrikeZone leaptFrom;
+    private float leapAt;
     private GameObject given;           // a fly it can't get to
     private float givenUntil;
     private Vector3 sidestep;
@@ -234,7 +236,15 @@ public class PartyRobot
         if (bird != null) Shy(at, bird.transform.position, 9f, 2.8f, ref away, ref closest);
         foreach (GameObject e in Party.Hunters) if (e != null && e.activeInHierarchy) Shy(at, e.transform.position, 4.5f, 1.8f, ref away, ref closest);
         foreach (StrikeZone z in StrikeZone.All)
-            if (z != null && !z.Struck) Shy(at, z.transform.position, z.Radius + 1f, 3f, ref away, ref closest, false);
+            if (z != null && !z.Struck)
+            {
+                Shy(at, z.transform.position, z.Radius + 1f, 3f, ref away, ref closest, false);
+                // Standing right in the ring? Leap out of it (usually).
+                if (Flat(z.transform.position - at).magnitude > z.Radius + 0.2f || z == leaptFrom) continue;
+                leaptFrom = z;
+                if (now >= me.DodgeReadyAt && Random.value < (d == Difficulty.Easy ? 0.6f : d == Difficulty.Hard ? 0.92f : 0.8f)) leapAt = now + Random.Range(0.15f, 0.5f);
+            }
+        if (leapAt > 0f && now > leapAt) { leapAt = 0f; pad.Press(KeyBindings.DodgeHop); }
         want += away;
         if (closest < 2.7f && now >= me.DodgeReadyAt) pad.Press(KeyBindings.DodgeHop);
         if (place != null) want += place.Caution(at);
