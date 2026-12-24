@@ -30,13 +30,20 @@ docker run --rm \
         -projectPath /BlankProject -logFile /work/unity-logs/activate-$TARGET_NAME.log
     fi
     echo "== Building $TARGET_NAME"
-    timeout --signal=KILL 3600 unity-editor -batchmode -nographics -accept-apiupdate \
-      -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD" \
-      -projectPath "/work/$PROJECT_PATH" \
-      -executeMethod FrogsNLogs.EditorTools.AppBuilds.Build \
-      -logFile /work/unity-logs/build-$TARGET_NAME.log
-    code=$?
-    echo "build exit code: $code"
+    # (Android fetches some of its tools from the internet while it builds. If that goes wrong, try again.)
+    for try in 1 2 3; do
+      timeout --signal=KILL 3600 unity-editor -batchmode -nographics -accept-apiupdate \
+        -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD" \
+        -projectPath "/work/$PROJECT_PATH" \
+        -executeMethod FrogsNLogs.EditorTools.AppBuilds.Build \
+        -logFile /work/unity-logs/build-$TARGET_NAME.log
+      code=$?
+      echo "build exit code: $code (try $try)"
+      [ $code -eq 0 ] && break
+      grep -A14 "What went wrong" /work/unity-logs/build-$TARGET_NAME.log | head -40
+      grep -qE "was not found in any of the following sources|Could not (GET|resolve|download)|Connection (reset|timed out)|Read timed out" /work/unity-logs/build-$TARGET_NAME.log || break
+      sleep 60
+    done
     echo "$code" > /work/unity-logs/build-$TARGET_NAME.code
     unity-editor -batchmode -nographics -quit -returnlicense \
       -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD" \
