@@ -165,7 +165,10 @@ public class Scrapbook : MonoBehaviour
         hiddenIn = 0;
     }
 
-    private static bool Wanted { get { return GameState.Current != null && GameState.Current.IsPlaying && !ClockMode.Active && !Party.Versus && !Party.AtFair && !World.Arriving; } }
+    // (The play tests of the older things don't want surprises.)
+    public static bool Hiding = true;
+
+    private static bool Wanted { get { return Hiding && GameState.Current != null && GameState.Current.IsPlaying && !ClockMode.Active && !Party.Versus && !Party.AtFair && !World.Arriving; } }
 
     void Update()
     {
@@ -262,6 +265,8 @@ public class Scrapbook : MonoBehaviour
             }
             if (score <= bestScore) continue;
             if (place == null && !CanReach(p)) score -= 12f;
+            // Tucked away, but not completely out of sight behind something big.
+            if (FollowCamera.Instance != null && Physics.Raycast(p + Vector3.up * 0.8f, FollowCamera.Instance.ClassicRotation * Vector3.back, 14f, ~0, QueryTriggerInteraction.Ignore)) score -= 5f;
             if (score > bestScore) { bestScore = score; best = p; }
         }
         return best;

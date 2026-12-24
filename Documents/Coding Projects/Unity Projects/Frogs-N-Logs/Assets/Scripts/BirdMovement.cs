@@ -27,6 +27,14 @@ public class BirdMovement : MonoBehaviour {
 	private float baseSpeed;
 	private float baseAcceleration;
 
+	// Dec 2026: playing together, it soars off for a bit after it's caught somebody, so there's
+	// time for a rescue.
+	private static float restUntil;
+	private Vector3 restSpot;
+	private float nextRestSpot;
+	public static bool Resting { get { return Party.Active && Time.time < restUntil; } }
+	public static void Rest (float seconds) { restUntil = Mathf.Max (restUntil, Time.time + seconds); }
+
 	void Start () {
 		birdAgent = GetComponent<UnityEngine.AI.NavMeshAgent> ();
 		birdAnimator = GetComponent<Animator> ();
@@ -67,7 +75,19 @@ public class BirdMovement : MonoBehaviour {
 
 		//Set the birds destination
 		// Nov 2026: if the frog is hiding in the reeds, search around where it was last seen.
-		if (!Quarry.Hidden) {
+		if (Resting) {
+			if (Time.time > nextRestSpot) {
+				nextRestSpot = Time.time + 2.5f;
+				Vector3 away = transform.position - Frogs.Middle;
+				away.y = 0f;
+				away = away.sqrMagnitude > 1f ? away.normalized : Vector3.forward;
+				restSpot = Frogs.Middle + Quaternion.Euler (0f, Random.Range (-50f, 50f), 0f) * away * 17f;
+				restSpot.x = Mathf.Clamp (restSpot.x, 4f - PlayArea.HalfX, PlayArea.HalfX - 4f);
+				restSpot.z = Mathf.Clamp (restSpot.z, 4f - PlayArea.HalfZ, PlayArea.HalfZ - 4f);
+				restSpot.y = PowerUpSpawner.GroundHeight (restSpot);
+			}
+			birdAgent.SetDestination (restSpot);
+		} else if (!Quarry.Hidden) {
 			lastSeen = target.position;
 			birdAgent.SetDestination (target.position);
 		} else if (Time.time > nextSearch) {

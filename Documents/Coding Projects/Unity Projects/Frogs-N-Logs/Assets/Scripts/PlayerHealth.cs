@@ -65,6 +65,7 @@ public class PlayerHealth : MonoBehaviour {
 		if (!alive) {
 			return;
 		}
+		if (attacker != null && BirdMovement.Resting && attacker.GetComponentInParent<BirdMovement> () != null) return; // (it's not hunting just now)
 		// A lily-pad shield, a dodge hop (or the moment right after either) saves the frog.
 		if (FrogEffects.TryAbsorbHit (attacker)) {
 			return;

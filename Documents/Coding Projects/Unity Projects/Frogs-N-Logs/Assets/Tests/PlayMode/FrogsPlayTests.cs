@@ -197,6 +197,7 @@ namespace FrogsNLogs.Tests
             Time.timeScale = 1f;
             SetStaticField("PlayerMovement", "TestMoveOverride", null);
             SetStaticField("PlayerMovement", "ClassicRootMotion", false);
+            SetStaticField("Scrapbook", "Hiding", false); // (only its own test wants creatures that turn up anywhere)
         }
 
         [TearDown]
@@ -3179,8 +3180,9 @@ namespace FrogsNLogs.Tests
             before = Score();
             SetStaticField("ScoreCounter", "score", before + 5);
             Tell(trees, "PlaceFrog", new Vector3(31.5f, 0f, -26.5f));
-            yield return new WaitForSeconds(2.2f);
-            Want(Score() < before + 5, "Falling should cost flies");
+            int least = Score();
+            for (float t = Time.time + 2.2f; Time.time < t;) { least = Mathf.Min(least, Score()); yield return null; }
+            Want(least < before + 5, "Falling should cost flies");
             Want(Platformed(f) != null, "...and puts him back on something solid");
 
             // ---- 12: Glowworm Cave

@@ -230,7 +230,7 @@ public class PartyRobot
         // 3. Whatever's hunting.
         Vector3 away = Vector3.zero;
         float closest = 99f;
-        BirdMovement bird = World.EagleAway || BirdMovement.IsStunned ? null : SceneRefs.Bird;
+        BirdMovement bird = World.EagleAway || BirdMovement.IsStunned || BirdMovement.Resting ? null : SceneRefs.Bird;
         if (bird != null) Shy(at, bird.transform.position, 9f, 2.8f, ref away, ref closest);
         foreach (GameObject e in Party.Hunters) if (e != null && e.activeInHierarchy) Shy(at, e.transform.position, 4.5f, 1.8f, ref away, ref closest);
         foreach (StrikeZone z in StrikeZone.All)

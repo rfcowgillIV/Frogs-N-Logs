@@ -555,7 +555,7 @@ namespace FrogsNLogs.Tests
             yield return LoadLevel();
             SetStaticProp("GameSettings", "Graphics", Enum("GraphicsTier", "High"));
             SetStaticField("World", "Quick", true);
-            Type book = GameType("Scrapbook");
+            SetStaticField("Scrapbook", "Hiding", true);
             var all = (Array)GetStatic("Scrapbook", "All");
             Assert.AreEqual(42, all.Length, "Three for every place");
             foreach (object find in all)

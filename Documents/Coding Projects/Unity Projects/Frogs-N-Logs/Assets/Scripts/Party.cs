@@ -412,6 +412,7 @@ public class Party : MonoBehaviour
     {
         if (Instance == null || f.Bubbled || !Playing) return;
         f.Caught++;
+        BirdMovement.Rest(WorldBits.Hard(8f, 6f, 4f));
         AudioDirector.Play("Croak", 0.7f);
         if (GameDirector.Instance != null) GameDirector.Instance.Shake(0.3f);
         Seats[f.Index].Pad.Rumble(0.9f, 0.6f, 0.4f);

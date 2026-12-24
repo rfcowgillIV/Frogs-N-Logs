@@ -36,7 +36,7 @@ public class StoryEagle : MonoBehaviour
             d.y = 0f;
             away = d.magnitude;
         }
-        float want = BirdMovement.IsStunned ? 1f : Mathf.InverseLerp(9f, 2.5f, away);
+        float want = BirdMovement.IsStunned ? 1f : BirdMovement.Resting ? 0f : Mathf.InverseLerp(9f, 2.5f, away);
         closeness = Mathf.MoveTowards(closeness, want, Time.deltaTime * 1.6f);
         Height = Mathf.Lerp(GlideHeight, 0f, Mathf.SmoothStep(0f, 1f, closeness));
         shadow.Size = Mathf.Lerp(4.6f, 3.0f, closeness);
