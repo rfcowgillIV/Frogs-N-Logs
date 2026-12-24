@@ -16,6 +16,25 @@ mergeInto(LibraryManager.library, {
     return 0;
   },
 
+  // Dec 2026: how far into the music are we, in seconds (-1 = not playing)? Unity doesn't know in
+  // a browser, so AudioDirector.cs asks here. "seconds" is the length of the tune it means; if two
+  // copies are playing (one ringing out under the next), it's the newer one.
+  FrogsMusicPosition: function (seconds) {
+    var best = -1;
+    try {
+      if (typeof WEBAudio === "undefined") return -1;
+      for (var k in WEBAudio.audioInstances) {
+        var c = WEBAudio.audioInstances[k], s = c && c.source;
+        if (!s || s.isPausedMockNode) continue;
+        var m = s.mediaElement, d = m ? m.duration : (s.buffer ? s.buffer.duration : 0);
+        if (!(Math.abs(d - seconds) < 0.6)) continue;
+        var t = m ? m.currentTime : s.estimatePlaybackPosition();
+        if (t >= 0 && t <= d + 0.5 && (best < 0 || t < best)) best = t;
+      }
+    } catch (e) {}
+    return best;
+  },
+
   FrogsCanVibrate: function () {
     try {
       return (typeof navigator.vibrate === "function" && navigator.maxTouchPoints > 0) ? 1 : 0;

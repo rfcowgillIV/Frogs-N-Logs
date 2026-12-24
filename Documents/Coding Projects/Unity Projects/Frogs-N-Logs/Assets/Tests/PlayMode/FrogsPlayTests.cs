@@ -1083,6 +1083,7 @@ namespace FrogsNLogs.Tests
             audio.GetMethod("SkipToLoop").Invoke(director, null);
             for (float until = Time.realtimeSinceStartup + 12f; (int)audio.GetProperty("LoopsPlayed").GetValue(director) < 1 && Time.realtimeSinceStartup < until;) yield return null;
             Assert.GreaterOrEqual((int)audio.GetProperty("LoopsPlayed").GetValue(director), 1, "The tune should come round again");
+            Assert.IsFalse(((Component)director).GetComponents<AudioSource>().Any(s => s.loop && s.isPlaying && s.clip != null && s.clip.name == "Title"), "Only the game brings it round again, or two copies would play at once");
         }
 
         [UnityTest, Timeout(90000)]

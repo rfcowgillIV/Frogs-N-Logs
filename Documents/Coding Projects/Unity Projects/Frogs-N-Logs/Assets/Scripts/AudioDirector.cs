@@ -248,8 +248,10 @@ public class AudioDirector : MonoBehaviour
         to.clip = clip;
         to.time = 0f;
         to.volume = 0f;
+        to.loop = !LoopAt.ContainsKey(track); // (ours go round again by themselves: see Update)
         to.Play();
         startedAt = Time.realtimeSinceStartup;
+        heard = false;
         if (crossfade != null) StopCoroutine(crossfade);
         crossfade = StartCoroutine(Crossfade(from, to));
     }
@@ -260,8 +262,13 @@ public class AudioDirector : MonoBehaviour
         if (activeMusic == null || current == null || activeMusic.clip == null) return;
         float at;
         if (!LoopAt.TryGetValue(current, out at)) return;
-        bool over = !activeMusic.isPlaying && crossfade == null;
-        if (!over && Position < at) return;
+        float position = Position;
+        // (Just after going round, a browser may still be telling us about the old copy.)
+        if (position >= 0f && position < at * 0.5f) heard = true;
+        // (Before the first tap or key, a browser holds the music back: that's not the end of the tune.)
+        bool over = !activeMusic.isPlaying && crossfade == null
+            && (!Browser || (heard ? position < 0f : Time.realtimeSinceStartup - startedAt > activeMusic.clip.length + 3f));
+        if (!over && (!heard || position + Time.unscaledDeltaTime * 0.5f < at)) return;
         if (crossfade != null) { StopCoroutine(crossfade); crossfade = null; }
         float late = over || Browser ? 0f : Mathf.Clamp(activeMusic.time - at, 0f, 0.5f);
         AudioSource next = activeMusic == musicA ? musicB : musicA;
@@ -272,31 +279,27 @@ public class AudioDirector : MonoBehaviour
         if (late > 0f) next.time = late;
         next.Play();
         startedAt = Time.realtimeSinceStartup;
+        heard = false;
         activeMusic = next;
         LoopsPlayed++;
     }
 
-    // How far into the tune we are. Browsers don't say (AudioSource.time isn't kept up to date for
-    // music there), so on the web it's timed by the clock instead.
-    private const bool Browser =
-#if UNITY_WEBGL && !UNITY_EDITOR
-        true;
-#else
-        false;
-#endif
-    private float startedAt, awayAt = -1f;
-    private float Position { get { return Browser ? Time.realtimeSinceStartup - startedAt : activeMusic.time; } }
+    private float startedAt;
+    private bool heard;
 
-    // (The clock doesn't count while a phone has put the game away.)
-    void OnApplicationPause(bool away)
-    {
-        if (away) awayAt = Time.realtimeSinceStartup;
-        else if (awayAt >= 0f) { startedAt += Time.realtimeSinceStartup - awayAt; awayAt = -1f; }
-    }
+    // How far into the tune we are, in seconds. (-1: a browser that isn't playing it.)
+#if UNITY_WEBGL && !UNITY_EDITOR
+    private const bool Browser = true;
+    [System.Runtime.InteropServices.DllImport("__Internal")] private static extern float FrogsMusicPosition(float seconds);
+    private float Position { get { return FrogsMusicPosition(activeMusic.clip.length); } }
+#else
+    private const bool Browser = false;
+    private float Position { get { return activeMusic.time; } }
+#endif
 
     public int LoopsPlayed { get; private set; }
     // For the play tests: skip to just before the tune comes round again.
-    public void SkipToLoop() { float at; if (current != null && activeMusic != null && LoopAt.TryGetValue(current, out at)) activeMusic.time = at - 0.3f; }
+    public void SkipToLoop() { float at; if (current != null && activeMusic != null && LoopAt.TryGetValue(current, out at)) { heard = true; activeMusic.time = at - 0.3f; } }
 
     private IEnumerator Crossfade(AudioSource from, AudioSource to)
     {
