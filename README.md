@@ -11,6 +11,8 @@ myself game development: one frog, one pond, one hungry bird. In the fall of 202
 with [Claude](https://claude.ai) as my developer. I set the direction, play-tested and made the design
 calls, and Claude wrote the code.
 
+![The same pond in 2017 and in 2026](docs/then-and-now.jpg)
+
 ## What's in it
 
 - **Two chapters, 14 places and two bosses.** Chapter 1 grows from a small pond to a frozen forest and the Great Owl.
@@ -48,6 +50,7 @@ The game is in [`Documents/Coding Projects/Unity Projects/Frogs-N-Logs`](Documen
 - [What's in the game, round by round](GAME_FEATURES.md)
 - [How the web version works](WEB_VERSION.md)
 - [Building the apps](APPS.md)
+- [How it used to look](docs/history)
 - [Credits](CREDITS.md)
 
 ---
