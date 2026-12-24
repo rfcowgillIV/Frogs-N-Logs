@@ -1111,8 +1111,28 @@ public class Online : MonoBehaviour
             f.Perch = Mathf.Lerp(p.perch, q.perch, t);
             f.CopyLift = Mathf.Lerp(p.lift, q.lift, t);
             f.Tilt = Mathf.Lerp(p.tilt, q.tilt, t);
-            if (f.Body != null) f.Body.Copied(Vector3.Lerp(p.at, q.at, t), Mathf.LerpAngle(p.yaw, q.yaw, t), Mathf.Lerp(p.speed, q.speed, t));
+            float yaw = Mathf.LerpAngle(p.yaw, q.yaw, t), speed = Mathf.Lerp(p.speed, q.speed, t);
+            if (i == MySeat) Eager(f, ref yaw, ref speed);
+            if (f.Body != null) f.Body.Copied(Vector3.Lerp(p.at, q.at, t), yaw, speed);
         }
+    }
+
+    // It takes a moment for our stick to get there and the frog's hop to get back. Until it does, our
+    // own frog turns and starts hopping on the spot, so that he feels quick off the mark.
+    private static float eagerness, eagerYaw, ignored;
+
+    private static void Eager(FrogState f, ref float yaw, ref float speed)
+    {
+        float dt = Time.unscaledDeltaTime;
+        bool pushing = toldStick.magnitude > 0.25f && !f.Bubbled && !f.Falling && Time.time >= f.StuckUntil && GameState.Current.IsPlaying && !(FairGame.Active is MoonBounceGame);
+        // (Nothing's happening over there? Then he's not allowed to move just now.)
+        ignored = pushing && speed < 0.3f ? ignored + dt : 0f;
+        if (ignored > 0.45f) pushing = false;
+        eagerness = Mathf.MoveTowards(eagerness, pushing ? 1f : 0f, dt * (pushing ? 12f : 5f));
+        if (pushing) eagerYaw = Mathf.LerpAngle(eagerYaw, Mathf.Atan2(toldStick.x, toldStick.y) * Mathf.Rad2Deg, 1f - Mathf.Exp(-20f * dt));
+        else if (eagerness <= 0f) eagerYaw = yaw;
+        yaw = Mathf.LerpAngle(yaw, eagerYaw, eagerness);
+        if (pushing) speed = Mathf.Max(speed, 3.5f * toldStick.magnitude * eagerness);
     }
 
     private static Vector3 Between(Vector3 a, Vector3 b, float k, float gap)

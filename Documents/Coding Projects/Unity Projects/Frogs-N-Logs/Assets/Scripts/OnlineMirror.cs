@@ -145,7 +145,7 @@ public class OnlineSender
     private readonly List<Bit> scenery = new List<Bit>();
     private readonly List<Actor> actors = new List<Actor>();
     private readonly HashSet<ushort> taken = new HashSet<ushort>();
-    private int nextNumber = FirstCast, startFrom;
+    private int nextNumber = FirstCast, startFrom, again;
     private uint print;
     public int Place { get; private set; }          // goes up every time the scenery changes
     public int Moving { get; private set; }         // (for the play tests)
@@ -284,6 +284,8 @@ public class OnlineSender
         Moving = 0;
         Wire o = null;
         int count = scenery.Count;
+        // (Everything that's ever moved gets said again every so often, in case somebody missed it.)
+        if (count > 0 && scenery[again = (again + 1) % count].changed > 0) scenery[again].everything = true;
         if (count > 0) startFrom = (startFrom + 97) % count; // (if it's ever too much for one go, everybody gets a turn at being first)
         int packets = 0;
         foreach (Actor a in actors)

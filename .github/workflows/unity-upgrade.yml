@@ -280,7 +280,7 @@ jobs:
 
       # Two real copies of the Linux build play each other online, with nobody at the controls.
       - name: Online rehearsal
-        if: always() && (contains(github.event.head_commit.message, '[online]') || contains(github.event.head_commit.message, '[rehearsal]'))
+        if: always() && github.ref_name == 'party' && !contains(github.event.head_commit.message, '[look]') && !contains(github.event.head_commit.message, '[chapter]') && !contains(github.event.head_commit.message, '[ending]') && !contains(github.event.head_commit.message, '[cloud]') && !contains(github.event.head_commit.message, '[party]')
         run: |
           [ -f unity-build/FrogsNLogs.x86_64 ] || { echo "No build to rehearse with"; exit 0; }
           sudo apt-get update -q >/dev/null; sudo apt-get install -y -q xvfb libgl1 libgl1-mesa-dri libglx-mesa0 >/dev/null

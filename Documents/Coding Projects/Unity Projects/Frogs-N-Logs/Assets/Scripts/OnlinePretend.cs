@@ -96,17 +96,19 @@ public class OnlinePretend : ILine
             var word = (Online.Word)w.U8();
             Wire what = w.Inside(new Wire(), true);
             if (word == Online.Word.Room) { int load = what.U8(); answers.Enqueue(() => FriendSays(Online.Word.Loaded, o => o.U8(load))); }
-            if (word == Online.Word.Place) answers.Enqueue(() => FriendSays(Online.Word.SayItAll, o => { }));
+            if (word == Online.Word.Place) sayItAllAt = Time.unscaledTime + 2.5f; // (about when a real friend has got there)
             if (word == Online.Word.Scene) { int level = what.U8(); if (what.Flag()) level = WorldStyles.TurtlePond; answers.Enqueue(() => FriendSays(Online.Word.There, o => o.U8(level))); }
         }
     }
 
     private readonly Queue<Action> answers = new Queue<Action>();
+    private float sayItAllAt;
 
     // Once a frame, while it's the host.
     public void Listen()
     {
         while (answers.Count > 0) answers.Dequeue()();
+        if (sayItAllAt > 0f && Time.unscaledTime > sayItAllAt) { sayItAllAt = 0f; FriendSays(Online.Word.SayItAll, o => { }); }
         if (!Hosting || stopped || Party.Staging || GameState.Current == null || !GameState.Current.IsPlaying || World.Arriving || Biome.Changing) return;
         if (Online.Sender == null || Online.Sender.Place == 0) return;
         double t = Time.unscaledTimeAsDouble - began;
