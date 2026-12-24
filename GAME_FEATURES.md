@@ -433,3 +433,9 @@ difficulty is kept. Eight pages in one run wins the Comet frog.
 
 Save codes carry all of it (`SaveTransfer.cs`, version 2; older codes still load).
 Play tests: `Assets/Tests/PlayMode/FrogsPartyTests.cs` (T56 to T64). `[party]` in a commit message runs only those.
+
+Two old bugs found and fixed on the way (they're in the live game too, until this goes live):
+- **Flies out of reach.** From level 2 on, new flies could land behind the rocks round the edge, where nobody can go.
+  Those never got eaten, so over a round nearly all the flies ended up there (level 6: 32 of 34). Flies and
+  power-ups now only land where a frog can get to them (`PlayArea.CanReach`).
+- **The arrow on the mini map** was always black. It's the frog's own colour now.

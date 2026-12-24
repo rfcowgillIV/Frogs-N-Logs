@@ -305,6 +305,7 @@ public class LevelManager : MonoBehaviour
         level = Mathf.Clamp(level, 1, Names.Length);
         if (level == Level) return;
         Level = level;
+        BossActive = false; // (skipping ahead in the middle of the owl's visit: it stays behind)
         LevelStartScore = ScoreCounter.score;
         LevelStartTime = Time.time;
         // The clock doesn't unlock levels; nor do versus, the fair games or Endless Hop, which go anywhere.

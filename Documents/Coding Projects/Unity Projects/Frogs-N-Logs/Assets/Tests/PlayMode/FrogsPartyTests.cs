@@ -714,6 +714,11 @@ namespace FrogsNLogs.Tests
             }
             SetStaticField("PlayerMovement", "TestMoveOverride", null);
             Time.timeScale = 1f;
+            // The outer ring is scenery: he can't get out there, so nothing worth having should be there.
+            var flies = (IList)GetStatic("FlySpawner", "ActiveFlies");
+            int lost = 0;
+            foreach (object o in flies) if (o != null && !(bool)GameType("PlayArea").GetMethod("CanReach").Invoke(null, new object[] { ((GameObject)o).transform.position })) lost++;
+            Assert.LessOrEqual(lost, 3, "Flies should be somewhere a frog can get to");
             Debug.Log("[Playtest] OUTWARD level 4: " + outside + " of 24 ways lead out of the old pond; " + far);
             yield return Screenshot("N0-outward");
         }

@@ -24,12 +24,24 @@ public class BossOwl : MonoBehaviour
     void Awake()
     {
         LevelManager.BossStarted += Begin;
+        LevelManager.LevelChanged += OnLevelChanged;
     }
 
     void OnDestroy()
     {
         LevelManager.BossStarted -= Begin;
+        LevelManager.LevelChanged -= OnLevelChanged;
         if (Active == this) Active = null;
+    }
+
+    // Off somewhere else (the "skip to the next level" cheat)? It doesn't come along.
+    private void OnLevelChanged(int level, string name)
+    {
+        if (Active != this) return;
+        if (model != null) Destroy(model.gameObject);
+        if (currentDive != null) Destroy(currentDive.gameObject);
+        if (!leaving) BirdMovement.StunnedUntil = 0f;
+        Active = null;
     }
 
     private void Begin()
