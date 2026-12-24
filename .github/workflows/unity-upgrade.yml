@@ -291,6 +291,8 @@ jobs:
           cp "$src"/*.png .
           printf '# Play test screenshots\n\nFrom run %s on %s (commit %s).\n' \
             "$GITHUB_RUN_ID" "$GITHUB_REF_NAME" "${GITHUB_SHA:0:7}" > README.md
+          # ...and what the play tests had to say (how far the robots got, and so on).
+          grep -h "^\[Playtest\]" "$GITHUB_WORKSPACE/unity-logs/playtest.log" 2>/dev/null | grep -v "Saved screenshot" > notes.txt || true
           git add -A
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
             commit -q -m "Play test screenshots from run $GITHUB_RUN_ID"

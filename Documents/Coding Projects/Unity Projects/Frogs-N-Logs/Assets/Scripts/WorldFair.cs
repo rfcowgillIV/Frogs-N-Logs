@@ -161,6 +161,7 @@ public class WorldFair : World
         for (int i = 0; i < 40; i++)
         {
             float a = i * 6.283f / 40f;
+            if (!Rides && Mathf.Sin(a) < -0.3f) continue; // (the fair games look in from here)
             Plant(trees[i % 3], Mathf.Clamp(Mathf.Cos(a) * 46f, -34f, 34f), Mathf.Clamp(Mathf.Sin(a) * 40f, -28f, 36f), Range(0.9f, 1.3f));
         }
         rockets = WorldBits.Stream(transform, "Fireworks", Color.white, 0f, 1.2f, 6f, 0.42f, 0.35f, 180f, 500);

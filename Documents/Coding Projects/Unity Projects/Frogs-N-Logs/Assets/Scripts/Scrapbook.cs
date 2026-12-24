@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.AI;
 
 // Scrapbook (added Dec 2026): every place in the book is hiding three things - two little creatures
 // and a treasure. Hop up to one to say hello, and its picture goes into the critter scrapbook (on
@@ -222,6 +223,15 @@ public class Scrapbook : MonoBehaviour
         return new Hidden { what = f, root = root.transform, body = body.transform, home = at, phase = Random.Range(0f, 6f), nextTwinkle = Time.time + Random.Range(1f, 4f), known = Has(f) };
     }
 
+    // Can he hop there from here? (The bird's map of the pond knows.)
+    private static bool CanReach(Vector3 p)
+    {
+        NavMeshHit from, to;
+        if (!NavMesh.SamplePosition(Frogs.One.Position, out from, 4f, NavMesh.AllAreas) || !NavMesh.SamplePosition(p, out to, 1.6f, NavMesh.AllAreas)) return false;
+        var path = new NavMeshPath();
+        return NavMesh.CalculatePath(from.position, to.position, NavMesh.AllAreas, path) && path.status == NavMeshPathStatus.PathComplete;
+    }
+
     // Somewhere a long way off, close to something big, and not where another one is.
     private Vector3 Tuck()
     {
@@ -250,6 +260,8 @@ public class Scrapbook : MonoBehaviour
                 foreach (Collider c in Physics.OverlapSphere(p + Vector3.up * 0.9f, 1.9f, ~0, QueryTriggerInteraction.Ignore))
                     if (!(c is TerrainCollider) && c.GetComponentInParent<PlayerMovement>() == null && c.attachedRigidbody == null) { score += 3f; break; }
             }
+            if (score <= bestScore) continue;
+            if (place == null && !CanReach(p)) score -= 12f;
             if (score > bestScore) { bestScore = score; best = p; }
         }
         return best;

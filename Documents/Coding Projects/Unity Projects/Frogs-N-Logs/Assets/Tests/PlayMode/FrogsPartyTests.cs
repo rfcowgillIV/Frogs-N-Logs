@@ -54,7 +54,7 @@ namespace FrogsNLogs.Tests
         private static void PutFrog(int i, Vector3 at)
         {
             Transform t = Body(i);
-            at.y = t.position.y;
+            at.y = (float)GameType("PowerUpSpawner").GetMethod("GroundHeight").Invoke(null, new object[] { at }) + t.position.y - (float)GameType("PowerUpSpawner").GetMethod("GroundHeight").Invoke(null, new object[] { t.position });
             t.position = at;
             var rb = t.GetComponent<Rigidbody>();
             if (rb != null) rb.position = at;
@@ -180,10 +180,16 @@ namespace FrogsNLogs.Tests
 
             // Each controller moves its own frog and nobody else's.
             Vector3 a = Body(0).position, b = Body(1).position, d = Body(3).position;
-            PadStick(one, Vector2.left); // (away from the others: two frogs in one spot budge up)
+            PadStick(two, Vector2.right); // (away from the others: two frogs in one spot budge up)
             yield return new WaitForSeconds(0.8f);
+            PadStick(two, Vector2.zero);
+            Want(Body(1).position.x > b.x + 1f, "Player 2's stick should move player 2 (" + (Body(1).position - b) + ")");
+            Want(Vector3.Distance(Body(0).position, a) < 0.6f, "...and not player 1");
+            b = Body(1).position;
+            PadStick(one, Vector2.right);
+            yield return new WaitForSeconds(0.45f);
             PadStick(one, Vector2.zero);
-            Want(Body(0).position.x < a.x - 1f, "Player 1's stick should move player 1 (" + (Body(0).position - a) + ")");
+            Want(Body(0).position.x > a.x + 0.8f, "Player 1's stick should move player 1 (" + (Body(0).position - a) + ")");
             Want(Vector3.Distance(Body(1).position, b) < 0.6f, "...and not player 2");
             Want(Vector3.Distance(Body(3).position, d) < 0.6f, "...or player 4");
             float jump = (float)GetField(Frog(1), "JumpStart");
@@ -248,6 +254,7 @@ namespace FrogsNLogs.Tests
             Want((bool)GetField(Frog(1), "Bubbled"), "A frog who's caught should be in a bubble");
             Want(IsPlaying(), "The others play on");
             PutFrog(0, Body(1).position + new Vector3(4f, 0f, 0f));
+            PutFrog(2, Body(1).position + new Vector3(3.4f, 0f, 2.6f));
             foreach (object f in AllFrogs) SetOn(f, "InvulnerableUntil", 0f);
             yield return new WaitForSeconds(0.4f);
             yield return Screenshot("D1-team-bubble");

@@ -222,7 +222,7 @@ public class TargetsGame : FairGame
     private readonly float[] rest = new float[FrogState.Most];
 
     // Still, and close enough to see every target.
-    public override bool PoseCamera(Camera cam) { return LogRollGame.Steady(cam, new Vector3(0f, 0f, -0.6f), 0.4f, 9.6f); }
+    public override bool PoseCamera(Camera cam) { return LogRollGame.Steady(cam, new Vector3(0f, 0f, -1.1f), 0.4f, 10.4f); }
 
     protected override void SetUp()
     {
@@ -367,7 +367,7 @@ public class TargetsGame : FairGame
         }
     }
 
-    protected override Vector3 StartFor(int i, int n) { return new Vector3((i - (n - 1) * 0.5f) * 2.4f, 0f, -5.4f); }
+    protected override Vector3 StartFor(int i, int n) { return new Vector3((i - (n - 1) * 0.5f) * 2.4f, 0f, -4.4f); }
 }
 
 // ================================================================ Roll With It
@@ -400,9 +400,9 @@ public class LogRollGame : FairGame
     private Transform barrel;
     private float roll, wantSpeed, nextTurn;
     private class Branch { public float x, angle, was, before; public bool over; public Transform stub; }
-    private readonly Branch[] branches = { new Branch { x = -3.6f, angle = 60f }, new Branch { x = 0.1f, angle = 180f }, new Branch { x = 3.7f, angle = 300f } };
+    private readonly Branch[] branches = { new Branch { x = -3.6f, angle = 110f }, new Branch { x = 0.1f, angle = 180f }, new Branch { x = 3.7f, angle = 250f } };
     private readonly bool[] dry = new bool[FrogState.Most];
-    private readonly float[] knocked = new float[FrogState.Most], wobble = new float[FrogState.Most], botJump = new float[FrogState.Most];
+    private readonly float[] knocked = new float[FrogState.Most], wobble = new float[FrogState.Most], seen = new float[FrogState.Most], botJump = new float[FrogState.Most];
     public float RollSpeed { get { return log != null ? log.speed : 0f; } }
     public bool Dry(int i) { return dry[i]; }
 
@@ -448,9 +448,9 @@ public class LogRollGame : FairGame
         if (Going && Clock > nextTurn)
         {
             // Faster and faster, and it changes its mind.
-            float hard = Mathf.Clamp01(Clock / 50f), size = Mathf.Lerp(1.1f, 4.4f, hard) * Random.Range(0.75f, 1.05f);
+            float hard = Mathf.Clamp01(Clock / 45f), size = (1f + 3.3f * Mathf.Min(1.3f, Clock / 45f)) * Random.Range(0.75f, 1.05f);
             wantSpeed = (Mathf.Abs(wantSpeed) < 0.1f ? (Random.value < 0.5f ? 1f : -1f) : Random.value < 0.72f ? -Mathf.Sign(wantSpeed) : Mathf.Sign(wantSpeed)) * size;
-            nextTurn = Clock + Mathf.Lerp(4.2f, 1.9f, hard) * Random.Range(0.8f, 1.2f);
+            nextTurn = Clock + Mathf.Lerp(4.2f, 2f, hard) * Random.Range(0.8f, 1.2f);
             AudioDirector.Play("Creak", 0.5f);
         }
         if (!Going) wantSpeed = 0f;
@@ -507,7 +507,7 @@ public class LogRollGame : FairGame
         {
             foreach (Branch b in branches)
             {
-                if (Mathf.Abs(f.Position.x - b.x) > 0.62f || !b.over || Time.time < knocked[i] || Mathf.Abs(log.speed) < 0.3f) continue;
+                if (Mathf.Abs(f.Position.x - b.x) > 0.62f || !b.over || Clock < 3f || Time.time < knocked[i] || Mathf.Abs(log.speed) < 0.3f) continue;
                 knocked[i] = Time.time + 0.8f;
                 Shove(new Vector3(0f, 0f, Mathf.Sign(log.speed) * 5.5f), 0.32f);
                 AudioDirector.Play("Ouch", 0.7f);
@@ -539,18 +539,19 @@ public class LogRollGame : FairGame
         pad.Steering = Vector2.zero;
         if (!Going || !dry[i]) return;
         // Lean against the roll, a little late and a little wrong - and worse as it speeds up.
-        wobble[i] = Mathf.Lerp(wobble[i], Random.Range(-1f, 1f) * Skill(0.75f, 0.5f, 0.32f) * (0.4f + Clock / 24f), 1f - Mathf.Exp(-3f * Time.deltaTime));
-        float z = (Middle.z - f.Position.z) * 1.7f - log.speed / 4.5f + wobble[i];
+        wobble[i] = Mathf.Lerp(wobble[i], Random.Range(-1f, 1f) * Skill(0.9f, 0.75f, 0.6f) * (0.4f + Clock / 24f), 1f - Mathf.Exp(-3f * Time.deltaTime));
+        seen[i] = Mathf.Lerp(seen[i], log.speed, 1f - Mathf.Exp(-Time.deltaTime / Skill(0.42f, 0.32f, 0.22f)));
+        float z = (Middle.z - f.Position.z) * 1.7f - seen[i] / 4.5f + wobble[i];
         float x = 0f;
         foreach (Branch b in branches)
         {
             float d = f.Position.x - b.x, a = FromTop(b);
             float soon = Mathf.Abs(log.speed) > 0.3f ? -a / (log.speed / Radius * Mathf.Rad2Deg) : 9f; // seconds until it's on top
-            if (Mathf.Abs(d) < 0.9f && soon > 0f && soon < 1.2f) x += Mathf.Sign(d) * 0.5f;
+            if (Mathf.Abs(d) < 0.9f && soon > 0f && soon < Skill(0.35f, 0.42f, 0.5f)) x += Mathf.Sign(d) * Skill(0.2f, 0.25f, 0.3f);
             if (Mathf.Abs(d) < 0.75f && soon > 0f && soon < Mathf.Max(0.22f, Time.deltaTime * 1.6f) && Time.time > botJump[i])
             {
                 botJump[i] = Time.time + 0.7f;
-                if (Random.value < Mathf.Lerp(1f, Skill(0.75f, 0.86f, 0.95f), Clock / 12f)) pad.Press(KeyBindings.Jump);
+                if (Random.value < Mathf.Lerp(1f, Skill(0.62f, 0.72f, 0.84f), Clock / 12f)) pad.Press(KeyBindings.Jump);
             }
         }
         if (Mathf.Abs(f.Position.x) > HalfLong - 0.8f) x = -Mathf.Sign(f.Position.x);

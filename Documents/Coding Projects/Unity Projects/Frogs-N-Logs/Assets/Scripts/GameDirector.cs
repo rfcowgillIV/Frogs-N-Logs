@@ -436,7 +436,7 @@ public class GameDirector : MonoBehaviour
             r.SetPropertyBlock(block);
         }
 
-        if (hatId == f.HatOn) return;
+        if (hatId == f.HatOn && f.Hat != null) return; // (a new round starts with a new frog, and no hat)
         f.HatOn = hatId;
         if (f.Hat != null) Destroy(f.Hat);
         f.Hat = null;

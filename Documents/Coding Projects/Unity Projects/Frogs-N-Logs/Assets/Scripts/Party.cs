@@ -546,7 +546,7 @@ public class Party : MonoBehaviour
         {
             b.ball.position = at + Vector3.up * (0.38f + f.Perch);
             float wob = Mathf.Sin(Time.time * 5f + f.Index) * 0.05f;
-            b.ball.localScale = new Vector3(2.9f + wob, 2.9f - wob, 2.9f + wob) * Mathf.Lerp(0.3f, 1f, rise);
+            b.ball.localScale = new Vector3(3.5f + wob, 3.5f - wob, 3.5f + wob) * Mathf.Lerp(0.3f, 1f, rise);
             if (Camera.main != null) b.ball.rotation = Camera.main.transform.rotation;
         }
         if (Time.time - b.since < 0.6f) return;
@@ -554,7 +554,7 @@ public class Party : MonoBehaviour
         if (Time.time > b.until) { Pop(f); return; }
         if (!TeamUp && !b.ferry) return;
         foreach (FrogState o in Frogs.All)
-            if (o != f && o.Alive && Flat(o.Position - at).magnitude < 1.35f) { Rescue(f, o); return; }
+            if (o != f && o.Alive && Flat(o.Position - at).magnitude < 1.7f) { Rescue(f, o); return; }
     }
 
     // ------------------------------------------------------------ licking each other

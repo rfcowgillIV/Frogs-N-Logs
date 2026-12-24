@@ -90,6 +90,7 @@ public partial class FrogsUI
         titlePanel.SetActive(false);
         pickPanel.SetActive(false);
         lineUp.SetActive(true);
+        if (toastText != null) toastText.gameObject.SetActive(false);
         everyoneReadyAt = -1f;
         joinedFrame = Time.frameCount;
         GameState.MenuOpen = true;

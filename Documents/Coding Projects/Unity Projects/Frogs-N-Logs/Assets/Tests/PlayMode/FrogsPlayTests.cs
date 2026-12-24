@@ -2594,7 +2594,7 @@ namespace FrogsNLogs.Tests
                 string itemId = (string)item.GetType().GetField("id").GetValue(item);
                 Assert.IsTrue(seen.Add(itemId), "Each reward is unlocked by one achievement: " + itemId);
             }
-            Assert.AreEqual(19, seen.Count, "19 rewards");
+            Assert.AreEqual(26, seen.Count, "26 rewards");
 
             // Locked until earned, and can't be bought.
             Assert.IsFalse(owns("skin.lime"), "Lime frog starts locked");

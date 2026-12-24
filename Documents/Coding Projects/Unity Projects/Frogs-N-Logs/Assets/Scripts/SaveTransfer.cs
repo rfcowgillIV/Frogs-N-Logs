@@ -53,20 +53,22 @@ public static class SaveTransfer
         }
 
         WriteNumber(bytes, Shop.Items.Length);
-        foreach (Shop.Item item in Shop.Items) bytes.Add((byte)Mathf.Clamp(Get("shop." + item.id), 0, 255));
+        // One bit each: got it or not. Then the few that go up in levels.
+        WriteBits(bytes, Shop.Items.Length, i => Get("shop." + Shop.Items[i].id) > 0);
+        var levelled = new List<int>();
+        for (int i = 0; i < Shop.Items.Length; i++) if (Get("shop." + Shop.Items[i].id) > 1) levelled.Add(i);
+        WriteNumber(bytes, levelled.Count);
+        foreach (int i in levelled)
+        {
+            WriteNumber(bytes, i);
+            WriteNumber(bytes, Get("shop." + Shop.Items[i].id));
+        }
         bytes.Add(ItemIndex(Shop.EquippedSkin));
         bytes.Add(ItemIndex(Shop.EquippedHat));
         bytes.Add(ItemIndex(Shop.EquippedHelper));
 
-        int count = Achievements.All.Length;
-        WriteNumber(bytes, count);
-        for (int i = 0; i < count; i += 8)
-        {
-            byte b = 0;
-            for (int j = 0; j < 8 && i + j < count; j++)
-                if (Achievements.Has(Achievements.All[i + j][0])) b |= (byte)(1 << j);
-            bytes.Add(b);
-        }
+        WriteNumber(bytes, Achievements.All.Length);
+        WriteBits(bytes, Achievements.All.Length, i => Achievements.Has(Achievements.All[i][0]));
 
         WriteNumber(bytes, Endless.Best);
         WriteNumber(bytes, Endless.BestFlies);
@@ -74,12 +76,7 @@ public static class SaveTransfer
         for (int i = 0; i < FairGame.Titles.Length; i++) WriteNumber(bytes, Mathf.RoundToInt(FairGame.Best((FairGame.Kind)i) * 10f));
         string found = Scrapbook.Bits;
         WriteNumber(bytes, found.Length);
-        for (int i = 0; i < found.Length; i += 8)
-        {
-            byte b = 0;
-            for (int j = 0; j < 8 && i + j < found.Length; j++) if (found[i + j] == '1') b |= (byte)(1 << j);
-            bytes.Add(b);
-        }
+        WriteBits(bytes, found.Length, i => found[i] == '1');
 
         ushort check = Checksum(bytes);
         bytes.Add((byte)(check & 0xFF));
@@ -122,8 +119,19 @@ public static class SaveTransfer
                 at += 2;
             }
             int items = ReadNumber(bytes, ref at);
+            if (items > 1000) throw new FormatException("too many items");
             var levels = new int[items];
-            for (int i = 0; i < items; i++) levels[i] = bytes[at++];
+            if (version == 1) for (int i = 0; i < items; i++) levels[i] = bytes[at++];
+            else
+            {
+                for (int i = 0; i < items; i++) levels[i] = (bytes[at + i / 8] >> (i % 8)) & 1;
+                at += (items + 7) / 8;
+                for (int left = ReadNumber(bytes, ref at); left > 0; left--)
+                {
+                    int item = ReadNumber(bytes, ref at), level = ReadNumber(bytes, ref at);
+                    if (item < items) levels[item] = level;
+                }
+            }
             int skin = bytes[at++], hat = bytes[at++], helper = bytes[at++];
             int achCount = ReadNumber(bytes, ref at);
             var achBytes = new byte[(achCount + 7) / 8];
@@ -202,6 +210,16 @@ public static class SaveTransfer
             if (v != 0) b |= 0x80;
             bytes.Add(b);
         } while (v != 0);
+    }
+
+    private static void WriteBits(List<byte> bytes, int count, Func<int, bool> yes)
+    {
+        for (int i = 0; i < count; i += 8)
+        {
+            byte b = 0;
+            for (int j = 0; j < 8 && i + j < count; j++) if (yes(i + j)) b |= (byte)(1 << j);
+            bytes.Add(b);
+        }
     }
 
     private static int ReadNumber(byte[] bytes, ref int at)
