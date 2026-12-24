@@ -18,15 +18,16 @@ using UnityEngine;
 // flies, more stars, every item and achievement from either), so a code can never make you
 // lose progress.
 //
-// The format is versioned (the first byte) so a future automatic cloud save can read these
-// codes too. Shop items and achievements are stored in list order: only ever add new ones at
+// The format is versioned (the first byte), and cloud save (CloudSave.cs, Dec 2026) keeps your
+// progress in the very same codes. Shop items and achievements are stored in list order: only ever add new ones at
 // the END of Shop.Items and Achievements.All.
 //
 // Pack your frog. Ribbit and go.
 public static class SaveTransfer
 {
     public const string CodePrefix = "FROG-";
-    private const byte Version = 2; // (2: Dec 2026, adds Endless Hop, the fair games and the scrapbook at the end)
+    // 2 (Dec 2026) adds Endless Hop, the fair games and the scrapbook at the end; 3, Chapter 2's stars.
+    private const byte Version = 3;
     private const string Alphabet = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"; // Crockford base 32: no I, L, O or U
 
     private static readonly string[] DifficultyNames = { "Easy", "Medium", "Hard" };
@@ -77,6 +78,13 @@ public static class SaveTransfer
         string found = Scrapbook.Bits;
         WriteNumber(bytes, found.Length);
         WriteBits(bytes, found.Length, i => found[i] == '1');
+        WriteNumber(bytes, LevelProgress.LevelCount - LevelProgress.ChapterOne);
+        for (int level = LevelProgress.ChapterOne + 1; level <= LevelProgress.LevelCount; level++)
+        {
+            int all = 0; // two bits for each difficulty
+            for (int d = 0; d < 3; d++) all |= Mathf.Clamp(Get("stars" + level + "." + DifficultyNames[d]), 0, 3) << (d * 2);
+            bytes.Add((byte)all);
+        }
 
         ushort check = Checksum(bytes);
         bytes.Add((byte)(check & 0xFF));
@@ -88,7 +96,11 @@ public static class SaveTransfer
 
     // Combines the code's progress with this device's. Returns false (and changes nothing)
     // if the code has a typo or isn't a Frogs-N-Logs save code.
-    public static bool TryLoad(string code, out string message)
+    public static bool TryLoad(string code, out string message) { return Merge(code, true, out message); }
+
+    // wear: also put on the skin, hat and buddy from the code. (Cloud save only does that the
+    // first time, or your outfit would keep changing to whatever your other device has on.)
+    public static bool Merge(string code, bool wear, out string message)
     {
         byte[] bytes;
         if (!TryDecode(code, out bytes))
@@ -138,6 +150,7 @@ public static class SaveTransfer
             for (int i = 0; i < achBytes.Length; i++) achBytes[i] = bytes[at++];
             int pages = 0, pageFlies = 0;
             var fair = new int[0];
+            var later = new int[0]; // Chapter 2's stars
             var found = new StringBuilder();
             if (version >= 2)
             {
@@ -152,6 +165,11 @@ public static class SaveTransfer
                     for (int j = 0; j < 8 && i + j < finds; j++) found.Append((b & (1 << j)) != 0 ? '1' : '0');
                 }
             }
+            if (version >= 3)
+            {
+                later = new int[Mathf.Min(ReadNumber(bytes, ref at), 64)];
+                for (int i = 0; i < later.Length; i++) later[i] = bytes[at++];
+            }
             if (at != bytes.Length) throw new FormatException("leftover bytes");
 
             // Everything read fine: now combine, keeping the best of both.
@@ -164,6 +182,8 @@ public static class SaveTransfer
                     PlayerPrefs.SetInt("FNL.reached." + diff, Mathf.Clamp(reached[d], 1, LevelProgress.LevelCount));
                 for (int level = 1; level <= LevelProgress.ChapterOne; level++)
                     Max("stars" + level + "." + diff, (stars[d] >> ((level - 1) * 2)) & 3);
+                for (int i = 0; i < later.Length && LevelProgress.ChapterOne + 1 + i <= LevelProgress.LevelCount; i++)
+                    Max("stars" + (LevelProgress.ChapterOne + 1 + i) + "." + diff, (later[i] >> (d * 2)) & 3);
             }
             for (int i = 0; i < items && i < Shop.Items.Length; i++)
                 Max("shop." + Shop.Items[i].id, Mathf.Min(levels[i], Shop.Items[i].costs.Length));
@@ -174,8 +194,9 @@ public static class SaveTransfer
             Scrapbook.Add(found.ToString());
             PlayerPrefs.Save();
 
-            foreach (int index in new[] { skin, hat, helper })
-                if (index < Shop.Items.Length) Shop.Equip(Shop.Items[index].id); // also refreshes the shop
+            if (wear)
+                foreach (int index in new[] { skin, hat, helper })
+                    if (index < Shop.Items.Length) Shop.Equip(Shop.Items[index].id); // also refreshes the shop
             GameSettings.NotifyChanged();
             message = "Progress loaded! You keep the best of both devices.";
             return true;

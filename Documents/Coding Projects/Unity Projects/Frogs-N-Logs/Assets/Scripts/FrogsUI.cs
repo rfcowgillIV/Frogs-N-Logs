@@ -1665,6 +1665,9 @@ public partial class FrogsUI : MonoBehaviour
             + "      Medium: " + GameSettings.GetBestScore(Difficulty.Medium)
             + "      Hard: " + GameSettings.GetBestScore(Difficulty.Hard));
 
+        // Dec 2026: cloud save (FrogsUICloud.cs).
+        BuildCloudSection(rt);
+
         // Nov 2026: save codes, to carry progress to another device (FrogsUISave.cs).
         BuildSaveTransferSection(rt);
 
