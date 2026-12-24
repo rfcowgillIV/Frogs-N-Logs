@@ -462,6 +462,8 @@ Two old bugs found and fixed on the way (they're in the live game too, until thi
 - `Online.Version` has to match on both sides. Raise it whenever the messages or the places change.
 - When adding something new to the game: if it moves by itself, it has to be built in `World.Build` (then it's copied), or announced with `Online.Enter` (if it turns up during play); if it decides anything, it needs `if (Online.Guest) return;`; sounds and puffs are passed on by themselves.
 - Tests: T68 (the line), T69 (menus, a friend's controls, somebody leaving), T70 and T71 (host a place, tape it, then watch the tape as the friend and compare, with some messages late or lost: `OnlinePretend.cs`), T72 (being the friend). `[online]` in a commit message runs T69 to T72 in every place.
+- The rehearsal (`OnlineRehearsal.cs`, `tools/online_rehearsal.py`): after every build of the `party` branch, two real copies of the Linux build join up and play River Run, the Backyard and a versus with nobody at the controls, and their notes are compared.
+- If the host's device goes to sleep (off to send somebody the code), the line rings back under the same code when it wakes up.
 
 ### Fixed
 - Flies could still land out of reach while the frog was wedged against the rocks: what can be reached is measured from the middle of the pond now, not from the frog (`PlayArea.CanReach`, test T66).
