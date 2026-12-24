@@ -235,7 +235,8 @@ public class OnlinePretend : ILine
                 // (A real friend asks where everything is as soon as their place is built. The tape gets round to it a bit later.)
                 float a = n.when > saidItAll + 0.5 ? Quaternion.Angle(s.rotation, n.turned[i]) : 0f;
                 sceneryTwist += Mathf.Min(a, 45f);
-                if (a > 25f && d < 0.05f && s.GetComponentInParent<StoryBird>() == null) { twisted++; mostTwisted = (s.parent != null ? s.parent.name + "/" : "") + s.name; }
+                // (Not wheels: they go round so fast that a blink makes all the difference.)
+                if (a > 25f && d < 0.05f && !s.name.StartsWith("Wheel") && s.GetComponentInParent<StoryBird>() == null) { twisted++; mostTwisted = (s.parent != null ? s.parent.name + "/" : "") + s.name; }
             }
             if (d > sceneryWorst) { sceneryWorst = d; worstScenery = i + " " + (s.parent != null ? s.parent.name + "/" : "") + s.name; }
         }
