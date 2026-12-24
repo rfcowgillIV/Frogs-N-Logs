@@ -708,9 +708,9 @@ namespace FrogsNLogs.Tests
                 // The first frog's out of it: the others play on, and so does the owl.
                 if (!(bool)GetField(Frog(0), "Bubbled")) GameType("Party").GetMethod("CaughtOne").Invoke(null, new[] { Frog(0) });
                 for (int i = 1; i < 3; i++) SetOn(Frog(i), "InvulnerableUntil", Time.time + 60f);
-                int dives = (int)GetStatic("BossOwl", "Dives");
+                int dives = (int)Ask(owl, "Dives");
                 yield return new WaitForSeconds(6f);
-                Want((int)GetStatic("BossOwl", "Dives") > dives, "The owl should go for whoever's still up");
+                Want((int)Ask(owl, "Dives") > dives, "The owl should go for whoever's still up");
                 Want(IsPlaying(), "...and the round goes on");
                 yield return Screenshot("M1-team-owl-bubble");
                 Tell(owl, "Survive");
