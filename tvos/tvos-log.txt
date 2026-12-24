@@ -1,0 +1,706 @@
+getpwuid_r did not find a match for uid 501
+Timestamp               Ty Process[PID:TID]
+2026-12-24 23:22:29.661 Df backboardd[1250:1e1a] [com.apple.AttentionAwareness:AttentionAwareness]     119.29276: New client: <AWRemoteClient: 0x100d90130> (identifier: com.apple.PineBoard.Awake samplingInterval:       0.00000 samplingDelay:       0.00000 sampleWhileAbsent: false retroactiveTimeoutMode: false pollingFilter: false continuousFaceDetectMode: false unityStream: false activateEyeRelief: false activateAttentionDetection: false activateMotionDetection: false activatePersonDetection: false attentionLostTimeouts: 30, 50, 60, 60.015625, 300, 900, 3600, 3600.015625 nonSampledAttentionLostTimeoutEnabled false nonSampledAttentionLostTimeout       0.00000 notificationMask NONE mask AttentionLost|Keyboard|Digitizer|Remote|GameController|RemoteProximity attentionLostEventMask AttentionLost|Keyboard|Digitizer|Remote|GameController|RemoteProximity digitizerDisplayUUIDs (null) buttonDisplayUUIDs (null) keyboardDisplayUUIDs (null) tagIndex 0)
+2026-12-24 23:22:30.542 Df backboardd[1250:1e8b] [com.apple.AttentionAwareness:AttentionAwareness]     120.17400: Removing client: <AWRemoteClient: 0x100d90130> (identifier: com.apple.PineBoard.Awake samplingInterval:       0.00000 samplingDelay:       0.00000 sampleWhileAbsent: false retroactiveTimeoutMode: false pollingFilter: false continuousFaceDetectMode: false unityStream: false activateEyeRelief: false activateAttentionDetection: false activateMotionDetection: false activatePersonDetection: false attentionLostTimeouts: 30, 50, 60, 60.015625, 300, 900, 3600, 3600.015625 nonSampledAttentionLostTimeoutEnabled false nonSampledAttentionLostTimeout       0.00000 notificationMask NONE mask AttentionLost|Keyboard|Digitizer|Remote|GameController|RemoteProximity attentionLostEventMask AttentionLost|Keyboard|Digitizer|Remote|GameController|RemoteProximity digitizerDisplayUUIDs (null) buttonDisplayUUIDs (null) keyboardDisplayUUIDs (null) tagIndex 0)
+2026-12-24 23:22:30.542 Df backboardd[1250:1e8b] [com.apple.AttentionAwareness:AttentionAwareness]     120.17462: New client: <AWRemoteClient: 0x100c648d0> (identifier: com.apple.PineBoard.Awake samplingInterval:       0.00000 samplingDelay:       0.00000 sampleWhileAbsent: false retroactiveTimeoutMode: false pollingFilter: false continuousFaceDetectMode: false unityStream: false activateEyeRelief: false activateAttentionDetection: false activateMotionDetection: false activatePersonDetection: false attentionLostTimeouts: 30, 50, 60, 60.015625, 300, 900, 3600, 3600.015625 nonSampledAttentionLostTimeoutEnabled false nonSampledAttentionLostTimeout       0.00000 notificationMask NONE mask AttentionLost|Keyboard|Digitizer|Remote|GameController|RemoteProximity attentionLostEventMask AttentionLost|Keyboard|Digitizer|Remote|GameController|RemoteProximity digitizerDisplayUUIDs (null) buttonDisplayUUIDs (null) keyboardDisplayUUIDs (null) tagIndex 0)
+2026-12-24 23:22:30.543 Df backboardd[1250:1d89] [com.apple.AttentionAwareness:AttentionAwareness]     120.17561: Removing client: <AWRemoteClient: 0x100c648d0> (identifier: com.apple.PineBoard.Awake samplingInterval:       0.00000 samplingDelay:       0.00000 sampleWhileAbsent: false retroactiveTimeoutMode: false pollingFilter: false continuousFaceDetectMode: false unityStream: false activateEyeRelief: false activateAttentionDetection: false activateMotionDetection: false activatePersonDetection: false attentionLostTimeouts: 30, 50, 60, 60.015625, 300, 900, 3600, 3600.015625 nonSampledAttentionLostTimeoutEnabled false nonSampledAttentionLostTimeout       0.00000 notificationMask NONE mask AttentionLost|Keyboard|Digitizer|Remote|GameController|RemoteProximity attentionLostEventMask AttentionLost|Keyboard|Digitizer|Remote|GameController|RemoteProximity digitizerDisplayUUIDs (null) buttonDisplayUUIDs (null) keyboardDisplayUUIDs (null) tagIndex 0)
+2026-12-24 23:22:30.544 Df backboardd[1250:1d89] [com.apple.AttentionAwareness:AttentionAwareness]     120.17666: New client: <AWRemoteClient: 0x100c648d0> (identifier: com.apple.PineBoard.Awake samplingInterval:       0.00000 samplingDelay:       0.00000 sampleWhileAbsent: false retroactiveTimeoutMode: false pollingFilter: false continuousFaceDetectMode: false unityStream: false activateEyeRelief: false activateAttentionDetection: false activateMotionDetection: false activatePersonDetection: false attentionLostTimeouts: 30, 50, 60, 60.015625, 300, 900, 3600, 3600.015625 nonSampledAttentionLostTimeoutEnabled false nonSampledAttentionLostTimeout       0.00000 notificationMask NONE mask AttentionLost|Keyboard|Digitizer|Remote|GameController|RemoteProximity attentionLostEventMask AttentionLost|Keyboard|Digitizer|Remote|GameController|RemoteProximity digitizerDisplayUUIDs (null) buttonDisplayUUIDs (null) keyboardDisplayUUIDs (null) tagIndex 0)
+2026-12-24 23:22:31.847 Df backboardd[1250:1e1a] [com.apple.AttentionAwareness:AttentionAwareness]     121.47915: New client: <AWRemoteClient: 0x100c64d40> (identifier: com.apple.PineBoard.attentionAwarenessMonitor samplingInterval:       0.00000 samplingDelay:       0.00000 sampleWhileAbsent: false retroactiveTimeoutMode: false pollingFilter: false continuousFaceDetectMode: false unityStream: false activateEyeRelief: false activateAttentionDetection: false activateMotionDetection: false activatePersonDetection: false attentionLostTimeouts: 10 nonSampledAttentionLostTimeoutEnabled false nonSampledAttentionLostTimeout       0.00000 notificationMask NONE mask AttentionLost|Button|Keyboard|Digitizer|Pointer|Remote|GameController|DigitalCrown|MesaTouch|RemoteProximity|GenericGesture attentionLostEventMask AttentionLost|Button|Keyboard|Digitizer|Pointer|Remote|GameController|DigitalCrown|MesaTouch|RemoteProximity|GenericGesture digitizerDisplayUUIDs (null) buttonDisplayUUIDs (null) keyboardDisplayUUIDs (null) tagIndex 0)
+2026-12-24 23:22:33.886 Df backboardd[1250:1e8b] [com.apple.AttentionAwareness:AttentionAwareness]     123.51820: New client: <AWRemoteClient: 0x100b559d0> (identifier: com.apple.TVSystemUIService.MenuModeStateContributor samplingInterval:       0.00000 samplingDelay:       0.00000 sampleWhileAbsent: false retroactiveTimeoutMode: false pollingFilter: false continuousFaceDetectMode: false unityStream: false activateEyeRelief: false activateAttentionDetection: false activateMotionDetection: false activatePersonDetection: false attentionLostTimeouts: 0 nonSampledAttentionLostTimeoutEnabled false nonSampledAttentionLostTimeout       0.00000 notificationMask NONE mask AttentionLost|Button|Keyboard|Digitizer|Pointer|Remote|GameController|DigitalCrown|MesaTouch|RemoteProximity|GenericGesture attentionLostEventMask AttentionLost|Button|Keyboard|Digitizer|Pointer|Remote|GameController|DigitalCrown|MesaTouch|RemoteProximity|GenericGesture digitizerDisplayUUIDs (null) buttonDisplayUUIDs (null) keyboardDisplayUUIDs (null) tagIndex 0)
+2026-12-24 23:22:33.934 Df backboardd[1250:1e1a] [com.apple.AttentionAwareness:AttentionAwareness]     123.56599: New client: <AWRemoteClient: 0x100d8b790> (identifier: com.apple.HeadBoard.editing samplingInterval:       0.00000 samplingDelay:       0.00000 sampleWhileAbsent: false retroactiveTimeoutMode: false pollingFilter: false continuousFaceDetectMode: false unityStream: false activateEyeRelief: false activateAttentionDetection: false activateMotionDetection: false activatePersonDetection: false attentionLostTimeouts: 30 nonSampledAttentionLostTimeoutEnabled false nonSampledAttentionLostTimeout       0.00000 notificationMask NONE mask AttentionLost|Button|Keyboard|Digitizer|Pointer|Remote|GameController|DigitalCrown|MesaTouch|RemoteProximity|GenericGesture attentionLostEventMask AttentionLost|Button|Keyboard|Digitizer|Pointer|Remote|GameController|DigitalCrown|MesaTouch|RemoteProximity|GenericGesture digitizerDisplayUUIDs (null) buttonDisplayUUIDs (null) keyboardDisplayUUIDs (null) tagIndex 0)
+2026-12-24 23:22:34.626 Df backboardd[1250:1d76] [com.apple.AttentionAwareness:AttentionAwareness]     124.25829: updated config <AWRemoteClient: 0x100b559d0> (identifier: com.apple.TVSystemUIService.MenuModeStateContributor samplingInterval:       0.00000 samplingDelay:       0.00000 sampleWhileAbsent: false retroactiveTimeoutMode: false pollingFilter: false continuousFaceDetectMode: false unityStream: false activateEyeRelief: false activateAttentionDetection: false activateMotionDetection: false activatePersonDetection: false attentionLostTimeouts: 8 nonSampledAttentionLostTimeoutEnabled false nonSampledAttentionLostTimeout       0.00000 notificationMask NONE mask AttentionLost|Button|Keyboard|Digitizer|Pointer|Remote|GameController|DigitalCrown|MesaTouch|RemoteProximity|GenericGesture attentionLostEventMask AttentionLost|Button|Keyboard|Digitizer|Pointer|Remote|GameController|DigitalCrown|MesaTouch|RemoteProximity|GenericGesture digitizerDisplayUUIDs (null) buttonDisplayUUIDs (null) keyboardDisplayUUIDs (null) tagIndex 0)
+2026-12-24 23:22:34.955 Df backboardd[1250:1e0f] [com.apple.AttentionAwareness:AttentionAwareness]     124.58716: New client: <AWRemoteClient: 0x100c702f0> (identifier: com.apple.PineBoard.IdleAction.0x6000017bd880 samplingInterval:       0.00000 samplingDelay:       0.00000 sampleWhileAbsent: false retroactiveTimeoutMode: false pollingFilter: false continuousFaceDetectMode: false unityStream: false activateEyeRelief: false activateAttentionDetection: false activateMotionDetection: false activatePersonDetection: false attentionLostTimeouts: 5 nonSampledAttentionLostTimeoutEnabled false nonSampledAttentionLostTimeout       0.00000 notificationMask NONE mask AttentionLost|Keyboard|Digitizer|Remote|GameController|RemoteProximity attentionLostEventMask AttentionLost|Keyboard|Digitizer|Remote|GameController|RemoteProximity digitizerDisplayUUIDs (null) buttonDisplayUUIDs (null) keyboardDisplayUUIDs (null) tagIndex 0)
+2026-12-24 23:22:40.636 Df PosterBoard[1438:2266] [com.apple.PosterBoard:Migration] No old data found for com.apple.Posters.UnityPosterApp.ExtragalacticPoster - marking migration as complete (nothing to migrate)
+2026-12-24 23:22:40.645 Df PosterBoard[1438:2266] [com.apple.PosterBoard:PosterContents] -[PBFPosterExtensionStoreCoordinator ensureFileSystemIntegrity]> Correcting filesystem permissions for URLs related to file:///Users/runner/Library/Developer/CoreSimulator/Devices/E0C709FF-F9C4-435D-A670-CED8A4DBAC68/data/Library/Application%20Support/PRBPosterExtensionDataStore/61/Extensions/com.apple.Posters.UnityPosterApp.ExtragalacticPoster
+2026-12-24 23:22:40.645 Df PosterBoard[1438:2266] [com.apple.PosterBoard:PosterContents] -[PBFPosterExtensionStoreCoordinator _correctPermissionsForInternalDirectories]> skipping nonexistent file file:///Users/runner/Library/Developer/CoreSimulator/Devices/E0C709FF-F9C4-435D-A670-CED8A4DBAC68/data/Library/Application%20Support/PRBPosterExtensionDataStore/61/Extensions/com.apple.Posters.UnityPosterApp.ExtragalacticPoster/ProviderInfo.plist
+2026-12-24 23:22:40.647 Df PosterBoard[1438:2266] [com.apple.PosterBoard:PosterContents] -[PBFPosterExtensionStoreCoordinator _accessLock_providerInfoSetObject:forKey:error:]> Updated provider info for 'com.apple.Posters.UnityPosterApp.ExtragalacticPoster' for key: PosterBundleIdentifierMigrationCompleted
+2026-12-24 23:22:40.650 Df PosterBoard[1438:2266] [com.apple.PosterBoard:Migration] No old data found for com.apple.Posters.UnityPosterApp.Unity2025Poster - marking migration as complete (nothing to migrate)
+2026-12-24 23:22:40.652 Df PosterBoard[1438:2266] [com.apple.PosterBoard:PosterContents] -[PBFPosterExtensionStoreCoordinator ensureFileSystemIntegrity]> Correcting filesystem permissions for URLs related to file:///Users/runner/Library/Developer/CoreSimulator/Devices/E0C709FF-F9C4-435D-A670-CED8A4DBAC68/data/Library/Application%20Support/PRBPosterExtensionDataStore/61/Extensions/com.apple.Posters.UnityPosterApp.Unity2025Poster
+2026-12-24 23:22:40.652 Df PosterBoard[1438:2266] [com.apple.PosterBoard:PosterContents] -[PBFPosterExtensionStoreCoordinator _correctPermissionsForInternalDirectories]> skipping nonexistent file file:///Users/runner/Library/Developer/CoreSimulator/Devices/E0C709FF-F9C4-435D-A670-CED8A4DBAC68/data/Library/Application%20Support/PRBPosterExtensionDataStore/61/Extensions/com.apple.Posters.UnityPosterApp.Unity2025Poster/ProviderInfo.plist
+2026-12-24 23:22:40.654 Df PosterBoard[1438:2266] [com.apple.PosterBoard:PosterContents] -[PBFPosterExtensionStoreCoordinator _accessLock_providerInfoSetObject:forKey:error:]> Updated provider info for 'com.apple.Posters.UnityPosterApp.Unity2025Poster' for key: PosterBundleIdentifierMigrationCompleted
+2026-12-24 23:22:40.654 Df PosterBoard[1438:2266] [com.apple.PosterBoard:Migration] No old data found for com.apple.Posters.UnityPosterApp.UnityPosterExtension - marking migration as complete (nothing to migrate)
+2026-12-24 23:22:40.655 Df PosterBoard[1438:2266] [com.apple.PosterBoard:PosterContents] -[PBFPosterExtensionStoreCoordinator ensureFileSystemIntegrity]> Correcting filesystem permissions for URLs related to file:///Users/runner/Library/Developer/CoreSimulator/Devices/E0C709FF-F9C4-435D-A670-CED8A4DBAC68/data/Library/Application%20Support/PRBPosterExtensionDataStore/61/Extensions/com.apple.Posters.UnityPosterApp.UnityPosterExtension
+2026-12-24 23:22:40.655 Df PosterBoard[1438:2266] [com.apple.PosterBoard:PosterContents] -[PBFPosterExtensionStoreCoordinator _correctPermissionsForInternalDirectories]> skipping nonexistent file file:///Users/runner/Library/Developer/CoreSimulator/Devices/E0C709FF-F9C4-435D-A670-CED8A4DBAC68/data/Library/Application%20Support/PRBPosterExtensionDataStore/61/Extensions/com.apple.Posters.UnityPosterApp.UnityPosterExtension/ProviderInfo.plist
+2026-12-24 23:22:40.656 Df PosterBoard[1438:2266] [com.apple.PosterBoard:PosterContents] -[PBFPosterExtensionStoreCoordinator _accessLock_providerInfoSetObject:forKey:error:]> Updated provider info for 'com.apple.Posters.UnityPosterApp.UnityPosterExtension' for key: PosterBundleIdentifierMigrationCompleted
+2026-12-24 23:22:40.657 Df PosterBoard[1438:2266] [com.apple.PosterBoard:Migration] No old data found for com.apple.Posters.UnityPosterApp.RhizomePoster - marking migration as complete (nothing to migrate)
+2026-12-24 23:22:40.659 Df PosterBoard[1438:2266] [com.apple.PosterBoard:PosterContents] -[PBFPosterExtensionStoreCoordinator ensureFileSystemIntegrity]> Correcting filesystem permissions for URLs related to file:///Users/runner/Library/Developer/CoreSimulator/Devices/E0C709FF-F9C4-435D-A670-CED8A4DBAC68/data/Library/Application%20Support/PRBPosterExtensionDataStore/61/Extensions/com.apple.Posters.UnityPosterApp.RhizomePoster
+2026-12-24 23:22:40.659 Df PosterBoard[1438:2266] [com.apple.PosterBoard:PosterContents] -[PBFPosterExtensionStoreCoordinator _correctPermissionsForInternalDirectories]> skipping nonexistent file file:///Users/runner/Library/Developer/CoreSimulator/Devices/E0C709FF-F9C4-435D-A670-CED8A4DBAC68/data/Library/Application%20Support/PRBPosterExtensionDataStore/61/Extensions/com.apple.Posters.UnityPosterApp.RhizomePoster/ProviderInfo.plist
+2026-12-24 23:22:40.663 Df PosterBoard[1438:2266] [com.apple.PosterBoard:PosterContents] -[PBFPosterExtensionStoreCoordinator _accessLock_providerInfoSetObject:forKey:error:]> Updated provider info for 'com.apple.Posters.UnityPosterApp.RhizomePoster' for key: PosterBundleIdentifierMigrationCompleted
+2026-12-24 23:22:40.673 Df PosterBoard[1438:2266] [com.apple.PosterBoard:Migration] Marked bundle ID migration as completed for com.apple.Posters.UnityPosterApp.ExtragalacticPoster
+2026-12-24 23:22:40.673 Df PosterBoard[1438:2266] [com.apple.PosterBoard:Migration] Marked bundle ID migration as completed for com.apple.Posters.UnityPosterApp.Unity2025Poster
+2026-12-24 23:22:40.673 Df PosterBoard[1438:2266] [com.apple.PosterBoard:Migration] Marked bundle ID migration as completed for com.apple.Posters.UnityPosterApp.UnityPosterExtension
+2026-12-24 23:22:40.673 Df PosterBoard[1438:2266] [com.apple.PosterBoard:Migration] Marked bundle ID migration as completed for com.apple.Posters.UnityPosterApp.RhizomePoster
+2026-12-24 23:22:40.703 Df PosterBoard[1438:2266] [com.apple.PosterBoard:PosterContents] -[PBFPosterExtensionStoreCoordinator ensureFileSystemIntegrity]> Correcting filesystem permissions for URLs related to file:///Users/runner/Library/Developer/CoreSimulator/Devices/E0C709FF-F9C4-435D-A670-CED8A4DBAC68/data/Library/Application%20Support/PRBPosterExtensionDataStore/61/Extensions/com.apple.Posters.UnityPosterApp.ExtragalacticPoster/
+2026-12-24 23:22:40.704 Df PosterBoard[1438:2266] [com.apple.PosterBoard:PosterContents] -[PBFPosterExtensionStoreCoordinator ensureFileSystemIntegrity]> Correcting filesystem permissions for URLs related to file:///Users/runner/Library/Developer/CoreSimulator/Devices/E0C709FF-F9C4-435D-A670-CED8A4DBAC68/data/Library/Application%20Support/PRBPosterExtensionDataStore/61/Extensions/com.apple.Posters.UnityPosterApp.Unity2025Poster/
+2026-12-24 23:22:40.705 Df PosterBoard[1438:2266] [com.apple.PosterBoard:PosterContents] -[PBFPosterExtensionStoreCoordinator ensureFileSystemIntegrity]> Correcting filesystem permissions for URLs related to file:///Users/runner/Library/Developer/CoreSimulator/Devices/E0C709FF-F9C4-435D-A670-CED8A4DBAC68/data/Library/Application%20Support/PRBPosterExtensionDataStore/61/Extensions/com.apple.Posters.UnityPosterApp.UnityPosterExtension/
+2026-12-24 23:22:40.709 Df PosterBoard[1438:2266] [com.apple.PosterBoard:PosterContents] -[PBFPosterExtensionStoreCoordinator ensureFileSystemIntegrity]> Correcting filesystem permissions for URLs related to file:///Users/runner/Library/Developer/CoreSimulator/Devices/E0C709FF-F9C4-435D-A670-CED8A4DBAC68/data/Library/Application%20Support/PRBPosterExtensionDataStore/61/Extensions/com.apple.Posters.UnityPosterApp.RhizomePoster/
+2026-12-24 23:22:41.310 Df backboardd[1250:1d89] [com.apple.AttentionAwareness:AttentionAwareness]     130.94186: Removing client: <AWRemoteClient: 0x100c702f0> (identifier: com.apple.PineBoard.IdleAction.0x6000017bd880 samplingInterval:       0.00000 samplingDelay:       0.00000 sampleWhileAbsent: false retroactiveTimeoutMode: false pollingFilter: false continuousFaceDetectMode: false unityStream: false activateEyeRelief: false activateAttentionDetection: false activateMotionDetection: false activatePersonDetection: false attentionLostTimeouts: 5 nonSampledAttentionLostTimeoutEnabled false nonSampledAttentionLostTimeout       0.00000 notificationMask NONE mask AttentionLost|Keyboard|Digitizer|Remote|GameController|RemoteProximity attentionLostEventMask AttentionLost|Keyboard|Digitizer|Remote|GameController|RemoteProximity digitizerDisplayUUIDs (null) buttonDisplayUUIDs (null) keyboardDisplayUUIDs (null) tagIndex 0)
+2026-12-24 23:22:43.919 Df PosterBoard[1438:2266] [com.apple.PosterBoard:DataStore] (09151A7} Preparing to process data store events w/ context: <PBFPosterRoleCoordinatorGenericTransitionContext: 0x600002601200; id: 09151A7; activeChargerIdentifier: 0x0; isInitialUpdate: YES> extensionStoreCoordinatorForProviderIdentifier = {
+    com.apple.Posters.WeatherPosterApp.WeatherPoster = <PBFPosterExtensionStoreCoordinator: 0x600003308c80; extensionIdentifier: com.apple.Posters.WeatherPosterApp.WeatherPoster>;
+    com.apple.IdleScreen.MemoryPoster = <PBFPosterExtensionStoreCoordinator: 0x6000033050e0; extensionIdentifier: com.apple.IdleScreen.MemoryPoster>;
+    com.apple.Posters.UnityPosterApp.UnityPosterExtension = <PBFPosterExtensionStoreCoordinator: 0x600003308aa0; extensionIdentifier: com.apple.Posters.UnityPosterApp.UnityPosterExtension>;
+    com.apple.IdleScreen.IdleCharacterPoster = <PBFPosterExtensionStoreCoordinator: 0x600003308fa0; extensionIdentifier: com.apple.IdleScreen.IdleCharacterPoster>;
+    com.apple.Posters.KaleidoscopePosterApp.KaleidoscopePoster = <PBFPosterExtensionStoreCoordinator: 0x600003308b40; extensionIdentif
+2026-12-24 23:22:44.084 Df PosterBoard[1438:2267] [com.apple.PosterBoard:DataStore] (2EFFB2F} Preparing to process data store events w/ context: <PBFPosterRoleCoordinatorGenericTransitionContext: 0x600002612580; id: 2EFFB2F; activeChargerIdentifier: 0x0> currentActivePosterForRole = {
+    PRPosterRoleAmbient = <PRPosterConfiguration: 0x60000020c2e0; path: <PFServerPosterPath:0x6000026112c0 com.apple.IdleScreen.AerialPoster:configuration:AerialPoster(663F52EB-CCFE-4A82-9207-307AAFCCC563)/PRPosterRoleAmbient/0-0>>;
+}
+extensionStoreCoordinatorForProviderIdentifier = {
+    com.apple.Posters.WeatherPosterApp.WeatherPoster = <PBFPosterExtensionStoreCoordinator: 0x600003308c80; extensionIdentifier: com.apple.Posters.WeatherPosterApp.WeatherPoster>;
+    com.apple.IdleScreen.MemoryPoster = <PBFPosterExtensionStoreCoordinator: 0x6000033050e0; extensionIdentifier: com.apple.IdleScreen.MemoryPoster>;
+    com.apple.Posters.UnityPosterApp.UnityPosterExtension = <PBFPosterExtensionStoreCoordinator: 0x600003308aa0; extensionIdentifier: com.apple.Posters.UnityPosterApp.UnityPosterExtension>;
+    com.apple.IdleScreen.IdleCharacterPoster = <PBFPos
+2026-12-24 23:22:44.194 Df PosterBoard[1438:2267] [com.apple.PosterBoard:DataStore] (A34C888} Preparing to process data store events w/ context: <PBFPosterRoleCoordinatorGenericTransitionContext: 0x6000026015c0; id: A34C888; activeChargerIdentifier: 0x0> currentActivePosterForRole = {
+    PRPosterRoleAmbient = <PRPosterConfiguration: 0x60000020c2e0; path: <PFServerPosterPath:0x6000026112c0 com.apple.IdleScreen.AerialPoster:configuration:AerialPoster(663F52EB-CCFE-4A82-9207-307AAFCCC563)/PRPosterRoleAmbient/0-0>>;
+}
+extensionStoreCoordinatorForProviderIdentifier = {
+    com.apple.Posters.WeatherPosterApp.WeatherPoster = <PBFPosterExtensionStoreCoordinator: 0x600003308c80; extensionIdentifier: com.apple.Posters.WeatherPosterApp.WeatherPoster>;
+    com.apple.IdleScreen.MemoryPoster = <PBFPosterExtensionStoreCoordinator: 0x6000033050e0; extensionIdentifier: com.apple.IdleScreen.MemoryPoster>;
+    com.apple.Posters.UnityPosterApp.UnityPosterExtension = <PBFPosterExtensionStoreCoordinator: 0x600003308aa0; extensionIdentifier: com.apple.Posters.UnityPosterApp.UnityPosterExtension>;
+    com.apple.IdleScreen.IdleCharacterPoster = <PBFPos
+2026-12-24 23:22:44.389 Df PosterBoard[1438:2267] [com.apple.PosterBoard:DataStore] (72E77EF} Preparing to process data store events w/ context: <PBFPosterRoleCoordinatorGenericTransitionContext: 0x600002604d80; id: 72E77EF; activeChargerIdentifier: 0x0> currentActivePosterForRole = {
+    PRPosterRoleAmbient = <PRPosterConfiguration: 0x60000020c2e0; path: <PFServerPosterPath:0x6000026112c0 com.apple.IdleScreen.AerialPoster:configuration:AerialPoster(663F52EB-CCFE-4A82-9207-307AAFCCC563)/PRPosterRoleAmbient/0-0>>;
+}
+extensionStoreCoordinatorForProviderIdentifier = {
+    com.apple.Posters.WeatherPosterApp.WeatherPoster = <PBFPosterExtensionStoreCoordinator: 0x600003308c80; extensionIdentifier: com.apple.Posters.WeatherPosterApp.WeatherPoster>;
+    com.apple.IdleScreen.MemoryPoster = <PBFPosterExtensionStoreCoordinator: 0x6000033050e0; extensionIdentifier: com.apple.IdleScreen.MemoryPoster>;
+    com.apple.Posters.UnityPosterApp.UnityPosterExtension = <PBFPosterExtensionStoreCoordinator: 0x600003308aa0; extensionIdentifier: com.apple.Posters.UnityPosterApp.UnityPosterExtension>;
+    com.apple.IdleScreen.IdleCharacterPoster = <PBFPos
+2026-12-24 23:22:44.456 Df PosterBoard[1438:2267] [com.apple.PosterBoard:DataStore] (433B863} Preparing to process data store events w/ context: <PBFPosterRoleCoordinatorGenericTransitionContext: 0x600002604d80; id: 433B863; activeChargerIdentifier: 0x0> currentActivePosterForRole = {
+    PRPosterRoleAmbient = <PRPosterConfiguration: 0x60000020c2e0; path: <PFServerPosterPath:0x6000026112c0 com.apple.IdleScreen.AerialPoster:configuration:AerialPoster(663F52EB-CCFE-4A82-9207-307AAFCCC563)/PRPosterRoleAmbient/0-0>>;
+}
+extensionStoreCoordinatorForProviderIdentifier = {
+    com.apple.Posters.WeatherPosterApp.WeatherPoster = <PBFPosterExtensionStoreCoordinator: 0x600003308c80; extensionIdentifier: com.apple.Posters.WeatherPosterApp.WeatherPoster>;
+    com.apple.IdleScreen.MemoryPoster = <PBFPosterExtensionStoreCoordinator: 0x6000033050e0; extensionIdentifier: com.apple.IdleScreen.MemoryPoster>;
+    com.apple.Posters.UnityPosterApp.UnityPosterExtension = <PBFPosterExtensionStoreCoordinator: 0x600003308aa0; extensionIdentifier: com.apple.Posters.UnityPosterApp.UnityPosterExtension>;
+    com.apple.IdleScreen.IdleCharacterPoster = <PBFPos
+2026-12-24 23:22:44.509 Df PosterBoard[1438:2267] [com.apple.PosterBoard:DataStore] (F3F6856} Preparing to process data store events w/ context: <PBFPosterRoleCoordinatorGenericTransitionContext: 0x60000260b180; id: F3F6856; activeChargerIdentifier: 0x0> currentActivePosterForRole = {
+    PRPosterRoleAmbient = <PRPosterConfiguration: 0x60000020c2e0; path: <PFServerPosterPath:0x6000026112c0 com.apple.IdleScreen.AerialPoster:configuration:AerialPoster(663F52EB-CCFE-4A82-9207-307AAFCCC563)/PRPosterRoleAmbient/0-0>>;
+}
+extensionStoreCoordinatorForProviderIdentifier = {
+    com.apple.Posters.WeatherPosterApp.WeatherPoster = <PBFPosterExtensionStoreCoordinator: 0x600003308c80; extensionIdentifier: com.apple.Posters.WeatherPosterApp.WeatherPoster>;
+    com.apple.IdleScreen.MemoryPoster = <PBFPosterExtensionStoreCoordinator: 0x6000033050e0; extensionIdentifier: com.apple.IdleScreen.MemoryPoster>;
+    com.apple.Posters.UnityPosterApp.UnityPosterExtension = <PBFPosterExtensionStoreCoordinator: 0x600003308aa0; extensionIdentifier: com.apple.Posters.UnityPosterApp.UnityPosterExtension>;
+    com.apple.IdleScreen.IdleCharacterPoster = <PBFPos
+2026-12-24 23:22:44.597 Df PosterBoard[1438:2267] [com.apple.PosterBoard:DataStore] (1E4F0A2} Preparing to process data store events w/ context: <PBFPosterRoleCoordinatorGenericTransitionContext: 0x600002611440; id: 1E4F0A2; activeChargerIdentifier: 0x0> currentActivePosterForRole = {
+    PRPosterRoleAmbient = <PRPosterConfiguration: 0x60000020c2e0; path: <PFServerPosterPath:0x6000026112c0 com.apple.IdleScreen.AerialPoster:configuration:AerialPoster(663F52EB-CCFE-4A82-9207-307AAFCCC563)/PRPosterRoleAmbient/0-0>>;
+}
+extensionStoreCoordinatorForProviderIdentifier = {
+    com.apple.Posters.WeatherPosterApp.WeatherPoster = <PBFPosterExtensionStoreCoordinator: 0x600003308c80; extensionIdentifier: com.apple.Posters.WeatherPosterApp.WeatherPoster>;
+    com.apple.IdleScreen.MemoryPoster = <PBFPosterExtensionStoreCoordinator: 0x6000033050e0; extensionIdentifier: com.apple.IdleScreen.MemoryPoster>;
+    com.apple.Posters.UnityPosterApp.UnityPosterExtension = <PBFPosterExtensionStoreCoordinator: 0x600003308aa0; extensionIdentifier: com.apple.Posters.UnityPosterApp.UnityPosterExtension>;
+    com.apple.IdleScreen.IdleCharacterPoster = <PBFPos
+2026-12-24 23:22:44.659 Df PosterBoard[1438:2267] [com.apple.PosterBoard:DataStore] (9BE5D7D} Preparing to process data store events w/ context: <PBFPosterRoleCoordinatorGenericTransitionContext: 0x600002607840; id: 9BE5D7D; activeChargerIdentifier: 0x0> currentActivePosterForRole = {
+    PRPosterRoleAmbient = <PRPosterConfiguration: 0x60000020c2e0; path: <PFServerPosterPath:0x6000026112c0 com.apple.IdleScreen.AerialPoster:configuration:AerialPoster(663F52EB-CCFE-4A82-9207-307AAFCCC563)/PRPosterRoleAmbient/0-0>>;
+}
+extensionStoreCoordinatorForProviderIdentifier = {
+    com.apple.Posters.WeatherPosterApp.WeatherPoster = <PBFPosterExtensionStoreCoordinator: 0x600003308c80; extensionIdentifier: com.apple.Posters.WeatherPosterApp.WeatherPoster>;
+    com.apple.IdleScreen.MemoryPoster = <PBFPosterExtensionStoreCoordinator: 0x6000033050e0; extensionIdentifier: com.apple.IdleScreen.MemoryPoster>;
+    com.apple.Posters.UnityPosterApp.UnityPosterExtension = <PBFPosterExtensionStoreCoordinator: 0x600003308aa0; extensionIdentifier: com.apple.Posters.UnityPosterApp.UnityPosterExtension>;
+    com.apple.IdleScreen.IdleCharacterPoster = <PBFPos
+2026-12-24 23:22:54.670 Df PosterBoard[1438:2498] [com.apple.PosterBoard:DataStore] (2F9FFFA} Preparing to process data store update w/ context: <PBFPosterRoleCoordinatorGenericTransitionContext: 0x600002607c00; id: 2F9FFFA; activeChargerIdentifier: 0x0> desiredActiveConfigurationFromRole = {
+    PRPosterRoleAmbient = 663F52EB-CCFE-4A82-9207-307AAFCCC563;
+}
+currentActivePosterForRole = {
+    PRPosterRoleAmbient = <PRPosterConfiguration: 0x60000020c2e0; path: <PFServerPosterPath:0x6000026112c0 com.apple.IdleScreen.AerialPoster:configuration:AerialPoster(663F52EB-CCFE-4A82-9207-307AAFCCC563)/PRPosterRoleAmbient/0-0>>;
+}
+extensionStoreCoordinatorForProviderIdentifier = {
+    com.apple.Posters.WeatherPosterApp.WeatherPoster = <PBFPosterExtensionStoreCoordinator: 0x600003308c80; extensionIdentifier: com.apple.Posters.WeatherPosterApp.WeatherPoster>;
+    com.apple.IdleScreen.MemoryPoster = <PBFPosterExtensionStoreCoordinator: 0x6000033050e0; extensionIdentifier: com.apple.IdleScreen.MemoryPoster>;
+    com.apple.Posters.UnityPosterApp.UnityPosterExtension = <PBFPosterExtensionStoreCoordinator: 0x600003308aa0; extensionIdentifier: com.a
+2026-12-24 23:23:25.805 E  PineBoard[1231:1d41] [com.apple.SplashBoard:Capture] Resource validation error: Security error -67056 reading resource from bundle: file:///Users/runner/Library/Developer/CoreSimulator/Devices/E0C709FF-F9C4-435D-A670-CED8A4DBAC68/data/Containers/Bundle/Application/9D152953-33C3-4E2A-B0DB-28C08F86A678/Frogs-N-Logs.app/LaunchScreen.storyboardc/UIViewController-UnityLaunchScreen-ViewController.nib, com.freddietindlecowgill.frogsnlogs v19
+2026-12-24 23:23:26.597 Df Frogs-N-Logs[2833:32f2] (libMobileGestalt.dylib) No persisted cache on this platform.
+2026-12-24 23:23:26.600 Df Frogs-N-Logs[2833:32f2] [com.apple.BoardServices:XPCErrors] [C:1] Alloc com.apple.frontboard.systemappservices
+2026-12-24 23:23:26.600 Df Frogs-N-Logs[2833:32f2] [com.apple.xpc:connection] [0x10181ed40] activating connection: mach=false listener=false peer=false name=(anonymous)
+2026-12-24 23:23:26.609 Df Frogs-N-Logs[2833:32f2] [com.apple.xpc:connection] [0x101906510] activating connection: mach=true listener=false peer=false name=com.apple.cfprefsd.daemon
+2026-12-24 23:23:26.611 Df Frogs-N-Logs[2833:32f2] [com.apple.UIKit:UIScreen] Evaluated capturing state as 0 on <UIScreen: 0x1019054c0> for initial
+2026-12-24 23:23:26.612 Df Frogs-N-Logs[2833:32f2] [com.apple.UIKit:UIScreen] Evaluated capturing state as 0 on <UIScreen: 0x1019054c0> for CADisplay KVO
+2026-12-24 23:23:26.613 Df Frogs-N-Logs[2833:32f2] [com.apple.Accessibility:AXSupportCommon] Read CategoryName: per-app = 0, category name = (null)
+2026-12-24 23:23:26.618 Df Frogs-N-Logs[2833:32f2] (UnityRuntime) Built from '6000.3/staging' branch, Version '6000.3.29f1 (96d2fe17529c)', Build type 'Development', Scripting Backend 'il2cpp'
+2026-12-24 23:23:26.622 Df Frogs-N-Logs[2833:32f2] (UnityRuntime) MemoryManager: Using 'Default' Allocator.
+2026-12-24 23:23:26.671 Df Frogs-N-Logs[2833:32f2] [com.apple.UIKit:Application] Deactivation reason added: 10; deactivation reasons: 0 -> 1024; animating application lifecycle event: 0
+2026-12-24 23:23:26.671 Df Frogs-N-Logs[2833:330f] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-24 23:23:26.672 Df Frogs-N-Logs[2833:330f] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-24 23:23:26.672 Df Frogs-N-Logs[2833:330f] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x60000213de00>
+2026-12-24 23:23:26.672 Df Frogs-N-Logs[2833:32f2] [com.apple.runningboard:connection] Initializing connection
+2026-12-24 23:23:26.672 Df Frogs-N-Logs[2833:32f2] [com.apple.runningboard:process] Removing all cached process handles
+2026-12-24 23:23:26.673 Df Frogs-N-Logs[2833:32f2] [com.apple.BoardServices:Injection] activating monitor for service com.apple.frontboard.open
+2026-12-24 23:23:26.673 Df Frogs-N-Logs[2833:32f2] [com.apple.BoardServices:Injection] activating monitor for service com.apple.frontboard.workspace-service
+2026-12-24 23:23:26.674 Df Frogs-N-Logs[2833:330f] [com.apple.runningboard:connection] Creating connection to com.apple.runningboard
+2026-12-24 23:23:26.674 Df Frogs-N-Logs[2833:330f] [com.apple.xpc:connection] [0x101a0acb0] activating connection: mach=true listener=false peer=false name=com.apple.runningboard
+2026-12-24 23:23:26.675 Df Frogs-N-Logs[2833:32f2] [com.apple.FrontBoard:Common] FBSWorkspace registering source: com.apple.frontboard.systemappservices
+2026-12-24 23:23:26.675 Df Frogs-N-Logs[2833:3311] [com.apple.runningboard:connection] Sending handshake request attempt #1 to server
+2026-12-24 23:23:26.676 Df Frogs-N-Logs[2833:32f2] [com.apple.FrontBoard:Common] FBSWorkspace connected to endpoint : <BSServiceConnectionEndpoint: 0x600000210d20; target: com.apple.frontboard.systemappservices; service: com.apple.frontboard.workspace-service>
+2026-12-24 23:23:26.677 Df Frogs-N-Logs[2833:3311] [com.apple.runningboard:connection] Handshake succeeded
+2026-12-24 23:23:26.677 Df Frogs-N-Logs[2833:32f2] [com.apple.FrontBoard:Common] <FBSWorkspaceScenesClient:0x600003004360 com.apple.frontboard.systemappservices> attempting immediate handshake from activate
+2026-12-24 23:23:26.677 Df Frogs-N-Logs[2833:3311] [com.apple.runningboard:connection] Identity resolved as app<com.freddietindlecowgill.frogsnlogs((null))>
+2026-12-24 23:23:26.677 Df Frogs-N-Logs[2833:32f2] [com.apple.FrontBoard:Common] <FBSWorkspaceScenesClient:0x600003004360 com.apple.frontboard.systemappservices> sent handshake
+2026-12-24 23:23:26.677 Df Frogs-N-Logs[2833:330f] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x60000213de00>
+2026-12-24 23:23:26.678 Df Frogs-N-Logs[2833:330f] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x600001731700>: taskID = 1, taskName = Launch Background Task for Coalescing, creationTime = 176 (elapsed = 0).
+2026-12-24 23:23:26.678 Df Frogs-N-Logs[2833:330f] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UIApplicationSceneKeyboardSettings on FBSSceneSettings
+2026-12-24 23:23:26.678 Df Frogs-N-Logs[2833:32f2] [com.apple.runningboard:general] Added observer for process assertions expiration warning: <_RBSExpirationWarningClient: 0x600000203c20>
+2026-12-24 23:23:26.680 Df Frogs-N-Logs[2833:330f] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UIRemoteFocusParentSceneClientSettings> on FBSSceneClientSettings
+2026-12-24 23:23:26.680 A  Frogs-N-Logs[2833:3311] (RunningBoardServices) didChangeInheritances
+2026-12-24 23:23:26.680 Df Frogs-N-Logs[2833:330f] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UIRemoteFocusChildSceneSettings> on FBSSceneSettings
+2026-12-24 23:23:26.680 Df Frogs-N-Logs[2833:32f2] [com.apple.dt.xctest:Default] Registering for test daemon availability notify post.
+2026-12-24 23:23:26.680 Df Frogs-N-Logs[2833:330f] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UIRemoteFocusChildSceneClientSettings> on FBSSceneClientSettings
+2026-12-24 23:23:26.681 Df Frogs-N-Logs[2833:32f2] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-12-24 23:23:26.681 Df Frogs-N-Logs[2833:32f2] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-12-24 23:23:26.681 Df Frogs-N-Logs[2833:32f2] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-12-24 23:23:26.681 Df Frogs-N-Logs[2833:330f] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneLayoutPreferencesHostSettingsExtension on FBSSceneSettings
+2026-12-24 23:23:26.681 Df Frogs-N-Logs[2833:330f] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneSafeAreaSettingsExtension on FBSSceneSettings
+2026-12-24 23:23:26.682 Df Frogs-N-Logs[2833:330f] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneLayoutPreferenceClientSettingsExtension on FBSSceneClientSettings
+2026-12-24 23:23:26.682 Df Frogs-N-Logs[2833:32f2] [com.apple.UIKit:Application] Deactivation reason added: 11; deactivation reasons: 1024 -> 3072; animating application lifecycle event: 0
+2026-12-24 23:23:26.683 Df Frogs-N-Logs[2833:330f] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISystemShellSceneHostingEnvironmentSettings on FBSSceneSettings
+2026-12-24 23:23:26.684 Df Frogs-N-Logs[2833:330f] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneRenderingEnvironmentSettings on FBSSceneSettings
+2026-12-24 23:23:26.684 Df Frogs-N-Logs[2833:32f2] [com.apple.UIKit:Application] Deactivation reason removed: 10; deactivation reasons: 3072 -> 2048; animating application lifecycle event: 0
+2026-12-24 23:23:26.684 Df Frogs-N-Logs[2833:330f] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneRenderingEnvironmentClientSettings> on FBSSceneClientSettings
+2026-12-24 23:23:26.684 Df Frogs-N-Logs[2833:330f] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneTransitioningHostSettings> on FBSSceneSettings
+2026-12-24 23:23:26.685 Df Frogs-N-Logs[2833:330f] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneFocusSystemSettings> on FBSSceneSettings
+2026-12-24 23:23:26.685 Df Frogs-N-Logs[2833:32f2] [com.apple.UIKit:EventBus] Event Timing Profile for Touch: not found, path="/System/Library/EventTimingProfiles/Sim.Touch.plist"
+2026-12-24 23:23:26.685 Df Frogs-N-Logs[2833:32f2] [com.apple.UIKit:EventBus] Event Timing Profile for Pencil: not found, path="/System/Library/EventTimingProfiles/Sim.Pencil.plist"
+2026-12-24 23:23:26.685 Df Frogs-N-Logs[2833:330f] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneWindowingControlClientSettings on FBSSceneClientSettings
+2026-12-24 23:23:26.685 Df Frogs-N-Logs[2833:32f2] [com.apple.UIKit:UpdateScheduler] Selected display: name=TVOut (PurpleTVOut), id=1
+2026-12-24 23:23:26.686 Df Frogs-N-Logs[2833:330f] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneHostingContentSizePreferenceClientSettings> on FBSSceneClientSettings
+2026-12-24 23:23:26.686 Df Frogs-N-Logs[2833:330f] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneHostingTraitCollectionPropagationSettings on FBSSceneSettings
+2026-12-24 23:23:26.686 Df Frogs-N-Logs[2833:330f] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneHostingSheetPresentationSettings> on FBSSceneSettings
+2026-12-24 23:23:26.687 Df Frogs-N-Logs[2833:330f] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneHostingSheetPresentationClientSettings> on FBSSceneClientSettings
+2026-12-24 23:23:26.687 Df Frogs-N-Logs[2833:330f] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneHostingEventDeferringSettings> on FBSSceneSettings
+2026-12-24 23:23:26.688 Df Frogs-N-Logs[2833:330f] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <UIKit__UITypedKeyValueSceneSettings> on FBSSceneSettings
+2026-12-24 23:23:26.688 Df Frogs-N-Logs[2833:330f] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <UIKit__UITypedKeyValueSceneSettings> on FBSSceneClientSettings
+2026-12-24 23:23:26.688 Df Frogs-N-Logs[2833:330f] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneHostingViewControllerPreferencePropagationClientSettings> on FBSSceneClientSettings
+2026-12-24 23:23:26.689 Df Frogs-N-Logs[2833:330f] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneZoomTransitionSettings> on FBSSceneSettings
+2026-12-24 23:23:26.689 Df Frogs-N-Logs[2833:3319] [com.apple.FrontBoard:SceneExtension] Realizing settings extension FBSSceneSettingsCore on FBSSceneSettings
+2026-12-24 23:23:26.690 Df Frogs-N-Logs[2833:3319] [com.apple.FrontBoard:SceneExtension] Realizing settings extension FBSSceneClientSettingsCore on FBSSceneClientSettings
+2026-12-24 23:23:26.690 Df Frogs-N-Logs[2833:3319] [com.apple.FrontBoard:SceneExtension] UIMutableApplicationSceneSettings setting counterpart class: UIApplicationSceneSettings
+2026-12-24 23:23:26.691 Df Frogs-N-Logs[2833:3319] [com.apple.FrontBoard:SceneExtension] Realizing settings extension FBSSceneTransitionContextCore on FBSSceneTransitionContext
+2026-12-24 23:23:26.696 Df Frogs-N-Logs[2833:32f2] [com.apple.BoardServices:XPCErrors] [C:2] Alloc com.apple.backboard.hid-services.xpc
+2026-12-24 23:23:26.700 Df Frogs-N-Logs[2833:32f2] [com.apple.xpc:connection] [0x101a0b430] activating connection: mach=false listener=false peer=false name=(anonymous)
+2026-12-24 23:23:26.702 Df Frogs-N-Logs[2833:3310] [com.apple.BackBoard:EventDelivery] BKSHIDEventDeliveryManager - connection activation
+2026-12-24 23:23:26.702 Df Frogs-N-Logs[2833:32f2] [com.apple.app_launch_measurement:ApplicationLaunch] alm_acquire_pageins_recording_assertion: acquired pageins recording assertion!
+2026-12-24 23:23:26.704 Df Frogs-N-Logs[2833:32f2] [com.apple.FrontBoard:SceneExtension] UIMutableApplicationSceneClientSettings setting counterpart class: UIApplicationSceneClientSettings
+2026-12-24 23:23:26.704 Df Frogs-N-Logs[2833:32f2] [com.apple.UIKit:Application] Deactivation reason added: 5; deactivation reasons: 2048 -> 2080; animating application lifecycle event: 1
+2026-12-24 23:23:26.705 Df Frogs-N-Logs[2833:32f2] [com.apple.UIKit:InterfaceStyle] Should send trait collection or coordinate space update, interface style 0 -> 2, <UIWindowScene: 0x101821ad0> (com.freddietindlecowgill.frogsnlogs-default)
+2026-12-24 23:23:26.705 Df Frogs-N-Logs[2833:32f2] [com.apple.UIKit:EventDeferring] [0x60000290e3e0] Initialized with scene: <UIWindowScene: 0x101821ad0>; behavior: <_UIEventDeferringBehavior_tvOS: 0x60000021d820>; availableForProcess: 1, systemShellManagesKeyboardFocus: 0
+2026-12-24 23:23:26.705 Df Frogs-N-Logs[2833:32f2] [com.apple.UIKit:KeyWindow] Setting default evaluation strategy for UIUserInterfaceIdiomTV to LastOneWins
+2026-12-24 23:23:26.709 A  Frogs-N-Logs[2833:32f2] (CoreFoundation) Updating Key-Value Observers Of Preferences
+2026-12-24 23:23:27.050 E  Frogs-N-Logs[2833:32f2] [com.apple.UIKit:OverscanCompensation] Requesting to set overscan compensation when we do not have a window scene
+2026-12-24 23:23:27.076 Df Frogs-N-Logs[2833:32f2] [com.apple.xpc:connection] [0x1018ff780] activating connection: mach=true listener=false peer=false name=com.apple.metal.simulator
+2026-12-24 23:23:27.095 Df Frogs-N-Logs[2833:32f2] [com.apple.xpc:connection] [0x118482fa0] activating connection: mach=true listener=false peer=false name=com.apple.metal.simulator
+2026-12-24 23:23:27.096 Df Frogs-N-Logs[2833:32f2] [com.apple.xpc:connection] [0x1184830d0] activating connection: mach=true listener=false peer=false name=com.apple.metal.simulator
+2026-12-24 23:23:27.157 Df Frogs-N-Logs[2833:330f] [com.apple.BackBoard:EventDelivery] BKSHIDEventObserver - connection activation
+2026-12-24 23:23:27.157 Df Frogs-N-Logs[2833:32f2] [com.apple.BackBoard:EventDelivery] policyStatus:<BKSHIDEventDeliveryPolicyObserver: 0x600002672b20; process scope; status: none> was:none
+2026-12-24 23:23:27.172 Df Frogs-N-Logs[2833:32f2] [com.apple.UIKit:KeyWindow] Key window API is scene-level: YES
+2026-12-24 23:23:27.172 Df Frogs-N-Logs[2833:32f2] [com.apple.UIKit:KeyWindow] UIWindowScene: 0x101821ad0: Window became key in scene: UIWindow: 0x101914790; contextId: 0x6DA6B239: reason: UIWindowScene: 0x101821ad0: Window requested to become key in scene: 0x101914790
+2026-12-24 23:23:27.172 Df Frogs-N-Logs[2833:32f2] [com.apple.UIKit:KeyWindow] Key window needs update: 0; currentKeyWindowScene: 0x0; evaluatedKeyWindowScene: 0x0; currentApplicationKeyWindow: 0x0; evaluatedApplicationKeyWindow: 0x0; reason: UIWindowScene: 0x101821ad0: Window requested to become key in scene: 0x101914790
+2026-12-24 23:23:27.172 Df Frogs-N-Logs[2833:32f2] [com.apple.UIKit:EventDeferring] [0x60000290e3e0] Begin local event deferring requested for token: 0x6000026a2f40; environments: 1; reason: UIWindowScene: 0x101821ad0: Begin event deferring in keyboardFocus for window: 0x101914790
+2026-12-24 23:23:27.311 Df Frogs-N-Logs[2833:32f2] [com.apple.audio.caulk:alloc] Registered notify signal com.apple.caulk.alloc.rtdump (0)
+2026-12-24 23:23:27.375 Df Frogs-N-Logs[2833:32f2] (CoreAudio)   HALPlugInManagement.cpp:443    HALPlugInManagement::RegisterPlugIns: loading in-process plug-ins
+2026-12-24 23:23:27.382 E  Frogs-N-Logs[2833:32f2] [com.apple.CFBundle:plugin] AddInstanceForFactory: No factory registered for id <CFUUID 0x6000002239c0> F8BB1C28-BAE8-11D6-9C31-00039315CD46
+2026-12-24 23:23:27.427 Df Frogs-N-Logs[2833:32f2] [com.apple.coreaudio:as_client] AVAudioSessionImpl_Simulator.mm:111   Set volume on device 81 to 0.60
+2026-12-24 23:23:27.429 Df Frogs-N-Logs[2833:32f2] [com.apple.coreaudio:as_client] AVAudioSessionImpl_Simulator.mm:111   Set volume on device 81 to 0.60
+2026-12-24 23:23:27.436 Df Frogs-N-Logs[2833:32f2] [com.apple.coreaudio:ddagg]        AggregateDevice.mm:887   Creating DefaultDeviceAggregate
+2026-12-24 23:23:27.490 Df Frogs-N-Logs[2833:32f2] [com.apple.coreaudio:ddagg]        AggregateDevice.mm:688   Built valid aggregate 111
+2026-12-24 23:23:27.491 Df Frogs-N-Logs[2833:32f2] [com.apple.coreaudio:ddagg]        AggregateDevice.mm:1008  PrimarySessionActiveWithInputEnabled 0 -> 0
+2026-12-24 23:23:27.533 Df Frogs-N-Logs[2833:32f2] [com.apple.extensionkit:NSExtension] Class EXGetExtensionClass(void) returning EXConcreteExtension
+2026-12-24 23:23:27.533 Df Frogs-N-Logs[2833:32f2] [com.apple.xpc:connection] [0x11849c5f0] activating connection: mach=true listener=false peer=false name=com.apple.pluginkit.pkd
+2026-12-24 23:23:27.533 A  Frogs-N-Logs[2833:32f2] (PlugInKit) continuous-discovery
+2026-12-24 23:23:27.534 Df Frogs-N-Logs[2833:32f2] [com.apple.PlugInKit:discovery] <PKDiscoveryDriver:0x6000026a82a0> created discovery driver
+2026-12-24 23:23:27.534 Df Frogs-N-Logs[2833:32f2] [com.apple.PlugInKit:discovery] [d 8181675F-644B-4FF0-B6D2-D5B63EDEDFB8] <PKHost:0x600001744040> Beginning discovery for flags: 0, point: com.apple.AudioUnit
+2026-12-24 23:23:27.539 Df Frogs-N-Logs[2833:331b] [com.apple.PlugInKit:discovery] [d 8181675F-644B-4FF0-B6D2-D5B63EDEDFB8] <PKHost:0x600001744040> Completed discovery. Final # of matches: 0
+2026-12-24 23:23:27.539 Df Frogs-N-Logs[2833:331b] [com.apple.PlugInKit:discovery] <PKDiscoveryDriver:0x6000026a82a0> delivering update to host (0 plugins)
+2026-12-24 23:23:27.539 A  Frogs-N-Logs[2833:331b] (ExtensionFoundation) discovering extensions
+2026-12-24 23:23:27.540 Df Frogs-N-Logs[2833:331b] [com.apple.extensionkit:NSExtension] discovered extensions: attributes {
+    NSExtensionPointName = "com.apple.AudioUnit";
+}, extensionSet {(
+)}
+2026-12-24 23:23:27.540 Df Frogs-N-Logs[2833:331b] [com.apple.PlugInKit:discovery] <PKDiscoveryDriver:0x6000026a82a0> installing watchers for continuous discovery
+2026-12-24 23:23:27.540 Df Frogs-N-Logs[2833:331b] [com.apple.launchservices:appinstallation] registering for distributed notification com.apple.LaunchServices.pluginsregistered in this process
+2026-12-24 23:23:27.540 A  Frogs-N-Logs[2833:32f2] (PlugInKit) continuous-discovery
+2026-12-24 23:23:27.540 Df Frogs-N-Logs[2833:331b] [com.apple.xpc:connection] [0x101a4ae30] activating connection: mach=true listener=false peer=false name=com.apple.distributed_notifications@1v3
+2026-12-24 23:23:27.540 Df Frogs-N-Logs[2833:32f2] [com.apple.PlugInKit:discovery] <PKDiscoveryDriver:0x6000026a7a80> created discovery driver
+2026-12-24 23:23:27.540 Df Frogs-N-Logs[2833:331b] [com.apple.launchservices:appinstallation] registering for distributed notification com.apple.LaunchServices.pluginsunregistered in this process
+2026-12-24 23:23:27.540 Df Frogs-N-Logs[2833:32f2] [com.apple.PlugInKit:discovery] [d 06BF3B4A-0975-45CC-ADC8-7246296AA007] <PKHost:0x600001744040> Beginning discovery for flags: 0, point: com.apple.AudioUnit-UI
+2026-12-24 23:23:27.542 Df Frogs-N-Logs[2833:3310] [com.apple.PlugInKit:discovery] [d 06BF3B4A-0975-45CC-ADC8-7246296AA007] <PKHost:0x600001744040> Completed discovery. Final # of matches: 0
+2026-12-24 23:23:27.553 Df Frogs-N-Logs[2833:330f] [com.apple.PlugInKit:discovery] <PKDiscoveryDriver:0x6000026a7a80> delivering update to host (0 plugins)
+2026-12-24 23:23:27.553 A  Frogs-N-Logs[2833:330f] (ExtensionFoundation) discovering extensions
+2026-12-24 23:23:27.553 Df Frogs-N-Logs[2833:330f] [com.apple.extensionkit:NSExtension] discovered extensions: attributes {
+    NSExtensionPointName = "com.apple.AudioUnit-UI";
+}, extensionSet {(
+)}
+2026-12-24 23:23:27.553 Df Frogs-N-Logs[2833:330f] [com.apple.PlugInKit:discovery] <PKDiscoveryDriver:0x6000026a7a80> installing watchers for continuous discovery
+2026-12-24 23:23:27.553 A  Frogs-N-Logs[2833:32f2] (PlugInKit) continuous-discovery
+2026-12-24 23:23:27.553 Df Frogs-N-Logs[2833:32f2] [com.apple.PlugInKit:discovery] <PKDiscoveryDriver:0x6000026a7a20> created discovery driver
+2026-12-24 23:23:27.554 Df Frogs-N-Logs[2833:32f2] [com.apple.PlugInKit:discovery] [d 1A660C33-3EFC-4528-A316-80F5B61ED04E] <PKHost:0x600001744040> Beginning discovery for flags: 0, point: com.apple.AudioUnit-Speech
+2026-12-24 23:23:27.554 Df Frogs-N-Logs[2833:331b] [com.apple.launchservices:progress] Establishing xpc connection to lsd
+2026-12-24 23:23:27.554 Df Frogs-N-Logs[2833:331b] [com.apple.xpc:connection] [0x101905700] activating connection: mach=true listener=false peer=false name=com.apple.lsd.xpc
+2026-12-24 23:23:27.555 Df Frogs-N-Logs[2833:3310] [com.apple.launchservices:progress] Received LSWorkspaceObserverPing, xpc connection established
+2026-12-24 23:23:27.557 Df Frogs-N-Logs[2833:330f] [com.apple.PlugInKit:discovery] [d 1A660C33-3EFC-4528-A316-80F5B61ED04E] <PKHost:0x600001744040> Completed discovery. Final # of matches: 4
+2026-12-24 23:23:27.557 Df Frogs-N-Logs[2833:3310] [com.apple.PlugInKit:discovery] <PKDiscoveryDriver:0x6000026a7a20> delivering update to host (4 plugins)
+2026-12-24 23:23:27.558 A  Frogs-N-Logs[2833:3310] (ExtensionFoundation) discovering extensions
+2026-12-24 23:23:27.561 Df Frogs-N-Logs[2833:3310] [com.apple.xpc:connection] [0x1018390a0] activating connection: mach=true listener=false peer=false name=com.apple.lsd.mapdb
+2026-12-24 23:23:27.566 Df Frogs-N-Logs[2833:3310] [com.apple.extensionkit:NSExtension] discovered extensions: attributes {
+    NSExtensionPointName = "com.apple.AudioUnit-Speech";
+}, extensionSet {(
+    <EXConcreteExtension: 0x60000390ecb0> {id = com.apple.ax.MauiTTSSupport.MauiAUSP},
+    <EXConcreteExtension: 0x600003911040> {id = com.apple.texttospeech.SiriAUSP},
+    <EXConcreteExtension: 0x60000390f4d0> {id = com.apple.speech.MacinTalkFramework.MacinTalkAUSP},
+    <EXConcreteExtension: 0x6000039c7810> {id = com.apple.ax.KonaTTSSupport.KonaSynthesizer}
+)}
+2026-12-24 23:23:27.566 Df Frogs-N-Logs[2833:3310] [com.apple.PlugInKit:discovery] <PKDiscoveryDriver:0x6000026a7a20> installing watchers for continuous discovery
+2026-12-24 23:23:27.586 Df Frogs-N-Logs[2833:32f2] [com.apple.coreaudio:aurioc]            AURemoteIO.cpp:1130  AURemoteIO@0x101096c40: set kAudioOutputUnitProperty_OutputChannelLayout.  Layout = tag=0x0, 0 channel descriptions [], err = 0
+2026-12-24 23:23:27.594 Df Frogs-N-Logs[2833:3310] [com.apple.coreaudio:aqme]           AQMixEngine.cpp:735   AQMEDevice (0x101a50b28) has neither a defaultOutStreamClient nor a defaultInStreamClient
+2026-12-24 23:23:27.596 Df Frogs-N-Logs[2833:331b] [com.apple.coreaudio:aurios]        RemoteIOServer.cpp:1888  rio@0x1028a5410 spatialization disabled.  layout = tag=0x0, 0 channel descriptions [], format =  2 ch,  24000 Hz, Int16, interleaved
+2026-12-24 23:23:27.596 Df Frogs-N-Logs[2833:3310] [com.apple.coreaudio:EnhanceDialogueProcessor] EnhanceDialogueProcessor.cpp:244   EnhanceDialogueProcessor() - Product does not support Enhance Dialogue
+2026-12-24 23:23:27.596 Df Frogs-N-Logs[2833:3310] [com.apple.coreaudio:EnhanceDialogueProcessor] EnhanceDialogueProcessor.cpp:244   EnhanceDialogueProcessor() - Product does not support Enhance Dialogue
+2026-12-24 23:23:27.598 Df Frogs-N-Logs[2833:3310] [com.apple.coreaudio:AudioConverter]        ACv2Workarounds.mm:51    com.freddietindlecowgill.frogsnlogs: fix84702776_86723525_86479548_89800354_SinglePacketDesc: false
+2026-12-24 23:23:27.604 Df Frogs-N-Logs[2833:3310] [com.apple.audio.caulk:alloc] Registered notify signal com.apple.caulk.alloc.audiodump (0)
+2026-12-24 23:23:27.604 Df Frogs-N-Logs[2833:3310] [com.apple.coreaudio:AudioConverter]        AudioConverter.cpp:1077  Created a new in process converter -> 0x600000c404e0, from  2 ch,  48000 Hz, Float32, deinterleaved to  2 ch,  48000 Hz, Float32, interleaved
+2026-12-24 23:23:27.620 Df Frogs-N-Logs[2833:331b] [com.apple.coreaudio:aqme]          RemoteIOServer.h:101   rio@0x1028a5200 Got output layout from io node or spatialized client: tag=0x0, 2 channel descriptions [L, R]
+2026-12-24 23:23:27.623 Df Frogs-N-Logs[2833:331b] [com.apple.coreaudio:aurios]        RemoteIOServer.cpp:1597  SetLoudnessFromLM(): ->
+2026-12-24 23:23:27.624 Df Frogs-N-Logs[2833:331b] [com.apple.coreaudio:aurios]        RemoteIOServer.cpp:1636  SetLoudnessFromLM(): is CoreAudioServices/LoudnessManager enabled? yes
+2026-12-24 23:23:27.625 Df Frogs-N-Logs[2833:331b] [com.apple.coreaudio:aurios]        RemoteIOServer.cpp:1639  SetLoudnessFromLM(): is CoreAudioServices/LoudnessManagerV2 enabled? yes
+2026-12-24 23:23:27.625 Df Frogs-N-Logs[2833:331b] [com.apple.coreaudio:aurios]        RemoteIOServer.cpp:1642  SetLoudnessFromLM(): is CoreAudioServices/lm-disable-hardware-check on? no
+2026-12-24 23:23:27.625 Df Frogs-N-Logs[2833:331b] [com.apple.coreaudio:aurios]        RemoteIOServer.cpp:1645  SetLoudnessFromLM(): is hardware supported? no
+2026-12-24 23:23:27.625 Df Frogs-N-Logs[2833:331b] [com.apple.coreaudio:aurios]        RemoteIOServer.cpp:1657  SetLoudnessFromLM(): hardware not supported, Loudness Manager disabled
+2026-12-24 23:23:27.625 Df Frogs-N-Logs[2833:32f2] [com.apple.coreaudio:AudioConverter]        AudioConverter.cpp:1077  Created a new in process converter -> 0x600000c47a50, from  2 ch,  24000 Hz, Int16, interleaved to  2 ch,  48000 Hz, Float32, deinterleaved
+2026-12-24 23:23:27.626 Df Frogs-N-Logs[2833:32f2] [com.apple.coreaudio:AudioConverter]        AudioConverter.cpp:1327  AudioConverter -> 0x600000c47a50: The in-process GetProperty call returned 1886547824 for property 1936876385 with size 4.
+2026-12-24 23:23:27.626 Df Frogs-N-Logs[2833:331b] [com.apple.coreaudio:SpatialMgr] SpatializationManager.cpp:1461  Could not load preset file, invalid model/product name!
+2026-12-24 23:23:27.626 Df Frogs-N-Logs[2833:331b] [com.apple.coreaudio:aqme]        MEMixerChannel.cpp:3273  2-channel audiovisual content is NOT eligible for spatialization
+2026-12-24 23:23:27.626 Df Frogs-N-Logs[2833:331b] [com.apple.coreaudio:aqme]  MEDeviceStreamClient.cpp:245   AQME Default-InputOutput: client starting: <CA_UISoundClientBase@0x1184f6090>; running count now 1
+2026-12-24 23:23:27.626 Df Frogs-N-Logs[2833:331b] [com.apple.coreaudio:aqme]            AQMEIO_HAL.cpp:2857  FetchAndLogFrameSize starting IO deviceID=111, frame size is 512
+2026-12-24 23:23:27.695 Df Frogs-N-Logs[2833:3319] (libAudioDSP.dylib) cannot migrate AudioUnit assets for current process
+2026-12-24 23:23:27.727 Df Frogs-N-Logs[2833:330f] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 1
+2026-12-24 23:23:27.727 Df Frogs-N-Logs[2833:330f] [com.apple.UIKit:BackgroundTask] Ending task with identifier 1 and description: <_UIBackgroundTaskInfo: 0x600001731700>: taskID = 1, taskName = Launch Background Task for Coalescing, creationTime = 176 (elapsed = 1), _expireHandler: (null)
+2026-12-24 23:23:27.727 Df Frogs-N-Logs[2833:330f] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x60000213de00> (used by background task with identifier 1: <_UIBackgroundTaskInfo: 0x600001731700>: taskID = 1, taskName = Launch Background Task for Coalescing, creationTime = 176 (elapsed = 1))
+2026-12-24 23:23:27.727 Df Frogs-N-Logs[2833:330f] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x60000213de00> for task identifier: 1
+2026-12-24 23:23:27.781 Df Frogs-N-Logs[2833:331b] [com.apple.coreaudio:aqme]            AQMEIO_HAL.cpp:2826  aqmeio@0x11682da18, device 111 (iOSSimulatorAudioDevice-2833-0), AudioDeviceStart (err 0)
+2026-12-24 23:23:27.796 Df Frogs-N-Logs[2833:32f2] [com.apple.coreaudio:aurioc]            AURemoteIO.cpp:1666  Starting AURemoteIO(0x101096c40)
+output client:  2 ch,  24000 Hz, Int16, interleaved, output HW:  2 ch,  48000 Hz, Float32, deinterleaved
+input client:   2 ch,      0 Hz, Float32, deinterleaved, input HW:   2 ch,      0 Hz, Float32, deinterleaved
+2026-12-24 23:23:27.796 Df Frogs-N-Logs[2833:3310] [com.apple.coreaudio:aqme]            AQMEIO_HAL.cpp:1087  fetched workgroup 0x600001710900
+2026-12-24 23:23:27.798 Df Frogs-N-Logs[2833:3310] [com.apple.coreaudio:auext]        AUOOPWorkgroups.mm:30    AUOOPWorkgroupManager: AddRemoteIOWorkgroup called with token 11603971.
+2026-12-24 23:23:27.798 Df Frogs-N-Logs[2833:3310] [com.apple.coreaudio:auext]        AUOOPWorkgroups.mm:66    AUOOPWorkgroupManager: mutating workgroups.
+2026-12-24 23:23:27.801 Df Frogs-N-Logs[2833:32f2] [com.apple.coreaudio:aurioc]            AURemoteIO.cpp:1727  workgroup port 0x12003
+2026-12-24 23:23:27.802 Df Frogs-N-Logs[2833:33a1] [com.apple.coreaudio:auext]        AUOOPWorkgroups.mm:30    AUOOPWorkgroupManager: AddRemoteIOWorkgroup called with token 11603970.
+2026-12-24 23:23:27.802 Df Frogs-N-Logs[2833:33a1] [com.apple.coreaudio:auext]        AUOOPWorkgroups.mm:66    AUOOPWorkgroupManager: mutating workgroups.
+2026-12-24 23:23:27.802 Df Frogs-N-Logs[2833:3310] [com.apple.coreaudio:aqme]  MEDeviceStreamClient.cpp:245   AQME Default-InputOutput: client starting: <RemoteIOClient@0x1028a5200(@0x1028a5410); output; [2833]>; running count now 2
+2026-12-24 23:23:27.837 A  Frogs-N-Logs[2833:3310] (RunningBoardServices) didChangeInheritances
+2026-12-24 23:23:28.248 Df Frogs-N-Logs[2833:32f2] [com.apple.gamecontroller:Session] Creating the shared game controller session...
+2026-12-24 23:23:28.254 Df Frogs-N-Logs[2833:32f2] [com.apple.BackBoard:EventDelivery] policyStatus:<BKSHIDEventDeliveryPolicyObserver: 0x6000027032a0; process scope; status: none> was:none
+2026-12-24 23:23:28.254 A  Frogs-N-Logs[2833:32f2] (GameController) [GCDeviceSession] Activate
+2026-12-24 23:23:28.300 E  Frogs-N-Logs[2833:334c] (libCoreFSCache.dylib) fopen failed for data file: errno = 2 (No such file or directory)
+2026-12-24 23:23:28.300 Df Frogs-N-Logs[2833:334c] (libCoreFSCache.dylib) Invalidating cache
+2026-12-24 23:23:28.301 Df Frogs-N-Logs[2833:334c] [com.apple.xpc:connection] [0x11c97aad0] activating connection: mach=false listener=false peer=false name=com.apple.MTLCompilerService
+2026-12-24 23:23:28.349 Df Frogs-N-Logs[2833:334c] [com.apple.xpc:connection] [0x1018222b0] activating connection: mach=false listener=false peer=false name=com.apple.MTLCompilerService
+2026-12-24 23:23:28.349 A  Frogs-N-Logs[2833:3310] (Metal) Metal Compiling Shader
+2026-12-24 23:23:29.844 A  Frogs-N-Logs[2833:3310] (Metal) Metal Compiling Shader
+2026-12-24 23:23:29.939 A  Frogs-N-Logs[2833:331b] (Metal) Metal Compiling Shader
+2026-12-24 23:23:29.945 E  Frogs-N-Logs[2833:334c] (libCoreFSCache.dylib) fopen failed for data file: errno = 2 (No such file or directory)
+2026-12-24 23:23:29.945 Df Frogs-N-Logs[2833:334c] (libCoreFSCache.dylib) Invalidating cache
+2026-12-24 23:23:29.945 A  Frogs-N-Logs[2833:3310] (Metal) Metal Compiling Shader
+2026-12-24 23:23:29.962 A  Frogs-N-Logs[2833:331b] (Metal) Metal Compiling Shader
+2026-12-24 23:23:30.048 Df Frogs-N-Logs[2833:334c] [com.apple.xpc:connection] [0x11c9c47c0] activating connection: mach=true listener=false peer=false name=com.apple.IOSurface.Remote
+2026-12-24 23:23:30.052 A  Frogs-N-Logs[2833:331b] (Metal) Metal Compiling Shader
+2026-12-24 23:23:30.060 A  Frogs-N-Logs[2833:3310] (Metal) Metal Compiling Shader
+2026-12-24 23:23:30.145 A  Frogs-N-Logs[2833:331b] (Metal) Metal Compiling Shader
+2026-12-24 23:23:30.148 A  Frogs-N-Logs[2833:3310] (Metal) Metal Compiling Shader
+2026-12-24 23:23:30.150 A  Frogs-N-Logs[2833:3310] (Metal) Metal Compiling Shader
+2026-12-24 23:23:30.188 Df Frogs-N-Logs[2833:32f2] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: com.freddietindlecowgill.frogsnlogs-default  persistentID: com.freddietindlecowgill.frogsnlogs-default
+2026-12-24 23:23:30.189 Df Frogs-N-Logs[2833:32f2] [com.apple.UIKit:Application] Ignoring already applied deactivation reason: 5; deactivation reasons: 2080
+2026-12-24 23:23:30.189 Df Frogs-N-Logs[2833:32f2] [com.apple.UIKit:Application] Deactivation reason added: 12; deactivation reasons: 2080 -> 6176; animating application lifecycle event: 1
+2026-12-24 23:23:30.189 Df Frogs-N-Logs[2833:32f2] [com.apple.UIKit:Application] Deactivation reason removed: 11; deactivation reasons: 6176 -> 4128; animating application lifecycle event: 1
+2026-12-24 23:23:30.189 Df Frogs-N-Logs[2833:32f2] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneIntelligenceSupportSettings> on FBSSceneSettings
+2026-12-24 23:23:30.190 Df Frogs-N-Logs[2833:331b] [com.apple.UIIntelligenceSupport:xpc] establishing connection to agent
+2026-12-24 23:23:30.190 Df Frogs-N-Logs[2833:331b] [com.apple.xpc:session] [0x60000221b0c0] Session created.
+2026-12-24 23:23:30.191 Df Frogs-N-Logs[2833:331b] [com.apple.xpc:session] [0x60000221b0c0] Session created from connection [0x11c9cffc0]
+2026-12-24 23:23:30.191 Df Frogs-N-Logs[2833:331b] [com.apple.xpc:connection] [0x11c9cffc0] activating connection: mach=true listener=false peer=false name=com.apple.uiintelligencesupport.agent
+2026-12-24 23:23:30.191 Df Frogs-N-Logs[2833:331b] [com.apple.xpc:session] [0x60000221b0c0] Session activated
+2026-12-24 23:23:30.199 Df Frogs-N-Logs[2833:32f2] [com.apple.UIKit:UIFocus] Focus system enabled
+2026-12-24 23:23:30.202 Df Frogs-N-Logs[2833:32f2] [com.apple.UIKit:UIFocus] Failed to update focus with context <UIFocusUpdateContext: 0x60000304a520; previouslyFocusedItem: (nil); nextFocusedItem: (nil); focusHeading: None>. No additional info available.
+2026-12-24 23:23:30.204 A  Frogs-N-Logs[2833:331b] (RunningBoardServices) didChangeInheritances
+2026-12-24 23:23:30.218 Df Frogs-N-Logs[2833:32f2] [com.apple.Accessibility:AXCommon] Read Per-App on Init: Smart invert = (null)
+2026-12-24 23:23:30.252 Df Frogs-N-Logs[2833:32f2] [com.apple.gamecontroller:Session] Connected devices changed (2 added, 0 removed) -> [2] {(
+    <GCController 0x600003d90e10 'MFi'/'Gamepad'>,
+    <GCKeyboard 0x600000260b00 'Generic Keyboard'>
+)}
+2026-12-24 23:23:30.252 Df Frogs-N-Logs[2833:32f2] [com.apple.CoreAnalytics:client] No XPC connection in Simulator
+2026-12-24 23:23:30.253 Df Frogs-N-Logs[2833:32f2] [com.apple.gamecontroller:Session] Connected devices changed (0 added, 0 removed) -> [2] {(
+    <GCController 0x600003d90e10 'MFi'/'Gamepad'>,
+    <GCKeyboard 0x600000260b00 'Generic Keyboard'>
+)}
+2026-12-24 23:23:30.253 Df Frogs-N-Logs[2833:32f2] [com.apple.gamecontroller:Session] Connected devices changed (0 added, 0 removed) -> [2] {(
+    <GCController 0x600003d90e10 'MFi'/'Gamepad'>,
+    <GCKeyboard 0x600000260b00 'Generic Keyboard'>
+)}
+2026-12-24 23:23:30.253 Df Frogs-N-Logs[2833:32f2] [com.apple.gamecontroller:Session] Connected devices changed (0 added, 0 removed) -> [2] {(
+    <GCController 0x600003d90e10 'MFi'/'Gamepad'>,
+    <GCKeyboard 0x600000260b00 'Generic Keyboard'>
+)}
+2026-12-24 23:23:30.253 A  Frogs-N-Logs[2833:32f2] (GameControllerFoundation) [HID Event System Client] Activate
+2026-12-24 23:23:30.253 Df Frogs-N-Logs[2833:32f2] [com.apple.UIKit:UpdateScheduler] Target list changed: <CADisplay:TVOut PurpleTVOut>
+2026-12-24 23:23:30.255 Df Frogs-N-Logs[2833:32f2] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: com.freddietindlecowgill.frogsnlogs-default  persistentID: com.freddietindlecowgill.frogsnlogs-default
+2026-12-24 23:23:30.255 Df Frogs-N-Logs[2833:32f2] [com.apple.UIKit:Application] Deactivation reason removed: 12; deactivation reasons: 4128 -> 32; animating application lifecycle event: 1
+2026-12-24 23:23:30.255 Df Frogs-N-Logs[2833:32f2] [com.apple.UIKit:Application] Deactivation reason removed: 5; deactivation reasons: 32 -> 0; animating application lifecycle event: 0
+2026-12-24 23:23:30.255 Df Frogs-N-Logs[2833:331b] [com.apple.xpc:connection] [0x11c9a4ed0] activating connection: mach=true listener=false peer=false name=com.apple.audio.SystemSoundServer-Sim
+2026-12-24 23:23:30.256 A  Frogs-N-Logs[2833:32f2] (GameController) Notify ApplicationDidBecomeActive
+2026-12-24 23:23:30.256 Df Frogs-N-Logs[2833:32f2] [com.apple.UIKit:EventDeferring] [0x60000290e3e0] Beginning and ending local event deferring requested for token: 0x6000026a2f40; environments: 1; reason: UIWindowScene: 0x101821ad0: Begin event deferring in keyboardFocus for key window becoming application key: 0x101914790
+2026-12-24 23:23:30.256 Df Frogs-N-Logs[2833:32f2] [com.apple.UIKit:EventDeferring] [0x60000290e3e0] Begin local event deferring requested for token: 0x600002734540; environments: 1; reason: UIWindowScene: 0x101821ad0: Begin event deferring in keyboardFocus for key window becoming application key: 0x101914790
+2026-12-24 23:23:30.256 Df Frogs-N-Logs[2833:32f2] [com.apple.UIKit:KeyWindow] Key window needs update: 1; currentKeyWindowScene: 0x0; evaluatedKeyWindowScene: 0x101821ad0; currentApplicationKeyWindow: 0x0; evaluatedApplicationKeyWindow: 0x101914790; reason: UIWindowScene: 0x101821ad0: Window scene transitioned from UISceneActivationStateForegroundInactive to UISceneActivationStateForegroundActive
+2026-12-24 23:23:30.256 Df Frogs-N-Logs[2833:32f2] [com.apple.UIKit:KeyWindow] Window did become application key: UIWindow: 0x101914790; contextId: 0x6DA6B239; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:com.freddietindlecowgill.frogsnlogs-default
+2026-12-24 23:23:30.278 Df Frogs-N-Logs[2833:32f2] [com.apple.UIKit:UIFocus] Failed to update focus with context <UIFocusUpdateContext: 0x60000304d4d0; previouslyFocusedItem: (nil); nextFocusedItem: (nil); focusHeading: None>. No additional info available.
+2026-12-24 23:23:30.504 Df Frogs-N-Logs[2833:32f2] [com.apple.FrontBoard:SceneClient] [(FBSceneManager):com.freddietindlecowgill.frogsnlogs-default] Received action(s): UIResetFocusAction
+2026-12-24 23:23:30.504 Df Frogs-N-Logs[2833:330f] [com.apple.BackBoard:EventDelivery] policyStatus:<BKSHIDEventDeliveryPolicyObserver: 0x6000027032a0; environment: keyboardFocus; status: target> was:none
+2026-12-24 23:23:30.504 Df Frogs-N-Logs[2833:330f] [com.apple.BackBoard:EventDelivery] policyStatus:<BKSHIDEventDeliveryPolicyObserver: 0x600002672b20; display: PurpleTVOut; environment: keyboardFocus; token: 0x6DA6B239; status: target> was:none
+2026-12-24 23:23:30.505 Df Frogs-N-Logs[2833:32f2] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: com.freddietindlecowgill.frogsnlogs-default  persistentID: com.freddietindlecowgill.frogsnlogs-default
+2026-12-24 23:23:30.508 Df Frogs-N-Logs[2833:32f2] [com.apple.UIKit:UIFocus] Failed to update focus with context <UIFocusUpdateContext: 0x60000304d4d0; previouslyFocusedItem: (nil); nextFocusedItem: (nil); focusHeading: None>. No additional info available.
+2026-12-24 23:23:30.593 Df Frogs-N-Logs[2833:32f2] [com.apple.network:activity] Unsetting the global parent activity (null)
+2026-12-24 23:23:30.593 Df Frogs-N-Logs[2833:32f2] [com.apple.network:activity] Unset the global parent activity
+2026-12-24 23:23:30.593 Df Frogs-N-Logs[2833:32f2] [com.apple.app_launch_measurement:ApplicationLaunch] alm_release_pageins_recording_assertion: releasing pageins recording assertion
+2026-12-24 23:23:30.776 A  Frogs-N-Logs[2833:3310] (Metal) Metal Compiling Shader
+2026-12-24 23:23:30.798 A  Frogs-N-Logs[2833:330f] (Metal) Metal Compiling Shader
+2026-12-24 23:23:30.805 A  Frogs-N-Logs[2833:3310] (Metal) Metal Compiling Shader
+2026-12-24 23:23:30.806 A  Frogs-N-Logs[2833:3310] (Metal) Metal Compiling Shader
+2026-12-24 23:23:30.950 A  Frogs-N-Logs[2833:3310] (Metal) Metal Compiling Shader
+2026-12-24 23:23:30.964 A  Frogs-N-Logs[2833:3319] (Metal) Metal Compiling Shader
+2026-12-24 23:23:31.063 A  Frogs-N-Logs[2833:3319] (Metal) Metal Compiling Shader
+2026-12-24 23:23:31.067 A  Frogs-N-Logs[2833:3310] (Metal) Metal Compiling Shader
+2026-12-24 23:23:31.071 A  Frogs-N-Logs[2833:3310] (Metal) Metal Compiling Shader
+2026-12-24 23:23:31.083 A  Frogs-N-Logs[2833:3310] (Metal) Metal Compiling Shader
+2026-12-24 23:23:31.181 A  Frogs-N-Logs[2833:3310] (Metal) Metal Compiling Shader
+2026-12-24 23:23:31.188 A  Frogs-N-Logs[2833:3319] (Metal) Metal Compiling Shader
+2026-12-24 23:23:31.241 A  Frogs-N-Logs[2833:3310] (Metal) Metal Compiling Shader
+2026-12-24 23:23:31.250 A  Frogs-N-Logs[2833:3319] (Metal) Metal Compiling Shader
+2026-12-24 23:23:31.345 A  Frogs-N-Logs[2833:3310] (Metal) Metal Compiling Shader
+2026-12-24 23:23:32.145 A  Frogs-N-Logs[2833:3310] (Metal) Metal Compiling Shader
+2026-12-24 23:23:32.148 A  Frogs-N-Logs[2833:3310] (Metal) Metal Compiling Shader
+2026-12-24 23:23:32.166 A  Frogs-N-Logs[2833:3310] (Metal) Metal Compiling Shader
+2026-12-24 23:23:32.177 A  Frogs-N-Logs[2833:3319] (Metal) Metal Compiling Shader
+2026-12-24 23:23:32.178 A  Frogs-N-Logs[2833:3310] (Metal) Metal Compiling Shader
+2026-12-24 23:23:32.275 A  Frogs-N-Logs[2833:3310] (Metal) Metal Compiling Shader
+2026-12-24 23:23:32.279 A  Frogs-N-Logs[2833:3319] (Metal) Metal Compiling Shader
+2026-12-24 23:23:32.283 A  Frogs-N-Logs[2833:3319] (Metal) Metal Compiling Shader
+2026-12-24 23:23:32.291 A  Frogs-N-Logs[2833:3310] (Metal) Metal Compiling Shader
+2026-12-24 23:23:32.301 A  Frogs-N-Logs[2833:3319] (Metal) Metal Compiling Shader
+2026-12-24 23:23:32.470 A  Frogs-N-Logs[2833:3319] (Metal) Metal Compiling Shader
+2026-12-24 23:23:32.482 A  Frogs-N-Logs[2833:331a] (Metal) Metal Compiling Shader
+2026-12-24 23:23:32.491 A  Frogs-N-Logs[2833:331a] (Metal) Metal Compiling Shader
+2026-12-24 23:23:32.514 A  Frogs-N-Logs[2833:3319] (Metal) Metal Compiling Shader
+2026-12-24 23:23:32.524 A  Frogs-N-Logs[2833:331a] (Metal) Metal Compiling Shader
+2026-12-24 23:23:32.533 A  Frogs-N-Logs[2833:3319] (Metal) Metal Compiling Shader
+2026-12-24 23:23:32.534 A  Frogs-N-Logs[2833:331a] (Metal) Metal Compiling Shader
+2026-12-24 23:23:32.537 A  Frogs-N-Logs[2833:3319] (Metal) Metal Compiling Shader
+2026-12-24 23:23:32.551 A  Frogs-N-Logs[2833:331a] (Metal) Metal Compiling Shader
+2026-12-24 23:23:32.559 A  Frogs-N-Logs[2833:3319] (Metal) Metal Compiling Shader
+2026-12-24 23:23:32.580 A  Frogs-N-Logs[2833:331a] (Metal) Metal Compiling Shader
+2026-12-24 23:23:32.585 A  Frogs-N-Logs[2833:3319] (Metal) Metal Compiling Shader
+2026-12-24 23:23:32.589 A  Frogs-N-Logs[2833:3319] (Metal) Metal Compiling Shader
+2026-12-24 23:23:32.597 A  Frogs-N-Logs[2833:331a] (Metal) Metal Compiling Shader
+2026-12-24 23:23:32.605 A  Frogs-N-Logs[2833:3319] (Metal) Metal Compiling Shader
+2026-12-24 23:23:32.695 A  Frogs-N-Logs[2833:331a] (Metal) Metal Compiling Shader
+2026-12-24 23:23:32.705 A  Frogs-N-Logs[2833:331a] (Metal) Metal Compiling Shader
+2026-12-24 23:23:32.712 A  Frogs-N-Logs[2833:331a] (Metal) Metal Compiling Shader
+2026-12-24 23:23:32.726 A  Frogs-N-Logs[2833:331a] (Metal) Metal Compiling Shader
+2026-12-24 23:23:32.736 A  Frogs-N-Logs[2833:3319] (Metal) Metal Compiling Shader
+2026-12-24 23:23:32.808 A  Frogs-N-Logs[2833:3319] (Metal) Metal Compiling Shader
+2026-12-24 23:23:32.810 A  Frogs-N-Logs[2833:331a] (Metal) Metal Compiling Shader
+2026-12-24 23:23:32.813 A  Frogs-N-Logs[2833:331a] (Metal) Metal Compiling Shader
+2026-12-24 23:23:32.819 A  Frogs-N-Logs[2833:3319] (Metal) Metal Compiling Shader
+2026-12-24 23:23:32.833 A  Frogs-N-Logs[2833:331a] (Metal) Metal Compiling Shader
+2026-12-24 23:23:32.899 A  Frogs-N-Logs[2833:3319] (Metal) Metal Compiling Shader
+2026-12-24 23:23:32.900 A  Frogs-N-Logs[2833:331a] (Metal) Metal Compiling Shader
+2026-12-24 23:23:32.902 A  Frogs-N-Logs[2833:3319] (Metal) Metal Compiling Shader
+2026-12-24 23:23:32.909 A  Frogs-N-Logs[2833:3319] (Metal) Metal Compiling Shader
+2026-12-24 23:23:32.972 A  Frogs-N-Logs[2833:3319] (Metal) Metal Compiling Shader
+2026-12-24 23:23:32.973 A  Frogs-N-Logs[2833:331a] (Metal) Metal Compiling Shader
+2026-12-24 23:23:32.978 A  Frogs-N-Logs[2833:3319] (Metal) Metal Compiling Shader
+2026-12-24 23:23:33.046 A  Frogs-N-Logs[2833:331a] (Metal) Metal Compiling Shader
+2026-12-24 23:23:33.048 A  Frogs-N-Logs[2833:3319] (Metal) Metal Compiling Shader
+2026-12-24 23:23:33.053 A  Frogs-N-Logs[2833:3319] (Metal) Metal Compiling Shader
+2026-12-24 23:23:33.124 A  Frogs-N-Logs[2833:331a] (Metal) Metal Compiling Shader
+2026-12-24 23:23:33.125 A  Frogs-N-Logs[2833:3319] (Metal) Metal Compiling Shader
+2026-12-24 23:23:33.130 A  Frogs-N-Logs[2833:331a] (Metal) Metal Compiling Shader
+2026-12-24 23:23:33.197 A  Frogs-N-Logs[2833:3319] (Metal) Metal Compiling Shader
+2026-12-24 23:23:33.200 A  Frogs-N-Logs[2833:331a] (Metal) Metal Compiling Shader
+2026-12-24 23:23:33.206 A  Frogs-N-Logs[2833:3319] (Metal) Metal Compiling Shader
+2026-12-24 23:23:33.282 A  Frogs-N-Logs[2833:3319] (Metal) Metal Compiling Shader
+2026-12-24 23:23:33.284 A  Frogs-N-Logs[2833:3319] (Metal) Metal Compiling Shader
+2026-12-24 23:23:33.289 A  Frogs-N-Logs[2833:3319] (Metal) Metal Compiling Shader
+2026-12-24 23:23:33.366 A  Frogs-N-Logs[2833:331a] (Metal) Metal Compiling Shader
+2026-12-24 23:23:33.369 A  Frogs-N-Logs[2833:331a] (Metal) Metal Compiling Shader
+2026-12-24 23:23:33.377 A  Frogs-N-Logs[2833:3319] (Metal) Metal Compiling Shader
+2026-12-24 23:23:33.388 A  Frogs-N-Logs[2833:331a] (Metal) Metal Compiling Shader
+2026-12-24 23:23:33.389 A  Frogs-N-Logs[2833:331a] (Metal) Metal Compiling Shader
+2026-12-24 23:23:33.391 A  Frogs-N-Logs[2833:331a] (Metal) Metal Compiling Shader
+2026-12-24 23:23:33.396 A  Frogs-N-Logs[2833:331a] (Metal) Metal Compiling Shader
+2026-12-24 23:23:33.407 A  Frogs-N-Logs[2833:3319] (Metal) Metal Compiling Shader
+2026-12-24 23:23:33.469 A  Frogs-N-Logs[2833:331a] (Metal) Metal Compiling Shader
+2026-12-24 23:23:33.471 A  Frogs-N-Logs[2833:331a] (Metal) Metal Compiling Shader
+2026-12-24 23:23:33.473 A  Frogs-N-Logs[2833:3319] (Metal) Metal Compiling Shader
+2026-12-24 23:23:33.509 A  Frogs-N-Logs[2833:331a] (Metal) Metal Compiling Shader
+2026-12-24 23:23:33.525 A  Frogs-N-Logs[2833:3319] (Metal) Metal Compiling Shader
+2026-12-24 23:23:33.628 A  Frogs-N-Logs[2833:3319] (Metal) Metal Compiling Shader
+2026-12-24 23:23:33.637 A  Frogs-N-Logs[2833:331a] (Metal) Metal Compiling Shader
+2026-12-24 23:23:33.643 A  Frogs-N-Logs[2833:331a] (Metal) Metal Compiling Shader
+2026-12-24 23:24:31.605 Df backboardd[1250:32f1] [com.apple.AttentionAwareness:AttentionAwareness]     241.23731: New client: <AWRemoteClient: 0x100c6e4d0> (identifier: com.apple.PineBoard.IdleAction.0x6000017be940 samplingInterval:       0.00000 samplingDelay:       0.00000 sampleWhileAbsent: false retroactiveTimeoutMode: false pollingFilter: false continuousFaceDetectMode: false unityStream: false activateEyeRelief: false activateAttentionDetection: false activateMotionDetection: false activatePersonDetection: false attentionLostTimeouts: 5 nonSampledAttentionLostTimeoutEnabled false nonSampledAttentionLostTimeout       0.00000 notificationMask NONE mask AttentionLost|Keyboard|Digitizer|Remote|GameController|RemoteProximity attentionLostEventMask AttentionLost|Keyboard|Digitizer|Remote|GameController|RemoteProximity digitizerDisplayUUIDs (null) buttonDisplayUUIDs (null) keyboardDisplayUUIDs (null) tagIndex 0)
+2026-12-24 23:24:34.771 Df backboardd[1250:32f1] [com.apple.AttentionAwareness:AttentionAwareness]     244.40309: updated config <AWRemoteClient: 0x100c6e4d0> (identifier: com.apple.PineBoard.IdleAction.0x6000017be940 samplingInterval:       0.00000 samplingDelay:       0.00000 sampleWhileAbsent: false retroactiveTimeoutMode: false pollingFilter: false continuousFaceDetectMode: false unityStream: false activateEyeRelief: false activateAttentionDetection: false activateMotionDetection: false activatePersonDetection: false attentionLostTimeouts: 5 nonSampledAttentionLostTimeoutEnabled false nonSampledAttentionLostTimeout       0.00000 notificationMask NONE mask AttentionLost|Keyboard|Digitizer|Remote|GameController|RemoteProximity attentionLostEventMask AttentionLost|Keyboard|Digitizer|Remote|GameController|RemoteProximity digitizerDisplayUUIDs (null) buttonDisplayUUIDs (null) keyboardDisplayUUIDs (null) tagIndex 0)
+2026-12-24 23:24:34.808 Df backboardd[1250:32f1] [com.apple.AttentionAwareness:AttentionAwareness]     244.44055: Removing client: <AWRemoteClient: 0x100c6e4d0> (identifier: com.apple.PineBoard.IdleAction.0x6000017be940 samplingInterval:       0.00000 samplingDelay:       0.00000 sampleWhileAbsent: false retroactiveTimeoutMode: false pollingFilter: false continuousFaceDetectMode: false unityStream: false activateEyeRelief: false activateAttentionDetection: false activateMotionDetection: false activatePersonDetection: false attentionLostTimeouts: 5 nonSampledAttentionLostTimeoutEnabled false nonSampledAttentionLostTimeout       0.00000 notificationMask NONE mask AttentionLost|Keyboard|Digitizer|Remote|GameController|RemoteProximity attentionLostEventMask AttentionLost|Keyboard|Digitizer|Remote|GameController|RemoteProximity digitizerDisplayUUIDs (null) buttonDisplayUUIDs (null) keyboardDisplayUUIDs (null) tagIndex 0)
+2026-12-24 23:24:35.258 Df Frogs-N-Logs[4696:466e] (libMobileGestalt.dylib) No persisted cache on this platform.
+2026-12-24 23:24:35.261 Df Frogs-N-Logs[4696:4674] [com.apple.BoardServices:XPCErrors] [C:1] Alloc com.apple.frontboard.systemappservices
+2026-12-24 23:24:35.261 Df Frogs-N-Logs[4696:4674] [com.apple.xpc:connection] [0x1034124a0] activating connection: mach=false listener=false peer=false name=(anonymous)
+2026-12-24 23:24:35.271 Df Frogs-N-Logs[4696:466e] [com.apple.xpc:connection] [0x10330ebd0] activating connection: mach=true listener=false peer=false name=com.apple.cfprefsd.daemon
+2026-12-24 23:24:35.272 Df Frogs-N-Logs[4696:466e] [com.apple.UIKit:UIScreen] Evaluated capturing state as 0 on <UIScreen: 0x103427580> for initial
+2026-12-24 23:24:35.273 Df Frogs-N-Logs[4696:466e] [com.apple.UIKit:UIScreen] Evaluated capturing state as 0 on <UIScreen: 0x103427580> for CADisplay KVO
+2026-12-24 23:24:35.274 Df Frogs-N-Logs[4696:466e] [com.apple.Accessibility:AXSupportCommon] Read CategoryName: per-app = 0, category name = (null)
+2026-12-24 23:24:35.283 Df Frogs-N-Logs[4696:466e] (UnityRuntime) Built from '6000.3/staging' branch, Version '6000.3.29f1 (96d2fe17529c)', Build type 'Development', Scripting Backend 'il2cpp'
+2026-12-24 23:24:35.284 Df Frogs-N-Logs[4696:466e] (UnityRuntime) MemoryManager: Using 'Default' Allocator.
+2026-12-24 23:24:35.299 Df Frogs-N-Logs[4696:4675] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-24 23:24:35.299 Df Frogs-N-Logs[4696:4675] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-24 23:24:35.299 Df Frogs-N-Logs[4696:4675] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x6000021128f0>
+2026-12-24 23:24:35.299 Df Frogs-N-Logs[4696:4675] [com.apple.runningboard:connection] Initializing connection
+2026-12-24 23:24:35.299 Df Frogs-N-Logs[4696:4675] [com.apple.runningboard:process] Removing all cached process handles
+2026-12-24 23:24:35.299 Df Frogs-N-Logs[4696:466e] [com.apple.UIKit:Application] Deactivation reason added: 10; deactivation reasons: 0 -> 1024; animating application lifecycle event: 0
+2026-12-24 23:24:35.300 Df Frogs-N-Logs[4696:466e] [com.apple.BoardServices:Injection] activating monitor for service com.apple.frontboard.open
+2026-12-24 23:24:35.300 Df Frogs-N-Logs[4696:4675] [com.apple.runningboard:connection] Creating connection to com.apple.runningboard
+2026-12-24 23:24:35.300 Df Frogs-N-Logs[4696:4675] [com.apple.xpc:connection] [0x1033151f0] activating connection: mach=true listener=false peer=false name=com.apple.runningboard
+2026-12-24 23:24:35.300 Df Frogs-N-Logs[4696:466e] [com.apple.BoardServices:Injection] activating monitor for service com.apple.frontboard.workspace-service
+2026-12-24 23:24:35.300 Df Frogs-N-Logs[4696:4674] [com.apple.runningboard:connection] Sending handshake request attempt #1 to server
+2026-12-24 23:24:35.300 Df Frogs-N-Logs[4696:466e] [com.apple.FrontBoard:Common] FBSWorkspace registering source: com.apple.frontboard.systemappservices
+2026-12-24 23:24:35.301 Df Frogs-N-Logs[4696:4674] [com.apple.runningboard:connection] Handshake succeeded
+2026-12-24 23:24:35.301 Df Frogs-N-Logs[4696:4674] [com.apple.runningboard:connection] Identity resolved as app<com.freddietindlecowgill.frogsnlogs((null))>
+2026-12-24 23:24:35.301 Df Frogs-N-Logs[4696:466e] [com.apple.FrontBoard:Common] FBSWorkspace connected to endpoint : <BSServiceConnectionEndpoint: 0x600000211320; target: com.apple.frontboard.systemappservices; service: com.apple.frontboard.workspace-service>
+2026-12-24 23:24:35.301 A  Frogs-N-Logs[4696:467b] (RunningBoardServices) didChangeInheritances
+2026-12-24 23:24:35.302 Df Frogs-N-Logs[4696:466e] [com.apple.FrontBoard:Common] <FBSWorkspaceScenesClient:0x600003008510 com.apple.frontboard.systemappservices> attempting immediate handshake from activate
+2026-12-24 23:24:35.302 Df Frogs-N-Logs[4696:466e] [com.apple.FrontBoard:Common] <FBSWorkspaceScenesClient:0x600003008510 com.apple.frontboard.systemappservices> sent handshake
+2026-12-24 23:24:35.302 Df Frogs-N-Logs[4696:4675] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x6000021128f0>
+2026-12-24 23:24:35.302 Df Frogs-N-Logs[4696:4675] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x600001702ec0>: taskID = 1, taskName = Launch Background Task for Coalescing, creationTime = 244 (elapsed = 0).
+2026-12-24 23:24:35.302 Df Frogs-N-Logs[4696:466e] [com.apple.runningboard:general] Added observer for process assertions expiration warning: <_RBSExpirationWarningClient: 0x600000214580>
+2026-12-24 23:24:35.302 Df Frogs-N-Logs[4696:4675] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UIApplicationSceneKeyboardSettings on FBSSceneSettings
+2026-12-24 23:24:35.303 Df Frogs-N-Logs[4696:4675] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UIRemoteFocusParentSceneClientSettings> on FBSSceneClientSettings
+2026-12-24 23:24:35.303 Df Frogs-N-Logs[4696:466e] [com.apple.dt.xctest:Default] Registering for test daemon availability notify post.
+2026-12-24 23:24:35.304 Df Frogs-N-Logs[4696:4675] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UIRemoteFocusChildSceneSettings> on FBSSceneSettings
+2026-12-24 23:24:35.304 Df Frogs-N-Logs[4696:466e] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-12-24 23:24:35.304 Df Frogs-N-Logs[4696:4675] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UIRemoteFocusChildSceneClientSettings> on FBSSceneClientSettings
+2026-12-24 23:24:35.304 Df Frogs-N-Logs[4696:466e] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-12-24 23:24:35.304 Df Frogs-N-Logs[4696:466e] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-12-24 23:24:35.304 Df Frogs-N-Logs[4696:4675] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneLayoutPreferencesHostSettingsExtension on FBSSceneSettings
+2026-12-24 23:24:35.304 Df Frogs-N-Logs[4696:4675] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneSafeAreaSettingsExtension on FBSSceneSettings
+2026-12-24 23:24:35.305 Df Frogs-N-Logs[4696:466e] [com.apple.UIKit:Application] Deactivation reason added: 11; deactivation reasons: 1024 -> 3072; animating application lifecycle event: 0
+2026-12-24 23:24:35.305 Df Frogs-N-Logs[4696:466e] [com.apple.UIKit:Application] Deactivation reason removed: 10; deactivation reasons: 3072 -> 2048; animating application lifecycle event: 0
+2026-12-24 23:24:35.305 Df Frogs-N-Logs[4696:4675] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneLayoutPreferenceClientSettingsExtension on FBSSceneClientSettings
+2026-12-24 23:24:35.306 Df Frogs-N-Logs[4696:466e] [com.apple.UIKit:EventBus] Event Timing Profile for Touch: not found, path="/System/Library/EventTimingProfiles/Sim.Touch.plist"
+2026-12-24 23:24:35.306 Df Frogs-N-Logs[4696:4675] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISystemShellSceneHostingEnvironmentSettings on FBSSceneSettings
+2026-12-24 23:24:35.306 Df Frogs-N-Logs[4696:466e] [com.apple.UIKit:EventBus] Event Timing Profile for Pencil: not found, path="/System/Library/EventTimingProfiles/Sim.Pencil.plist"
+2026-12-24 23:24:35.306 Df Frogs-N-Logs[4696:4675] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneRenderingEnvironmentSettings on FBSSceneSettings
+2026-12-24 23:24:35.306 Df Frogs-N-Logs[4696:466e] [com.apple.UIKit:UpdateScheduler] Selected display: name=TVOut (PurpleTVOut), id=1
+2026-12-24 23:24:35.307 Df Frogs-N-Logs[4696:4675] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneRenderingEnvironmentClientSettings> on FBSSceneClientSettings
+2026-12-24 23:24:35.307 Df Frogs-N-Logs[4696:4675] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneTransitioningHostSettings> on FBSSceneSettings
+2026-12-24 23:24:35.307 Df Frogs-N-Logs[4696:4675] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneFocusSystemSettings> on FBSSceneSettings
+2026-12-24 23:24:35.307 Df Frogs-N-Logs[4696:4675] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneWindowingControlClientSettings on FBSSceneClientSettings
+2026-12-24 23:24:35.307 Df Frogs-N-Logs[4696:4675] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneHostingContentSizePreferenceClientSettings> on FBSSceneClientSettings
+2026-12-24 23:24:35.307 Df Frogs-N-Logs[4696:4675] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneHostingTraitCollectionPropagationSettings on FBSSceneSettings
+2026-12-24 23:24:35.308 Df Frogs-N-Logs[4696:4675] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneHostingSheetPresentationSettings> on FBSSceneSettings
+2026-12-24 23:24:35.308 Df Frogs-N-Logs[4696:4675] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneHostingSheetPresentationClientSettings> on FBSSceneClientSettings
+2026-12-24 23:24:35.308 Df Frogs-N-Logs[4696:4675] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneHostingEventDeferringSettings> on FBSSceneSettings
+2026-12-24 23:24:35.309 Df Frogs-N-Logs[4696:4675] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <UIKit__UITypedKeyValueSceneSettings> on FBSSceneSettings
+2026-12-24 23:24:35.309 Df Frogs-N-Logs[4696:4675] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <UIKit__UITypedKeyValueSceneSettings> on FBSSceneClientSettings
+2026-12-24 23:24:35.309 Df Frogs-N-Logs[4696:4675] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneHostingViewControllerPreferencePropagationClientSettings> on FBSSceneClientSettings
+2026-12-24 23:24:35.309 Df Frogs-N-Logs[4696:4675] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneZoomTransitionSettings> on FBSSceneSettings
+2026-12-24 23:24:35.310 Df Frogs-N-Logs[4696:4674] [com.apple.FrontBoard:SceneExtension] Realizing settings extension FBSSceneSettingsCore on FBSSceneSettings
+2026-12-24 23:24:35.310 Df Frogs-N-Logs[4696:4674] [com.apple.FrontBoard:SceneExtension] Realizing settings extension FBSSceneClientSettingsCore on FBSSceneClientSettings
+2026-12-24 23:24:35.311 Df Frogs-N-Logs[4696:4674] [com.apple.FrontBoard:SceneExtension] UIMutableApplicationSceneSettings setting counterpart class: UIApplicationSceneSettings
+2026-12-24 23:24:35.311 Df Frogs-N-Logs[4696:4674] [com.apple.FrontBoard:SceneExtension] Realizing settings extension FBSSceneTransitionContextCore on FBSSceneTransitionContext
+2026-12-24 23:24:35.319 Df Frogs-N-Logs[4696:466e] [com.apple.BoardServices:XPCErrors] [C:2] Alloc com.apple.backboard.hid-services.xpc
+2026-12-24 23:24:35.320 Df Frogs-N-Logs[4696:466e] [com.apple.xpc:connection] [0x10321aeb0] activating connection: mach=false listener=false peer=false name=(anonymous)
+2026-12-24 23:24:35.321 Df Frogs-N-Logs[4696:466e] [com.apple.app_launch_measurement:ApplicationLaunch] alm_acquire_pageins_recording_assertion: acquired pageins recording assertion!
+2026-12-24 23:24:35.323 Df Frogs-N-Logs[4696:467b] [com.apple.BackBoard:EventDelivery] BKSHIDEventDeliveryManager - connection activation
+2026-12-24 23:24:35.329 Df Frogs-N-Logs[4696:466e] [com.apple.FrontBoard:SceneExtension] UIMutableApplicationSceneClientSettings setting counterpart class: UIApplicationSceneClientSettings
+2026-12-24 23:24:35.329 Df Frogs-N-Logs[4696:466e] [com.apple.UIKit:Application] Deactivation reason added: 5; deactivation reasons: 2048 -> 2080; animating application lifecycle event: 1
+2026-12-24 23:24:35.330 Df Frogs-N-Logs[4696:466e] [com.apple.UIKit:InterfaceStyle] Should send trait collection or coordinate space update, interface style 0 -> 2, <UIWindowScene: 0x103442510> (com.freddietindlecowgill.frogsnlogs-default)
+2026-12-24 23:24:35.330 Df Frogs-N-Logs[4696:466e] [com.apple.UIKit:EventDeferring] [0x6000029153b0] Initialized with scene: <UIWindowScene: 0x103442510>; behavior: <_UIEventDeferringBehavior_tvOS: 0x60000021b1e0>; availableForProcess: 1, systemShellManagesKeyboardFocus: 0
+2026-12-24 23:24:35.330 Df Frogs-N-Logs[4696:466e] [com.apple.UIKit:KeyWindow] Setting default evaluation strategy for UIUserInterfaceIdiomTV to LastOneWins
+2026-12-24 23:24:35.332 A  Frogs-N-Logs[4696:466e] (CoreFoundation) Updating Key-Value Observers Of Preferences
+2026-12-24 23:24:35.398 E  Frogs-N-Logs[4696:466e] [com.apple.UIKit:OverscanCompensation] Requesting to set overscan compensation when we do not have a window scene
+2026-12-24 23:24:35.412 Df Frogs-N-Logs[4696:466e] [com.apple.xpc:connection] [0x103309c90] activating connection: mach=true listener=false peer=false name=com.apple.metal.simulator
+2026-12-24 23:24:35.413 Df Frogs-N-Logs[4696:466e] [com.apple.xpc:connection] [0x103448fb0] activating connection: mach=true listener=false peer=false name=com.apple.metal.simulator
+2026-12-24 23:24:35.413 Df Frogs-N-Logs[4696:466e] [com.apple.xpc:connection] [0x1032058f0] activating connection: mach=true listener=false peer=false name=com.apple.metal.simulator
+2026-12-24 23:24:35.431 Df Frogs-N-Logs[4696:467b] [com.apple.BackBoard:EventDelivery] BKSHIDEventObserver - connection activation
+2026-12-24 23:24:35.431 Df Frogs-N-Logs[4696:466e] [com.apple.BackBoard:EventDelivery] policyStatus:<BKSHIDEventDeliveryPolicyObserver: 0x6000026951a0; process scope; status: none> was:none
+2026-12-24 23:24:35.436 Df Frogs-N-Logs[4696:466e] [com.apple.UIKit:KeyWindow] Key window API is scene-level: YES
+2026-12-24 23:24:35.436 Df Frogs-N-Logs[4696:466e] [com.apple.UIKit:KeyWindow] UIWindowScene: 0x103442510: Window became key in scene: UIWindow: 0x103294520; contextId: 0xD3F24740: reason: UIWindowScene: 0x103442510: Window requested to become key in scene: 0x103294520
+2026-12-24 23:24:35.436 Df Frogs-N-Logs[4696:466e] [com.apple.UIKit:KeyWindow] Key window needs update: 0; currentKeyWindowScene: 0x0; evaluatedKeyWindowScene: 0x0; currentApplicationKeyWindow: 0x0; evaluatedApplicationKeyWindow: 0x0; reason: UIWindowScene: 0x103442510: Window requested to become key in scene: 0x103294520
+2026-12-24 23:24:35.436 Df Frogs-N-Logs[4696:466e] [com.apple.UIKit:EventDeferring] [0x6000029153b0] Begin local event deferring requested for token: 0x600002695320; environments: 1; reason: UIWindowScene: 0x103442510: Begin event deferring in keyboardFocus for window: 0x103294520
+2026-12-24 23:24:35.459 Df Frogs-N-Logs[4696:466e] [com.apple.audio.caulk:alloc] Registered notify signal com.apple.caulk.alloc.rtdump (0)
+2026-12-24 23:24:35.498 Df Frogs-N-Logs[4696:466e] (CoreAudio)   HALPlugInManagement.cpp:443    HALPlugInManagement::RegisterPlugIns: loading in-process plug-ins
+2026-12-24 23:24:35.499 E  Frogs-N-Logs[4696:466e] [com.apple.CFBundle:plugin] AddInstanceForFactory: No factory registered for id <CFUUID 0x60000021e1a0> F8BB1C28-BAE8-11D6-9C31-00039315CD46
+2026-12-24 23:24:35.531 Df Frogs-N-Logs[4696:466e] [com.apple.coreaudio:as_client] AVAudioSessionImpl_Simulator.mm:111   Set volume on device 81 to 0.60
+2026-12-24 23:24:35.531 Df Frogs-N-Logs[4696:466e] [com.apple.coreaudio:as_client] AVAudioSessionImpl_Simulator.mm:111   Set volume on device 81 to 0.60
+2026-12-24 23:24:35.532 Df Frogs-N-Logs[4696:466e] [com.apple.coreaudio:ddagg]        AggregateDevice.mm:887   Creating DefaultDeviceAggregate
+2026-12-24 23:24:35.550 Df Frogs-N-Logs[4696:466e] [com.apple.coreaudio:ddagg]        AggregateDevice.mm:688   Built valid aggregate 111
+2026-12-24 23:24:35.551 Df Frogs-N-Logs[4696:466e] [com.apple.coreaudio:ddagg]        AggregateDevice.mm:1008  PrimarySessionActiveWithInputEnabled 0 -> 0
+2026-12-24 23:24:35.574 Df Frogs-N-Logs[4696:466e] [com.apple.extensionkit:NSExtension] Class EXGetExtensionClass(void) returning EXConcreteExtension
+2026-12-24 23:24:35.574 Df Frogs-N-Logs[4696:466e] [com.apple.xpc:connection] [0x103442d10] activating connection: mach=true listener=false peer=false name=com.apple.pluginkit.pkd
+2026-12-24 23:24:35.574 A  Frogs-N-Logs[4696:466e] (PlugInKit) continuous-discovery
+2026-12-24 23:24:35.575 Df Frogs-N-Logs[4696:466e] [com.apple.PlugInKit:discovery] <PKDiscoveryDriver:0x6000026064c0> created discovery driver
+2026-12-24 23:24:35.575 Df Frogs-N-Logs[4696:466e] [com.apple.PlugInKit:discovery] [d 90BE2FAB-01C5-4A66-8B84-7DF2F5A8C728] <PKHost:0x6000017215c0> Beginning discovery for flags: 0, point: com.apple.AudioUnit
+2026-12-24 23:24:35.576 Df Frogs-N-Logs[4696:467c] [com.apple.PlugInKit:discovery] [d 90BE2FAB-01C5-4A66-8B84-7DF2F5A8C728] <PKHost:0x6000017215c0> Completed discovery. Final # of matches: 0
+2026-12-24 23:24:35.576 Df Frogs-N-Logs[4696:467c] [com.apple.PlugInKit:discovery] <PKDiscoveryDriver:0x6000026064c0> delivering update to host (0 plugins)
+2026-12-24 23:24:35.576 A  Frogs-N-Logs[4696:467c] (ExtensionFoundation) discovering extensions
+2026-12-24 23:24:35.576 Df Frogs-N-Logs[4696:467c] [com.apple.extensionkit:NSExtension] discovered extensions: attributes {
+    NSExtensionPointName = "com.apple.AudioUnit";
+}, extensionSet {(
+)}
+2026-12-24 23:24:35.576 Df Frogs-N-Logs[4696:467c] [com.apple.PlugInKit:discovery] <PKDiscoveryDriver:0x6000026064c0> installing watchers for continuous discovery
+2026-12-24 23:24:35.576 A  Frogs-N-Logs[4696:466e] (PlugInKit) continuous-discovery
+2026-12-24 23:24:35.576 Df Frogs-N-Logs[4696:466e] [com.apple.PlugInKit:discovery] <PKDiscoveryDriver:0x600002604ae0> created discovery driver
+2026-12-24 23:24:35.576 Df Frogs-N-Logs[4696:466e] [com.apple.PlugInKit:discovery] [d 7CCCFE1E-A2BA-4B11-B79D-2AAB3817F9E4] <PKHost:0x6000017215c0> Beginning discovery for flags: 0, point: com.apple.AudioUnit-UI
+2026-12-24 23:24:35.577 Df Frogs-N-Logs[4696:467c] [com.apple.launchservices:appinstallation] registering for distributed notification com.apple.LaunchServices.pluginsregistered in this process
+2026-12-24 23:24:35.577 Df Frogs-N-Logs[4696:467c] [com.apple.xpc:connection] [0x103483e10] activating connection: mach=true listener=false peer=false name=com.apple.distributed_notifications@1v3
+2026-12-24 23:24:35.577 Df Frogs-N-Logs[4696:467c] [com.apple.launchservices:appinstallation] registering for distributed notification com.apple.LaunchServices.pluginsunregistered in this process
+2026-12-24 23:24:35.577 Df Frogs-N-Logs[4696:4675] [com.apple.PlugInKit:discovery] [d 7CCCFE1E-A2BA-4B11-B79D-2AAB3817F9E4] <PKHost:0x6000017215c0> Completed discovery. Final # of matches: 0
+2026-12-24 23:24:35.583 Df Frogs-N-Logs[4696:467b] [com.apple.PlugInKit:discovery] <PKDiscoveryDriver:0x600002604ae0> delivering update to host (0 plugins)
+2026-12-24 23:24:35.583 A  Frogs-N-Logs[4696:467b] (ExtensionFoundation) discovering extensions
+2026-12-24 23:24:35.583 Df Frogs-N-Logs[4696:467b] [com.apple.extensionkit:NSExtension] discovered extensions: attributes {
+    NSExtensionPointName = "com.apple.AudioUnit-UI";
+}, extensionSet {(
+)}
+2026-12-24 23:24:35.583 Df Frogs-N-Logs[4696:467b] [com.apple.PlugInKit:discovery] <PKDiscoveryDriver:0x600002604ae0> installing watchers for continuous discovery
+2026-12-24 23:24:35.583 A  Frogs-N-Logs[4696:466e] (PlugInKit) continuous-discovery
+2026-12-24 23:24:35.583 Df Frogs-N-Logs[4696:466e] [com.apple.PlugInKit:discovery] <PKDiscoveryDriver:0x6000026950e0> created discovery driver
+2026-12-24 23:24:35.583 Df Frogs-N-Logs[4696:466e] [com.apple.PlugInKit:discovery] [d 2708314D-05A5-4E66-B7B2-2C75F59DE89E] <PKHost:0x6000017215c0> Beginning discovery for flags: 0, point: com.apple.AudioUnit-Speech
+2026-12-24 23:24:35.583 Df Frogs-N-Logs[4696:467c] [com.apple.launchservices:progress] Establishing xpc connection to lsd
+2026-12-24 23:24:35.583 Df Frogs-N-Logs[4696:467c] [com.apple.xpc:connection] [0x103258410] activating connection: mach=true listener=false peer=false name=com.apple.lsd.xpc
+2026-12-24 23:24:35.584 Df Frogs-N-Logs[4696:4675] [com.apple.launchservices:progress] Received LSWorkspaceObserverPing, xpc connection established
+2026-12-24 23:24:35.585 Df Frogs-N-Logs[4696:467b] [com.apple.PlugInKit:discovery] [d 2708314D-05A5-4E66-B7B2-2C75F59DE89E] <PKHost:0x6000017215c0> Completed discovery. Final # of matches: 4
+2026-12-24 23:24:35.585 Df Frogs-N-Logs[4696:4675] [com.apple.PlugInKit:discovery] <PKDiscoveryDriver:0x6000026950e0> delivering update to host (4 plugins)
+2026-12-24 23:24:35.585 A  Frogs-N-Logs[4696:4675] (ExtensionFoundation) discovering extensions
+2026-12-24 23:24:35.586 Df Frogs-N-Logs[4696:4675] [com.apple.xpc:connection] [0x10321bb90] activating connection: mach=true listener=false peer=false name=com.apple.lsd.mapdb
+2026-12-24 23:24:35.589 Df Frogs-N-Logs[4696:4675] [com.apple.extensionkit:NSExtension] discovered extensions: attributes {
+    NSExtensionPointName = "com.apple.AudioUnit-Speech";
+}, extensionSet {(
+    <EXConcreteExtension: 0x6000039c8000> {id = com.apple.ax.MauiTTSSupport.MauiAUSP},
+    <EXConcreteExtension: 0x6000039c51e0> {id = com.apple.texttospeech.SiriAUSP},
+    <EXConcreteExtension: 0x600003907260> {id = com.apple.speech.MacinTalkFramework.MacinTalkAUSP},
+    <EXConcreteExtension: 0x600003903e90> {id = com.apple.ax.KonaTTSSupport.KonaSynthesizer}
+)}
+2026-12-24 23:24:35.589 Df Frogs-N-Logs[4696:4675] [com.apple.PlugInKit:discovery] <PKDiscoveryDriver:0x6000026950e0> installing watchers for continuous discovery
+2026-12-24 23:24:35.593 Df Frogs-N-Logs[4696:466e] [com.apple.coreaudio:aurioc]            AURemoteIO.cpp:1130  AURemoteIO@0x103841e40: set kAudioOutputUnitProperty_OutputChannelLayout.  Layout = tag=0x0, 0 channel descriptions [], err = 0
+2026-12-24 23:24:35.595 Df Frogs-N-Logs[4696:4675] (libAudioDSP.dylib) cannot migrate AudioUnit assets for current process
+2026-12-24 23:24:35.595 Df Frogs-N-Logs[4696:4676] [com.apple.coreaudio:aqme]           AQMixEngine.cpp:735   AQMEDevice (0x103318878) has neither a defaultOutStreamClient nor a defaultInStreamClient
+2026-12-24 23:24:35.596 Df Frogs-N-Logs[4696:4676] [com.apple.coreaudio:EnhanceDialogueProcessor] EnhanceDialogueProcessor.cpp:244   EnhanceDialogueProcessor() - Product does not support Enhance Dialogue
+2026-12-24 23:24:35.596 Df Frogs-N-Logs[4696:4676] [com.apple.coreaudio:EnhanceDialogueProcessor] EnhanceDialogueProcessor.cpp:244   EnhanceDialogueProcessor() - Product does not support Enhance Dialogue
+2026-12-24 23:24:35.596 Df Frogs-N-Logs[4696:4676] [com.apple.coreaudio:AudioConverter]        ACv2Workarounds.mm:51    com.freddietindlecowgill.frogsnlogs: fix84702776_86723525_86479548_89800354_SinglePacketDesc: false
+2026-12-24 23:24:35.596 Df Frogs-N-Logs[4696:467b] [com.apple.coreaudio:aurios]        RemoteIOServer.cpp:1888  rio@0x1040c0010 spatialization disabled.  layout = tag=0x0, 0 channel descriptions [], format =  2 ch,  24000 Hz, Int16, interleaved
+2026-12-24 23:24:35.596 Df Frogs-N-Logs[4696:4676] [com.apple.audio.caulk:alloc] Registered notify signal com.apple.caulk.alloc.audiodump (0)
+2026-12-24 23:24:35.596 Df Frogs-N-Logs[4696:4676] [com.apple.coreaudio:AudioConverter]        AudioConverter.cpp:1077  Created a new in process converter -> 0x600000c49290, from  2 ch,  48000 Hz, Float32, deinterleaved to  2 ch,  48000 Hz, Float32, interleaved
+2026-12-24 23:24:35.603 Df Frogs-N-Logs[4696:467b] [com.apple.coreaudio:aqme]          RemoteIOServer.h:101   rio@0x1040bfe00 Got output layout from io node or spatialized client: tag=0x0, 2 channel descriptions [L, R]
+2026-12-24 23:24:35.603 Df Frogs-N-Logs[4696:467b] [com.apple.coreaudio:aurios]        RemoteIOServer.cpp:1597  SetLoudnessFromLM(): ->
+2026-12-24 23:24:35.604 Df Frogs-N-Logs[4696:467b] [com.apple.coreaudio:aurios]        RemoteIOServer.cpp:1636  SetLoudnessFromLM(): is CoreAudioServices/LoudnessManager enabled? yes
+2026-12-24 23:24:35.604 Df Frogs-N-Logs[4696:467b] [com.apple.coreaudio:aurios]        RemoteIOServer.cpp:1639  SetLoudnessFromLM(): is CoreAudioServices/LoudnessManagerV2 enabled? yes
+2026-12-24 23:24:35.604 Df Frogs-N-Logs[4696:467b] [com.apple.coreaudio:aurios]        RemoteIOServer.cpp:1642  SetLoudnessFromLM(): is CoreAudioServices/lm-disable-hardware-check on? no
+2026-12-24 23:24:35.604 Df Frogs-N-Logs[4696:467b] [com.apple.coreaudio:aurios]        RemoteIOServer.cpp:1645  SetLoudnessFromLM(): is hardware supported? no
+2026-12-24 23:24:35.604 Df Frogs-N-Logs[4696:467b] [com.apple.coreaudio:aurios]        RemoteIOServer.cpp:1657  SetLoudnessFromLM(): hardware not supported, Loudness Manager disabled
+2026-12-24 23:24:35.604 Df Frogs-N-Logs[4696:466e] [com.apple.coreaudio:AudioConverter]        AudioConverter.cpp:1077  Created a new in process converter -> 0x600000c49f50, from  2 ch,  24000 Hz, Int16, interleaved to  2 ch,  48000 Hz, Float32, deinterleaved
+2026-12-24 23:24:35.604 Df Frogs-N-Logs[4696:466e] [com.apple.coreaudio:AudioConverter]        AudioConverter.cpp:1327  AudioConverter -> 0x600000c49f50: The in-process GetProperty call returned 1886547824 for property 1936876385 with size 4.
+2026-12-24 23:24:35.605 Df Frogs-N-Logs[4696:467b] [com.apple.coreaudio:SpatialMgr] SpatializationManager.cpp:1461  Could not load preset file, invalid model/product name!
+2026-12-24 23:24:35.605 Df Frogs-N-Logs[4696:467b] [com.apple.coreaudio:aqme]        MEMixerChannel.cpp:3273  2-channel audiovisual content is NOT eligible for spatialization
+2026-12-24 23:24:35.605 Df Frogs-N-Logs[4696:467b] [com.apple.coreaudio:aqme]  MEDeviceStreamClient.cpp:245   AQME Default-InputOutput: client starting: <CA_UISoundClientBase@0x1033b2f70>; running count now 1
+2026-12-24 23:24:35.605 Df Frogs-N-Logs[4696:467b] [com.apple.coreaudio:aqme]            AQMEIO_HAL.cpp:2857  FetchAndLogFrameSize starting IO deviceID=111, frame size is 512
+2026-12-24 23:24:35.610 Df Frogs-N-Logs[4696:467b] [com.apple.coreaudio:aqme]            AQMEIO_HAL.cpp:2826  aqmeio@0x1040bb218, device 111 (iOSSimulatorAudioDevice-4696-0), AudioDeviceStart (err 0)
+2026-12-24 23:24:35.621 Df Frogs-N-Logs[4696:466e] [com.apple.coreaudio:aurioc]            AURemoteIO.cpp:1666  Starting AURemoteIO(0x103841e40)
+output client:  2 ch,  24000 Hz, Int16, interleaved, output HW:  2 ch,  48000 Hz, Float32, deinterleaved
+input client:   2 ch,      0 Hz, Float32, deinterleaved, input HW:   2 ch,      0 Hz, Float32, deinterleaved
+2026-12-24 23:24:35.621 Df Frogs-N-Logs[4696:4676] [com.apple.coreaudio:aqme]            AQMEIO_HAL.cpp:1087  fetched workgroup 0x60000170cf40
+2026-12-24 23:24:35.621 Df Frogs-N-Logs[4696:4676] [com.apple.coreaudio:auext]        AUOOPWorkgroups.mm:30    AUOOPWorkgroupManager: AddRemoteIOWorkgroup called with token 19234819.
+2026-12-24 23:24:35.622 Df Frogs-N-Logs[4696:4676] [com.apple.coreaudio:auext]        AUOOPWorkgroups.mm:66    AUOOPWorkgroupManager: mutating workgroups.
+2026-12-24 23:24:35.622 Df Frogs-N-Logs[4696:466e] [com.apple.coreaudio:aurioc]            AURemoteIO.cpp:1727  workgroup port 0x11e03
+2026-12-24 23:24:35.622 Df Frogs-N-Logs[4696:46a7] [com.apple.coreaudio:auext]        AUOOPWorkgroups.mm:30    AUOOPWorkgroupManager: AddRemoteIOWorkgroup called with token 19234818.
+2026-12-24 23:24:35.622 Df Frogs-N-Logs[4696:46a7] [com.apple.coreaudio:auext]        AUOOPWorkgroups.mm:66    AUOOPWorkgroupManager: mutating workgroups.
+2026-12-24 23:24:35.622 Df Frogs-N-Logs[4696:4676] [com.apple.coreaudio:aqme]  MEDeviceStreamClient.cpp:245   AQME Default-InputOutput: client starting: <RemoteIOClient@0x1040bfe00(@0x1040c0010); output; [4696]>; running count now 2
+2026-12-24 23:24:35.748 Df Frogs-N-Logs[4696:466e] [com.apple.gamecontroller:Session] Creating the shared game controller session...
+2026-12-24 23:24:35.750 Df Frogs-N-Logs[4696:466e] [com.apple.BackBoard:EventDelivery] policyStatus:<BKSHIDEventDeliveryPolicyObserver: 0x600002718180; process scope; status: none> was:none
+2026-12-24 23:24:35.750 A  Frogs-N-Logs[4696:466e] (GameController) [GCDeviceSession] Activate
+2026-12-24 23:24:35.764 Df Frogs-N-Logs[4696:4694] [com.apple.xpc:connection] [0x11e080650] activating connection: mach=true listener=false peer=false name=com.apple.IOSurface.Remote
+2026-12-24 23:24:35.784 Df Frogs-N-Logs[4696:466e] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: com.freddietindlecowgill.frogsnlogs-default  persistentID: com.freddietindlecowgill.frogsnlogs-default
+2026-12-24 23:24:35.784 Df Frogs-N-Logs[4696:466e] [com.apple.UIKit:Application] Ignoring already applied deactivation reason: 5; deactivation reasons: 2080
+2026-12-24 23:24:35.784 Df Frogs-N-Logs[4696:466e] [com.apple.UIKit:Application] Deactivation reason added: 12; deactivation reasons: 2080 -> 6176; animating application lifecycle event: 1
+2026-12-24 23:24:35.784 Df Frogs-N-Logs[4696:466e] [com.apple.UIKit:Application] Deactivation reason removed: 11; deactivation reasons: 6176 -> 4128; animating application lifecycle event: 1
+2026-12-24 23:24:35.785 Df Frogs-N-Logs[4696:466e] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneIntelligenceSupportSettings> on FBSSceneSettings
+2026-12-24 23:24:35.786 Df Frogs-N-Logs[4696:467b] [com.apple.UIIntelligenceSupport:xpc] establishing connection to agent
+2026-12-24 23:24:35.786 Df Frogs-N-Logs[4696:467b] [com.apple.xpc:session] [0x6000022167b0] Session created.
+2026-12-24 23:24:35.786 Df Frogs-N-Logs[4696:467b] [com.apple.xpc:session] [0x6000022167b0] Session created from connection [0x11df04ba0]
+2026-12-24 23:24:35.786 Df Frogs-N-Logs[4696:467b] [com.apple.xpc:connection] [0x11df04ba0] activating connection: mach=true listener=false peer=false name=com.apple.uiintelligencesupport.agent
+2026-12-24 23:24:35.786 Df Frogs-N-Logs[4696:467b] [com.apple.xpc:session] [0x6000022167b0] Session activated
+2026-12-24 23:24:35.789 Df Frogs-N-Logs[4696:466e] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 1
+2026-12-24 23:24:35.789 Df Frogs-N-Logs[4696:466e] [com.apple.UIKit:BackgroundTask] Ending task with identifier 1 and description: <_UIBackgroundTaskInfo: 0x600001702ec0>: taskID = 1, taskName = Launch Background Task for Coalescing, creationTime = 244 (elapsed = 1), _expireHandler: (null)
+2026-12-24 23:24:35.789 Df Frogs-N-Logs[4696:466e] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x6000021128f0> (used by background task with identifier 1: <_UIBackgroundTaskInfo: 0x600001702ec0>: taskID = 1, taskName = Launch Background Task for Coalescing, creationTime = 244 (elapsed = 1))
+2026-12-24 23:24:35.789 Df Frogs-N-Logs[4696:466e] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x6000021128f0> for task identifier: 1
+2026-12-24 23:24:35.789 Df Frogs-N-Logs[4696:466e] [com.apple.UIKit:UIFocus] Focus system enabled
+2026-12-24 23:24:35.790 Df Frogs-N-Logs[4696:466e] [com.apple.UIKit:UIFocus] Failed to update focus with context <UIFocusUpdateContext: 0x60000304a130; previouslyFocusedItem: (nil); nextFocusedItem: (nil); focusHeading: None>. No additional info available.
+2026-12-24 23:24:35.792 A  Frogs-N-Logs[4696:467b] (RunningBoardServices) didChangeInheritances
+2026-12-24 23:24:35.806 Df Frogs-N-Logs[4696:466e] [com.apple.gamecontroller:Session] Connected devices changed (2 added, 0 removed) -> [2] {(
+    <GCController 0x600003d2f480 'MFi'/'Gamepad'>,
+    <GCKeyboard 0x60000025b120 'Generic Keyboard'>
+)}
+2026-12-24 23:24:35.806 Df Frogs-N-Logs[4696:466e] [com.apple.CoreAnalytics:client] No XPC connection in Simulator
+2026-12-24 23:24:35.806 Df Frogs-N-Logs[4696:466e] [com.apple.gamecontroller:Session] Connected devices changed (0 added, 0 removed) -> [2] {(
+    <GCController 0x600003d2f480 'MFi'/'Gamepad'>,
+    <GCKeyboard 0x60000025b120 'Generic Keyboard'>
+)}
+2026-12-24 23:24:35.806 Df Frogs-N-Logs[4696:466e] [com.apple.gamecontroller:Session] Connected devices changed (0 added, 0 removed) -> [2] {(
+    <GCController 0x600003d2f480 'MFi'/'Gamepad'>,
+    <GCKeyboard 0x60000025b120 'Generic Keyboard'>
+)}
+2026-12-24 23:24:35.806 Df Frogs-N-Logs[4696:466e] [com.apple.gamecontroller:Session] Connected devices changed (0 added, 0 removed) -> [2] {(
+    <GCController 0x600003d2f480 'MFi'/'Gamepad'>,
+    <GCKeyboard 0x60000025b120 'Generic Keyboard'>
+)}
+2026-12-24 23:24:35.806 A  Frogs-N-Logs[4696:466e] (GameControllerFoundation) [HID Event System Client] Activate
+2026-12-24 23:24:35.806 Df Frogs-N-Logs[4696:466e] [com.apple.UIKit:UpdateScheduler] Target list changed: <CADisplay:TVOut PurpleTVOut>
+2026-12-24 23:24:35.850 Df Frogs-N-Logs[4696:466e] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: com.freddietindlecowgill.frogsnlogs-default  persistentID: com.freddietindlecowgill.frogsnlogs-default
+2026-12-24 23:24:35.850 Df Frogs-N-Logs[4696:466e] [com.apple.UIKit:Application] Deactivation reason removed: 12; deactivation reasons: 4128 -> 32; animating application lifecycle event: 1
+2026-12-24 23:24:35.850 Df Frogs-N-Logs[4696:466e] [com.apple.UIKit:Application] Deactivation reason removed: 5; deactivation reasons: 32 -> 0; animating application lifecycle event: 0
+2026-12-24 23:24:35.850 A  Frogs-N-Logs[4696:466e] (GameController) Notify ApplicationDidBecomeActive
+2026-12-24 23:24:35.850 Df Frogs-N-Logs[4696:466e] [com.apple.UIKit:EventDeferring] [0x6000029153b0] Beginning and ending local event deferring requested for token: 0x600002695320; environments: 1; reason: UIWindowScene: 0x103442510: Begin event deferring in keyboardFocus for key window becoming application key: 0x103294520
+2026-12-24 23:24:35.850 Df Frogs-N-Logs[4696:466e] [com.apple.UIKit:EventDeferring] [0x6000029153b0] Begin local event deferring requested for token: 0x60000260f4e0; environments: 1; reason: UIWindowScene: 0x103442510: Begin event deferring in keyboardFocus for key window becoming application key: 0x103294520
+2026-12-24 23:24:35.851 Df Frogs-N-Logs[4696:466e] [com.apple.UIKit:KeyWindow] Key window needs update: 1; currentKeyWindowScene: 0x0; evaluatedKeyWindowScene: 0x103442510; currentApplicationKeyWindow: 0x0; evaluatedApplicationKeyWindow: 0x103294520; reason: UIWindowScene: 0x103442510: Window scene transitioned from UISceneActivationStateForegroundInactive to UISceneActivationStateForegroundActive
+2026-12-24 23:24:35.851 Df Frogs-N-Logs[4696:466e] [com.apple.UIKit:KeyWindow] Window did become application key: UIWindow: 0x103294520; contextId: 0xD3F24740; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:com.freddietindlecowgill.frogsnlogs-default
+2026-12-24 23:24:35.854 Df Frogs-N-Logs[4696:467b] [com.apple.xpc:connection] [0x11df30d30] activating connection: mach=true listener=false peer=false name=com.apple.audio.SystemSoundServer-Sim
+2026-12-24 23:24:35.854 Df Frogs-N-Logs[4696:466e] [com.apple.UIKit:UIFocus] Failed to update focus with context <UIFocusUpdateContext: 0x600003009ef0; previouslyFocusedItem: (nil); nextFocusedItem: (nil); focusHeading: None>. No additional info available.
+2026-12-24 23:24:35.933 Df Frogs-N-Logs[4696:466e] [com.apple.Accessibility:AXCommon] Read Per-App on Init: Smart invert = (null)
+2026-12-24 23:24:36.055 Df Frogs-N-Logs[4696:466e] [com.apple.network:activity] Unsetting the global parent activity (null)
+2026-12-24 23:24:36.056 Df Frogs-N-Logs[4696:466e] [com.apple.network:activity] Unset the global parent activity
+2026-12-24 23:24:36.056 Df Frogs-N-Logs[4696:466e] [com.apple.app_launch_measurement:ApplicationLaunch] alm_release_pageins_recording_assertion: releasing pageins recording assertion
+2026-12-24 23:24:36.056 Df Frogs-N-Logs[4696:466e] [com.apple.FrontBoard:SceneClient] [(FBSceneManager):com.freddietindlecowgill.frogsnlogs-default] Received action(s): UIResetFocusAction
+2026-12-24 23:24:36.056 Df Frogs-N-Logs[4696:466e] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: com.freddietindlecowgill.frogsnlogs-default  persistentID: com.freddietindlecowgill.frogsnlogs-default
+2026-12-24 23:24:36.063 Df Frogs-N-Logs[4696:467b] [com.apple.BackBoard:EventDelivery] policyStatus:<BKSHIDEventDeliveryPolicyObserver: 0x6000026951a0; display: PurpleTVOut; environment: keyboardFocus; token: 0xD3F24740; status: target> was:none
+2026-12-24 23:24:36.063 Df Frogs-N-Logs[4696:467b] [com.apple.BackBoard:EventDelivery] policyStatus:<BKSHIDEventDeliveryPolicyObserver: 0x600002718180; environment: keyboardFocus; status: target> was:none
+2026-12-24 23:24:36.064 Df Frogs-N-Logs[4696:466e] [com.apple.UIKit:UIFocus] Failed to update focus with context <UIFocusUpdateContext: 0x60000304db90; previouslyFocusedItem: (nil); nextFocusedItem: (nil); focusHeading: None>. No additional info available.
+2026-12-24 23:24:36.457 A  Frogs-N-Logs[4696:467c] (RunningBoardServices) didChangeInheritances
+2026-12-24 23:24:42.192 Df Frogs-N-Logs[4696:4694] [com.apple.xpc:connection] [0x1253d4ba0] activating connection: mach=false listener=false peer=false name=com.apple.MTLCompilerService
+2026-12-24 23:24:42.246 Df Frogs-N-Logs[4696:4694] [com.apple.xpc:connection] [0x11e0e6570] activating connection: mach=false listener=false peer=false name=com.apple.MTLCompilerService
+2026-12-24 23:24:42.246 A  Frogs-N-Logs[4696:467c] (Metal) Metal Compiling Shader
+2026-12-24 23:24:42.666 A  Frogs-N-Logs[4696:467c] (Metal) Metal Compiling Shader
+2026-12-24 23:24:42.677 A  Frogs-N-Logs[4696:4675] (Metal) Metal Compiling Shader
+2026-12-24 23:24:42.721 A  Frogs-N-Logs[4696:467c] (Metal) Metal Compiling Shader
+2026-12-24 23:24:42.769 A  Frogs-N-Logs[4696:4675] (Metal) Metal Compiling Shader
+2026-12-24 23:24:42.774 A  Frogs-N-Logs[4696:467c] (Metal) Metal Compiling Shader
+2026-12-24 23:24:42.782 A  Frogs-N-Logs[4696:467c] (Metal) Metal Compiling Shader
+2026-12-24 23:24:42.793 A  Frogs-N-Logs[4696:467c] (Metal) Metal Compiling Shader
+2026-12-24 23:24:42.798 A  Frogs-N-Logs[4696:467c] (Metal) Metal Compiling Shader
+2026-12-24 23:24:42.802 A  Frogs-N-Logs[4696:4675] (Metal) Metal Compiling Shader
+2026-12-24 23:24:42.867 A  Frogs-N-Logs[4696:467c] (Metal) Metal Compiling Shader
+2026-12-24 23:24:42.868 A  Frogs-N-Logs[4696:4675] (Metal) Metal Compiling Shader
+2026-12-24 23:24:42.878 A  Frogs-N-Logs[4696:4675] (Metal) Metal Compiling Shader
+2026-12-24 23:24:42.946 A  Frogs-N-Logs[4696:467c] (Metal) Metal Compiling Shader
+2026-12-24 23:24:42.948 A  Frogs-N-Logs[4696:4675] (Metal) Metal Compiling Shader
+2026-12-24 23:24:50.614 A  Frogs-N-Logs[4696:4676] (Metal) Metal Compiling Shader
+2026-12-24 23:24:50.622 A  Frogs-N-Logs[4696:467c] (Metal) Metal Compiling Shader
+2026-12-24 23:24:50.680 A  Frogs-N-Logs[4696:467c] (Metal) Metal Compiling Shader
+2026-12-24 23:24:50.682 A  Frogs-N-Logs[4696:4676] (Metal) Metal Compiling Shader
+2026-12-24 23:24:50.684 A  Frogs-N-Logs[4696:4676] (Metal) Metal Compiling Shader
+2026-12-24 23:24:50.690 A  Frogs-N-Logs[4696:467c] (Metal) Metal Compiling Shader
+2026-12-24 23:24:50.698 A  Frogs-N-Logs[4696:4676] (Metal) Metal Compiling Shader
+2026-12-24 23:24:50.763 A  Frogs-N-Logs[4696:467c] (Metal) Metal Compiling Shader
+2026-12-24 23:24:50.765 A  Frogs-N-Logs[4696:4676] (Metal) Metal Compiling Shader
+2026-12-24 23:24:50.768 A  Frogs-N-Logs[4696:467c] (Metal) Metal Compiling Shader
+2026-12-24 23:24:54.329 Df log[5084:0] [com.apple.log:] log run noninteractively, parent: 1215 (launchd_sim), args: 'log' 'show' '--last' '4m' '--style' 'compact' '--predicate' 'process CONTAINS[c] "frogs" OR eventMessage CONTAINS[c] "unity"'
