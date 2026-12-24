@@ -835,7 +835,7 @@ public partial class FrogsUI
             FrogState f = best[i];
             string extra = fair != null ? "" : Party.Versus ? (f.Yoinks > 0 ? "   <size=17><color=#DCC08E>" + f.Yoinks + (f.Yoinks == 1 ? " yoink" : " yoinks") + "</color></size>" : "")
                 : f.Rescues > 0 ? "   <size=17><color=#DCC08E>" + f.Rescues + (f.Rescues == 1 ? " rescue" : " rescues") + (f.Index == friend ? ", best friend" : "") + "</color></size>" : "";
-            overRows[i].text = (Party.TeamUp ? "" : (i + 1) + ".  ") + "<color=#" + ColorUtility.ToHtmlStringRGB(Party.ColourOf(f.Index)) + ">" + (partySolo ? "You" : Party.NameOf(f)) + "</color>     "
+            overRows[i].text = (Party.TeamUp || best.Count == 1 ? "" : (i + 1) + ".  ") + "<color=#" + ColorUtility.ToHtmlStringRGB(Party.ColourOf(f.Index)) + ">" + (partySolo ? "You" : Party.NameOf(f)) + "</color>     "
                 + (fair != null ? FairGame.Say(fair.What, fair.Score[f.Index]) : f.Flies + (f.Flies == 1 ? " fly" : " flies")) + extra;
         }
         partyOver.SetActive(true);

@@ -448,7 +448,7 @@ public class LogRollGame : FairGame
         if (Going && Clock > nextTurn)
         {
             // Faster and faster, and it changes its mind.
-            float hard = Mathf.Clamp01(Clock / 45f), size = (1f + 3.3f * Mathf.Min(1.3f, Clock / 45f)) * Random.Range(0.75f, 1.05f);
+            float hard = Mathf.Clamp01(Clock / 45f), size = (0.55f + 0.45f * Mathf.Clamp01(Clock / 6f) + 3.3f * Mathf.Min(1.3f, Clock / 45f)) * Random.Range(0.75f, 1.05f);
             wantSpeed = (Mathf.Abs(wantSpeed) < 0.1f ? (Random.value < 0.5f ? 1f : -1f) : Random.value < 0.72f ? -Mathf.Sign(wantSpeed) : Mathf.Sign(wantSpeed)) * size;
             nextTurn = Clock + Mathf.Lerp(4.2f, 2f, hard) * Random.Range(0.8f, 1.2f);
             AudioDirector.Play("Creak", 0.5f);
