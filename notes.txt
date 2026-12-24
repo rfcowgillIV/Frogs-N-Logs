@@ -1,0 +1,11 @@
+[Playtest] FILM 01-meadow: 78 frames in 117 s
+[Playtest] FILM 02-level1: 102 frames in 116 s
+[Playtest] FILM 03-level7: 102 frames in 115 s
+[Playtest] FILM 04-level9: 102 frames in 111 s
+[Playtest] FILM 05-level5: 102 frames in 142 s
+[Playtest] FILM 06-level12: 102 frames in 109 s
+[Playtest] FILM 07-level11: 102 frames in 112 s
+[Playtest] FILM 08-level6: 102 frames in 125 s
+[Playtest] FILM 09-level10: 102 frames in 100 s
+[Playtest] FILM 10-moonbounce: 102 frames in 144 s
+[Playtest] FILM 11-turtle: 120 frames in 157 s
