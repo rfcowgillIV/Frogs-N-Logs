@@ -110,8 +110,9 @@ jobs:
           set +e
           docker run --rm \
             -e UNITY_SERIAL -e UNITY_EMAIL -e UNITY_PASSWORD -e UNITY_LICENSE \
-            -e LOOK_ONLY="${{ contains(github.event.head_commit.message, '[look]') && 'T53' || contains(github.event.head_commit.message, '[chapter]') && 'T5[45]' || contains(github.event.head_commit.message, '[ending]') && 'T6[36]' || contains(github.event.head_commit.message, '[cloud]') && 'T(41|6[78])' || contains(github.event.head_commit.message, '[online]') && 'T(69|7[0-2])' || contains(github.event.head_commit.message, '[rehearsal]') && 'T68' || contains(github.event.head_commit.message, '[skins]') && 'T(50|56|73)' || contains(github.event.head_commit.message, '[party]') && 'T(5[6-9]|6)' || '' }}" \
+            -e LOOK_ONLY="${{ contains(github.event.head_commit.message, '[look]') && 'T53' || contains(github.event.head_commit.message, '[chapter]') && 'T5[45]' || contains(github.event.head_commit.message, '[ending]') && 'T6[36]' || contains(github.event.head_commit.message, '[cloud]') && 'T(41|6[78])' || contains(github.event.head_commit.message, '[online]') && 'T(69|7[0-2])' || contains(github.event.head_commit.message, '[rehearsal]') && 'T68' || contains(github.event.head_commit.message, '[skins]') && 'T(50|56|73)' || contains(github.event.head_commit.message, '[film]') && 'T74' || contains(github.event.head_commit.message, '[party]') && 'T(5[6-9]|6)' || '' }}" \
             -e FROGS_LONG="${{ contains(github.event.head_commit.message, '[online]') && '1' || '' }}" \
+            -e FROGS_FILM="${{ contains(github.event.head_commit.message, '[film]') && '1' || '' }}" \
             -e PROJECT_PATH -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" \
             -e FROGS_BUILD_PATH="/work/unity-build/FrogsNLogs.x86_64" \
             -e FROGS_SCREENSHOT_DIR="/work/playtest-screenshots" \
@@ -155,7 +156,7 @@ jobs:
                 # "[look]" in the commit message: only the Storybook pictures, no web build.
                 # "[chapter]": only the tour of Chapter 2. "[party]": only the tests of the party update.
                 # "[cloud]": only save codes and cloud save. "[online]": playing online, in every place.
-                # "[skins]": the frogs in the shop and at a party.
+                # "[skins]": the frogs in the shop and at a party. "[film]": film a few scenes for the website.
                 filter=""; [ -n "$LOOK_ONLY" ] && filter="-testFilter $LOOK_ONLY"
                 timeout --signal=KILL 3900 unity-editor -batchmode -accept-apiupdate \
                   -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD" \
@@ -281,7 +282,7 @@ jobs:
 
       # Two real copies of the Linux build play each other online, with nobody at the controls.
       - name: Online rehearsal
-        if: always() && github.ref_name == 'party' && !contains(github.event.head_commit.message, '[look]') && !contains(github.event.head_commit.message, '[chapter]') && !contains(github.event.head_commit.message, '[ending]') && !contains(github.event.head_commit.message, '[cloud]') && !contains(github.event.head_commit.message, '[party]') && !contains(github.event.head_commit.message, '[skins]')
+        if: always() && github.ref_name == 'party' && !contains(github.event.head_commit.message, '[look]') && !contains(github.event.head_commit.message, '[chapter]') && !contains(github.event.head_commit.message, '[ending]') && !contains(github.event.head_commit.message, '[cloud]') && !contains(github.event.head_commit.message, '[party]') && !contains(github.event.head_commit.message, '[skins]') && !contains(github.event.head_commit.message, '[film]')
         run: |
           [ -f unity-build/FrogsNLogs.x86_64 ] || { echo "No build to rehearse with"; exit 0; }
           sudo apt-get update -q >/dev/null; sudo apt-get install -y -q xvfb libgl1 libgl1-mesa-dri libglx-mesa0 >/dev/null
@@ -297,6 +298,18 @@ jobs:
           [ $code -eq 0 ] && echo "::notice title=Playtest rehearsal passed::$msg" || echo "::error title=Playtest rehearsal failed::$msg%0A$(sed 's/%/%25/g' tails.txt | awk '{printf "%s%%0A",$0}')"
           exit $code
 
+      # "[film]": the scenes the robots filmed (FrogsFilm.cs), one frame at a time.
+      - name: Put the film together
+        if: always() && contains(github.event.head_commit.message, '[film]')
+        run: |
+          [ -d playtest-screenshots/film ] || { echo "Nothing was filmed"; exit 0; }
+          sudo apt-get update -q >/dev/null; sudo apt-get install -y -q ffmpeg >/dev/null
+          for d in playtest-screenshots/film/*/; do
+            n=$(basename "$d")
+            ffmpeg -v error -y -framerate 30 -i "$d%04d.jpg" -c:v libx264 -crf 15 -preset slow -pix_fmt yuv420p "playtest-screenshots/film-$n.mp4"
+          done
+          ls -lh playtest-screenshots/*.mp4
+
       # Screenshots go to the "playtest-screenshots" branch so they can be viewed on GitHub.
       - name: Save play test screenshots
         if: always() && hashFiles('playtest-screenshots/*.png') != ''
@@ -306,10 +319,12 @@ jobs:
           branch=playtest-screenshots
           [ "$GITHUB_REF_NAME" = "storybook" ] && branch=storybook-screenshots
           [ "$GITHUB_REF_NAME" = "party" ] && branch=party-screenshots
+          [ -d "$src/film" ] && branch=party-film
           tmp=$(mktemp -d)
           cd "$tmp"
           git init -q -b "$branch"
           cp "$src"/*.png .
+          cp "$src"/*.mp4 . 2>/dev/null || true
           printf '# Play test screenshots\n\nFrom run %s on %s (commit %s).\n' \
             "$GITHUB_RUN_ID" "$GITHUB_REF_NAME" "${GITHUB_SHA:0:7}" > README.md
           # ...and what the play tests had to say (how far the robots got, and so on).
