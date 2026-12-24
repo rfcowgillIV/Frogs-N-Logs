@@ -33,7 +33,7 @@ between physics steps so high frame rates look smooth.
 ## App details
 
 - App ID: `com.freddietindlecowgill.frogsnlogs` · Publisher: Freddie Tindle-Cowgill
-- Icon: `Assets/Art/Icon/AppIcon.png` (the new cartoon frog, rendered in Blender)
+- Icon: `Assets/Art/Icon/AppIcon.png` (the storybook frog; `tools/make_tv_art.py` makes this, the Apple TV art and the web page icons from the cut-outs in `tools/icon/`)
 - Landscape only; menus stay clear of phone notches (`SafeAreaFitter.cs`)
 - Privacy policy (stores need a link): https://rfcowgilliv.github.io/Frogs-N-Logs/privacy.html
 - Build script: `Assets/Editor/AppBuilds.cs`; workflow: `.github/workflows/apps.yml`

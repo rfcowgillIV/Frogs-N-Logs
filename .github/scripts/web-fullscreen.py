@@ -9,8 +9,13 @@ Nov 2026 (speed): Retina screens (iPads, newer Macs and phones) report 2-3 scree
 CSS pixel, so the game was drawing 4-9x as many pixels as it needed to. The page now starts at
 no more than 1.25x; it is set once at load (changing it mid-game made taps land in the wrong place).
 It also gets a Frogs-N-Logs loading screen instead of the Unity logo.
+
+Dec 2026: the game's own picture in the browser tab, and on an iPad or iPhone home screen
+(both made by tools/make_tv_art.py).
 Usage: python3 web-fullscreen.py path/to/index.html
 """
+import os
+import shutil
 import sys
 
 path = sys.argv[1]
@@ -42,5 +47,11 @@ swap('</style>', """  /* Frogs-N-Logs loading screen */
       #unity-progress-bar-empty { width: 100%; height: 14px; margin: 0 auto; background: #3a4a33; border-radius: 7px; overflow: hidden; }
       #unity-progress-bar-full { height: 100%; background: #8BC34A; border-radius: 7px; }
     </style>""")
+swap('</head>', '''  <link rel="apple-touch-icon" href="TemplateData/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-title" content="Frogs-N-Logs">
+  </head>''')
 open(path, "w", encoding="utf-8").write(html)
+pages = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "pages")
+for picture in ("favicon.ico", "apple-touch-icon.png"):
+    shutil.copy(os.path.join(pages, picture), os.path.join(os.path.dirname(os.path.abspath(path)), "TemplateData", picture))
 print("web-fullscreen: index.html updated")
