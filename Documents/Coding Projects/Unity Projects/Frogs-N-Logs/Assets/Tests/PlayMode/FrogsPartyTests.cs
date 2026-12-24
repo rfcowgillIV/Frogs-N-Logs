@@ -664,6 +664,7 @@ namespace FrogsNLogs.Tests
                     yield return null;
                 }
                 Time.timeScale = 1f;
+                if (level <= 6) FliesInReach(level);
                 int ate = Enumerable.Range(0, 4).Sum(i => (int)GetField(Frog(i), "Flies"));
                 Debug.Log("[Playtest] PARTY level " + level + ": jar " + before + " > " + Score() + ", each " + string.Join(", ", Enumerable.Range(0, 4).Select(i => GetField(Frog(i), "Flies").ToString()).ToArray())
                     + "; caught " + (Enumerable.Range(0, 4).Sum(i => (int)GetField(Frog(i), "Caught")) - caught) + ", rescues " + (Enumerable.Range(0, 4).Sum(i => (int)GetField(Frog(i), "Rescues")) - rescues) + ", fewest up " + least + "; went " + string.Join(", ", went.Select(w => w.ToString("0")).ToArray()) + " m; at " + string.Join(" ", Enumerable.Range(0, 4).Select(i => Body(i).position.ToString("0")).ToArray()));
@@ -677,6 +678,34 @@ namespace FrogsNLogs.Tests
             SetStaticProp("GameSettings", "Graphics", Enum("GraphicsTier", "Auto"));
             SetStaticProp("LevelProgress", "StartLevel", 1);
             Assert.IsEmpty(string.Join("\n", wants.ToArray()), "Something about the party's trip isn't right");
+        }
+
+        // Which flies can be got to at all?
+        private static void FliesInReach(int level)
+        {
+            var flies = (IList)GetStatic("FlySpawner", "ActiveFlies");
+            UnityEngine.AI.NavMeshHit from, to;
+            UnityEngine.AI.NavMesh.SamplePosition(Body(0).position, out from, 4f, UnityEngine.AI.NavMesh.AllAreas);
+            var path = new UnityEngine.AI.NavMeshPath();
+            int all = 0, far = 0, near = 0, farOk = 0;
+            float closest = 999f;
+            string kinds = "";
+            foreach (object o in flies)
+            {
+                var fly = (GameObject)o;
+                if (fly == null || !fly.activeInHierarchy) continue;
+                all++;
+                Vector3 p = fly.transform.position;
+                bool outer = Mathf.Max(Mathf.Abs(p.x), Mathf.Abs(p.z)) > 28f;
+                if (outer) far++;
+                p.y = (float)GameType("PowerUpSpawner").GetMethod("GroundHeight").Invoke(null, new object[] { p });
+                bool ok = UnityEngine.AI.NavMesh.SamplePosition(p, out to, 3.4f, UnityEngine.AI.NavMesh.AllAreas) && UnityEngine.AI.NavMesh.CalculatePath(from.position, to.position, UnityEngine.AI.NavMesh.AllAreas, path) && path.status == UnityEngine.AI.NavMeshPathStatus.PathComplete;
+                if (!ok) continue;
+                if (outer) farOk++; else near++;
+                closest = Mathf.Min(closest, Vector3.Distance(p, Body(0).position));
+                kinds += GetField(fly.GetComponent(GameType("FlyKind")), "Kind") + " ";
+            }
+            Debug.Log("[Playtest] FLIES level " + level + ": " + all + " about, " + far + " in the outer ring (" + farOk + " of those can be reached), " + near + " reachable inside; closest " + closest.ToString("0") + " m; " + kinds);
         }
 
         // ---------- both bosses and both endings, with friends ----------
