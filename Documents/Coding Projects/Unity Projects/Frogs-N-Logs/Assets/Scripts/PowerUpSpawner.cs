@@ -70,6 +70,7 @@ public class PowerUpSpawner : MonoBehaviour
             GameObject frog = (Frogs.Nearest(p) ?? Frogs.One).Object;
             if (frog != null && Vector3.Distance(new Vector3(frog.transform.position.x, 0f, frog.transform.position.z), p) < MinDistanceFromFrog)
                 continue;
+            if (World.Active == null && PlayArea.BuildingDone && attempt < 17 && !PlayArea.CanReach(p)) continue; // (not behind the rocks)
             p.y = GroundHeight(p) + 1f;
             position = p;
             return true;

@@ -38,6 +38,21 @@ public class PlayArea : MonoBehaviour
 
     public static bool BuildingDone { get; private set; }
 
+    // Dec 2026: can a frog hop there from where he is? (The bird's walking map knows.) Flies that
+    // land where nobody can go never get eaten, so over a long round nearly all of them ended up
+    // out of reach behind the rocks.
+    private static NavMeshPath way;
+
+    public static bool CanReach(Vector3 p)
+    {
+        FrogState f = Frogs.Nearest(p) ?? Frogs.One;
+        NavMeshHit from, to;
+        p.y = PowerUpSpawner.GroundHeight(p);
+        if (!NavMesh.SamplePosition(f.Position, out from, 4f, NavMesh.AllAreas) || !NavMesh.SamplePosition(p, out to, 2.5f, NavMesh.AllAreas)) return false;
+        if (way == null) way = new NavMeshPath();
+        return NavMesh.CalculatePath(from.position, to.position, NavMesh.AllAreas, way) && way.status == NavMeshPathStatus.PathComplete;
+    }
+
     private BoxCollider[] walls = new BoxCollider[0];
     private Vector3[] wallDirections = new Vector3[0];
     private float from = 30f, to = 30f, blend = 1f;

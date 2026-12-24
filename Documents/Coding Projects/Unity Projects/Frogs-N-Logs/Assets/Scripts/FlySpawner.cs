@@ -90,9 +90,13 @@ public class FlySpawner : MonoBehaviour {
 		}
 		// Nov 2026: the pond grows each level (PlayArea), and the flies spread out with it.
 		float area = Mathf.Max (spawnArea, PlayArea.Inner (5f));
-		float positionX = Random.Range(-area, area);
-		float positionZ = Random.Range(-area, area);
-		return new Vector3 (positionX, 2f, positionZ);
+		Vector3 spot = Vector3.zero;
+		for (int i = 0; i < 14; i++) {
+			spot = new Vector3 (Random.Range (-area, area), 2f, Random.Range (-area, area));
+			// Dec 2026: only where somebody can get to it.
+			if (!PlayArea.BuildingDone || PlayArea.CanReach (spot)) break;
+		}
+		return spot;
 	}
 
 	private void Spawn (Vector3 position) {

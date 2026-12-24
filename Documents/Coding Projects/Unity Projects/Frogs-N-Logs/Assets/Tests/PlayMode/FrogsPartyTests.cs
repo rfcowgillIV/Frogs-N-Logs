@@ -680,6 +680,44 @@ namespace FrogsNLogs.Tests
             Assert.IsEmpty(string.Join("\n", wants.ToArray()), "Something about the party's trip isn't right");
         }
 
+        // How far out can he really hop, once the pond has grown? (Walks straight out, 24 ways.)
+        [UnityTest, Timeout(400000)]
+        public IEnumerator T66_HowFarOut()
+        {
+            wants.Clear();
+            yield return LoadLevel();
+            SetStaticProp("GameSettings", "Graphics", Enum("GraphicsTier", "Low"));
+            SetStaticField("World", "Quick", true);
+            yield return StartGame();
+            yield return GoTo(4);
+            KeepFrogSafe(3000f);
+            yield return new WaitForSeconds(2f);
+            FliesInReach(4);
+            Time.timeScale = 3f;
+            string far = "";
+            int outside = 0;
+            for (int i = 0; i < 24; i++)
+            {
+                Vector3 way = Quaternion.Euler(0f, i * 15f, 0f) * Vector3.forward;
+                PutFrog(0, way * 21f);
+                yield return null;
+                float best = 0f, until = Time.time + 7f;
+                while (Time.time < until)
+                {
+                    SetStaticField("PlayerMovement", "TestMoveOverride", (Vector3?)way);
+                    Vector3 p = Body(0).position;
+                    best = Mathf.Max(best, Mathf.Max(Mathf.Abs(p.x), Mathf.Abs(p.z)));
+                    yield return null;
+                }
+                if (best > 33f) outside++;
+                far += (i * 15) + ":" + best.ToString("0") + "(y" + Body(0).position.y.ToString("0.0") + ") ";
+            }
+            SetStaticField("PlayerMovement", "TestMoveOverride", null);
+            Time.timeScale = 1f;
+            Debug.Log("[Playtest] OUTWARD level 4: " + outside + " of 24 ways lead out of the old pond; " + far);
+            yield return Screenshot("N0-outward");
+        }
+
         // Which flies can be got to at all?
         private static void FliesInReach(int level)
         {
