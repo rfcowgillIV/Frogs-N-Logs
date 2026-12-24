@@ -676,6 +676,100 @@ namespace FrogsNLogs.Tests
             Assert.IsEmpty(string.Join("\n", wants.ToArray()), "Something about the party's trip isn't right");
         }
 
+        // ---------- both bosses and both endings, with friends ----------
+
+        [UnityTest, Timeout(600000)]
+        public IEnumerator T65_TeamBossesAndEndings()
+        {
+            wants.Clear();
+            yield return LoadLevel();
+            SetStaticProp("GameSettings", "Graphics", Enum("GraphicsTier", "High"));
+            SetStaticField("World", "Quick", true);
+            Call(FrogsUIObject, "OpenParty");
+            Sit("Robot", true);
+            Sit("Robot");
+            Sit("Robot");
+            ChoosePlay("TeamUp", 1);
+            yield return LetsGo();
+            object levels = GetStaticProp("LevelManager", "Instance");
+
+            // The Great Owl.
+            yield return GoTo(6);
+            KeepAllSafe();
+            SetStaticField("ScoreCounter", "score", (int)Ask(levels, "NextGoal"));
+            yield return WaitFor(() => GetStaticProp("BossOwl", "Active") != null, 10f);
+            object owl = GetStaticProp("BossOwl", "Active");
+            Want(owl != null, "The Great Owl should come for a team, too");
+            if (owl != null)
+            {
+                foreach (object f in AllFrogs) SetOn(f, "InvulnerableUntil", 0f);
+                yield return new WaitForSeconds(7f);
+                yield return Screenshot("M0-team-owl");
+                // The first frog's out of it: the others play on, and so does the owl.
+                if (!(bool)GetField(Frog(0), "Bubbled")) GameType("Party").GetMethod("CaughtOne").Invoke(null, new[] { Frog(0) });
+                for (int i = 1; i < 3; i++) SetOn(Frog(i), "InvulnerableUntil", Time.time + 60f);
+                int dives = (int)GetStatic("BossOwl", "Dives");
+                yield return new WaitForSeconds(6f);
+                Want((int)GetStatic("BossOwl", "Dives") > dives, "The owl should go for whoever's still up");
+                Want(IsPlaying(), "...and the round goes on");
+                yield return Screenshot("M1-team-owl-bubble");
+                Tell(owl, "Survive");
+                yield return new WaitForSecondsRealtime(1.5f);
+                Want((bool)Ask(FrogsUIObject, "CreditsShowing"), "Beating the owl should roll the credits");
+                yield return Screenshot("M2-team-credits");
+                FindButton("On to Chapter 2").onClick.Invoke();
+                yield return null;
+                yield return Arrived();
+                yield return new WaitForSeconds(0.8f);
+                Want((int)Ask(levels, "Level") == 7 && IsPlaying(), "On to River Run");
+                Want(AllFrogs.Count == 3 && PartyIs("Active"), "...all three of them");
+                for (int i = 0; i < 3; i++) Want(Body(i).gameObject.activeInHierarchy && !(bool)GetField(Frog(i), "Bubbled"), "Frog " + i + " should be up and about on the river");
+            }
+
+            // The Snapping Turtle.
+            yield return GoTo(13);
+            KeepAllSafe();
+            SetStaticField("ScoreCounter", "score", (int)Ask(levels, "NextGoal"));
+            yield return null; yield return null;
+            yield return Arrived();
+            object turtle = Place();
+            Want(turtle != null && turtle.GetType().Name == "BossTurtle", "Home at last? (" + turtle + ")");
+            if (turtle != null && turtle.GetType().Name == "BossTurtle")
+            {
+                KeepAllSafe();
+                Tell(turtle, "Wake");
+                yield return new WaitForSeconds(5f);
+                yield return Screenshot("M3-team-turtle");
+                GameType("Party").GetMethod("CaughtOne").Invoke(null, new[] { Frog(0) });
+                yield return new WaitForSeconds(3f);
+                Want(IsPlaying(), "Two up, one in a bubble: still playing");
+                for (int i = 0; i < 3; i++) { yield return new WaitForSeconds(0.3f); Tell(turtle, "EatNow"); yield return new WaitForSeconds(3.7f); }
+                Want((bool)Ask(turtle, "Leaving"), "Three logs and it gives up");
+                yield return new WaitForSeconds(4.5f);
+                yield return Arrived();
+            }
+
+            // The fair, for everybody.
+            object fair = Place();
+            Want(fair != null && fair.GetType().Name == "WorldFair", "Then it's party time for all three (" + fair + ")");
+            if (fair != null && fair.GetType().Name == "WorldFair")
+            {
+                for (int i = 0; i < 3; i++) Want(!(bool)GetField(Frog(i), "Bubbled"), "Nobody misses the fair in a bubble (" + i + ")");
+                yield return new WaitForSeconds(8f);
+                yield return Screenshot("M4-team-fair");
+                fair.GetType().GetProperty("SecondsLeft").SetValue(fair, 0.2f);
+                yield return new WaitForSecondsRealtime(1.5f);
+                Want((bool)Ask(FrogsUIObject, "CreditsShowing"), "The credits should roll at the end");
+                Want(AllVisibleText().Contains("You made it home!"), "They made it home");
+                FindButton("Back to title").onClick.Invoke();
+                yield return new WaitForSecondsRealtime(1.5f);
+                for (int i = 0; i < 20; i++) yield return null;
+                Want(Showing("titlePanel") && AllFrogs.Count == 1 && !PartyIs("Active"), "Back to the title, and just the one frog");
+            }
+            SetStaticProp("LevelProgress", "StartLevel", 1);
+            Assert.IsEmpty(string.Join("\n", wants.ToArray()), "Something about the endings isn't right");
+        }
+
         // ---------- pictures for the first six pages ----------
 
         [UnityTest, Timeout(400000)]
