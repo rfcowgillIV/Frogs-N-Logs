@@ -164,6 +164,11 @@ namespace FrogsNLogs.Tests
             foreach (Transform root in roots)
                 foreach (MeshRenderer r in root.GetComponentsInChildren<MeshRenderer>(true))
                 {
+                    // (The fair's light bulbs twinkle. And the critters breathe; friends are told about those anyway.)
+                    if (r.gameObject.name == "Sphere" && r.transform.parent != null && r.transform.parent.name == "Biome: County Fair") continue;
+                    bool critter = false;
+                    for (Transform up = r.transform; up != null; up = up.parent) critter |= up.name.StartsWith("Critter: ");
+                    if (critter) continue;
                     Vector3 p = r.transform.position;
                     all.Add(r.gameObject.name + " (" + r.transform.parent.name + ") at " + p.x.ToString("0.0") + ", " + p.y.ToString("0.0") + ", " + p.z.ToString("0.0") + ", size " + r.transform.lossyScale.x.ToString("0.00"));
                 }
@@ -240,6 +245,7 @@ namespace FrogsNLogs.Tests
             Want((float)Ask(Pal, "FrogsOff") < 0.25f, name + ": the frogs are " + Ask(Pal, "FrogsOff") + " m out");
             Want((float)Ask(Pal, "SceneryOff") < 0.03f, name + ": the scenery's " + Ask(Pal, "SceneryOff") + " m out");
             Want((float)Ask(Pal, "SceneryTwist") < 2f, name + ": the scenery's turned " + Ask(Pal, "SceneryTwist") + " degrees the wrong way");
+            Want((float)Ask(Pal, "TwistedShare") < 0.004f, name + ": some of it's facing the wrong way: " + Tell(Pal, "Report"));
             Want((float)Ask(Pal, "KindsWrong") < 0.35f, name + ": the wrong kinds of fly");
             // (A few can come or go between one look and the next. It mustn't stay that way.)
             Want((float)Ask(Pal, "CastOff") < 1.5f && (int)Ask(Pal, "CastWorst") <= 8, name + ": " + Ask(Pal, "CastOff") + " flies and things out on average, " + Ask(Pal, "CastWorst") + " at worst");

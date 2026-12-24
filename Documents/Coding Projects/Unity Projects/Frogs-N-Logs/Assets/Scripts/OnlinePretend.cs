@@ -249,6 +249,7 @@ public class OnlinePretend : ILine
     public int CastWorst { get { return castWorst; } }
     public float CastOff { get { return checks > 2 ? castWrong / (float)(checks - 2) : 99f; } }
     public float SceneryTwist { get { return sceneryChecks > 0 ? (float)(sceneryTwist / sceneryChecks) : 0f; } }
+    public float TwistedShare { get { return sceneryChecks > 0 ? twisted / (float)sceneryChecks : 0f; } } // (facing quite the wrong way)
     public float KindsWrong { get { return checks > 2 ? kindsWrong / (float)(checks - 2) : 1f; } }
 
     public string Report()

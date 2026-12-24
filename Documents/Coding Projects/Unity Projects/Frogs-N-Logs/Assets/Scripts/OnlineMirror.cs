@@ -127,6 +127,8 @@ public class OnlineSender
         public float rate;
         public double changed = -99.0;
         public int echoes;                          // told twice more when it stops, in case the last word got lost
+        public double poseChanged;                  // the same for its turning, size and so on, while it's still going
+        public int poseEchoes;
         public bool everything;                     // somebody's just arrived: say it all, whether it's changed or not
     }
 
@@ -338,7 +340,20 @@ public class OnlineSender
             moved = turned = flipped = true;
             grew = b.wantsSize;
         }
-        else if (moved || turned || grew || flipped) { b.changed = now; b.echoes = 2; }
+        else if (moved || turned || grew || flipped)
+        {
+            b.changed = now;
+            b.echoes = 2;
+            // Something that turns once and then keeps going (the lawnmower) only says so once, and
+            // quick messages can get lost. So it's said again a couple of times on the way.
+            if (turned || grew || flipped) { b.poseChanged = now; b.poseEchoes = 2; }
+            else if (b.poseEchoes > 0 && now - b.poseChanged >= (b.poseEchoes == 2 ? 0.2 : 0.8))
+            {
+                b.poseEchoes--;
+                turned = flipped = true;
+                grew = b.wantsSize;
+            }
+        }
         else
         {
             // It's stopped. Say so again a little later (quick messages can get lost).

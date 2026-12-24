@@ -126,7 +126,7 @@ public class OnlineRehearsal : MonoBehaviour
     void LateUpdate()
     {
         speed = Mathf.Lerp(speed, Time.unscaledDeltaTime, 0.05f);
-        if (!Playing || !Online.On || Time.unscaledTimeAsDouble < nextNote) return;
+        if (!Playing || !Online.On || (!hosting && Online.Receiver == null) || Time.unscaledTimeAsDouble < nextNote) return;
         nextNote = Time.unscaledTimeAsDouble + 0.1;
         CultureInfo c = CultureInfo.InvariantCulture;
         var s = new StringBuilder();
