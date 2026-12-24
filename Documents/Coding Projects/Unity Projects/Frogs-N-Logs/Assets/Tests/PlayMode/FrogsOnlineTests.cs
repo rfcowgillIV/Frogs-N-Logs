@@ -210,6 +210,8 @@ namespace FrogsNLogs.Tests
             Want(looks > seconds * 2f, name + ": only " + looks + " looks");
             Want((float)Ask(Pal, "FrogsOff") < 0.25f, name + ": the frogs are " + Ask(Pal, "FrogsOff") + " m out");
             Want((float)Ask(Pal, "SceneryOff") < 0.03f, name + ": the scenery's " + Ask(Pal, "SceneryOff") + " m out");
+            Want((float)Ask(Pal, "SceneryTwist") < 1.5f, name + ": the scenery's turned " + Ask(Pal, "SceneryTwist") + " degrees the wrong way");
+            Want((float)Ask(Pal, "KindsWrong") < 0.35f, name + ": the wrong kinds of fly");
             Want((int)Ask(Pal, "CastWorst") <= 4, name + ": " + Ask(Pal, "CastWorst") + " flies and things out");
             HangUpAll();
             yield return new WaitForSecondsRealtime(0.6f);

@@ -127,6 +127,7 @@ public class OnlineSender
         public float rate;
         public double changed = -99.0;
         public int echoes;                          // told twice more when it stops, in case the last word got lost
+        public bool everything;                     // somebody's just arrived: say it all, whether it's changed or not
     }
 
     private class Actor
@@ -177,7 +178,8 @@ public class OnlineSender
     public void Enter(Cast cast, GameObject go)
     {
         if (go == null) return;
-        foreach (Actor old in actors) if (old.go == go) return;
+        // (Flies get used again: this might be one that was eaten a moment ago, and it might be a different kind now.)
+        for (int i = actors.Count - 1; i >= 0; i--) if (actors[i].go == go) Exit(i);
         // (Two numbers each. They go round and round, so a late message is never about the wrong thing.)
         int tries = 0;
         do
@@ -202,6 +204,14 @@ public class OnlineSender
         }
         actors.Add(a);
         Online.Tell(Online.Word.Enter, w => Introduce(a, w));
+    }
+
+    private void Exit(int i)
+    {
+        ushort number = actors[i].number;
+        Online.Tell(Online.Word.Exit, w => w.U16(number));
+        taken.Remove(number);
+        actors.RemoveAt(i);
     }
 
     // What it takes to make one of these.
@@ -246,6 +256,13 @@ public class OnlineSender
         }
     }
 
+    // Say where everything is again.
+    public void SayItAll()
+    {
+        foreach (Bit b in scenery) b.everything = true;
+        foreach (Actor a in actors) { a.root.everything = true; if (a.second != null) a.second.everything = true; }
+    }
+
     public void Clear()
     {
         actors.Clear();
@@ -261,11 +278,7 @@ public class OnlineSender
         for (int i = actors.Count - 1; i >= 0; i--)
         {
             Actor a = actors[i];
-            if (a.go != null && a.go.activeInHierarchy) continue;
-            ushort number = a.number;
-            Online.Tell(Online.Word.Exit, w => w.U16(number));
-            taken.Remove(number);
-            actors.RemoveAt(i);
+            if (a.go == null || !a.go.activeInHierarchy) Exit(i);
         }
 
         Moving = 0;
@@ -317,7 +330,13 @@ public class OnlineSender
         bool moved = (p - b.at).sqrMagnitude > 0.00003f, turned = Mathf.Abs(Quaternion.Dot(q, b.turn)) < 0.99998f;
         bool grew = b.wantsSize && (s - b.size).sqrMagnitude > 0.00003f * Mathf.Max(0.01f, b.size.sqrMagnitude);
         bool flipped = on != b.on || Mathf.Abs(rate - b.rate) > 0.5f;
-        if (moved || turned || grew || flipped) { b.changed = now; b.echoes = 2; }
+        if (b.everything)
+        {
+            b.everything = false;
+            moved = turned = flipped = true;
+            grew = b.wantsSize;
+        }
+        else if (moved || turned || grew || flipped) { b.changed = now; b.echoes = 2; }
         else
         {
             // It's stopped. Say so again a little later (quick messages can get lost).
@@ -328,7 +347,11 @@ public class OnlineSender
             flipped = true;
         }
         Moving++;
-        b.at = p; b.turn = q; b.size = s; b.on = on; b.rate = rate;
+        // (Only what's really said. A log that drifts along while it slowly turns has to add its turning up.)
+        if (moved) b.at = p;
+        if (turned) b.turn = q;
+        if (grew) b.size = s;
+        if (flipped) { b.on = on; b.rate = rate; }
         Wire w = Room(ref o, now, ref packets, send);
         bool near = Wire.IsNear(p);
         w.U16(b.number).U8((moved ? 1 : 0) | (turned ? 2 : 0) | (grew ? 4 : 0) | (flipped ? 8 : 0) | (near ? 16 : 0));

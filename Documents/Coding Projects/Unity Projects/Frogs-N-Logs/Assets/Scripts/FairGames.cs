@@ -493,7 +493,7 @@ public class LogRollGame : FairGame
         if (Mathf.Abs(log.speed) > 0.8f && Random.value < dt * 6f) StoryPuffs.Land(new Vector3(Random.Range(-HalfLong, HalfLong), 0f, Middle.z + Mathf.Sign(log.speed) * 1.2f), 0.4f, 0.3f);
         if (!Going) return;
         int on = 0, people = 0;
-        for (int i = 0; i < Frogs.All.Count; i++)
+        for (int i = 0; i < Frogs.All.Count && i < Party.Seats.Count; i++) // (no seats: somebody's just quit)
         {
             if (!dry[i]) continue;
             on++;

@@ -12,7 +12,7 @@ using UnityEngine;
 public class OnlinePretend : ILine
 {
     private class Bit { public double when; public byte[] data; public bool sure; }
-    private class Note { public double when; public Vector3[] frogs; public bool[] bubbled; public Vector3 bird; public int flies, cast, place, score; public Vector3[] scenery; }
+    private class Note { public double when; public Vector3[] frogs; public bool[] bubbled; public Vector3 bird; public int flies, cast, place, score; public Vector3[] scenery; public Quaternion[] turned; public string kinds; }
 
     private static readonly List<Bit> tape = new List<Bit>();
     private static readonly List<Note> notes = new List<Note>();
@@ -96,6 +96,7 @@ public class OnlinePretend : ILine
             var word = (Online.Word)w.U8();
             Wire what = w.Inside(new Wire(), true);
             if (word == Online.Word.Room) { int load = what.U8(); answers.Enqueue(() => FriendSays(Online.Word.Loaded, o => o.U8(load))); }
+            if (word == Online.Word.Place) answers.Enqueue(() => FriendSays(Online.Word.SayItAll, o => { }));
             if (word == Online.Word.Scene) { int level = what.U8(); if (what.Flag()) level = WorldStyles.TurtlePond; answers.Enqueue(() => FriendSays(Online.Word.There, o => o.U8(level))); }
         }
     }
@@ -114,8 +115,22 @@ public class OnlinePretend : ILine
         for (int i = 0; i < n.frogs.Length; i++) { n.frogs[i] = Frogs.All[i].Position; n.bubbled[i] = Frogs.All[i].Bubbled; }
         n.bird = SceneRefs.Bird != null ? SceneRefs.Bird.transform.position : Vector3.zero;
         n.scenery = new Vector3[Online.Sender.SceneryCount];
-        for (int i = 0; i < n.scenery.Length; i++) { Transform s = Online.Sender.Scenery(i); if (s != null) n.scenery[i] = s.position; }
+        n.turned = new Quaternion[n.scenery.Length];
+        for (int i = 0; i < n.scenery.Length; i++) { Transform s = Online.Sender.Scenery(i); if (s != null) { n.scenery[i] = s.position; n.turned[i] = s.rotation; } }
+        n.kinds = Kinds();
         notes.Add(n);
+    }
+
+    // How many of each kind of fly.
+    private static string Kinds()
+    {
+        var many = new int[4];
+        foreach (GameObject fly in FlySpawner.ActiveFlies)
+        {
+            FlyKind k = fly != null ? fly.GetComponent<FlyKind>() : null;
+            if (k != null) many[(int)k.Kind]++;
+        }
+        return many[0] + "/" + many[1] + "/" + many[2] + "/" + many[3];
     }
 
     // ------------------------------------------------------------ then: being the friend
@@ -172,7 +187,9 @@ public class OnlinePretend : ILine
     // ---- is it the same? ----
     private int checks, noted;
     private float frogOff, frogWorst, birdWorst, sceneryWorst;
-    private double sceneryOff;
+    private double sceneryOff, sceneryTwist;
+    private int twisted, kindsWrong;
+    private string mostTwisted = "", kindsSeen = "";
     private long sceneryChecks, sceneryWrong;
     private int bubblesWrong, castWorst, fliesWorst, scoreWorst;
     private string worstScenery = "";
@@ -198,6 +215,8 @@ public class OnlinePretend : ILine
         if (SceneRefs.Bird != null) birdWorst = Mathf.Max(birdWorst, (SceneRefs.Bird.transform.position - n.bird).magnitude - slack);
         castWorst = Mathf.Max(castWorst, Mathf.Abs(Online.Receiver.CastCount - n.cast));
         fliesWorst = Mathf.Max(fliesWorst, Mathf.Abs(FlySpawner.ActiveFlies.Count - n.flies));
+        string kinds = Kinds();
+        if (kinds != n.kinds) { kindsWrong++; kindsSeen = n.kinds + " looks like " + kinds; }
         scoreWorst = Mathf.Max(scoreWorst, Mathf.Abs(ScoreCounter.score - n.score));
         for (int i = 0; i < n.scenery.Length; i++)
         {
@@ -207,6 +226,12 @@ public class OnlinePretend : ILine
             sceneryOff += Mathf.Min(d, 0.5f); // (things that go off one side and come back on the other can be a moment out)
             sceneryChecks++;
             if (d > 0.5f) sceneryWrong++;
+            else
+            {
+                float a = Quaternion.Angle(s.rotation, n.turned[i]);
+                sceneryTwist += Mathf.Min(a, 45f);
+                if (a > 25f && d < 0.05f && s.GetComponentInParent<StoryBird>() == null) { twisted++; mostTwisted = (s.parent != null ? s.parent.name + "/" : "") + s.name; }
+            }
             if (d > sceneryWorst) { sceneryWorst = d; worstScenery = i + " " + (s.parent != null ? s.parent.name + "/" : "") + s.name; }
         }
     }
@@ -217,12 +242,15 @@ public class OnlinePretend : ILine
     public float BirdWorst { get { return birdWorst; } }
     public float SceneryOff { get { return sceneryChecks > 0 ? (float)(sceneryOff / sceneryChecks) : 0f; } }
     public int CastWorst { get { return castWorst; } }
+    public float SceneryTwist { get { return sceneryChecks > 0 ? (float)(sceneryTwist / sceneryChecks) : 0f; } }
+    public float KindsWrong { get { return checks > 2 ? kindsWrong / (float)(checks - 2) : 1f; } }
 
     public string Report()
     {
         var s = new StringBuilder();
         s.Append(checks).Append(" looks: frogs ").Append(FrogsOff.ToString("0.000")).Append(" m out on average, ").Append(frogWorst.ToString("0.00")).Append(" at worst; eagle ").Append(birdWorst.ToString("0.00"));
         s.Append("; scenery ").Append(SceneryOff.ToString("0.0000")).Append(", ").Append(sceneryWorst.ToString("0.00")).Append(" at worst (").Append(worstScenery).Append("), ").Append(sceneryWrong).Append(" of ").Append(sceneryChecks).Append(" more than half a metre");
+        s.Append(", turned ").Append(SceneryTwist.ToString("0.00")).Append(" degrees out on average (").Append(twisted).Append(" a lot: ").Append(mostTwisted).Append("); kinds of fly wrong ").Append(kindsWrong).Append(" times (").Append(kindsSeen).Append(")");
         s.Append("; cast ").Append(castWorst).Append(" out, flies ").Append(fliesWorst).Append(", score ").Append(scoreWorst).Append(", bubbles ").Append(bubblesWrong).Append(" wrong");
         return s.ToString();
     }

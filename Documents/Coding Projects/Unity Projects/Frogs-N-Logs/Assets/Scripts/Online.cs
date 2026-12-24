@@ -48,7 +48,7 @@ public class Online : MonoBehaviour
     public enum Word
     {
         Hi, Welcome, Sorry, Bye, Room, Loaded, Scene, There, Place, Enter, Exit, Status, Over, Finished,
-        Sound, Note, Music, Puff, Say, Pop, Wash, Shake, Tongue, Crack, World, Met, Rumble, Press, Ask
+        Sound, Note, Music, Puff, Say, Pop, Wash, Shake, Tongue, Crack, World, Met, Rumble, Press, Ask, SayItAll
     }
 
     public enum Stage { LineUp, Picking, Playing, Over }
@@ -369,6 +369,7 @@ public class Online : MonoBehaviour
         {
             case Word.Loaded: f.loaded = w.U8(); break;
             case Word.There: f.there = w.U8(); break;
+            case Word.SayItAll: sender.SayItAll(); break;
             case Word.Press:
                 int button = w.U8();
                 if (seat != null && button < Buttons.Length) seat.Pad.Press(Buttons[button]);
@@ -825,7 +826,10 @@ public class Online : MonoBehaviour
                 if (ui != null && ui.CreditsShowing) ui.CloseCredits();
                 LevelManager.Instance.Follow(level, turtle);
                 break;
-            case Word.Place: receiver.HearPlace(w); break;
+            case Word.Place:
+                receiver.HearPlace(w);
+                TellHost(Word.SayItAll, null); // (things will have moved on while we were getting here)
+                break;
             case Word.Enter: receiver.Enter(w); break;
             case Word.Exit: receiver.Exit((ushort)w.U16()); break;
             case Word.Status: ReadStatus(w); break;
