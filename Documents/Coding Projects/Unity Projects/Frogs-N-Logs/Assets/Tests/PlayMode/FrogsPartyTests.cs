@@ -719,6 +719,17 @@ namespace FrogsNLogs.Tests
             int lost = 0;
             foreach (object o in flies) if (o != null && !(bool)GameType("PlayArea").GetMethod("CanReach").Invoke(null, new object[] { ((GameObject)o).transform.position })) lost++;
             Assert.LessOrEqual(lost, 3, "Flies should be somewhere a frog can get to");
+            // ...and that doesn't depend on where he happens to be: out past the wall, the pond's still there.
+            PutFrog(0, new Vector3(0f, 0f, 60f));
+            yield return null;
+            var spawner = Object.FindFirstObjectByType(GameType("FlySpawner"));
+            int bad = 0;
+            for (int i = 0; i < 40; i++)
+            {
+                object spot = spawner.GetType().GetMethod("RandomPosition").Invoke(spawner, null);
+                if (!(bool)GameType("PlayArea").GetMethod("CanReach").Invoke(null, new[] { spot })) bad++;
+            }
+            Assert.LessOrEqual(bad, 2, "New flies land in reach, even with the frog in an awkward spot");
             Debug.Log("[Playtest] OUTWARD level 4: " + outside + " of 24 ways lead out of the old pond; " + far);
             yield return Screenshot("N0-outward");
         }

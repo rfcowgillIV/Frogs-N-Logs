@@ -455,3 +455,6 @@ Two old bugs found and fixed on the way (they're in the live game too, until thi
 ### The line for online play (`OnlineLine.cs`), not in the menus yet
 - One player hosts and gets a code; friends type it in. Unity's relay over a secure web socket, so web and app players can mix. No chat, no list of games.
 - Test T68 (two copies of the line on one computer).
+
+### Fixed
+- Flies could still land out of reach while the frog was wedged against the rocks: what can be reached is measured from the middle of the pond now, not from the frog (`PlayArea.CanReach`, test T66).
