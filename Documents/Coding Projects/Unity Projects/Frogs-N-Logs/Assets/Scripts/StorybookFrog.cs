@@ -21,6 +21,15 @@ public class StorybookFrog : MonoBehaviour
         return go;
     }
 
+    // Put on a patterned coat (Shop.cs), or "Plain" to be painted one colour, or null to be green.
+    public string Coat { get; private set; }
+    public void Paint(string coat)
+    {
+        if (coat == Coat) return;
+        Coat = coat;
+        StoryModel.Repaint(gameObject, "Frog", coat);
+    }
+
     private void Find()
     {
         rig = transform.Find("Rig");

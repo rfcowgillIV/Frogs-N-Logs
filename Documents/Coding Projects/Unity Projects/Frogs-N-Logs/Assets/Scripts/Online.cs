@@ -25,7 +25,7 @@ using UnityEngine.SceneManagement;
 [DefaultExecutionOrder(-200)] // friends' frogs are put in place before anything looks at them
 public class Online : MonoBehaviour
 {
-    public const int Version = 1;       // both sides have to have the same (goes up when the messages or the places change)
+    public const int Version = 2;       // both sides have to have the same (goes up when the messages or the places change)
 
     public static bool Hosting { get; private set; }
     // We're a friend, watching the host's game and playing in it. (Still true for the last moment after

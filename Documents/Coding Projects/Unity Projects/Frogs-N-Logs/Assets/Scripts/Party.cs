@@ -64,6 +64,7 @@ public class Party : MonoBehaviour
         public string name;
         public Hero hero;
         public Color tint = Color.white;    // the frog's skin
+        public string coat;                 // ...or a patterned one (Shop.cs)
         public Color colour;                // his name tag, ring and score
     }
 
@@ -79,6 +80,17 @@ public class Party : MonoBehaviour
         new Outfit { name = "Marmalade", hero = Hero.Marmalade, colour = new Color(1f, 0.66f, 0.38f) },
         new Outfit { name = "Shadow", hero = Hero.Shadow, colour = new Color(0.70f, 0.76f, 0.92f) },
         new Outfit { name = "2017 frog", hero = Hero.Frog2017, colour = new Color(0.60f, 0.76f, 0.44f) },
+        // Dec 2026: the patterned coats. (At a party everybody can try everything.)
+        new Outfit { name = "Bumblebee", coat = "Bumblebee", colour = new Color(1f, 0.80f, 0.16f) },
+        new Outfit { name = "Moo frog", coat = "Moo", colour = new Color(0.96f, 0.93f, 0.90f) },
+        new Outfit { name = "Strawberry", coat = "Strawberry", colour = new Color(1f, 0.38f, 0.42f) },
+        new Outfit { name = "Watermelon", coat = "Watermelon", colour = new Color(0.42f, 0.86f, 0.50f) },
+        new Outfit { name = "Koi frog", coat = "Koi", colour = new Color(1f, 0.70f, 0.52f) },
+        new Outfit { name = "Tree frog", coat = "TreeFrog", colour = new Color(0.36f, 0.94f, 0.36f) },
+        new Outfit { name = "Gingerbread", coat = "Gingerbread", colour = new Color(0.88f, 0.60f, 0.34f) },
+        new Outfit { name = "Candy cane", coat = "CandyCane", colour = new Color(1f, 0.56f, 0.56f) },
+        new Outfit { name = "Patchwork", coat = "Patchwork", colour = new Color(0.62f, 0.86f, 0.90f) },
+        new Outfit { name = "Galaxy frog", coat = "Galaxy", colour = new Color(0.62f, 0.52f, 1f) },
     };
 
     public static Outfit OutfitOf(int player) { return Outfits[player < Seats.Count ? Seats[player].Outfit : 0]; }
@@ -300,8 +312,8 @@ public class Party : MonoBehaviour
         for (int i = 0; i < Seats.Count && i < Frogs.All.Count; i++)
         {
             Outfit o = Outfits[Seats[i].Outfit];
-            SpecialCoat.On(Frogs.All[i], null);
-            GameDirector.Instance.Dress(Frogs.All[i], o.hero, o.tint, false, Seats[i].Hat);
+            GameDirector.Instance.Dress(Frogs.All[i], o.hero, o.tint, false, Seats[i].Hat, o.coat);
+            SpecialCoat.On(Frogs.All[i], o.coat == "Galaxy" ? "skin.galaxy" : null);
         }
         ClearRings();
     }

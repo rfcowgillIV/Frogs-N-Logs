@@ -110,7 +110,7 @@ jobs:
           set +e
           docker run --rm \
             -e UNITY_SERIAL -e UNITY_EMAIL -e UNITY_PASSWORD -e UNITY_LICENSE \
-            -e LOOK_ONLY="${{ contains(github.event.head_commit.message, '[look]') && 'T53' || contains(github.event.head_commit.message, '[chapter]') && 'T5[45]' || contains(github.event.head_commit.message, '[ending]') && 'T6[36]' || contains(github.event.head_commit.message, '[cloud]') && 'T(41|6[78])' || contains(github.event.head_commit.message, '[online]') && 'T(69|7[0-2])' || contains(github.event.head_commit.message, '[rehearsal]') && 'T68' || contains(github.event.head_commit.message, '[party]') && 'T(5[6-9]|6)' || '' }}" \
+            -e LOOK_ONLY="${{ contains(github.event.head_commit.message, '[look]') && 'T53' || contains(github.event.head_commit.message, '[chapter]') && 'T5[45]' || contains(github.event.head_commit.message, '[ending]') && 'T6[36]' || contains(github.event.head_commit.message, '[cloud]') && 'T(41|6[78])' || contains(github.event.head_commit.message, '[online]') && 'T(69|7[0-2])' || contains(github.event.head_commit.message, '[rehearsal]') && 'T68' || contains(github.event.head_commit.message, '[skins]') && 'T(50|56|73)' || contains(github.event.head_commit.message, '[party]') && 'T(5[6-9]|6)' || '' }}" \
             -e FROGS_LONG="${{ contains(github.event.head_commit.message, '[online]') && '1' || '' }}" \
             -e PROJECT_PATH -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" \
             -e FROGS_BUILD_PATH="/work/unity-build/FrogsNLogs.x86_64" \
@@ -155,6 +155,7 @@ jobs:
                 # "[look]" in the commit message: only the Storybook pictures, no web build.
                 # "[chapter]": only the tour of Chapter 2. "[party]": only the tests of the party update.
                 # "[cloud]": only save codes and cloud save. "[online]": playing online, in every place.
+                # "[skins]": the frogs in the shop and at a party.
                 filter=""; [ -n "$LOOK_ONLY" ] && filter="-testFilter $LOOK_ONLY"
                 timeout --signal=KILL 3900 unity-editor -batchmode -accept-apiupdate \
                   -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD" \
@@ -280,7 +281,7 @@ jobs:
 
       # Two real copies of the Linux build play each other online, with nobody at the controls.
       - name: Online rehearsal
-        if: always() && github.ref_name == 'party' && !contains(github.event.head_commit.message, '[look]') && !contains(github.event.head_commit.message, '[chapter]') && !contains(github.event.head_commit.message, '[ending]') && !contains(github.event.head_commit.message, '[cloud]') && !contains(github.event.head_commit.message, '[party]')
+        if: always() && github.ref_name == 'party' && !contains(github.event.head_commit.message, '[look]') && !contains(github.event.head_commit.message, '[chapter]') && !contains(github.event.head_commit.message, '[ending]') && !contains(github.event.head_commit.message, '[cloud]') && !contains(github.event.head_commit.message, '[party]') && !contains(github.event.head_commit.message, '[skins]')
         run: |
           [ -f unity-build/FrogsNLogs.x86_64 ] || { echo "No build to rehearse with"; exit 0; }
           sudo apt-get update -q >/dev/null; sudo apt-get install -y -q xvfb libgl1 libgl1-mesa-dri libglx-mesa0 >/dev/null

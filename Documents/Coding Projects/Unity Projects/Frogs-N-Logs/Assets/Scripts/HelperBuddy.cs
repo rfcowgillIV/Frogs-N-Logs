@@ -90,6 +90,13 @@ public class HelperBuddy : MonoBehaviour
             if (pal != null)
             {
                 pal.name = "Frog (helper model)";
+                // (He keeps his own coat on while you're out being somebody else.)
+                Shop.Item skin = Shop.Find(Shop.EquippedSkin);
+                if (skin != null && (skin.coat != null || skin.tint != Color.white))
+                {
+                    pal.GetComponent<StorybookFrog>().Paint(skin.coat ?? "Plain");
+                    if (skin.coat == null) foreach (Renderer r in pal.GetComponentsInChildren<Renderer>(true)) GameDirector.Tint(r, skin.tint, skin.id == "skin.gold");
+                }
                 visual = pal.transform;
                 FitModel(pal, transform, 1.25f);
                 return;

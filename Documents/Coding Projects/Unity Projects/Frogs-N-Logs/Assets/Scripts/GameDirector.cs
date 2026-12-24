@@ -392,18 +392,37 @@ public class GameDirector : MonoBehaviour
     {
         if (Party.Active) return; // (everyone's picked their own: Party.cs)
         Shop.Item skin = Shop.Find(Shop.EquippedSkin);
-        Dress(Frogs.One, Heroes.Picked, skin != null ? skin.tint : Color.white, skin != null && skin.id == "skin.gold", Shop.EquippedHat);
+        Dress(Frogs.One, Heroes.Picked, skin != null ? skin.tint : Color.white, skin != null && skin.id == "skin.gold", Shop.EquippedHat, skin != null ? skin.coat : null);
         SpecialCoat.On(Frogs.One, Shop.EquippedSkin);
         HelperBuddy.Refresh();
     }
 
     // Dec 2026: who a frog is, what colour, and what's on his head.
-    public void Dress(FrogState f, Hero hero, Color tint, bool golden, string hatId)
+    // coat: a patterned one (Shop.cs), or null for a frog who's all one colour.
+    public void Dress(FrogState f, Hero hero, Color tint, bool golden, string hatId, string coat = null)
     {
-        using (Frogs.TurnOf(f)) DressUp(f, hero, tint, golden, hatId);
+        using (Frogs.TurnOf(f)) DressUp(f, hero, tint, golden, hatId, coat);
     }
 
-    private void DressUp(FrogState f, Hero hero, Color tint, bool golden, string hatId)
+    // The colour of a frog's skin, on one of his parts.
+    public static void Tint(Renderer r, Color tint, bool golden)
+    {
+        var block = new MaterialPropertyBlock();
+        r.GetPropertyBlock(block);
+        if (tint == Color.white) block.Clear();
+        else
+        {
+            // Nov 2026: the cartoon frog's texture is dark green, so multiplying it by a
+            // colour couldn't make it pink or gold. Recolour it instead (FrogsToon _Recolor).
+            block.SetColor("_Color", tint);                                   // 2017 shader
+            block.SetColor("_Recolor", new Color(tint.r, tint.g, tint.b, 1f)); // cartoon frog
+            block.SetFloat("_Shine", golden ? 1f : 0.2f);                      // gold shines
+            block.SetFloat("_RimStrength", golden ? 0.6f : 0.25f);
+        }
+        r.SetPropertyBlock(block);
+    }
+
+    private void DressUp(FrogState f, Hero hero, Color tint, bool golden, string hatId, string coat)
     {
         if (frog == null) return;
         CharacterVisual visual = frog.GetComponent<CharacterVisual>();
@@ -416,25 +435,17 @@ public class GameDirector : MonoBehaviour
         }
         f.Hero = hero;
 
-        var block = new MaterialPropertyBlock();
+        // (A patterned coat has its own colours. The 2017 frog can't wear one, so he gets the nearest plain one.)
+        StorybookFrog storybookFrog = frog.GetComponentInChildren<StorybookFrog>(true);
+        if (storybookFrog != null) storybookFrog.Paint(coat ?? (tint == Color.white ? null : "Plain"));
         bool animal = Heroes.Of(hero).model != null;
         foreach (Renderer r in frog.GetComponentsInChildren<Renderer>(true))
         {
             if (f.Hat != null && r.transform.IsChildOf(f.Hat.transform)) continue;
             if (r is LineRenderer || r is ParticleSystemRenderer) continue;
             if (animal && r.GetComponentInParent<StorybookDog>() != null) continue; // (they have their own coats)
-            r.GetPropertyBlock(block);
-            if (tint == Color.white) block.Clear();
-            else
-            {
-                // Nov 2026: the cartoon frog's texture is dark green, so multiplying it by a
-                // colour couldn't make it pink or gold. Recolour it instead (FrogsToon _Recolor).
-                block.SetColor("_Color", tint);                                   // 2017 shader
-                block.SetColor("_Recolor", new Color(tint.r, tint.g, tint.b, 1f)); // cartoon frog
-                block.SetFloat("_Shine", golden ? 1f : 0.2f);                      // gold shines
-                block.SetFloat("_RimStrength", golden ? 0.6f : 0.25f);
-            }
-            r.SetPropertyBlock(block);
+            bool patterned = coat != null && storybookFrog != null && r.transform.IsChildOf(storybookFrog.transform);
+            Tint(r, patterned ? Color.white : tint, golden);
         }
 
         if (hatId == f.HatOn && f.Hat != null) return; // (a new round starts with a new frog, and no hat)

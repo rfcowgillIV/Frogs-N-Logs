@@ -1253,12 +1253,12 @@ public partial class FrogsUI : MonoBehaviour
         grid.constraintCount = 2;
         grid.childAlignment = TextAnchor.UpperCenter;
         int bought = 0;
-        foreach (Shop.Item item in Shop.Items) if (!item.IsReward) bought++;
+        foreach (Shop.Item item in Shop.Items) if (!item.IsReward && item.group != "skin") bought++;
         gridGo.AddComponent<LayoutElement>().preferredHeight = Mathf.CeilToInt(bought / 2f) * 57f;
 
         foreach (Shop.Item item in Shop.Items)
         {
-            if (item.IsReward) continue; // Dec 2026: rewards have their own section below
+            if (item.IsReward || item.group == "skin") continue; // Dec 2026: rewards and frogs have their own sections below
             Shop.Item captured = item;
             var cell = new GameObject(item.name, typeof(RectTransform));
             cell.transform.SetParent(gridGo.transform, false);
@@ -1306,6 +1306,7 @@ public partial class FrogsUI : MonoBehaviour
                 buyText.color = affordable ? Soft : Muted * 0.8f;
             });
         }
+        BuildSkinsSection(rt); // (FrogsUISkins.cs)
         BuildRewardsSection(rt);
         return page;
     }
@@ -1354,6 +1355,7 @@ public partial class FrogsUI : MonoBehaviour
             h.childForceExpandWidth = false;
             h.childForceExpandHeight = true;
 
+            SkinThumb(cell.transform, item);
             Text label = Label(cell.transform, "", 18, Soft, FontStyle.Normal, TextAnchor.MiddleLeft);
             label.GetComponent<LayoutElement>().preferredWidth = 220f;
             label.GetComponent<LayoutElement>().flexibleWidth = 1f;

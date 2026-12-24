@@ -24,17 +24,36 @@ public static class StoryModel
 
     public static bool Exists(string name) { return Load(name) != null; }
 
-    private static List<Part> Load(string name)
+    // The same model with different paint on it (Dec 2026: the frog's patterned coats, made by
+    // tools/storybook/coats.py). A coat is just a colour for every point, in order; null is his own.
+    public static void Repaint(GameObject model, string name, string coat)
+    {
+        List<Part> parts = Load(name, coat);
+        Transform rig = model != null ? model.transform.Find("Rig") : null;
+        if (parts == null || rig == null) return;
+        foreach (Part part in parts)
+        {
+            Transform t = rig.Find(part.name);
+            MeshFilter f = t != null ? t.GetComponent<MeshFilter>() : null;
+            if (f != null && f.sharedMesh != part.mesh) f.sharedMesh = part.mesh;
+        }
+    }
+
+    private static List<Part> Load(string name, string coat = null)
     {
         List<Part> parts;
-        if (loaded.TryGetValue(name, out parts) && (parts == null || parts.Count == 0 || parts[0].mesh != null)) return parts;
+        string key = coat == null ? name : name + "|" + coat;
+        TextAsset paint = null;
+        if (loaded.TryGetValue(key, out parts) && (parts == null || parts.Count == 0 || parts[0].mesh != null)) return parts;
         parts = null;
         var file = Resources.Load<TextAsset>("Storybook/" + name);
-        if (file == null) Debug.LogWarning("[Storybook] Missing model " + name);
+        if (coat != null) paint = Resources.Load<TextAsset>("Storybook/Coats/" + coat);
+        if (file == null || (coat != null && paint == null)) Debug.LogWarning("[Storybook] Missing model " + key);
         else
         {
             parts = new List<Part>();
-            byte[] data = file.bytes;
+            byte[] data = file.bytes, colours = paint != null ? paint.bytes : null;
+            int point = 0;
             using (var r = new System.IO.BinaryReader(new System.IO.MemoryStream(data)))
             {
                 r.ReadBytes(4); // "FNL1"
@@ -51,6 +70,9 @@ public static class StoryModel
                     for (int i = 0; i < verts; i++) pos[i] = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
                     for (int i = 0; i < verts; i++) normal[i] = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
                     for (int i = 0; i < verts; i++) color[i] = new Color32(r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadByte());
+                    if (colours != null)
+                        for (int i = 0; i < verts && point + 3 < colours.Length; i++, point += 4)
+                            color[i] = new Color32(colours[point], colours[point + 1], colours[point + 2], colours[point + 3]);
                     for (int i = 0; i < indices; i++) tris[i] = r.ReadUInt16();
                     var mesh = new Mesh { name = name + " " + part.name, hideFlags = HideFlags.DontSave };
                     mesh.SetVertices(pos);
@@ -64,8 +86,9 @@ public static class StoryModel
                 }
             }
             Resources.UnloadAsset(file);
+            if (paint != null) Resources.UnloadAsset(paint);
         }
-        loaded[name] = parts;
+        loaded[key] = parts;
         return parts;
     }
 

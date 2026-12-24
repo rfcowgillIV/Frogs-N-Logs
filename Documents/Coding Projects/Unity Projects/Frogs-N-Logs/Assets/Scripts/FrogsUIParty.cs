@@ -81,12 +81,13 @@ public partial class FrogsUI
         Hero h = Heroes.Picked;
         for (int i = 0; i < Party.Outfits.Length; i++) if (h != Hero.Frog && Party.Outfits[i].hero == h) return i;
         Shop.Item skin = Shop.Find(Shop.EquippedSkin);
+        if (skin != null && skin.coat != null) for (int i = 0; i < Party.Outfits.Length; i++) if (Party.Outfits[i].coat == skin.coat) return i;
         if (skin == null || skin.tint == Color.white) return 0;
         int best = 0;
         float near = 99f;
         for (int i = 0; i < Party.Outfits.Length; i++)
         {
-            if (Party.Outfits[i].hero != Hero.Frog || i == 0) continue;
+            if (Party.Outfits[i].hero != Hero.Frog || Party.Outfits[i].coat != null || i == 0) continue;
             Color a = Party.Outfits[i].tint, b = skin.tint;
             float d = Mathf.Abs(a.r - b.r) + Mathf.Abs(a.g - b.g) + Mathf.Abs(a.b - b.b);
             if (d < near) { near = d; best = i; }

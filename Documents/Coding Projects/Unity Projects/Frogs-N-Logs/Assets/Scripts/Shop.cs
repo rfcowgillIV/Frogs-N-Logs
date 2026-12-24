@@ -28,6 +28,7 @@ public static class Shop
         public int[] costs;      // one cost per level
         public string group;     // "upgrade", "skin" or "hat"
         public Color tint;       // skins only
+        public string coat;      // Dec 2026: skins with a pattern (Resources/Storybook/Coats); the tint is for the 2017 frog
         public string unlockedBy; // Dec 2026: rewards - the achievement that unlocks it (free, can't be bought)
         public bool IsReward { get { return !string.IsNullOrEmpty(unlockedBy); } }
     }
@@ -84,6 +85,17 @@ public static class Shop
         new Item { id = "hat.explorer", name = "Explorer's hat", description = "For a frog who looks closely", costs = new int[0], group = "hat", unlockedBy = "scrapbook" },
         new Item { id = "skin.rainbow", name = "Rainbow frog", description = "Every colour, one after another", costs = new int[0], group = "skin", tint = new Color(1f, 0.6f, 1.2f), unlockedBy = "critters" },
         new Item { id = "skin.comet", name = "Comet frog", description = "Been a long, long way", costs = new int[0], group = "skin", tint = new Color(0.55f, 0.75f, 1.6f), unlockedBy = "endless" },
+        // Dec 2026: patterned coats (tools/storybook/coats.py).
+        new Item { id = "skin.bee", name = "Bumblebee frog", description = "All buzz, no sting", costs = new[] { 80 }, group = "skin", tint = new Color(1.4f, 1.0f, 0.2f), coat = "Bumblebee" },
+        new Item { id = "skin.moo", name = "Moo frog", description = "Ribbit? Moo.", costs = new[] { 80 }, group = "skin", tint = new Color(1.3f, 1.25f, 1.2f), coat = "Moo" },
+        new Item { id = "skin.strawberry", name = "Strawberry frog", description = "Freshly picked", costs = new[] { 90 }, group = "skin", tint = new Color(1.4f, 0.3f, 0.35f), coat = "Strawberry" },
+        new Item { id = "skin.melon", name = "Watermelon frog", description = "Pips and all", costs = new[] { 90 }, group = "skin", tint = new Color(0.45f, 1.1f, 0.4f), coat = "Watermelon" },
+        new Item { id = "skin.koi", name = "Koi frog", description = "Brings good luck", costs = new[] { 100 }, group = "skin", tint = new Color(1.5f, 0.75f, 0.4f), coat = "Koi" },
+        new Item { id = "skin.tree", name = "Tree frog", description = "Big red eyes, orange toes", costs = new[] { 100 }, group = "skin", tint = new Color(0.4f, 1.4f, 0.3f), coat = "TreeFrog" },
+        new Item { id = "skin.ginger", name = "Gingerbread frog", description = "Straight out of the oven", costs = new[] { 120 }, group = "skin", tint = new Color(1.0f, 0.55f, 0.25f), coat = "Gingerbread" },
+        new Item { id = "skin.candy", name = "Candy cane frog", description = "Minty stripes", costs = new[] { 120 }, group = "skin", tint = new Color(1.4f, 0.45f, 0.45f), coat = "CandyCane" },
+        new Item { id = "skin.patch", name = "Patchwork frog", description = "Stitched with love", costs = new[] { 150 }, group = "skin", tint = new Color(1.2f, 0.95f, 1.0f), coat = "Patchwork" },
+        new Item { id = "skin.galaxy", name = "Galaxy frog", description = "Stars from nose to toes", costs = new[] { 250 }, group = "skin", tint = new Color(0.6f, 0.4f, 1.4f), coat = "Galaxy" },
     };
 
     // ---- wallet ----
