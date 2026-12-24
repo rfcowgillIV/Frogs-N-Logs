@@ -107,7 +107,7 @@ public class Online : MonoBehaviour
     public static void Use(ILine line, string code)
     {
         Run();
-        winding = false;
+        winding = Mending = false;
         Line = line;
         Code = code;
         Hosting = line.Hosting;
@@ -117,6 +117,7 @@ public class Online : MonoBehaviour
         line.Heard += Heard;
         line.Left += FriendLeft;
         line.Lost += Lost;
+        line.Mending += OnMending;
         friends.Clear();
         outbox.Start();
         told = null;
@@ -163,7 +164,7 @@ public class Online : MonoBehaviour
 
     private static void Drop()
     {
-        if (Line != null) { Line.Heard -= Heard; Line.Left -= FriendLeft; Line.Lost -= Lost; }
+        if (Line != null) { Line.Heard -= Heard; Line.Left -= FriendLeft; Line.Lost -= Lost; Line.Mending -= OnMending; }
         if (receiver != null) receiver.ExitEveryone();
         if (guest)
         {
@@ -190,6 +191,22 @@ public class Online : MonoBehaviour
             FrogEffects.Say("You're not online any more.");
             if (FrogsUI.Instance != null) FrogsUI.Instance.FriendsChanged();
         }
+    }
+
+    // (Host) The line's dropped, and it's being put back; or it has been (OnlineLine.cs). The game goes
+    // on meanwhile, with robots looking after anybody who was far away.
+    public static bool Mending { get; private set; }
+
+    private static void OnMending(bool still)
+    {
+        Mending = still;
+        if (!still)
+        {
+            NetLine line = Line as NetLine;
+            if (line != null) Code = line.Code;
+            told = toldStatus = null;
+        }
+        if (FrogsUI.Instance != null) FrogsUI.Instance.FriendsChanged();
     }
 
     // (A friend's side) it's over: back to our own pond.
@@ -471,14 +488,7 @@ public class Online : MonoBehaviour
         if (told == null || now >= nextRoom)
         {
             nextRoom = now + 0.1;
-            WriteRoom(roomWire.Start());
-            if (told == null)
-            {
-                envelope.Start().U8(Sure).Clock(now).U8((int)Word.Room).Inside(roomWire);
-                Post(NetLine.Everyone, envelope, true);
-                told = roomWire.Copy();
-            }
-            else if (!Same(told, roomWire)) { told = roomWire.Copy(); TellAll(Word.Room, w => w.Append(roomWire)); }
+            TellRoom();
         }
 
         if (now >= nextFrame)
@@ -499,6 +509,20 @@ public class Online : MonoBehaviour
             if (toldStatus == null || !Same(toldStatus, statusWire)) { toldStatus = statusWire.Copy(); TellAll(Word.Status, w => w.Append(statusWire)); }
         }
         if (now >= nextFlush) { nextFlush = now + 1.0 / 25.0; Flush(); }
+    }
+
+    // Who's playing and what, if any of that's changed.
+    private static void TellRoom()
+    {
+        if (friends.Count == 0) return;
+        WriteRoom(roomWire.Start());
+        if (told == null)
+        {
+            envelope.Start().U8(Sure).Clock(Now).U8((int)Word.Room).Inside(roomWire);
+            Post(NetLine.Everyone, envelope, true);
+            told = roomWire.Copy();
+        }
+        else if (!Same(told, roomWire)) { told = roomWire.Copy(); TellAll(Word.Room, w => w.Append(roomWire)); }
     }
 
     private static bool Same(byte[] a, Wire b)
@@ -540,6 +564,7 @@ public class Online : MonoBehaviour
     {
         if (!Hosting) return;
         Spot = Frogs.Middle;
+        TellRoom(); // (what they're playing first, because it decides what the place looks like)
         Tell(Word.Scene, w => WriteScene(w, level, false));
     }
 
@@ -567,6 +592,7 @@ public class Online : MonoBehaviour
     {
         winding = false;
         if (!Hosting) return;
+        foreach (Friend f in friends) f.there = 0;
         load = load % 250 + 1;
         sender.Clear();
         builtStamp = -1;

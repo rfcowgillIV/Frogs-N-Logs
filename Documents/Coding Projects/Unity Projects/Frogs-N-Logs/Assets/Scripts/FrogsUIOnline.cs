@@ -24,6 +24,7 @@ public partial class FrogsUI
     private string hostTrouble;             // why the pond couldn't be opened
     private bool opening;
     private static string goneWhy;          // what to say when the title's back
+    private static string lastCode = "";    // the last code that worked
 
     public bool PickShowing { get { return pickPanel != null && pickPanel.activeSelf; } }
     public string GoalLine { get; private set; } = "";
@@ -113,7 +114,7 @@ public partial class FrogsUI
         StoryArt.Rounded(back);
         var rt = codeBoard.GetComponent<RectTransform>();
         rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 1f);
-        rt.sizeDelta = new Vector2(560f, 66f);
+        rt.sizeDelta = new Vector2(560f, 72f);
         refreshers.Add(() => rt.anchoredPosition = new Vector2(0f, ScreenLayout.IsPortrait ? -238f : -142f));
         codeText = Label(codeBoard.transform, "", 21, Soft, FontStyle.Bold, TextAnchor.MiddleCenter);
         Slot(codeText.rectTransform, 0.03f, 0.97f, 0.06f, 0.94f);
@@ -127,7 +128,9 @@ public partial class FrogsUI
     private void RefreshCodeBoard()
     {
         string say = opening ? "Opening your pond to friends..."
+            : Online.Hosting && Online.Mending ? "The line dropped. Ringing back..."
             : Online.Hosting ? "Your friends' code     <size=36><color=#FFD152>" + Spaced(Online.Code) + "</color></size>"
+                + (Online.Friends.Count == 0 && TouchScreen.Present ? "\n<size=15><color=#F0DDB4>Send it to them, then come straight back here</color></size>" : "")
             : Online.Guest ? "You're at a friend's pond     <color=#FFD152>" + Spaced(Online.Code) + "</color>"
             : !string.IsNullOrEmpty(hostTrouble) ? hostTrouble + "\n<size=16>(You can still play on this screen.)</size>" : "";
         codeText.text = say;
@@ -229,7 +232,7 @@ public partial class FrogsUI
         joinPanel.SetActive(true);
         GameState.MenuOpen = true;
         focusMemory.Remove(joinPanel.transform);
-        typed = "";
+        typed = lastCode; // (hopping back in? It's probably the same one)
         SayOnJoin("");
         ShowTyped();
     }
@@ -272,7 +275,7 @@ public partial class FrogsUI
         string wrong = await Online.Join(typed);
         if (this == null) return;
         if (ticket != asking) { if (Online.Guest && !Online.Connected) Online.Leave(); return; } // (changed their mind)
-        if (wrong == null) { SayOnJoin("Found it! Hopping over..."); return; } // (and then FollowLineUp)
+        if (wrong == null) { lastCode = typed; SayOnJoin("Found it! Hopping over..."); return; } // (and then FollowLineUp)
         SayOnJoin(wrong);
         ShowTyped();
     }
@@ -281,7 +284,13 @@ public partial class FrogsUI
     {
         if (joinPanel.activeSelf)
         {
-            foreach (char c in Input.inputString)
+            bool paste = (Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl) || Input.GetKey(KeyCode.LeftCommand) || Input.GetKey(KeyCode.RightCommand)) && Input.GetKeyDown(KeyCode.V);
+            if (paste)
+            {
+                typed = "";
+                foreach (char c in GUIUtility.systemCopyBuffer ?? "") TypeLetter(c);
+            }
+            else foreach (char c in Input.inputString)
             {
                 if (c == '\b') RubOut();
                 else if (c == '\n' || c == '\r') TryJoin();

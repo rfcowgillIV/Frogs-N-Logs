@@ -29,6 +29,7 @@ public interface ILine
     event Action<int> Left;                         // ...and gone
     event Action<int, byte[], int> Heard;           // from whom, what, how long
     event Action Lost;                              // the line's gone dead
+    event Action<bool> Mending;                     // (host) it's gone dead, but we're ringing back (false: and we're through)
 }
 
 public class NetLine : ILine
@@ -44,7 +45,10 @@ public class NetLine : ILine
     public event Action<int> Joined, Left;
     public event Action<int, byte[], int> Heard;
     public event Action Lost;
+    public event Action<bool> Mending;
 
+    private bool closed;
+    private int most;
     private NetworkManager net;
     private ISession session;
     private byte[] inbox = new byte[4096];
@@ -56,19 +60,60 @@ public class NetLine : ILine
     public static async Task<NetLine> Host(int most)
     {
         await new CloudShelf().SignIn(); // (one player for everything: CloudShelf.cs)
-        var line = new NetLine { Hosting = true };
+        var line = new NetLine { Hosting = true, most = most };
         line.PlugIn(true);
         try
         {
-            var options = new SessionOptions { MaxPlayers = most, IsPrivate = true, Name = "Frogs-N-Logs" }
-                .WithRelayNetwork().WithNetworkOptions(new NetworkOptions { RelayProtocol = RelayProtocol.WSS });
-            IHostSession game = await MultiplayerService.Instance.CreateSessionAsync(options);
-            line.session = game;
-            line.Code = game.Code;
-            line.Ready();
+            await line.OpenGame();
             return line;
         }
         catch { line.Unplug(); throw; }
+    }
+
+    private async Task OpenGame()
+    {
+        var options = new SessionOptions { MaxPlayers = most, IsPrivate = true, Name = "Frogs-N-Logs" }
+            .WithRelayNetwork().WithNetworkOptions(new NetworkOptions { RelayProtocol = RelayProtocol.WSS });
+        IHostSession game = await MultiplayerService.Instance.CreateSessionAsync(options);
+        session = game;
+        Code = game.Code;
+        Ready();
+    }
+
+    // The host's gone off to send somebody the code, and the phone (or the browser) put the game to
+    // sleep. When it wakes up the line's dead, but the game's usually still in the book under the
+    // same code, so ring back. If it's been too long, open another one (with a new code).
+    private async void Mend()
+    {
+        foreach (ulong who in others.ToArray())
+        {
+            others.Remove(who);
+            if (Left != null) Left((int)who);
+        }
+        if (Mending != null) Mending(true);
+        for (int go = 0; go < 5 && !closed; go++)
+        {
+            try
+            {
+                if (go < 3)
+                {
+                    await session.ReconnectAsync();
+                    IHostSession game = session.AsHost();
+                    if (game.Network.State != NetworkState.Started) await game.Network.StartRelayNetworkAsync(RelayNetworkOptions.Default);
+                    Code = game.Code;
+                    Ready();
+                }
+                else await OpenGame();
+                if (closed) { Hangup(); return; }
+                Debug.Log("[Online] Back on the line, code " + Code);
+                if (Mending != null) Mending(false);
+                return;
+            }
+            catch (Exception e) { Debug.Log("[Online] Ringing back: " + e.GetType().Name + ": " + e.Message); }
+            float until = Time.unscaledTime + 1.5f;
+            while (Time.unscaledTime < until) await Awaitable.NextFrameAsync();
+        }
+        if (!closed && Lost != null) Lost();
     }
 
     public static async Task<NetLine> Join(string code)
@@ -150,6 +195,7 @@ public class NetLine : ILine
     {
         if (!Open) return;
         Open = false;
+        if (Hosting && session != null && !closed) { Mend(); return; }
         if (Lost != null) Lost();
     }
 
@@ -176,7 +222,13 @@ public class NetLine : ILine
         }
     }
 
-    public async void Close()
+    public void Close()
+    {
+        closed = true;
+        Hangup();
+    }
+
+    private async void Hangup()
     {
         Open = false;
         ISession was = session;

@@ -6,7 +6,7 @@
 
 Needs xvfb and a software OpenGL (mesa) if there's no screen.
 """
-import bisect, os, re, subprocess, sys, time
+import bisect, os, re, signal, subprocess, sys, time
 
 game, out = sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else "rehearsal"
 os.makedirs(out, exist_ok=True)
@@ -20,7 +20,7 @@ def start(part, screen):
     os.makedirs(env["HOME"], exist_ok=True)
     cmd = ["xvfb-run", "-n", str(screen), "-s", "-screen 0 480x270x24", os.path.abspath(game),
            "-screen-fullscreen", "0", "-screen-width", "480", "-screen-height", "270", "-force-glcore", "-logFile", log]
-    return log, subprocess.Popen(cmd, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return log, subprocess.Popen(cmd, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
 
 
 logs = {}
@@ -33,8 +33,7 @@ while time.time() - began < LIMIT and (host.poll() is None or join.poll() is Non
 for name, p in (("host", host), ("join", join)):
     if p.poll() is None:
         print(f"{name} was still going after {LIMIT} s")
-        p.kill()
-subprocess.run(["pkill", "-f", os.path.basename(game)])
+        os.killpg(p.pid, signal.SIGKILL)
 
 
 def read(path):

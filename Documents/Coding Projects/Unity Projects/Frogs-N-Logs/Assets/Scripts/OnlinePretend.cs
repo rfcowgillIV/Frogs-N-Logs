@@ -23,6 +23,7 @@ public class OnlinePretend : ILine
     public event Action<int> Joined, Left;
     public event Action<int, byte[], int> Heard;
     public event Action Lost;
+    public event Action<bool> Mending;
 
     private double began;
     private readonly Wire wire = new Wire(), inner = new Wire();
@@ -64,6 +65,7 @@ public class OnlinePretend : ILine
     public void Hat(string id) { FriendSays(Online.Word.Ask, w => w.U8(1).Text(id)); }
     public void HangUp() { if (Left != null) Left(1); }
     public void Break() { if (Lost != null) Lost(); }
+    public void RingBack(bool still) { Open = !still; if (Mending != null) Mending(still); }
 
     // The host says goodbye.
     public void SayBye()
@@ -171,7 +173,7 @@ public class OnlinePretend : ILine
     private int checks, noted;
     private float frogOff, frogWorst, birdWorst, sceneryWorst;
     private double sceneryOff;
-    private long sceneryChecks;
+    private long sceneryChecks, sceneryWrong;
     private int bubblesWrong, castWorst, fliesWorst, scoreWorst;
     private string worstScenery = "";
 
@@ -202,8 +204,9 @@ public class OnlinePretend : ILine
             Transform s = Online.Receiver.Scenery(i);
             if (s == null || n.scenery[i].magnitude > 60f) continue; // (off in the wings)
             float d = Mathf.Max(0f, (s.position - n.scenery[i]).magnitude - slack * 1.6f);
-            sceneryOff += d;
+            sceneryOff += Mathf.Min(d, 0.5f); // (things that go off one side and come back on the other can be a moment out)
             sceneryChecks++;
+            if (d > 0.5f) sceneryWrong++;
             if (d > sceneryWorst) { sceneryWorst = d; worstScenery = i + " " + (s.parent != null ? s.parent.name + "/" : "") + s.name; }
         }
     }
@@ -219,7 +222,7 @@ public class OnlinePretend : ILine
     {
         var s = new StringBuilder();
         s.Append(checks).Append(" looks: frogs ").Append(FrogsOff.ToString("0.000")).Append(" m out on average, ").Append(frogWorst.ToString("0.00")).Append(" at worst; eagle ").Append(birdWorst.ToString("0.00"));
-        s.Append("; scenery ").Append(SceneryOff.ToString("0.0000")).Append(", ").Append(sceneryWorst.ToString("0.00")).Append(" at worst (").Append(worstScenery).Append(")");
+        s.Append("; scenery ").Append(SceneryOff.ToString("0.0000")).Append(", ").Append(sceneryWorst.ToString("0.00")).Append(" at worst (").Append(worstScenery).Append("), ").Append(sceneryWrong).Append(" of ").Append(sceneryChecks).Append(" more than half a metre");
         s.Append("; cast ").Append(castWorst).Append(" out, flies ").Append(fliesWorst).Append(", score ").Append(scoreWorst).Append(", bubbles ").Append(bubblesWrong).Append(" wrong");
         return s.ToString();
     }

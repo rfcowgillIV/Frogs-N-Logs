@@ -18,6 +18,9 @@ using UnityEngine;
 // Everything that can turn up in the middle of a round.
 public enum Cast { Fly, PowerUp, Snake, Hunter, Log, Zone, Owl, Stripe, Critter }
 
+// Things that bob or sway by the clock do it by themselves on everybody's screen, so they needn't be mentioned.
+public interface IRunsItself { }
+
 public static class OnlineScenery
 {
     // Plants and so on: they never move, so they're left out (World.Plant).
@@ -36,7 +39,7 @@ public static class OnlineScenery
 
     private static void Walk(Transform t, List<Transform> all)
     {
-        if (StillLife.Contains(t) || t.GetComponent<LilyPad>() != null || t.GetComponent<HidingSpot>() != null) return;
+        if (StillLife.Contains(t) || t.GetComponent<IRunsItself>() != null) return;
         all.Add(t);
         if (t.GetComponent<StoryBird>() != null) return; // (it flaps its own wings)
         foreach (Transform child in t) Walk(child, all);

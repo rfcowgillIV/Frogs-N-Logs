@@ -2,7 +2,7 @@ using UnityEngine;
 
 // LilyPad (added Nov 2026): Lily Pad Lake's floating pads. Wading through the flooded lake
 // slows the frog down; standing on a pad doesn't. They bob gently, and some have a flower.
-public class LilyPad : MonoBehaviour
+public class LilyPad : MonoBehaviour, IRunsItself
 {
     private float phase;
     private float baseY;

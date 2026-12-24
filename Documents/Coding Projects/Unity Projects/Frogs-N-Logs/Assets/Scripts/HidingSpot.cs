@@ -4,7 +4,7 @@ using UnityEngine;
 // still (or creep slowly) and the bird and the fox lose sight of you - they search around
 // where they last saw you. You can only hide for 6 seconds before you're spotted, and then
 // that clump is no good for a little while.
-public class HidingSpot : MonoBehaviour
+public class HidingSpot : MonoBehaviour, IRunsItself
 {
     public const float MaxHideSeconds = 6f;
     public const float SneakSpeed = 2.2f;   // move slower than this to stay hidden

@@ -166,7 +166,7 @@ namespace FrogsNLogs.Tests
             float hop = 0f;
             for (float t = 0f; t < seconds; t += Time.deltaTime)
             {
-                Tell(Pal, "Stick", Mathf.Cos(t * 1.3f), Mathf.Sin(t * 1.3f));
+                if (game == null || game == "Targets") Tell(Pal, "Stick", Mathf.Cos(t * 1.3f), Mathf.Sin(t * 1.3f)); // (not off the log)
                 hop += Time.deltaTime;
                 if (hop > 1.7f) { hop = 0f; Tell(Pal, "Press", UnityEngine.Random.Range(0, 3)); }
                 if (during != null) during(t);
@@ -209,7 +209,7 @@ namespace FrogsNLogs.Tests
             int looks = (int)Ask(Pal, "Checks");
             Want(looks > seconds * 2f, name + ": only " + looks + " looks");
             Want((float)Ask(Pal, "FrogsOff") < 0.25f, name + ": the frogs are " + Ask(Pal, "FrogsOff") + " m out");
-            Want((float)Ask(Pal, "SceneryOff") < 0.12f, name + ": the scenery's " + Ask(Pal, "SceneryOff") + " m out");
+            Want((float)Ask(Pal, "SceneryOff") < 0.03f, name + ": the scenery's " + Ask(Pal, "SceneryOff") + " m out");
             Want((int)Ask(Pal, "CastWorst") <= 4, name + ": " + Ask(Pal, "CastWorst") + " flies and things out");
             HangUpAll();
             yield return new WaitForSecondsRealtime(0.6f);

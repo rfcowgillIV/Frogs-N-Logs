@@ -163,6 +163,23 @@ public class WorldTreetops : World
         foreach (Trap t in traps) Mind(t, dt);
     }
 
+    // On a friend's screen: leaves dip under whoever's on them, and tip when the host says so.
+    protected override void Watch(float dt)
+    {
+        foreach (FrogState f in Frogs.All)
+        {
+            if (!f.CopyRiding || f.CopyUp) continue;
+            Platform on = Platform.Under(f.Position);
+            if (on != null) on.Stood(dt);
+        }
+    }
+
+    public override void Hear(int what, Wire w)
+    {
+        int i = w.U8();
+        if (what == 2 && i < leaves.Count) leaves[i].Tip();
+    }
+
     protected override void TickFrog(float dt)
     {
         // He holds on tight when he's sitting still; it only carries him off while he's hopping about.
@@ -230,7 +247,7 @@ public class WorldTreetops : World
 
     // ------------------------------------------------------------ leaves
 
-    public class Leaf : Platform
+    public class Leaf : Platform, IRunsItself
     {
         public bool Tippy { get; private set; }
         private Transform model;
@@ -285,11 +302,18 @@ public class WorldTreetops : World
             lastStood = Time.time;
             if (!Tippy) return;
             stood += dt;
-            if (stood < 1.7f) return;
+            if (stood < 1.7f || Online.Guest) return;
+            Tip();
+            WorldTreetops w = Active as WorldTreetops;
+            if (w != null) Online.Odd(2, o => o.U8(w.leaves.IndexOf(this)));
+            AudioDirector.Play("Rustle", 0.8f);
+        }
+
+        public void Tip()
+        {
             stood = 0f;
             tippedAt = Time.time;
             Solid = false;
-            AudioDirector.Play("Rustle", 0.8f);
         }
     }
 }

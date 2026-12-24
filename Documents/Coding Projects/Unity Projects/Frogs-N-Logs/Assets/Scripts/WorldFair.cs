@@ -129,6 +129,7 @@ public class WorldFair : World
                 float t = k / 9f;
                 Vector3 p = Vector3.Lerp(posts[i], posts[i + 1], t) + Vector3.down * 0.9f * 4f * t * (1f - t);
                 bulbs.Add(WorldBits.Ball(transform, p, 0.30f, bulbColours[(i + k) % bulbColours.Length]).transform);
+                OnlineScenery.StillLife.Add(bulbs[bulbs.Count - 1]); // (they twinkle by themselves: Twinkle)
             }
             var l = new GameObject("String light").transform;
             l.SetParent(transform, false);
@@ -206,7 +207,7 @@ public class WorldFair : World
                 gondolas[i].position = wheel.TransformPoint(new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f) * 2.05f);
             }
         }
-        for (int i = 0; i < bulbs.Count; i++) bulbs[i].localScale = Vector3.one * (0.26f + 0.10f * Mathf.Max(0f, Mathf.Sin(Time.time * 4f + i * 0.9f)));
+        Twinkle();
         foreach (Balloon b in balloons)
         {
             b.sway += dt;
@@ -240,6 +241,14 @@ public class WorldFair : World
         FrogEffects.Say("What a night!");
         if (LevelManager.Instance != null) LevelManager.Instance.FinishGame();
     }
+
+    private void Twinkle()
+    {
+        for (int i = 0; i < bulbs.Count; i++) bulbs[i].localScale = Vector3.one * (0.26f + 0.10f * Mathf.Max(0f, Mathf.Sin(Time.time * 4f + i * 0.9f)));
+    }
+
+    // On a friend's screen the bulbs twinkle by themselves.
+    protected override void Watch(float dt) { Twinkle(); }
 
     public override void Hear(int what, Wire w)
     {
