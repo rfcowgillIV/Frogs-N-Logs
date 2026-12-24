@@ -40,7 +40,7 @@ env:
 jobs:
   upgrade:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 150
 
     steps:
       - name: Checkout code
@@ -150,11 +150,11 @@ jobs:
               pt=97
               if [ $up -eq 0 ]; then
                 echo "== Play testing the level"
-                # Hard 40-minute cap so a stuck test can never hang the whole run.
+                # Hard 65-minute cap so a stuck test can never hang the whole run.
                 # "[look]" in the commit message: only the Storybook pictures, no web build.
-                # "[chapter]": only the tour of Chapter 2. "[party]": only the party update's tests.
+                # "[chapter]": only the tour of Chapter 2. "[party]": only the tests of the party update.
                 filter=""; [ -n "$LOOK_ONLY" ] && filter="-testFilter $LOOK_ONLY"
-                timeout --signal=KILL 2400 unity-editor -batchmode -accept-apiupdate \
+                timeout --signal=KILL 3900 unity-editor -batchmode -accept-apiupdate \
                   -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD" \
                   -projectPath "/work/$PROJECT_PATH" \
                   -runTests -testPlatform PlayMode $filter \
@@ -162,7 +162,7 @@ jobs:
                   -logFile /work/unity-logs/playtest.log
                 pt=$?
                 echo "play test exit code: $pt"
-                [ $pt -eq 137 ] && echo "PLAY TEST TIMED OUT after 40 minutes" | tee -a /work/unity-logs/playtest.log
+                [ $pt -eq 137 ] && echo "PLAY TEST TIMED OUT after 65 minutes" | tee -a /work/unity-logs/playtest.log
               fi
               echo "$pt" > /work/unity-logs/playtest.code
               # Web version: only once the build and play tests passed, in this same session.

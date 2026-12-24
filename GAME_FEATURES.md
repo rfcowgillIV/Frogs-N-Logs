@@ -395,3 +395,41 @@ ground, water, grass, scenery, light, music and rules (`World.cs`, `WorldStyles.
 - To change a tune: edit `songs.py`, run `python3 songs.py Name` (needs FluidSynth, lame and the sound
   banks), copy `out/Name.mp3` to `StreamingAssets/Music` and its length to `LoopAt`.
 - Test T16.
+
+## Party update (Dec 2026, branch `party`)
+
+Five new things to do, all from the title screen.
+
+### Play together (`Party.cs`, `PartyInput.cs`, `FrogsUIParty.cs`, `FrogState.cs`)
+- **2 to 4 frogs on one screen.** Join with a controller each (bottom button), W A S D + E / Space /
+  left Shift, the arrow keys + / Enter / right Shift, or one player by touch or mouse. Add robot
+  frogs to fill the empty places. Everyone picks a colour or a character, and a hat.
+- **Team up:** one shared fly jar, through all 13 places. If you're caught you float in a bubble until a friend
+  hops into it or licks it. The round ends when everyone's in a bubble. More frogs, bigger jar.
+- **Versus:** two minutes, most flies wins. Lick a rival to yoink a fly. Getting caught costs three.
+  Flies count double in the last 15 seconds.
+- The camera moves back to fit everybody in. Hop off the edge and a bubble brings you back.
+- How it's built: everything one frog knows about himself is in a `FrogState`. The old names
+  (`PlayerMovement.Airborne`, `FrogEffects.ShieldActive`, `World.Perch`...) still work, and mean "the
+  frog whose turn it is" (`Frogs.Now`). On your own that's always the same frog.
+
+### Fair games (`FairGames.cs`)
+Tongue Targets, Roll With It and Moon Bounce. On your own for medals (they pay flies: 10 / 20 / 40), or
+with friends and robots. Silver or better wins a hat: Ringmaster's hat, Captain's cap, Propeller cap.
+
+### Critter scrapbook (`Scrapbook.cs`, `FrogsUIScrapbook.cs`, `tools/storybook/critters.py`)
+Two little creatures and a treasure hide in every place: 42 to find. They twinkle now and then, and
+never hide in the same spot twice. Hop up to one and its sticker goes in the book. Fourteen wins the
+Explorer's helmet; all of them, the Rainbow frog.
+
+### Play as the buddies (`Heroes.cs`)
+Settings > Extras > Play as. Biscuit's dodge is a bark that makes hunters dizzy, Marmalade's is a long pounce
+that eats flies on the way, Shadow's hides him for two seconds. Marmalade and Shadow need to be your
+buddies first (the shop). The 2017 frog is there too.
+
+### Endless Hop (`Endless.cs`)
+Every place in a different order each time, with a bigger jar and a quicker eagle on each page. The best run on each
+difficulty is kept. Eight pages in one run wins the Comet frog.
+
+Save codes carry all of it (`SaveTransfer.cs`, version 2; older codes still load).
+Play tests: `Assets/Tests/PlayMode/FrogsPartyTests.cs` (T56 to T64). `[party]` in a commit message runs only those.

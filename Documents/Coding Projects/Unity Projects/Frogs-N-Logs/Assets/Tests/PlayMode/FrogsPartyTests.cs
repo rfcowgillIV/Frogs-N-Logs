@@ -191,7 +191,7 @@ namespace FrogsNLogs.Tests
 
         private static UnityEngine.InputSystem.Controls.ButtonControl KeyFor(Gamepad pad, string action)
         {
-            return action == "Jump" ? pad.buttonNorth : pad.buttonSouth;
+            return action == "Jump" ? pad.buttonWest : pad.buttonSouth; // (the usual buttons)
         }
 
         // ---------- team up: bubbles, rescues, turning the page together ----------
