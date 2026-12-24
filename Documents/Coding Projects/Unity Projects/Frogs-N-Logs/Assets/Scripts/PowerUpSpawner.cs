@@ -13,9 +13,22 @@ public class PowerUpSpawner : MonoBehaviour
     private const float Area = 24f;          // stay inside the walls (+-30)
     private const float MinDistanceFromFrog = 7f;
 
+    private static PowerUpSpawner instance;
+
     void Start()
     {
+        instance = this;
         ScheduleNext(true);
+    }
+
+    // Dec 2026: playing online on somebody else's pond: one of the host's, to look at (OnlineMirror.cs).
+    public static GameObject Copy(PowerUpType type, Vector3 at, float age)
+    {
+        if (instance == null) return null;
+        GameObject go = instance.Make(type, at);
+        PowerUpPickup p = go != null ? go.GetComponentInChildren<PowerUpPickup>() : null;
+        if (p != null) p.Age = age;
+        return go;
     }
 
     private void ScheduleNext(bool first)
@@ -27,7 +40,7 @@ public class PowerUpSpawner : MonoBehaviour
     void Update()
     {
         GameState game = GameState.Current;
-        if (game == null || !game.IsPlaying) return;
+        if (game == null || !game.IsPlaying || Online.Guest) return;
         active.RemoveAll(g => g == null);
         if (Time.time < nextSpawn) return;
         ScheduleNext(false);
@@ -45,6 +58,14 @@ public class PowerUpSpawner : MonoBehaviour
     {
         Vector3 position;
         if (!FindSpot(out position)) return null;
+        GameObject go = Make(type, position);
+        if (go != null) active.Add(go);
+        Online.Enter(Cast.PowerUp, go);
+        return go;
+    }
+
+    private GameObject Make(PowerUpType type, Vector3 position)
+    {
         GameObject go;
         switch (type)
         {
@@ -52,11 +73,7 @@ public class PowerUpSpawner : MonoBehaviour
             case PowerUpType.SpeedBoost: go = MakeOrb(position); break;
             default: go = MakeLilyPad(position); break;
         }
-        if (go != null)
-        {
-            active.Add(go);
-            AudioManager.Register(go);
-        }
+        if (go != null) AudioManager.Register(go);
         return go;
     }
 

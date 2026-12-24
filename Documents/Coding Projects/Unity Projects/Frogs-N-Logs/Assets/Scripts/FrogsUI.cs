@@ -186,6 +186,7 @@ public partial class FrogsUI : MonoBehaviour
         else
         {
             ShowTitle(true);
+            SayWhyTheyreBack(); // (from a friend's pond: FrogsUIOnline.cs)
             // "Open as clock": a spare screen goes straight into clock mode.
             if (GameSettings.ClockAtStart && !ClockMode.ExitedThisSession) StartCoroutine(EnterClockSoon());
             // The app tests (no keyboard or remote) can ask for a round to start by itself.
@@ -272,6 +273,7 @@ public partial class FrogsUI : MonoBehaviour
 
         // Playing together: the line-up has its own controls (FrogsUIParty.cs).
         if (UpdateParty() && lineUp.activeSelf) return;
+        UpdateOnline(); // (FrogsUIOnline.cs)
 
         // Shoulder buttons / triggers flip between menu tabs (before the highlight moves).
         UpdateTabSwitching();
@@ -928,6 +930,8 @@ public partial class FrogsUI : MonoBehaviour
             else if (levels.BossActive && BossOwl.Active != null) goalText = "     Survive the Great Owl: " + Mathf.CeilToInt(BossOwl.Active.SecondsLeft) + "s";
             else if (goal > 0) goalText = "     " + ScoreCounter.score + " / " + goal + " flies to " + next;
             else goalText = "     Bonus round: how long can you last?";
+            if (Online.Guest) goalText = "     " + Online.GoalLine; // (it's the host's game: Online.cs)
+            else GoalLine = goalText.Trim();
             string here = World.Active is BossTurtle ? "Home at Last?" : FairGame.Active != null ? FairGame.Titles[(int)FairGame.Active.What] : Party.Versus ? levels.LevelName
                 : Endless.Running ? "Page " + (Endless.Pages + 1) + " · " + levels.LevelName : "Level " + levels.Level + " · " + levels.LevelName;
             levelText.text = here + (ScreenLayout.IsPortrait ? "\n" + goalText.Trim() : goalText);
@@ -939,6 +943,7 @@ public partial class FrogsUI : MonoBehaviour
             // (Everyone's own news is on their score card.)
             statusText.text = (BirdMovement.IsStunned && BossOwl.Active == null && !World.EagleAway ? "Bird is dizzy!   " : "") + (Weather.Raining ? "Rainstorm   " : "")
                 + (Party.TeamUp && GameDirector.Instance != null && GameDirector.Instance.Combo >= 2 ? "Combo x" + GameDirector.Instance.Combo : "");
+            if (Online.Guest) statusText.text = Online.StatusLine; else StatusLine = statusText.text;
             if (dodgeLabel != null) dodgeLabel.text = "DODGE";
             if (zapButton != null && zapButton.gameObject.activeSelf) zapButton.gameObject.SetActive(false);
             return;
@@ -1039,7 +1044,7 @@ public partial class FrogsUI : MonoBehaviour
         MakeButton(creditsEndButtons.transform, "Back to title", 24, () =>
         {
             CloseCredits();
-            if (creditsFromEnding) ReloadLevel(false);
+            if (creditsFromEnding && !Online.Guest) ReloadLevel(false);
         }, 220f, 64f);
         creditsPanel.SetActive(false);
     }
@@ -1050,8 +1055,8 @@ public partial class FrogsUI : MonoBehaviour
         creditsFromEnding = fromEnding;
         bool home = LevelManager.Instance != null && WorldStyles.IsChapterTwo(LevelManager.Instance.Level);
         creditsHeading.text = !fromEnding ? "Credits" : home ? "You made it home!" : "You beat the Great Owl!";
-        creditsEndButtons.transform.GetChild(0).gameObject.SetActive(fromEnding && !home);
-        creditsEndButtons.transform.GetChild(1).GetComponentInChildren<Text>().text = fromEnding ? "Back to title" : "Back";
+        creditsEndButtons.transform.GetChild(0).gameObject.SetActive(fromEnding && !home && !Online.Guest);
+        creditsEndButtons.transform.GetChild(1).GetComponentInChildren<Text>().text = fromEnding && !Online.Guest ? "Back to title" : "Back";
         creditsScroll.anchoredPosition = new Vector2(0f, -560f);
         creditsRolling = true;
         creditsPanel.SetActive(true);
@@ -1748,14 +1753,16 @@ public partial class FrogsUI : MonoBehaviour
     {
         bool inRound = GameState.Current != null && GameState.Current.IsPlaying;
         paused = pauseGame && inRound;
-        if (paused)
+        // (At a friend's pond the game goes on without you.)
+        if (paused && !Online.Guest)
         {
             Time.timeScale = 0f;
             AudioListener.pause = true;
         }
-        menuTitle.text = paused ? "Paused" : "Settings";
+        menuTitle.text = !paused ? "Settings" : Online.Guest ? "Having a rest" : "Paused";
+        quitButtonLabel.text = Online.Guest ? "Leave" : "Quit to title";
         resumeButton.GetComponentInChildren<Text>().text = paused ? "Resume" : "Back";
-        restartButton.gameObject.SetActive(paused);
+        restartButton.gameObject.SetActive(paused && !Online.Guest);
         quitButtonLabel.transform.parent.gameObject.SetActive(paused);
         menuPanel.SetActive(true);
         ShowTitleCard(false);
@@ -1986,7 +1993,7 @@ public partial class FrogsUI : MonoBehaviour
         b.targetGraphic = img;
         b.onClick.AddListener(() =>
         {
-            AudioDirector.Play("Click", 0.6f);
+            using (Online.Hush()) AudioDirector.Play("Click", 0.6f);
             onClick();
         });
         if (width > 0f || height > 0f)

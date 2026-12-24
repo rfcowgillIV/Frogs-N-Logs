@@ -23,6 +23,7 @@ public partial class FrogsUI
         public Text who, look, hat, device, ready;
         public Image band, readyImage;
         public Button join, robot;
+        public readonly List<GameObject> arrows = new List<GameObject>();
     }
     private readonly PlayerCard[] cards = new PlayerCard[FrogState.Most];
     private Text lineUpHint;
@@ -40,12 +41,20 @@ public partial class FrogsUI
         BuildPick();
         BuildPartyOver();
         BuildChips();
+        BuildOnline(); // (FrogsUIOnline.cs)
     }
 
     // "Play together" on the title screen.
     public void OpenParty()
     {
         if (Party.Instance == null || GameState.Current == null || GameState.Current.HasStarted) return;
+        if (Online.Available) ShowTogether(); else OpenPartyHere();
+    }
+
+    private void OpenPartyHere()
+    {
+        if (Party.Instance == null || GameState.Current == null || GameState.Current.HasStarted) return;
+        togetherPanel.SetActive(false);
         partySolo = false;
         Party.Instance.Open();
         ShowLineUp();
@@ -122,7 +131,17 @@ public partial class FrogsUI
     {
         if (!Party.Resuming || Party.Instance == null) return false;
         ShowTitle(false);
-        Party.Instance.Resume(!pickOnNextLoad);
+        if (Online.Guest)
+        {
+            // Ready for whatever the host has in mind.
+            Party.Instance.Resume(false);
+            FollowLineUp(true);
+            Online.Loaded();
+            return true;
+        }
+        bool wait = !pickOnNextLoad && Online.Hosting && Online.Friends.Count > 0;
+        Party.Instance.Resume(!pickOnNextLoad && !wait);
+        if (wait) StartCoroutine(GoWhenEveryoneLoaded());
         if (pickOnNextLoad) ShowPick();
         pickOnNextLoad = false;
         return true;
@@ -221,19 +240,13 @@ public partial class FrogsUI
         Slot(c.band.rectTransform, 0.10f, 0.90f, 0.77f, 0.92f);
         c.who = CardText(c.full.transform, 26, Ink, FontStyle.Bold, 0.12f, 0.88f, 0.77f, 0.92f);
         c.look = CardText(c.full.transform, 23, Soft, FontStyle.Bold, 0.22f, 0.78f, 0.57f, 0.74f);
-        Arrow(c.full.transform, "<", 0.07f, 0.23f, 0.57f, 0.74f, () => { PartySeat s = SeatAt(i); if (s != null) { Party.NextOutfit(s, -1); RefreshLineUp(); } });
-        Arrow(c.full.transform, ">", 0.77f, 0.93f, 0.57f, 0.74f, () => { PartySeat s = SeatAt(i); if (s != null) { Party.NextOutfit(s, 1); RefreshLineUp(); } });
+        Arrow(c.full.transform, "<", 0.07f, 0.23f, 0.57f, 0.74f, () => ChangeOutfit(i, -1), c);
+        Arrow(c.full.transform, ">", 0.77f, 0.93f, 0.57f, 0.74f, () => ChangeOutfit(i, 1), c);
         c.hat = CardText(c.full.transform, 19, Muted, FontStyle.Normal, 0.22f, 0.78f, 0.40f, 0.55f);
-        Arrow(c.full.transform, "<", 0.07f, 0.23f, 0.40f, 0.55f, () => { PartySeat s = SeatAt(i); if (s != null) { Party.NextHat(s, -1); RefreshLineUp(); } });
-        Arrow(c.full.transform, ">", 0.77f, 0.93f, 0.40f, 0.55f, () => { PartySeat s = SeatAt(i); if (s != null) { Party.NextHat(s, 1); RefreshLineUp(); } });
+        Arrow(c.full.transform, "<", 0.07f, 0.23f, 0.40f, 0.55f, () => ChangeHat(i, -1), c);
+        Arrow(c.full.transform, ">", 0.77f, 0.93f, 0.40f, 0.55f, () => ChangeHat(i, 1), c);
         c.device = CardText(c.full.transform, 17, Muted, FontStyle.Italic, 0.08f, 0.92f, 0.27f, 0.39f);
-        Button ready = MakeButton(c.full.transform, "", 22, () =>
-        {
-            PartySeat s = SeatAt(i);
-            if (s == null) return;
-            if (s.Robot) Party.Leave(s); else s.Ready = !s.Ready;
-            RefreshLineUp();
-        }, 0f, 0f);
+        Button ready = MakeButton(c.full.transform, "", 22, () => PressReady(i), 0f, 0f);
         Slot(ready.GetComponent<RectTransform>(), 0.12f, 0.88f, 0.08f, 0.26f);
         c.ready = ready.GetComponentInChildren<Text>();
         Fit(c.ready, 22);
@@ -266,10 +279,11 @@ public partial class FrogsUI
         t.rectTransform.offsetMax = new Vector2(-8f, -2f);
     }
 
-    private void Arrow(Transform parent, string mark, float left, float right, float bottom, float top, System.Action press)
+    private void Arrow(Transform parent, string mark, float left, float right, float bottom, float top, System.Action press, PlayerCard card)
     {
         Button b = MakeButton(parent, mark, 24, press, 0f, 0f);
         Slot(b.GetComponent<RectTransform>(), left, right, bottom, top);
+        card.arrows.Add(b.gameObject);
     }
 
     private static PartySeat SeatAt(int i) { return i < Party.Seats.Count ? Party.Seats[i] : null; }
@@ -303,6 +317,7 @@ public partial class FrogsUI
 
     private void UpdateLineUp()
     {
+        if (Online.Guest) { UpdateFriendLineUp(); return; }
         bool changed = false;
         // Somebody new?
         if (Time.frameCount > joinedFrame + 1)
@@ -324,7 +339,7 @@ public partial class FrogsUI
 
         foreach (PartySeat s in Party.Seats.ToArray())
         {
-            if (s.Robot || s.Pad.Type == PartyPad.Kind.Touch) continue;
+            if (s.Robot || s.Pad.Type == PartyPad.Kind.Touch || s.Pad.Type == PartyPad.Kind.Online) continue;
             if (s.Pad.Type == PartyPad.Kind.Controller && !Controllers.PadThere(s.Pad.Id)) { Party.Leave(s); changed = true; continue; }
             if (!s.Ready)
             {
@@ -363,28 +378,31 @@ public partial class FrogsUI
             c.full.SetActive(s != null);
             c.empty.SetActive(s == null);
             // (Only the next empty card has the buttons, so it's clear where you'll go.)
-            c.join.gameObject.SetActive(i == Party.Seats.Count);
-            c.robot.gameObject.SetActive(i == Party.Seats.Count && i > 0);
+            c.join.gameObject.SetActive(i == Party.Seats.Count && !Online.Guest);
+            c.robot.gameObject.SetActive(i == Party.Seats.Count && i > 0 && !Online.Guest);
             CanvasGroup g = c.root.GetComponent<CanvasGroup>();
             if (g == null) g = c.root.AddComponent<CanvasGroup>();
             g.alpha = i <= Party.Seats.Count ? 1f : 0.55f;
             if (s == null) continue;
             Party.Outfit o = Party.Outfits[s.Outfit];
             c.band.color = o.colour;
-            c.who.text = s.Robot ? "Robot" : "Player " + (i + 1);
+            c.who.text = Who(i, false);
+            foreach (GameObject arrow in c.arrows) arrow.SetActive(Ours(i));
             c.look.text = o.name;
             Shop.Item hat = Shop.Find(s.Hat);
             c.hat.text = hat != null ? hat.name : "No hat";
-            c.device.text = s.Robot ? "bzzt. ribbit." : s.Pad.Name;
-            c.ready.text = s.Robot ? "Send home" : s.Ready ? "Ready!" : s.Pad.Type == PartyPad.Kind.Touch ? "I'm ready" : s.Pad.Type == PartyPad.Kind.Controller
+            c.device.text = s.Robot ? "bzzt. ribbit." : Online.Guest ? (i == Online.MySeat ? "That's you!" : i == 0 ? "The host" : "Playing too") : s.Pad.Name;
+            c.ready.transform.parent.GetComponent<Button>().interactable = Ours(i);
+            c.ready.text = s.Robot ? (Online.Guest ? "Beep." : "Send home") : s.Ready ? "Ready!" : !Ours(i) ? "Dressing up..." : Online.Guest ? "I'm ready" : s.Pad.Type == PartyPad.Kind.Touch ? "I'm ready" : s.Pad.Type == PartyPad.Kind.Controller
                 ? Controllers.ButtonName(Controllers.Button.South, Controllers.PadKind(s.Pad.Id)) + " when ready" : s.Pad.ButtonFor(KeyBindings.Tongue) + " when ready";
             SetSelected(c.readyImage, s.Ready && !s.Robot);
         }
-        lineUpHint.text = Party.Seats.Count >= FrogState.Most ? "That's a full pond! Everybody ready?"
+        lineUpHint.text = Online.Guest ? FriendHint() : Party.Seats.Count >= FrogState.Most ? "That's a full pond! Everybody ready?"
             : KeyBindings.IsTV ? "Press the bottom button on a controller to join"
             : "Join with a controller's bottom button, the " + KeyBindings.KeyName(KeyBindings.Get(KeyBindings.Tongue)) + " key, or Enter"
               + (Party.Seats.Count > 0 ? "\nLeft / right: change your look     Up / down: hats" : "");
-        lineUpNext.gameObject.SetActive(People() > 0);
+        lineUpNext.gameObject.SetActive(People() > 0 && !Online.Guest);
+        RefreshCodeBoard();
     }
 
     // ------------------------------------------------------------ what shall we play?
@@ -655,9 +673,9 @@ public partial class FrogsUI
             FrogState f = Frogs.All[i];
             Color colour = Party.ColourOf(i);
             c.band.color = colour;
-            c.who.text = (i < Party.Seats.Count && Party.Seats[i].Robot ? "Robot" : partySolo ? "You" : "P" + (i + 1)) + "  " + Party.OutfitOf(i).name;
+            c.who.text = Who(i, true) + "  " + Party.OutfitOf(i).name;
             c.who.color = Color.Lerp(colour, Color.white, 0.35f);
-            c.count.text = fair != null ? fair.ScoreText(i) : f.Flies.ToString();
+            c.count.text = fair == null ? f.Flies.ToString() : Online.Guest ? Online.Card(i) : fair.ScoreText(i);
             c.note.text = f.Bubbled ? (Party.TeamUp ? "Pop me!" : "...") : Party.Versus && f.Flies == most && most > 0 && !Party.Draw ? "1st" : f.Boosted ? "Zoom!" : f.ShieldActive ? "Shield" : "";
             bool metered = f.Meter >= 0f && !f.Bubbled;
             if (c.meter.gameObject.activeSelf != metered) c.meter.gameObject.SetActive(metered);
@@ -707,7 +725,7 @@ public partial class FrogsUI
             here = here && OnScreen(f.Position + Vector3.up * ((f.Bubbled ? 1.75f : 1.45f) + lift), out at);
             if (tags[i].gameObject.activeSelf != here) tags[i].gameObject.SetActive(here);
             if (!here) continue;
-            tags[i].text = Party.Seats[i].Robot ? "Robot" : "P" + (i + 1);
+            tags[i].text = Who(i, true);
             tags[i].color = Party.ColourOf(i);
             tags[i].rectTransform.anchorMin = tags[i].rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
             tags[i].rectTransform.anchoredPosition = at;
@@ -766,7 +784,8 @@ public partial class FrogsUI
 
     // ------------------------------------------------------------ how everyone did
 
-    private Text overTitle, overBody;
+    private Text overTitle, overBody, overLeave;
+    private Button overElse;
     private Text[] overRows;
 
     private void BuildPartyOver()
@@ -798,8 +817,8 @@ public partial class FrogsUI
         again.GetComponent<Image>().color = Accent;
         again.GetComponentInChildren<Text>().color = Ink;
         againButton = again.gameObject;
-        MakeButton(row, "Something else", 21, () => { pickOnNextLoad = true; Party.PlayAgain(); ReloadLevel(false); }, 190f, 68f);
-        MakeButton(row, "Title", 21, () => { Party.Instance.Close(); ReloadLevel(false); }, 120f, 68f);
+        overElse = MakeButton(row, "Something else", 21, () => { pickOnNextLoad = true; Party.PlayAgain(); ReloadLevel(false); }, 190f, 68f);
+        overLeave = MakeButton(row, "Title", 21, () => { Party.Instance.Close(); ReloadLevel(false); }, 120f, 68f).GetComponentInChildren<Text>();
         partyOver.SetActive(false);
     }
 
@@ -837,9 +856,14 @@ public partial class FrogsUI
             FrogState f = best[i];
             string extra = fair != null ? "" : Party.Versus ? (f.Yoinks > 0 ? "   <size=17><color=#DCC08E>" + f.Yoinks + (f.Yoinks == 1 ? " yoink" : " yoinks") + "</color></size>" : "")
                 : f.Rescues > 0 ? "   <size=17><color=#DCC08E>" + f.Rescues + (f.Rescues == 1 ? " rescue" : " rescues") + (f.Index == friend ? ", best friend" : "") + "</color></size>" : "";
-            overRows[i].text = (Party.TeamUp || best.Count == 1 ? "" : (i + 1) + ".  ") + "<color=#" + ColorUtility.ToHtmlStringRGB(Party.ColourOf(f.Index)) + ">" + (partySolo ? "You" : Party.NameOf(f)) + "</color>     "
+            overRows[i].text = (Party.TeamUp || best.Count == 1 ? "" : (i + 1) + ".  ") + "<color=#" + ColorUtility.ToHtmlStringRGB(Party.ColourOf(f.Index)) + ">" + (partySolo ? "You" : Party.NameOf(f) + (Online.Guest && f.Index == Online.MySeat ? " (you)" : "")) + "</color>     "
                 + (fair != null ? FairGame.Say(fair.What, fair.Score[f.Index]) : f.Flies + (f.Flies == 1 ? " fly" : " flies")) + extra;
         }
+        // At a friend's pond, what's next is up to them.
+        againButton.SetActive(!Online.Guest);
+        overElse.gameObject.SetActive(!Online.Guest);
+        overLeave.text = Online.Guest ? "Leave" : "Title";
+        if (Online.Guest) overBody.text += (overBody.text == "" ? "" : "\n") + "<size=17><color=#DCC08E>Player 1 picks what's next. Hang on!</color></size>";
         partyOver.SetActive(true);
         GameState.MenuOpen = true;
         focusMemory.Remove(partyOver.transform);

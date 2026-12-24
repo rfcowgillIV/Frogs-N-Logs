@@ -37,12 +37,14 @@ public class SnakeHazard : MonoBehaviour
     public static SnakeHazard Create(Vector3 position)
     {
         NavMeshHit hit;
-        if (!NavMesh.SamplePosition(position, out hit, 6f, NavMesh.AllAreas)) return null;
+        if (Online.Guest) hit = new NavMeshHit { position = position }; // (just a picture of the host's: OnlineMirror.cs)
+        else if (!NavMesh.SamplePosition(position, out hit, 6f, NavMesh.AllAreas)) return null;
 
         var root = new GameObject("Snake");
         root.transform.position = hit.position;
         var snake = root.AddComponent<SnakeHazard>();
         snake.Build();
+        Online.Enter(Cast.Snake, root);
         return snake;
     }
 
@@ -103,6 +105,7 @@ public class SnakeHazard : MonoBehaviour
             body.Add(seg.transform);
         }
 
+        if (Online.Guest) return; // (no brains needed)
         agent = gameObject.AddComponent<NavMeshAgent>();
         float difficulty = GameSettings.Difficulty == Difficulty.Easy ? 0.8f : GameSettings.Difficulty == Difficulty.Hard ? 1.2f : 1f;
         baseSpeed = 2.8f * difficulty;
@@ -167,6 +170,7 @@ public class SnakeHazard : MonoBehaviour
 
     void Update()
     {
+        if (Online.Guest) { UpdateBody(); return; }
         if (agent == null || !agent.isOnNavMesh) return;
 
         GameState game = GameState.Current;

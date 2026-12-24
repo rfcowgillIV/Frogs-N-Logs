@@ -40,6 +40,7 @@ public class BouncePad : MonoBehaviour
 
     void Update()
     {
+        if (Online.Guest) return; // (the host's bounces: OnlineMirror.cs)
         // A little squash and stretch after a bounce.
         float since = Time.time - lastBounce;
         float squash = since < 0.4f ? 1f + Mathf.Sin(since / 0.4f * Mathf.PI * 3f) * 0.18f * (1f - since / 0.4f) : 1f;

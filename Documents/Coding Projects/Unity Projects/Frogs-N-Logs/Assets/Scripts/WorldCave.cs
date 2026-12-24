@@ -136,6 +136,46 @@ public class WorldCave : World
         echoAt = Time.time;
         for (int i = 0; i < 40; i++) echo.SetPosition(i, Frog.position);
         echoFrom = Frog.position + Vector3.up * 0.12f;
+        Vector3 from = echoFrom;
+        Online.Odd(1, w => w.Place(from));
+    }
+
+    // On a friend's screen: how bright everybody's glowing, and the ring of sound.
+    public override void Describe(Wire w) { w.Part(glow); }
+    public override void Follow(Wire w) { glow = w.Part(); }
+    public override void Hear(int what, Wire w)
+    {
+        if (what != 1) { base.Hear(what, w); return; }
+        echoFrom = w.Place();
+        echoAt = Time.time;
+    }
+    protected override void Watch(float dt)
+    {
+        shown = Mathf.MoveTowards(shown, glow, dt * 0.8f);
+        Shine(shown);
+        DrawEcho();
+    }
+    private float shown = 0.5f;
+
+    private void Shine(float glow)
+    {
+        float pulse = 1f + 0.03f * Mathf.Sin(Time.time * 3f);
+        FrogLamp = Mathf.Lerp(3.0f, 11.5f, glow) * pulse;
+        FrogLampColor = Color.Lerp(new Color(0.55f, 0.60f, 0.45f), new Color(1.15f, 1.20f, 0.85f), Mathf.Sqrt(glow));
+    }
+
+    private void DrawEcho()
+    {
+        float since = Time.time - echoAt;
+        echo.enabled = since < 0.7f;
+        if (!echo.enabled) return;
+        float r = 0.6f + since * 9f;
+        for (int i = 0; i < 40; i++)
+        {
+            float a = i / 40f * 6.2832f;
+            echo.SetPosition(i, echoFrom + new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r));
+        }
+        echo.widthMultiplier = 0.09f * (1f - since / 0.7f);
     }
 
     private Vector3 echoFrom;
@@ -147,22 +187,8 @@ public class WorldCave : World
         glow = Mathf.Max(0f, glow - dt / WorldBits.Hard(26f, 20f, 15f) * (glow > 0.12f ? 1f : 0.35f));
         if (Shop.EquippedHat == "hat.lamp") glow = Mathf.Max(glow, 0.45f); // the miner's lamp really works
         foreach (FrogState f in Frogs.All) f.Meter = glow;
-        float pulse = 1f + 0.03f * Mathf.Sin(Time.time * 3f);
-        FrogLamp = Mathf.Lerp(3.0f, 11.5f, glow) * pulse;
-        FrogLampColor = Color.Lerp(new Color(0.55f, 0.60f, 0.45f), new Color(1.15f, 1.20f, 0.85f), Mathf.Sqrt(glow));
-
-        float since = Time.time - echoAt;
-        echo.enabled = since < 0.7f;
-        if (echo.enabled)
-        {
-            float r = 0.6f + since * 9f;
-            for (int i = 0; i < 40; i++)
-            {
-                float a = i / 40f * 6.2832f;
-                echo.SetPosition(i, echoFrom + new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r));
-            }
-            echo.widthMultiplier = 0.09f * (1f - since / 0.7f);
-        }
+        Shine(glow);
+        DrawEcho();
 
         if (sounds.Count > 0 && Time.time >= sounds[0].when && Swoop(sounds[0].at, WorldBits.Hard(1.4f, 1.15f, 0.9f))) sounds.RemoveAt(0);
         // Now and then one just goes looking.

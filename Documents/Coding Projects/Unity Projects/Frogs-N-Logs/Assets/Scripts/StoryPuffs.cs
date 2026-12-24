@@ -62,6 +62,7 @@ public static class StoryPuffs
     // Something lands (or a log rolls) here. "force" is about 0.3 for a hop and 1 for a big jump.
     public static void Land(Vector3 at, float force, float radius = 0.35f)
     {
+        Online.Puffed(Online.Puff.Land, at, force, radius); // (friends see it too)
         if (Time.timeScale == 0f || Storybook.Instance == null) return;
         if (bits == null) bits = Make("Splashes and grass", 0.9f, 160);
         float ground = PowerUpSpawner.GroundHeight(at);
@@ -84,11 +85,12 @@ public static class StoryPuffs
             };
             bits.Emit(p, 1);
         }
-        if (!wet && force > 0.6f) Dust(at, Mathf.RoundToInt(4f * force), 0.5f);
+        if (!wet && force > 0.6f) using (Online.Hush()) Dust(at, Mathf.RoundToInt(4f * force), 0.5f);
     }
 
     public static void Dust(Vector3 at, int count, float size)
     {
+        Online.Puffed(Online.Puff.Dust, at, count, size);
         if (Time.timeScale == 0f || Storybook.Instance == null) return;
         if (dust == null) dust = Make("Dust", 0f, 60);
         Color c = Biome.Current == 6 ? new Color(1f, 1f, 1f, 0.5f) : Biome.Current == 3 ? new Color(0.45f, 0.5f, 0.6f, 0.25f) : new Color(0.93f, 0.87f, 0.70f, 0.38f);
@@ -111,6 +113,7 @@ public static class StoryPuffs
     // A ring that sweeps outwards along the ground (Biscuit's bark, a bubble popping).
     public static void Ring(Vector3 at, float radius, Color color)
     {
+        Online.Puffed(Online.Puff.Ring, at, radius, 0f, color);
         if (Time.timeScale == 0f || Storybook.Instance == null) return;
         if (dust == null) dust = Make("Dust", 0f, 60);
         var main = dust.main;
@@ -134,6 +137,7 @@ public static class StoryPuffs
     // Something's hiding here...
     public static void Twinkle(Vector3 at, int count)
     {
+        Online.Puffed(Online.Puff.Twinkle, at, count);
         if (Time.timeScale == 0f || Storybook.Instance == null) return;
         if (dust == null) dust = Make("Dust", 0f, 60);
         for (int i = 0; i < count; i++)
@@ -151,6 +155,7 @@ public static class StoryPuffs
 
     public static void Hearts(Vector3 at, int count)
     {
+        Online.Puffed(Online.Puff.Hearts, at, count);
         if (Time.timeScale == 0f || Storybook.Instance == null) return;
         if (dust == null) dust = Make("Dust", 0f, 60);
         for (int i = 0; i < count; i++)
@@ -169,6 +174,7 @@ public static class StoryPuffs
     // Hooray!
     public static void Confetti(Vector3 at, int count, float power = 1f)
     {
+        Online.Puffed(Online.Puff.Confetti, at, count, power);
         if (Storybook.Instance == null) return;
         if (bits == null) bits = Make("Splashes and grass", 0.9f, 160);
         var main = bits.main;
@@ -191,6 +197,7 @@ public static class StoryPuffs
     // A pile of leaves goes flying.
     public static void Leaves(Vector3 at)
     {
+        Online.Puffed(Online.Puff.Leaves, at);
         if (Storybook.Instance == null) return;
         if (bits == null) bits = Make("Splashes and grass", 0.9f, 160);
         Color[] colours = { new Color(0.95f, 0.52f, 0.16f), new Color(0.85f, 0.28f, 0.12f), new Color(0.97f, 0.72f, 0.20f) };

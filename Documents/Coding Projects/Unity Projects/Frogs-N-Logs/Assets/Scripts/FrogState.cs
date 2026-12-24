@@ -62,6 +62,10 @@ public class FrogState
     public GameObject Hat;
     public string HatOn;
 
+    // ---- playing online: what the host says he's doing (Online.cs) ----
+    public bool CopyUp, CopyLeaping, CopyRiding, CopyFerried;
+    public float CopyLift;
+
     // A new level has loaded: he starts afresh.
     public void Reset()
     {
@@ -81,6 +85,8 @@ public class FrogState
         Flies = Rescues = Yoinks = Caught = 0;
         Bubbled = false;
         Nudge = Vector3.zero;
+        CopyUp = CopyLeaping = CopyRiding = CopyFerried = false;
+        CopyLift = 0f;
     }
 
     public void ClearEffects()

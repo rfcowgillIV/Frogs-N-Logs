@@ -11,6 +11,7 @@ public class GroundHunter : MonoBehaviour
     public static GroundHunter Active { get; private set; }
     public bool BelongsHere; // Chapter 2: the desert's scorpion
 
+    public float Size { get; private set; }
     private NavMeshAgent agent;
     private Transform frog;
     private FrogState quarry;
@@ -28,11 +29,15 @@ public class GroundHunter : MonoBehaviour
         go.tag = "Enemy";
         go.transform.position = position;
         var hunter = go.AddComponent<GroundHunter>();
-        hunter.agent = go.AddComponent<NavMeshAgent>();
-        hunter.agent.radius = 0.4f;
-        hunter.agent.height = 0.8f;
-        hunter.agent.acceleration = 20f;
-        hunter.agent.angularSpeed = 540f;
+        hunter.Size = size;
+        if (!Online.Guest) // (a picture of the host's doesn't need to find its way about: OnlineMirror.cs)
+        {
+            hunter.agent = go.AddComponent<NavMeshAgent>();
+            hunter.agent.radius = 0.4f;
+            hunter.agent.height = 0.8f;
+            hunter.agent.acceleration = 20f;
+            hunter.agent.angularSpeed = 540f;
+        }
         var body = go.AddComponent<Rigidbody>();
         body.isKinematic = true;
         var trigger = go.AddComponent<SphereCollider>();
@@ -72,7 +77,9 @@ public class GroundHunter : MonoBehaviour
             }
         }
         Active = hunter;
+        if (Online.Guest) return hunter;
         FrogEffects.Say(who == "Fox" ? "A fox is on the prowl!" : "A scorpion! Mind its tail!");
+        Online.Enter(Cast.Hunter, go);
         return hunter;
     }
 
@@ -88,6 +95,7 @@ public class GroundHunter : MonoBehaviour
 
     void Update()
     {
+        if (Online.Guest) return;
         quarry = Frogs.Quarry(quarry, transform.position);
         if (quarry.Object == null) return;
         frog = quarry.Object.transform;

@@ -40,9 +40,17 @@ public class Biome : MonoBehaviour
     private int applyLevel = -1;
     private float applyAt;
 
+    // For playing online (Online.cs): how many times a place has been built, whether another is on
+    // its way, and what's in this one.
+    public static int Built { get; private set; }
+    public static bool Changing { get { return Instance != null && (Instance.applyLevel > 0 || Instance.turning); } }
+    public static Transform Root { get { return Instance != null && Instance.levelRoot != null ? Instance.levelRoot.transform : null; } }
+    private bool turning;
+
     void Awake()
     {
         Instance = this;
+        Built++;
         Current = 1;
         ResetPlants();
         LevelManager.LevelChanged += OnLevelChanged;
@@ -50,7 +58,11 @@ public class Biome : MonoBehaviour
     }
 
     // The end of Under the Pond: up to the surface, and home.
-    private void OnTurtle() { StartCoroutine(World.Arrive(WorldStyles.TurtlePond, () => Apply(WorldStyles.TurtlePond))); }
+    private void OnTurtle()
+    {
+        turning = true;
+        StartCoroutine(World.Arrive(WorldStyles.TurtlePond, () => Apply(WorldStyles.TurtlePond)));
+    }
 
     void Start()
     {
@@ -99,6 +111,7 @@ public class Biome : MonoBehaviour
         {
             // Chapter 2 (World.cs): somewhere completely different, so turn a page.
             applyLevel = -1;
+            turning = true;
             StartCoroutine(World.Arrive(level, () => Apply(level)));
             return;
         }
@@ -124,7 +137,20 @@ public class Biome : MonoBehaviour
 
     private void Apply(int level)
     {
+        turning = false;
         if (level == Current) return;
+        // Playing online, everybody's device builds the place from the same dice, so that it comes
+        // out the same (OnlineMirror.cs).
+        Random.State dice = Random.state;
+        if (Online.On) Random.InitState(5000 + level);
+        using (Online.Hush()) Dress(level);
+        if (Online.On) Random.state = dice;
+        Built++;
+        if (Online.Guest) Online.Built(Root);
+    }
+
+    private void Dress(int level)
+    {
         Current = level;
         // The bird puts on its winter coat: a snowy owl (StoryBird.cs).
         StoryBird hunter = SceneRefs.Bird != null ? SceneRefs.Bird.GetComponentInChildren<StoryBird>(true) : null;
@@ -232,7 +258,7 @@ public class Biome : MonoBehaviour
 
     private Vector3 Spot(float clearOfFrog)
     {
-        Vector3 frogPos = Frogs.Middle;
+        Vector3 frogPos = Online.On ? Online.Spot : Frogs.Middle;
         Vector3 p = Vector3.zero;
         for (int i = 0; i < 30; i++)
         {

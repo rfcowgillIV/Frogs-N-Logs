@@ -57,14 +57,12 @@ public class BossOwl : MonoBehaviour
 
         // The Great Owl: the eagle model, huge and snowy white.
         // Dec 2026: the storybook owl, with a shadow that sweeps over the snow (StoryBird.cs).
-        StoryBird painted = StoryBird.Create(null, "Owl");
+        StoryBird painted = MakeBird();
         if (painted != null)
         {
-            painted.gameObject.name = "The Great Owl";
-            painted.transform.localScale = Vector3.one * 2f; // about 6 m from wing tip to wing tip
-            GroundShadow.Attach(painted.gameObject, "Owl Shadow", 7f, 0.42f);
             model = painted.transform;
             model.position = (frog != null ? frog.position : Vector3.zero) + new Vector3(0f, 14f, -20f);
+            Online.Enter(Cast.Owl, painted.gameObject);
         }
         GameObject prefab = painted != null ? null : Resources.Load<GameObject>("Characters/Eagle");
         if (prefab != null)
@@ -101,8 +99,20 @@ public class BossOwl : MonoBehaviour
         // The regular bird backs off while the Great Owl hunts.
         BirdMovement.Stun(Duration + 2f);
         if (AudioDirector.Instance != null) AudioDirector.Instance.PlayMusic(AudioDirector.OwlTrack);
+        Online.Music(AudioDirector.OwlTrack);
         AudioDirector.Play("Hoot", 0.9f);
         FrogEffects.Say("The Great Owl! Survive " + Mathf.RoundToInt(Duration) + " seconds!");
+    }
+
+    // The storybook owl, with a shadow that sweeps over the snow.
+    public static StoryBird MakeBird()
+    {
+        StoryBird painted = StoryBird.Create(null, "Owl");
+        if (painted == null) return null;
+        painted.gameObject.name = "The Great Owl";
+        painted.transform.localScale = Vector3.one * 2f; // about 6 m from wing tip to wing tip
+        GroundShadow.Attach(painted.gameObject, "Owl Shadow", 7f, 0.42f);
+        return painted;
     }
 
     void Update()

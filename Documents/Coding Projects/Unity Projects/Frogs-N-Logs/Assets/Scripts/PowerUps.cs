@@ -39,6 +39,7 @@ public static class FrogEffects
 
     public static void Say(string message)
     {
+        Online.Say(message); // (friends see it too)
         if (Announce != null) Announce(message);
     }
 

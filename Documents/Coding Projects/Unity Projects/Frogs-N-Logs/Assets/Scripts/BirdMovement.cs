@@ -61,7 +61,22 @@ public class BirdMovement : MonoBehaviour {
 	private Vector3 lastSeen;
 	private float nextSearch;
 
+	// Dec 2026: playing online on somebody else's pond, it's where the host says it is (Online.cs).
+	public static void Follow (bool stunned, bool resting) {
+		StunnedUntil = stunned ? Time.time + 0.2f : 0f;
+		restUntil = resting ? Time.time + 0.2f : 0f;
+	}
+
+	public void Copied (Vector3 at, float yaw) {
+		if (birdAgent == null) birdAgent = GetComponent<UnityEngine.AI.NavMeshAgent> ();
+		if (birdAgent.enabled) birdAgent.enabled = false;
+		bool flying = (transform.position - at).sqrMagnitude > 0.000001f && !World.EagleAway;
+		transform.SetPositionAndRotation (at, Quaternion.Euler (0f, yaw, 0f));
+		if (birdFootsteps.enabled != flying) birdFootsteps.enabled = flying;
+	}
+
 	void Update () {
+		if (Online.Guest) return;
 
 		ApplySpeed ();
 

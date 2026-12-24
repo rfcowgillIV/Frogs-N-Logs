@@ -60,7 +60,7 @@ public class PlayerMovement : MonoBehaviour {
 	public const float DodgeSeconds = 0.22f;
 	public static float DodgeCooldown { get { return Rewards.DodgeCooldown * Heroes.DodgeRest; } } // 2.5 s (Quick dodge reward: 1.6 s)
 	public static float DodgeReadyAt { get { return Frogs.Now.DodgeReadyAt; } set { Frogs.Now.DodgeReadyAt = value; } }
-	public static bool Dodging { get { return Time.time < Frogs.Now.DodgeUntil; } }
+	public static bool Dodging { get { return Online.Guest ? Frogs.Now.CopyLeaping : Time.time < Frogs.Now.DodgeUntil; } }
 	public static int DodgeCount { get; private set; } // Dec 2026: for the tutorial
 
 	// ---- Nov 2026: jump ----
@@ -75,7 +75,7 @@ public class PlayerMovement : MonoBehaviour {
 	private const float JumpBuffer = 0.15f;
 	public static float JumpReadyAt { get { return Frogs.Now.JumpReadyAt; } set { Frogs.Now.JumpReadyAt = value; } }
 	public static int JumpCount { get; private set; }
-	public static bool Airborne { get { return Time.time < Frogs.Now.JumpStart + JumpSeconds || Gliding || Afloat; } }
+	public static bool Airborne { get { return Online.Guest ? Frogs.Now.CopyUp : Time.time < Frogs.Now.JumpStart + JumpSeconds || Gliding || Afloat; } }
 
 	// ---- Dec 2026, Chapter 2 (World.cs) ----
 	// Treetops: press jump again in the air and the frog glides on a leaf, further and slower down.
@@ -89,6 +89,7 @@ public class PlayerMovement : MonoBehaviour {
 	// How high the frog is right now (metres): a smooth arc up and back down.
 	public static float JumpLift {
 		get {
+			if (Online.Guest) return Frogs.Now.CopyLift;
 			if (Gliding) return Frogs.Now.GlideFrom * (1f - Mathf.Pow ((Time.time - Frogs.Now.GlideStart) / GlideSeconds, 2.2f));
 			float t = (Time.time - Frogs.Now.JumpStart) / JumpSeconds;
 			if (t < 0f || t >= 1f) return 0f;
@@ -226,7 +227,10 @@ public class PlayerMovement : MonoBehaviour {
 	}
 
 	// Update is called once per frame
-	void Update () { using (Frogs.TurnOf (State)) Steer (); }
+	void Update () {
+		if (Online.Guest) return; // (the host's looking after him: Copied)
+		using (Frogs.TurnOf (State)) Steer ();
+	}
 
 	private void Steer () {
 
@@ -277,7 +281,31 @@ public class PlayerMovement : MonoBehaviour {
 		}
 	}
 
-	void FixedUpdate () { using (Frogs.TurnOf (State)) Hop (); }
+	void FixedUpdate () {
+		if (Online.Guest) return;
+		using (Frogs.TurnOf (State)) Hop ();
+	}
+
+	// Dec 2026: playing online on somebody else's pond, he's where the host says he is (Online.cs).
+	private bool tame;
+
+	public void Copied (Vector3 at, float yaw, float speed) {
+		if (!tame) {
+			// (He doesn't bump into anything or set anything off here.)
+			tame = true;
+			foreach (Collider c in GetComponentsInChildren<Collider> ()) c.enabled = false;
+			if (playerRigidbody == null) playerRigidbody = GetComponent<Rigidbody> ();
+			if (playerRigidbody != null) {
+				playerRigidbody.interpolation = RigidbodyInterpolation.None;
+				playerRigidbody.isKinematic = true;
+			}
+		}
+		transform.SetPositionAndRotation (at, Quaternion.Euler (0f, yaw, 0f));
+		CurrentSpeed = speed;
+		bool hopping = speed > 0.4f && !State.Bubbled && GameState.Current != null && GameState.Current.IsPlaying;
+		if (playerFootsteps != null && playerFootsteps.enabled != hopping) playerFootsteps.enabled = hopping;
+		if (playerAnimator != null) playerAnimator.SetFloat ("Speed", hopping ? 3f : 0f);
+	}
 
 	private void Hop () {
 		bool moving = movement != Vector3.zero;

@@ -44,6 +44,7 @@ public class LeafPile : MonoBehaviour
 
     void Update()
     {
+        if (Online.Guest) return; // (the host's piles: OnlineMirror.cs)
         // Scatter (shrink away), then pile back up after a while.
         float since = Time.time - scatteredAt;
         float k = since < 0.35f ? 1f - since / 0.35f : since > 14f ? Mathf.Clamp01((since - 14f) / 1.5f) : 0f;

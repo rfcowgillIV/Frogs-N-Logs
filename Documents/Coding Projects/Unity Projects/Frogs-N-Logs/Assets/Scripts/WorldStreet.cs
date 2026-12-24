@@ -168,6 +168,29 @@ public class WorldStreet : World
         MindTheDrains(dt);
     }
 
+    // On a friend's screen: which umbrellas you can see through.
+    public override void Describe(Wire w)
+    {
+        int bits = 0;
+        for (int i = 0; i < walkers.Count && i < 16; i++) if (walkers[i].seeThrough) bits |= 1 << i;
+        w.U16(bits);
+    }
+    public override void Follow(Wire w)
+    {
+        int bits = w.U16();
+        for (int i = 0; i < walkers.Count && i < 16; i++)
+        {
+            bool under = (bits & 1 << i) != 0;
+            if (under != walkers[i].seeThrough && walkers[i].cloth != null) SeeThrough(walkers[i], under);
+        }
+    }
+
+    private void SeeThrough(Walker w, bool under)
+    {
+        w.seeThrough = under; // so you can see yourself
+        for (int k = 0; k < w.cloth.Length; k++) w.cloth[k].sharedMaterial = under ? ghost : w.normal[k];
+    }
+
     private void Walk(float dt)
     {
         foreach (Walker w in walkers)
@@ -188,9 +211,8 @@ public class WorldStreet : World
             bool under = FlatDistance(p, Near(p).position) < 1.55f;
             if (under != w.seeThrough && w.cloth != null)
             {
-                w.seeThrough = under; // so you can see yourself
+                SeeThrough(w, under);
                 if (under) AudioDirector.Play("Fwump", 0.5f);
-                for (int k = 0; k < w.cloth.Length; k++) w.cloth[k].sharedMaterial = under ? ghost : w.normal[k];
             }
         }
     }

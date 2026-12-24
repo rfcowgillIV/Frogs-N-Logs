@@ -334,6 +334,7 @@ public class AudioDirector : MonoBehaviour
     // Play a sound effect (respects the Sound effects slider and on/off switch).
     public static void Play(string name, float volume = 1f)
     {
+        Online.Sound(name, volume); // (friends hear it too)
         if (Instance == null || !GameSettings.EffectsOn) return;
         AudioClip clip = Instance.Sound(name);
         if (clip == null) return;
@@ -352,6 +353,7 @@ public class AudioDirector : MonoBehaviour
 
     public static void PlayNextNote(float volume = 0.5f)
     {
+        Online.Note(volume);
         AudioDirector a = Instance;
         if (a == null || !GameSettings.EffectsOn) return;
         AudioClip clip = a.Sound("Note");

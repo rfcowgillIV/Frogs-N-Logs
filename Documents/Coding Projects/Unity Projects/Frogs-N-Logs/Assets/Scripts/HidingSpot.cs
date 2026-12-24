@@ -82,7 +82,7 @@ public class HidingSpot : MonoBehaviour
 
     void Update()
     {
-        if (updatedFrame == Time.frameCount) return;
+        if (updatedFrame == Time.frameCount || Online.Guest) return;
         updatedFrame = Time.frameCount;
         foreach (FrogState f in Frogs.All) Check(f);
     }

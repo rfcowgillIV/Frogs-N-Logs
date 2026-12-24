@@ -179,6 +179,7 @@ public partial class FrogsUI
         if (scrapbook != null && scrapbook.activeSelf) return scrapbook.transform;
         if (partyOver != null && partyOver.activeSelf) return partyOver.transform;
         if (pickPanel != null && pickPanel.activeSelf) return pickPanel.transform;
+        foreach (GameObject p in new[] { gonePanel, joinPanel, togetherPanel }) if (p != null && p.activeSelf) return p.transform;
         if (menuPanel != null && menuPanel.activeSelf) return menuPanel.transform;
         if (titlePanel != null && titlePanel.activeSelf) return titlePanel.transform;
         return null;
@@ -226,6 +227,8 @@ public partial class FrogsUI
         if (focusScope == titlePanel.transform && IsFocusable(playButton)) return playButton;
         if (focusScope == pickPanel.transform && IsFocusable(pickGo)) return pickGo;
         if (focusScope == partyOver.transform && IsFocusable(againButton)) return againButton;
+        if (focusScope == togetherPanel.transform && IsFocusable(togetherFirst)) return togetherFirst;
+        if (focusScope == joinPanel.transform && IsFocusable(joinFirst)) return joinFirst;
         if (focusScope == menuPanel.transform && IsFocusable(resumeButton.gameObject)) return resumeButton.gameObject;
         if (focusScope == creditsPanel.transform)
         {
@@ -322,6 +325,11 @@ public partial class FrogsUI
         if (pickPanel != null && pickPanel.activeSelf)
         {
             if (partySolo) ClosePartyMenus(); else ShowLineUp();
+            return true;
+        }
+        if (togetherPanel != null && (togetherPanel.activeSelf || joinPanel.activeSelf || gonePanel.activeSelf))
+        {
+            CloseOnlineMenus();
             return true;
         }
         if (menuPanel != null && menuPanel.activeSelf)

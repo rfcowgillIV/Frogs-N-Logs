@@ -73,7 +73,7 @@ public class DriftingLog : MonoBehaviour
 
         var rb = root.AddComponent<Rigidbody>();
         rb.isKinematic = true;
-        rb.interpolation = RigidbodyInterpolation.Interpolate;
+        rb.interpolation = Online.Guest ? RigidbodyInterpolation.None : RigidbodyInterpolation.Interpolate;
 
         // The bird (and snake) path around it.
         var obstacle = root.AddComponent<NavMeshObstacle>();
@@ -89,13 +89,14 @@ public class DriftingLog : MonoBehaviour
         drift.body = rb;
         drift.visual = log.transform;
         drift.solid = capsule;
+        Online.Enter(Cast.Log, root);
         return drift;
     }
 
     void FixedUpdate()
     {
         GameState game = GameState.Current;
-        if (game == null || !game.IsPlaying) return;
+        if (game == null || !game.IsPlaying || Online.Guest) return;
 
         LetJumpingFrogOver();
 

@@ -154,6 +154,7 @@ public class Scrapbook : MonoBehaviour
     private void Soon()
     {
         Clear();
+        if (Online.Guest) return; // (they'll turn up where the host's are: Copy)
         hideAt = Time.time + 1.6f;
     }
 
@@ -189,7 +190,9 @@ public class Scrapbook : MonoBehaviour
         {
             if (f.place != level) continue;
             Hidden h = Hide(f);
-            if (h != null) here.Add(h);
+            if (h == null) continue;
+            here.Add(h);
+            Online.Enter(Cast.Critter, h.root.gameObject);
         }
     }
 
@@ -213,13 +216,39 @@ public class Scrapbook : MonoBehaviour
         return body;
     }
 
-    private Hidden Hide(Find f)
+    // Playing online on somebody else's pond: one of theirs is here (OnlineMirror.cs).
+    public static int NumberOf(GameObject go)
+    {
+        if (Instance != null) foreach (Hidden h in Instance.here) if (h.root != null && h.root.gameObject == go) return System.Array.IndexOf(All, h.what);
+        return 255;
+    }
+
+    public static GameObject Copy(int number, Vector3 at)
+    {
+        if (Instance == null || number >= All.Length) return null;
+        Hidden h = Instance.Hide(All[number], at);
+        if (h == null) return null;
+        Instance.here.Add(h);
+        return h.root.gameObject;
+    }
+
+    // ...and somebody's just met it. (It goes in everybody's scrapbook.)
+    public void Follow(int number, FrogState by)
+    {
+        if (number >= All.Length || by == null) return;
+        Hidden h = here.Find(x => x.what == All[number]);
+        if (h == null || h.root == null) return;
+        h.met = Time.time;
+        Meet(h, by);
+    }
+
+    private Hidden Hide(Find f, Vector3? there = null)
     {
         var root = new GameObject("Critter: " + f.name);
         root.transform.SetParent(transform, false);
         GameObject body = Make(f, root.transform);
         if (body == null) { Destroy(root); return null; }
-        Vector3 at = Tuck();
+        Vector3 at = there ?? Tuck();
         root.transform.position = at;
         root.transform.rotation = Quaternion.Euler(0f, Random.Range(120f, 240f), 0f); // (more or less facing you)
         return new Hidden { what = f, root = root.transform, body = body.transform, home = at, phase = Random.Range(0f, 6f), nextTwinkle = Time.time + Random.Range(1f, 4f), known = Has(f) };
@@ -290,9 +319,10 @@ public class Scrapbook : MonoBehaviour
             h.nextTwinkle = t + Random.Range(1.6f, 3.2f);
             StoryPuffs.Twinkle(h.root.position + Vector3.up * 0.9f, 6);
         }
-        if (d > 1.5f || t - h.met < 4f) return;
+        if (d > 1.5f || t - h.met < 4f || Online.Guest) return;
         h.met = t;
-        Meet(h, near);
+        Online.Met(System.Array.IndexOf(All, h.what), near);
+        using (Online.Hush()) Meet(h, near); // (friends have their own scrapbooks: Follow)
     }
 
     private void Meet(Hidden h, FrogState by)
@@ -307,7 +337,7 @@ public class Scrapbook : MonoBehaviour
         h.known = true;
         PlayerPrefs.SetInt(Key(h.what.id), 1);
         PlayerPrefs.Save();
-        using (Frogs.TurnOf(by)) Frogs.Eat(3); // (they brought you some flies)
+        if (!Online.Guest) using (Frogs.TurnOf(by)) Frogs.Eat(3); // (they brought you some flies)
         AudioDirector.Play("Star", 0.7f);
         AudioDirector.Play("Pearl", 0.6f);
         StoryPuffs.Confetti(h.root.position + Vector3.up * 0.6f, 18, 0.7f);

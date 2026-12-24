@@ -39,6 +39,19 @@ public class ThinIce : MonoBehaviour
         return ice;
     }
 
+    // Playing online: the host says this one's gone (Online.cs).
+    public static void CrackAt(Vector3 at)
+    {
+        ThinIce best = null;
+        float near = 1.5f;
+        foreach (ThinIce i in FindObjectsByType<ThinIce>(FindObjectsSortMode.None))
+        {
+            float d = (i.transform.position - at).magnitude;
+            if (d < near) { near = d; best = i; }
+        }
+        if (best != null) best.brokenAt = Time.time;
+    }
+
     private bool Broken { get { return Time.time - brokenAt < 15f; } }
 
     void Update()
@@ -66,6 +79,7 @@ public class ThinIce : MonoBehaviour
         standing = 0f;
         brokenAt = Time.time;
         PlayerMovement.StuckUntil = Time.time + StuckSeconds;
+        Online.Crack(transform.position);
         AudioDirector.Play("IceCrack", 0.9f);
         AudioDirector.Play("Splash", 0.6f);
         FrogEffects.Say("Crack! Stuck in the ice!");

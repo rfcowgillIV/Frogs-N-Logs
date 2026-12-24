@@ -241,8 +241,17 @@ public class WorldFair : World
         if (LevelManager.Instance != null) LevelManager.Instance.FinishGame();
     }
 
+    public override void Hear(int what, Wire w)
+    {
+        if (what != 0) return;
+        Vector3 at = w.Place();
+        Color c = w.Hue();
+        Burst(at, c, Mathf.Min(w.U8(), 60), w.Half());
+    }
+
     protected void Burst(Vector3 at, Color color, int sparks, float power)
     {
+        Online.Odd(0, w => w.Place(at).Hue(color).U8(sparks).Half(power)); // (friends see it too)
         for (int i = 0; i < sparks; i++)
         {
             var p = new ParticleSystem.EmitParams

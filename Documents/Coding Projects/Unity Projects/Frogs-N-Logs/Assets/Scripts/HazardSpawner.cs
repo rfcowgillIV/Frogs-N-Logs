@@ -47,7 +47,7 @@ public class HazardSpawner : MonoBehaviour
     void Update()
     {
         GameState game = GameState.Current;
-        if (game == null || !game.IsPlaying) return;
+        if (game == null || !game.IsPlaying || Online.Guest) return; // (online, they come from the host)
         int level = LevelManager.Instance != null ? LevelManager.Instance.Level : 1;
         if (WorldStyles.IsChapterTwo(level))
         {

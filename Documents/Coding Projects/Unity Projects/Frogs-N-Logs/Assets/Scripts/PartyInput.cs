@@ -14,7 +14,7 @@ using UnityEngine.AI;
 // Two on a keyboard, two on controllers: that's a full pond.
 public class PartyPad
 {
-    public enum Kind { LeftKeys, RightKeys, Controller, Touch, Robot, Solo }
+    public enum Kind { LeftKeys, RightKeys, Controller, Touch, Robot, Solo, Online }
 
     public readonly Kind Type;
     public readonly int Id;                 // which controller (Controllers.PadIds)
@@ -42,6 +42,7 @@ public class PartyPad
                 case Kind.Touch: return TouchScreen.Present ? "Touch" : "Mouse";
                 case Kind.Robot: return "Robot";
                 case Kind.Solo: return "You";
+                case Kind.Online: return "Playing online";
                 default: return Controllers.PadName(Id);
             }
         }
@@ -144,7 +145,7 @@ public class PartyPad
 
     public Vector2 Step()
     {
-        if (Type == Kind.Robot || Type == Kind.Touch) return Vector2.zero;
+        if (Type == Kind.Robot || Type == Kind.Touch || Type == Kind.Online) return Vector2.zero;
         Vector2 v = Move(null), dir = Vector2.zero;
         if (Mathf.Abs(v.x) > 0.55f || Mathf.Abs(v.y) > 0.55f)
             dir = Mathf.Abs(v.x) >= Mathf.Abs(v.y) ? new Vector2(Mathf.Sign(v.x), 0f) : new Vector2(0f, Mathf.Sign(v.y));
@@ -159,6 +160,7 @@ public class PartyPad
         if (Type == Kind.Controller) Controllers.RumblePad(Id, low, high, seconds);
         else if (Type == Kind.Solo) Controllers.Rumble(low, high, seconds);
         else if (Type == Kind.Touch) PhoneVibration.Play(Mathf.Max(low, high), seconds);
+        else if (Type == Kind.Online) Online.Rumble(Id, low, high, seconds);
     }
 }
 

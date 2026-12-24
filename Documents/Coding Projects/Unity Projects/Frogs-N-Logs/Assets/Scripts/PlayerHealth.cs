@@ -62,7 +62,7 @@ public class PlayerHealth : MonoBehaviour {
 	public void Catch (Collider attacker) { using (Frogs.TurnOf (State)) CatchHim (attacker); }
 
 	private void CatchHim (Collider attacker) {
-		if (!alive) {
+		if (!alive || Online.Guest) { // (online, the host decides)
 			return;
 		}
 		if (attacker != null && BirdMovement.Resting && attacker.GetComponentInParent<BirdMovement> () != null) return; // (it's not hunting just now)

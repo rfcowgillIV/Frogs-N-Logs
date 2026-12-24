@@ -24,7 +24,11 @@ public class StrikeZone : MonoBehaviour
     private Transform fill;
     private Transform fish;
 
-    public static StrikeZone Create(Vector3 position, float radius, float warnSeconds, Kind kind)
+    public float Warning { get { return warn; } }
+    public float Age { get { return Time.time - born; } }
+
+    // (age: how long ago it began, for a picture of the host's - OnlineMirror.cs)
+    public static StrikeZone Create(Vector3 position, float radius, float warnSeconds, Kind kind, float age = 0f)
     {
         var go = new GameObject(kind == Kind.Pike ? "Pike Strike" : kind == Kind.Owl ? "Owl Dive" : kind + " Strike");
         go.transform.position = position + Vector3.up * 0.06f;
@@ -32,7 +36,7 @@ public class StrikeZone : MonoBehaviour
         z.Type = kind;
         z.Radius = radius;
         z.warn = warnSeconds;
-        z.born = Time.time;
+        z.born = Time.time - age;
 
         Color warnColor = kind == Kind.Pike ? new Color(0.2f, 0.75f, 1f) : new Color(1f, 0.25f, 0.2f);
         z.ring = go.AddComponent<LineRenderer>();
@@ -55,6 +59,7 @@ public class StrikeZone : MonoBehaviour
         z.fill = disc.transform;
         z.fill.localScale = new Vector3(0.01f, 0.005f, 0.01f);
         Active++;
+        Online.Enter(Cast.Zone, go);
         return z;
     }
 
@@ -83,7 +88,7 @@ public class StrikeZone : MonoBehaviour
         Struck = true;
         ring.enabled = false;
         if (Striking != null) Striking(this);
-        AudioDirector.Play(Type == Kind.Pike ? "Splash" : Type == Kind.Flytrap || Type == Kind.Turtle ? "Snap" : "Strike", 0.9f);
+        if (!Online.Guest) AudioDirector.Play(Type == Kind.Pike ? "Splash" : Type == Kind.Flytrap || Type == Kind.Turtle ? "Snap" : "Strike", 0.9f);
         if (Type == Kind.Rock)
         {
             // A stalactite comes down, point first.
@@ -94,7 +99,7 @@ public class StrikeZone : MonoBehaviour
                 rock.transform.localRotation = Quaternion.Euler(180f, Random.Range(0f, 360f), 0f);
                 rock.transform.localPosition = Vector3.up * 1.7f;
             }
-            StoryPuffs.Dust(transform.position, 8, 0.9f);
+            if (!Online.Guest) StoryPuffs.Dust(transform.position, 8, 0.9f);
         }
         if (Type == Kind.Pike)
         {
@@ -108,6 +113,7 @@ public class StrikeZone : MonoBehaviour
             fish = body.transform;
         }
 
+        if (Online.Guest) return; // (the host knows who it got)
         foreach (FrogState f in Frogs.All.ToArray())
         {
             if (!f.Alive) continue;

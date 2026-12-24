@@ -123,14 +123,24 @@ public abstract class World : MonoBehaviour
         if (ui != null) yield return ui.TurnPage(true, level);
         float shown = Time.realtimeSinceStartup;
         swap();
+        // Playing online, everybody turns the page together (but nobody waits for ever).
+        bool guest = Online.Guest;
         yield return null;
         yield return null;
         float least = Quick ? 0.05f : 1.1f, most = Quick ? 0.1f : 6.5f;
         while (StoryGrass.Instance != null && !StoryGrass.Instance.Ready && Time.realtimeSinceStartup - shown < 12f) yield return null;
         while (Time.realtimeSinceStartup - shown < most)
         {
-            if (Time.realtimeSinceStartup - shown > least && ui != null && ui.PageDismissed()) break;
+            if (Time.realtimeSinceStartup - shown > least && ui != null && ui.PageDismissed() && !guest) break;
+            if (guest && Time.realtimeSinceStartup - shown > least) break;
             yield return null;
+        }
+        if (Online.On)
+        {
+            Online.There(level);
+            shown = Time.realtimeSinceStartup;
+            if (ui != null) ui.PageWaiting();
+            while (Time.realtimeSinceStartup - shown < (guest ? 20f : 9f) && (Online.Guest ? !Online.HostThere(level) : Online.Hosting && !Online.EveryoneThere(level))) yield return null;
         }
         if (ui == null || !ui.IsPaused) Time.timeScale = 1f;
         if (Active != null) Active.PlaceEveryone();
@@ -170,6 +180,7 @@ public abstract class World : MonoBehaviour
         Level = level;
         Style = WorldStyles.For(level);
         Dice = new System.Random(7000 + level);
+        OnlineScenery.StillLife.Clear();
         ResetShared();
         MeasureFooting();
 
@@ -217,6 +228,25 @@ public abstract class World : MonoBehaviour
         EagleAway = false;
         hiddenRenderers.Clear();
         hiddenColliders.Clear();
+        OnlineScenery.StillLife.Clear();
+    }
+
+    // ------------------------------------------------------------ playing online (Online.cs)
+
+    // On a friend's screen the host moves everything about (OnlineMirror.cs). These are for what
+    // can't be seen from where things are: the host's place describes it a few times a second...
+    public virtual void Describe(Wire w) { }
+    // ...a friend's copy listens...
+    public virtual void Follow(Wire w) { }
+    // ...and does its own small things, once a frame.
+    protected virtual void Watch(float dt) { }
+    // Something that happens all at once (Online.Odd).
+    public virtual void Hear(int what, Wire w) { }
+
+    public static void FollowMeter(string name, Color color)
+    {
+        MeterName = name;
+        MeterColor = color;
     }
 
     // ------------------------------------------------------------ putting the old pond away
@@ -268,7 +298,7 @@ public abstract class World : MonoBehaviour
         PlayArea.RebuildMap();
         SettleAtPond();
         BirdMovement bird = SceneRefs.Bird;
-        if (bird != null)
+        if (bird != null && !Online.Guest)
         {
             var agent = bird.GetComponent<NavMeshAgent>();
             Vector3 far = new Vector3(0f, 0f, PlayArea.HalfSize * 0.75f);
@@ -328,6 +358,7 @@ public abstract class World : MonoBehaviour
     {
         BirdMovement bird = SceneRefs.Bird;
         if (bird == null || EagleAway) return;
+        if (Online.Guest) return;
         var agent = bird.GetComponent<NavMeshAgent>();
         Vector3 far = new Vector3(StartSpot.x > 0f ? -Size.x * 0.8f : Size.x * 0.8f, 0f, Size.y * 0.7f);
         far.y = PowerUpSpawner.GroundHeight(far);
@@ -373,6 +404,7 @@ public abstract class World : MonoBehaviour
 
     protected virtual void FixedUpdate()
     {
+        if (Online.Guest) return;
         foreach (FrogState f in Frogs.All) using (Frogs.TurnOf(f)) Carry(f);
     }
 
@@ -442,6 +474,7 @@ public abstract class World : MonoBehaviour
 
     void Update()
     {
+        if (Online.Guest) { if (!Arriving) Watch(Time.deltaTime); return; }
         // (If the first frog is out of it for a moment, the place carries on for the others.)
         FrogState lead = Frogs.One.Alive ? Frogs.One : Frogs.Nearest(Frogs.One.Position) ?? Frogs.One;
         using (Frogs.TurnOf(lead)) if (Playing) Tick(Time.deltaTime);
@@ -593,6 +626,7 @@ public abstract class World : MonoBehaviour
     {
         var at = new Vector3(x, Storybook.HeightAt(x, z) - 0.05f, z);
         GameObject go = SceneDressing.StoryPlant(kitName, at, Range(0f, 360f), size, transform);
+        if (go != null) OnlineScenery.StillLife.Add(go.transform);
         if (go != null && solid)
         {
             var trunk = go.AddComponent<CapsuleCollider>();

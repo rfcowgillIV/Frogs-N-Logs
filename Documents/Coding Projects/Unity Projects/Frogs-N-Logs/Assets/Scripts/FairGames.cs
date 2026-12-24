@@ -152,6 +152,20 @@ public abstract class FairGame : WorldFair
         for (int i = 0; i < Frogs.All.Count; i++) StoryPuffs.Confetti(Frogs.All[i].Position + Vector3.up * 1.2f, 16);
     }
 
+    // Playing online on somebody else's pond, the game's over: our own medal, for our own frog (Online.cs).
+    public void FollowEnd(int seat)
+    {
+        Going = false;
+        Over = true;
+        float mine = Score[seat];
+        Won = MedalFor(What, mine);
+        NewBest = mine > Best(What);
+        if (NewBest) PlayerPrefs.SetFloat("FNL.fair." + (int)What, mine);
+        PlayerPrefs.Save();
+        if (Won != Medal.None) Shop.Grant(Prize(Won));
+        if (Won >= Medal.Silver) Achievements.Unlock(What == Kind.Targets ? "targets" : What == Kind.LogRoll ? "logroll" : "bounce");
+    }
+
     public static int Prize(Medal m) { return m == Medal.Gold ? 40 : m == Medal.Silver ? 20 : m == Medal.Bronze ? 10 : 0; }
 
     // ------------------------------------------------------------ what players can do
@@ -255,8 +269,16 @@ public class TargetsGame : FairGame
     }
 
     // Paint it for this turn: a target, a golden one, or a bee.
+    public override void Hear(int what, Wire w)
+    {
+        if (what != 1) { base.Hear(what, w); return; }
+        int i = w.U8(), worth = w.U8() - 10;
+        if (i < targets.Count) Paint(targets[i], worth);
+    }
+
     private void Paint(FairTarget t, int worth)
     {
+        Online.Odd(1, w => w.U8(targets.IndexOf(t)).U8(worth + 10)); // (friends' targets match)
         t.worth = worth;
         Transform face = t.board.Find("Face");
         for (int i = face.childCount - 1; i >= 0; i--) Destroy(face.GetChild(i).gameObject);
@@ -638,6 +660,11 @@ public class MoonBounceGame : FairGame
         moon = WorldBits.Ball(transform, new Vector3(side * 0.4f, Biome.WaterLevel + 20f, Row + 5f), 5f, PowerUpSpawner.Glow(new Color(1f, 0.97f, 0.82f, 1f), 0.9f)).transform;
     }
 
+    // On a friend's screen: how far back the camera is.
+    public override void Describe(Wire w) { w.Half(seen); }
+    public override void Follow(Wire w) { theirs = w.Half(); }
+    private float theirs;
+
     private static float Flight(float apex) { return 2f * Mathf.Sqrt(2f * apex / Gravity); }
 
     protected override void PlayFrog(FrogState f, float dt)
@@ -744,6 +771,7 @@ public class MoonBounceGame : FairGame
     {
         float top = 3.6f;
         foreach (FrogState f in Frogs.All) if (hoppers[f.Index] != null) top = Mathf.Max(top, Mathf.Max(f.Perch, hoppers[f.Index].apex * 0.85f) + 2.2f);
+        if (Online.Guest) top = Mathf.Max(top, theirs);
         seen = Mathf.Lerp(seen, top, 1f - Mathf.Exp(-2.2f * Time.unscaledDeltaTime));
         const float fov = 46f;
         cam.fieldOfView = fov;

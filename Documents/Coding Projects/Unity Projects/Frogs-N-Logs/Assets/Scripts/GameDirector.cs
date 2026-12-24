@@ -137,7 +137,7 @@ public class GameDirector : MonoBehaviour
             }
 
         GameState game = GameState.Current;
-        bool playing = game != null && game.IsPlaying;
+        bool playing = game != null && game.IsPlaying && !Online.Guest; // (online, the host keeps the score)
         if (playing)
         {
             roundTime += Time.deltaTime;
@@ -234,6 +234,7 @@ public class GameDirector : MonoBehaviour
 
     public void Shake(float seconds)
     {
+        Online.Shake(seconds);
         if (GameSettings.ReduceMotion) return; // Settings > Accessibility: a calmer screen
         if (Camera.main == null) return;
         shakeCamera = Camera.main.transform;

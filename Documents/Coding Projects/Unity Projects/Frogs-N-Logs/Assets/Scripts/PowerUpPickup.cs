@@ -10,6 +10,7 @@ public class PowerUpPickup : MonoBehaviour
     public float lifetime = 14f;
 
     private float age;
+    public float Age { get { return age; } set { age = value; } }
     private bool taken;
     private Vector3 basePosition;
     private Renderer[] renderers;

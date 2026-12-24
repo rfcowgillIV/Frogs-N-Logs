@@ -110,7 +110,8 @@ jobs:
           set +e
           docker run --rm \
             -e UNITY_SERIAL -e UNITY_EMAIL -e UNITY_PASSWORD -e UNITY_LICENSE \
-            -e LOOK_ONLY="${{ contains(github.event.head_commit.message, '[look]') && 'T53' || contains(github.event.head_commit.message, '[chapter]') && 'T5[45]' || contains(github.event.head_commit.message, '[ending]') && 'T6[36]' || contains(github.event.head_commit.message, '[cloud]') && 'T(41|6[78])' || contains(github.event.head_commit.message, '[party]') && 'T(5[6-9]|6)' || '' }}" \
+            -e LOOK_ONLY="${{ contains(github.event.head_commit.message, '[look]') && 'T53' || contains(github.event.head_commit.message, '[chapter]') && 'T5[45]' || contains(github.event.head_commit.message, '[ending]') && 'T6[36]' || contains(github.event.head_commit.message, '[cloud]') && 'T(41|6[78])' || contains(github.event.head_commit.message, '[online]') && 'T(69|7[0-2])' || contains(github.event.head_commit.message, '[party]') && 'T(5[6-9]|6)' || '' }}" \
+            -e FROGS_LONG="${{ contains(github.event.head_commit.message, '[online]') && '1' || '' }}" \
             -e PROJECT_PATH -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" \
             -e FROGS_BUILD_PATH="/work/unity-build/FrogsNLogs.x86_64" \
             -e FROGS_SCREENSHOT_DIR="/work/playtest-screenshots" \
@@ -153,7 +154,7 @@ jobs:
                 # Hard 65-minute cap so a stuck test can never hang the whole run.
                 # "[look]" in the commit message: only the Storybook pictures, no web build.
                 # "[chapter]": only the tour of Chapter 2. "[party]": only the tests of the party update.
-                # "[cloud]": only save codes and cloud save.
+                # "[cloud]": only save codes and cloud save. "[online]": playing online, in every place.
                 filter=""; [ -n "$LOOK_ONLY" ] && filter="-testFilter $LOOK_ONLY"
                 timeout --signal=KILL 3900 unity-editor -batchmode -accept-apiupdate \
                   -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD" \
@@ -259,7 +260,7 @@ jobs:
               name, result = c.get("name"), c.get("result")
               dur = float(c.get("duration") or 0)
               out = (c.findtext("output") or "").strip()
-              notes = "%0A".join(l for l in out.splitlines() if "[Playtest]" in l)
+              notes = "%0A".join(l for l in out.splitlines() if "[Playtest]" in l or "[Online]" in l)
               summary.write(f"| {name} | {result} | {dur:.1f}s |\n")
               if result == "Passed":
                   print(f"::notice title={name} passed::{notes or 'ok'}")

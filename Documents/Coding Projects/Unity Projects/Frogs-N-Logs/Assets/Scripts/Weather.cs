@@ -33,10 +33,18 @@ public class Weather : MonoBehaviour
 
     private void OnLevelChanged(int level, string name)
     {
+        if (Online.Guest) return; // (the host's weather: Follow)
         // Each stormy level has a 40% chance of a storm, 15-35 seconds in.
         bool stormy = level == 2 || level == 4 || level == 5;
         nextCheck = stormy && Random.value < 0.4f ? Time.time + Random.Range(15f, 35f) : float.MaxValue;
         if (!stormy && Raining) EndStorm();
+    }
+
+    // Playing online: is it raining where the host is? (Online.cs)
+    public void Follow(bool wet)
+    {
+        if (wet == Raining) return;
+        if (wet) StartStorm(9999f); else EndStorm();
     }
 
     public void StartStorm(float seconds = StormSeconds)
@@ -47,7 +55,7 @@ public class Weather : MonoBehaviour
         if (rain == null) rain = MakeFalling("Rain", new Color(0.75f, 0.85f, 1f, 0.55f), 0.05f, 14f, 420f, true);
         rain.gameObject.SetActive(true);
         rain.Play();
-        FrogEffects.Say("Rainstorm! More flies... but the bird is restless");
+        if (!Online.Guest) FrogEffects.Say("Rainstorm! More flies... but the bird is restless");
     }
 
     private void EndStorm()
@@ -55,7 +63,7 @@ public class Weather : MonoBehaviour
         Raining = false;
         if (rain != null) { rain.Stop(); rain.gameObject.SetActive(false); }
         SetExposure(0f);
-        FrogEffects.Say("The storm has passed");
+        if (!Online.Guest) FrogEffects.Say("The storm has passed");
     }
 
     void Update()

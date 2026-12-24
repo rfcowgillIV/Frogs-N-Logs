@@ -49,6 +49,7 @@ public static class WorldBits
         line.sharedMaterial = PowerUpSpawner.Glow(color, 0f);
         line.SetPosition(0, from);
         line.SetPosition(1, to);
+        Online.Enter(Cast.Stripe, go);
         return line;
     }
 

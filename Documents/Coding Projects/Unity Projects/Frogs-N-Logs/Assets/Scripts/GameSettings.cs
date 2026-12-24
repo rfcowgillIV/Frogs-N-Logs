@@ -23,7 +23,11 @@ public static class GameSettings
 
     public static Difficulty Difficulty
     {
-        get { return (Difficulty)Mathf.Clamp(GetInt("difficulty", (int)Difficulty.Medium), 0, 2); }
+        get
+        {
+            if (Online.Guest) return Online.HostDifficulty; // (their pond, their rules)
+            return (Difficulty)Mathf.Clamp(GetInt("difficulty", (int)Difficulty.Medium), 0, 2);
+        }
         set { SetInt("difficulty", (int)value); }
     }
 

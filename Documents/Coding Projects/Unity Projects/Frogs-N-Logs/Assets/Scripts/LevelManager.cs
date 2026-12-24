@@ -149,6 +149,7 @@ public class LevelManager : MonoBehaviour
     {
         LevelStartScore = ScoreCounter.score;
         LevelStartTime = Time.time;
+        if (Online.Guest) return; // (we go where the host goes: Follow)
         if (ClockMode.Active)
         {
             // Clock mode: the world that suits the time of day and the season.
@@ -197,7 +198,7 @@ public class LevelManager : MonoBehaviour
         }
 
         GameState game = GameState.Current;
-        if (game == null || !game.IsPlaying) return;
+        if (game == null || !game.IsPlaying || Online.Guest) return;
 
         int score = ScoreCounter.score;
         if (ClockMode.Active)
@@ -240,6 +241,24 @@ public class LevelManager : MonoBehaviour
             speed = Mathf.Min(1.5f, speed + 0.08f * steps);
         }
         BirdMovement.SpeedMultiplier = speed * Weather.BirdFactor * Endless.BirdFactor;
+    }
+
+    // Playing online: the host's gone here (Online.cs).
+    public void Follow(int level, bool turtle)
+    {
+        HasFinished = false;
+        if (!turtle) { GoToLevel(level); return; }
+        Level = WorldStyles.UnderPond;
+        BossActive = true;
+        if (TurtleStarted != null) TurtleStarted();
+    }
+
+    public void FollowEnd()
+    {
+        if (HasFinished) return;
+        HasFinished = true;
+        BossActive = false;
+        if (Finished != null) Finished();
     }
 
     // Called by BossOwl.cs when you survive the Great Owl: credits roll!

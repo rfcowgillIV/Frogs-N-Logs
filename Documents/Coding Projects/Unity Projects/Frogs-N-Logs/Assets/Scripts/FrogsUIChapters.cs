@@ -104,6 +104,7 @@ public partial class FrogsUI
             yield return null;
         }
         page.anchoredPosition = new Vector2(show ? 0f : -wide, 0f);
+        if (show && Online.Guest) { PageWaiting(); yield break; }
         if (show) { pageGo.text = TouchScreen.Present ? "Tap to hop in" : "Press any key to hop in"; yield break; }
         page.gameObject.SetActive(false);
         PageShowing = false;

@@ -110,11 +110,16 @@ public class Party : MonoBehaviour
 
     public static void NextHat(PartySeat seat, int step)
     {
+        seat.Hat = HatAfter(seat.Hat, step);
+        if (Instance != null) Instance.DressAll();
+    }
+
+    public static string HatAfter(string hat, int step)
+    {
         var hats = new List<string>();
         foreach (Shop.Item item in Shop.Items) if (item.group == "hat" && Shop.Owns(item.id)) hats.Add(item.id);
-        int at = Mathf.Max(0, hats.IndexOf(seat.Hat));
-        seat.Hat = hats[(at + step + hats.Count) % hats.Count];
-        if (Instance != null) Instance.DressAll();
+        int at = Mathf.Max(0, hats.IndexOf(hat));
+        return hats[(at + step + hats.Count) % hats.Count];
     }
 
     // ------------------------------------------------------------ coming and going
@@ -154,6 +159,7 @@ public class Party : MonoBehaviour
     // Never mind.
     public void Close()
     {
+        Online.Leave(); // (friends far away get told)
         Active = false;
         Staging = false;
         again = false;
@@ -177,6 +183,33 @@ public class Party : MonoBehaviour
         Staging = !straightIn;
         Gather();
         if (straightIn) Go();
+    }
+
+    // Playing online on somebody else's pond: this is who's playing (Online.cs).
+    public void Follow(List<PartySeat> seats)
+    {
+        bool looks = seats.Count != Seats.Count;
+        for (int i = 0; i < seats.Count && !looks; i++) looks = seats[i].Outfit != Seats[i].Outfit || seats[i].Hat != Seats[i].Hat;
+        int before = Frogs.All.Count, had = Seats.Count;
+        Seats.Clear();
+        Seats.AddRange(seats);
+        if (!looks) return;
+        if (Mathf.Max(1, Seats.Count) != before)
+        {
+            Gather();
+            // In they hop.
+            for (int i = had; i < Frogs.All.Count; i++) AudioDirector.PlayRandom(0.6f, "Ribbit1", "Ribbit2", "Ribbit3");
+        }
+        else DressAll();
+    }
+
+    public static void FollowClock(int seconds) { TimeLeft = seconds; }
+
+    // Is he being brought back in a bubble, after getting left behind?
+    public static bool Ferried(FrogState f)
+    {
+        if (Online.Guest) return f.CopyFerried;
+        return Instance != null && Instance.bubbles[f.Index] != null && Instance.bubbles[f.Index].ferry;
     }
 
     private void FindHome()
@@ -352,7 +385,7 @@ public class Party : MonoBehaviour
 
     private void OnLevelChanged(int level, string name)
     {
-        if (!Active) return;
+        if (!Active || Online.Guest) return;
         // A new place is a fresh start: everybody out of their bubbles.
         foreach (FrogState f in Frogs.All) if (f.Bubbled) Pop(f);
     }
@@ -443,6 +476,12 @@ public class Party : MonoBehaviour
         f.Hidden = false;
         f.Meter = -1f;
         Seats[f.Index].Pad.LetGo();
+        bubbles[f.Index] = new Bubble { ball = MakeBall(), since = Time.time, until = seconds >= 9999f ? float.MaxValue : Time.time + seconds, ferry = ferry };
+        AudioDirector.Play("Bubbles", 0.8f);
+    }
+
+    private static Transform MakeBall()
+    {
         if (film == null) film = PowerUpSpawner.Glow(new Color(0.72f, 0.94f, 1f, 0.32f), 1.6f);
         GameObject ball = GameObject.CreatePrimitive(PrimitiveType.Sphere);
         ball.name = "Bubble";
@@ -451,8 +490,16 @@ public class Party : MonoBehaviour
         r.sharedMaterial = film;
         r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         Shine(ball.transform);
-        bubbles[f.Index] = new Bubble { ball = ball.transform, since = Time.time, until = seconds >= 9999f ? float.MaxValue : Time.time + seconds, ferry = ferry };
-        AudioDirector.Play("Bubbles", 0.8f);
+        return ball.transform;
+    }
+
+    private static void PlaceBall(FrogState f, Bubble b, float rise)
+    {
+        if (b.ball == null) return;
+        b.ball.position = f.Position + Vector3.up * (0.38f + f.Perch);
+        float wob = Mathf.Sin(Time.time * 5f + f.Index) * 0.05f;
+        b.ball.localScale = new Vector3(3.5f + wob, 3.5f - wob, 3.5f + wob) * Mathf.Lerp(0.3f, 1f, rise);
+        if (Camera.main != null) b.ball.rotation = Camera.main.transform.rotation;
     }
 
     // A bright edge and a glint, turned to face us.
@@ -544,13 +591,7 @@ public class Party : MonoBehaviour
         f.Perch = rise * (1.05f + 0.16f * Mathf.Sin(Time.time * 2.2f + f.Index));
         f.Tilt = 0f;
         f.InvulnerableUntil = Time.time + 0.5f;
-        if (b.ball != null)
-        {
-            b.ball.position = at + Vector3.up * (0.38f + f.Perch);
-            float wob = Mathf.Sin(Time.time * 5f + f.Index) * 0.05f;
-            b.ball.localScale = new Vector3(3.5f + wob, 3.5f - wob, 3.5f + wob) * Mathf.Lerp(0.3f, 1f, rise);
-            if (Camera.main != null) b.ball.rotation = Camera.main.transform.rotation;
-        }
+        PlaceBall(f, b, rise);
         if (Time.time - b.since < 0.6f) return;
         if (b.ferry && to.magnitude < 3.5f) { Pop(f); return; }
         if (Time.time > b.until) { Pop(f); return; }
@@ -614,6 +655,7 @@ public class Party : MonoBehaviour
     void Update()
     {
         if (!Active || Staging) return;
+        if (Online.Guest) { Watch(); return; }
         if (GameState.Current != null && GameState.Current.IsOver) { Celebrate(); return; }
         if (!Playing) return;
         FindHeart();
@@ -649,6 +691,30 @@ public class Party : MonoBehaviour
         else if (Versus && !World.Arriving) CountDown();
     }
 
+    // Playing online on somebody else's pond: everything's decided over there. Here we only blow the
+    // bubbles, and look at whoever there is to look at.
+    private void Watch()
+    {
+        foreach (FrogState f in Frogs.All)
+        {
+            Bubble b = bubbles[f.Index];
+            if (f.Bubbled && b == null) b = bubbles[f.Index] = new Bubble { ball = MakeBall(), since = Time.time };
+            else if (!f.Bubbled && b != null)
+            {
+                if (b.ball != null) Destroy(b.ball.gameObject);
+                b = bubbles[f.Index] = null;
+            }
+            if (b == null) continue;
+            b.ferry = f.CopyFerried;
+            PlaceBall(f, b, Mathf.SmoothStep(0f, 1f, (Time.time - b.since) / 0.5f));
+        }
+        if (GameState.Current != null && GameState.Current.IsOver)
+        {
+            if (!(FairGame.Active is MoonBounceGame)) LookAtWinner(Ranking()[0]);
+        }
+        else if (Playing) FindHeart();
+    }
+
     // Three cheers for the winner (or for everyone, if you were a team).
     private float nextCheer;
 
@@ -658,11 +724,16 @@ public class Party : MonoBehaviour
         if (FairGame.Active is MoonBounceGame) return;
         List<FrogState> best = Ranking();
         FrogState star = best[0];
-        Heart = Vector3.Lerp(Heart, star.Position + Vector3.right * (ScreenLayout.IsPortrait ? 0f : 2.4f) + Vector3.back * (ScreenLayout.IsPortrait ? 2.2f : 0f), 1f - Mathf.Exp(-3f * Time.deltaTime));
+        LookAtWinner(star);
         if (Time.time < nextCheer) return;
         nextCheer = Time.time + 0.72f;
         foreach (FrogState f in Frogs.All) if (TeamUp || f == star) f.JumpStart = Time.time;
         StoryPuffs.Confetti(star.Position + Vector3.up * 1.3f, 14);
+    }
+
+    private static void LookAtWinner(FrogState star)
+    {
+        Heart = Vector3.Lerp(Heart, star.Position + Vector3.right * (ScreenLayout.IsPortrait ? 0f : 2.4f) + Vector3.back * (ScreenLayout.IsPortrait ? 2.2f : 0f), 1f - Mathf.Exp(-3f * Time.deltaTime));
     }
 
     private void CountDown()
@@ -704,6 +775,9 @@ public class Party : MonoBehaviour
     // ------------------------------------------------------------ one screen for everybody
 
     public const float MostZoom = 1.75f;
+    // (Everybody's kept together for the host's screen. A friend's might be a different shape, so
+    // theirs can go back further.)
+    private static float FarthestZoom { get { return Online.Guest ? 2.8f : MostZoom; } }
     public static float Zoom { get; private set; } = 1f;
 
     // How far back the camera needs to be to fit everyone in (FollowCamera.cs).
@@ -720,7 +794,7 @@ public class Party : MonoBehaviour
             Bubble b = Instance != null ? Instance.bubbles[f.Index] : null;
             if (b != null && b.ferry) continue;
             Vector3 d = un * (f.Position - Heart);
-            for (; zoom < MostZoom; zoom += 0.03f)
+            for (; zoom < FarthestZoom; zoom += 0.03f)
             {
                 Vector3 p = middle * zoom + d;
                 if (p.z > 0.5f && Mathf.Abs(p.x) < p.z * wide * 0.80f && p.y < p.z * tan * 0.70f && p.y > -p.z * tan * 0.56f) break; // (the scores sit along the bottom)
@@ -786,7 +860,7 @@ public class Party : MonoBehaviour
             if (!here) continue;
             FrogState f = Frogs.All[i];
             Vector3 p = f.Position;
-            float stand = f.Standing != null ? f.Standing.Height : Mathf.Max(PowerUpSpawner.GroundHeight(p), Biome.WaterLevel);
+            float stand = Online.Guest && f.CopyRiding ? PowerUpSpawner.GroundHeight(p) + f.Perch : f.Standing != null ? f.Standing.Height : Mathf.Max(PowerUpSpawner.GroundHeight(p), Biome.WaterLevel);
             rings[i].transform.position = new Vector3(p.x, stand + 0.07f, p.z);
         }
     }

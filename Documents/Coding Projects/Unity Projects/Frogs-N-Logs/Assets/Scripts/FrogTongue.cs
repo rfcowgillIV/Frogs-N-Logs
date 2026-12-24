@@ -48,6 +48,7 @@ public class FrogTongue : MonoBehaviour
 
     void Update()
     {
+        if (Online.Guest) { using (Frogs.TurnOf(Owner)) Animate(); return; } // (the host does the licking: Show)
         using (Frogs.TurnOf(Owner))
         {
             GameState game = GameState.Current;
@@ -114,6 +115,7 @@ public class FrogTongue : MonoBehaviour
             flickStart = Time.time;
             Vector3 way = Flat(treat.Spot - Frog.position);
             if (way.sqrMagnitude > 0.01f) Frog.rotation = Quaternion.LookRotation(way.normalized, Vector3.up);
+            Online.Tongue(Owner, treat.Spot);
             return true;
         }
         // Playing together: a friend's bubble, or a rival's flies, if they're closer (Party.cs).
@@ -124,17 +126,29 @@ public class FrogTongue : MonoBehaviour
             flickStart = Time.time;
             Vector3 to = Flat(friend.Position - Frog.position);
             if (to.sqrMagnitude > 0.01f) Frog.rotation = Quaternion.LookRotation(to.normalized, Vector3.up);
+            Online.Tongue(Owner, friend.Position + Vector3.up * (0.5f + friend.Perch));
             return true;
         }
         target = best;
         targetPoint = best != null ? best.transform.position : mouth + Frog.forward * 2f;
         flickStart = Time.time;
+        Online.Tongue(Owner, targetPoint);
         if (best == null) return false;
 
         // Turn to face it.
         Vector3 look = Flat(best.transform.position - Frog.position);
         if (look.sqrMagnitude > 0.01f) Frog.rotation = Quaternion.LookRotation(look.normalized, Vector3.up);
         return true;
+    }
+
+    // Playing online: the host says he's stuck his tongue out at this (Online.cs).
+    public void Show(Vector3 at)
+    {
+        target = secondTarget = null;
+        friend = null;
+        treat = null;
+        targetPoint = at;
+        flickStart = Time.time;
     }
 
     private Vector3 Mouth()

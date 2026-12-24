@@ -263,6 +263,7 @@ public class BossTurtle : World
                 if (Standing == shell) Shove((Flat(Frog.position - at).normalized + Vector3.back * 0.5f).normalized * 7f, 0.6f);
             }
         if (AudioDirector.Instance != null) AudioDirector.Instance.PlayMusic(AudioDirector.BossTrack);
+        Online.Music(AudioDirector.BossTrack);
     }
 
     private float struckAt = -1f, nextSnore;
@@ -328,6 +329,10 @@ public class BossTurtle : World
         float a = Random.Range(0f, 6.283f), r = Random.Range(7f, 16f);
         return new Vector3(Mathf.Cos(a) * r * 1.2f, 0f, Mathf.Sin(a) * r);
     }
+
+    // On a friend's screen: is it awake? (It makes ripples.)
+    public override void Describe(Wire w) { w.U8((int)mood); }
+    public override void Follow(Wire w) { mood = (Mood)Mathf.Min(w.U8(), (int)Mood.Leaving); }
 
     public override void Ripple(Storybook book)
     {

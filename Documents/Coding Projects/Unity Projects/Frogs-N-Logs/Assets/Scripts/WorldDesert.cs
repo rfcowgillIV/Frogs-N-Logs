@@ -226,8 +226,16 @@ public class WorldDesert : World
         emission.rateOverTime = Storming ? (GraphicsManager.ActiveTier == GraphicsTier.Low ? 70f : 170f) : 0f;
         sand.transform.position = Frogs.Middle + new Vector3(-17f, 1.4f, -3f);
         sand.transform.rotation = Quaternion.LookRotation(wind);
-        RenderSettings.fogDensity = Mathf.MoveTowards(RenderSettings.fogDensity, Storming ? 0.045f : Style.fogDensity, dt * 0.02f);
+        Haze(Storming, dt);
     }
+
+    private void Haze(bool thick, float dt) { RenderSettings.fogDensity = Mathf.MoveTowards(RenderSettings.fogDensity, thick ? 0.045f : Style.fogDensity, dt * 0.02f); }
+
+    // On a friend's screen: is the sand blowing?
+    public override void Describe(Wire w) { w.Flag(Storming); }
+    public override void Follow(Wire w) { blowing = w.Flag(); }
+    protected override void Watch(float dt) { Haze(blowing, dt); }
+    private bool blowing;
 
     public void StartStorm(float seconds)
     {

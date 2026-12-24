@@ -197,6 +197,7 @@ namespace FrogsNLogs.Tests
             Time.timeScale = 1f;
             SetStaticField("PlayerMovement", "TestMoveOverride", null);
             SetStaticField("PlayerMovement", "ClassicRootMotion", false);
+            SetStaticField("Online", "Never", true); // (no test rings Unity's servers)
             SetStaticField("Scrapbook", "Hiding", false); // (only its own test wants creatures that turn up anywhere)
         }
 

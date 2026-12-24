@@ -64,6 +64,7 @@ public class FlySpawner : MonoBehaviour {
 	
 	// Update is called once per frame
 	void Update () {
+		if (Online.Guest) return; // (the host's flies: Copy)
 
 		//while the total number of flies is less than the minimum...
 		int minimum = FlyMinimum;
@@ -79,6 +80,7 @@ public class FlySpawner : MonoBehaviour {
 
 	// Dec 2026: send every fly somewhere new (a new place to explore).
 	public static void Scatter () {
+		if (Online.Guest) return;
 		foreach (GameObject fly in new List<GameObject> (ActiveFlies)) if (fly != null) Recycle (fly);
 	}
 
@@ -114,6 +116,28 @@ public class FlySpawner : MonoBehaviour {
 		ActiveFlies.Add (fly);
 		// Nov 2026: dragonflies, fireflies and bees in the later levels.
 		FlyKind.Assign (fly);
+		Online.Enter (Cast.Fly, fly);
+	}
+
+	// Dec 2026: playing online on somebody else's pond (OnlineMirror.cs). One of the host's flies,
+	// to look at: it buzzes round and round, but nobody can eat it here.
+	public static GameObject Copy (FlyKind.Type kind, Vector3 at) {
+		if (instance == null) return null;
+		GameObject fly = Instantiate (instance.flyPrefab, at, Quaternion.identity);
+		foreach (FlyPickUp p in fly.GetComponentsInChildren<FlyPickUp> (true)) p.enabled = false;
+		foreach (Collider c in fly.GetComponentsInChildren<Collider> (true)) c.enabled = false;
+		AudioManager.Register (fly);
+		ActiveFlies.Add (fly);
+		FlyKind k = fly.GetComponent<FlyKind> ();
+		if (k == null) k = fly.AddComponent<FlyKind> ();
+		k.Set (kind);
+		return fly;
+	}
+
+	// All of them, away!
+	public static void Shoo () {
+		foreach (GameObject fly in ActiveFlies) if (fly != null) Destroy (fly);
+		ActiveFlies.Clear ();
 	}
 
 	// Called by FlyPickUp when a fly is eaten.

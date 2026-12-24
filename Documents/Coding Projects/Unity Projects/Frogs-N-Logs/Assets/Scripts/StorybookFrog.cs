@@ -41,7 +41,8 @@ public class StorybookFrog : MonoBehaviour
     {
         if (rig == null) return;
         if (frog == null) frog = GetComponentInParent<PlayerMovement>();
-        using (Frogs.TurnOf(frog != null ? frog.State : Frogs.One)) Move();
+        // (Online, everybody's frogs hop by themselves, so the puffs and patters aren't passed on.)
+        using (Online.Hush()) using (Frogs.TurnOf(frog != null ? frog.State : Frogs.One)) Move();
     }
 
     private void Move()

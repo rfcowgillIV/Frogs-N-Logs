@@ -206,6 +206,29 @@ public class WorldBackyard : World
 
     protected override void Tick(float dt)
     {
+        Regrow();
+        foreach (Sprinkler s in sprinklers) Turn(s);
+        DriveMower(dt);
+        MindThePorch(dt);
+    }
+
+    // On a friend's screen: the host drives the mower, and the grass here is cut behind it.
+    public override void Describe(Wire w) { w.Flag(PorchOn); }
+    public override void Follow(Wire w)
+    {
+        bool on = w.Flag();
+        if (on == PorchOn) return;
+        PorchOn = on;
+        LightPorch();
+    }
+    protected override void Watch(float dt)
+    {
+        Regrow();
+        if (Mathf.Abs(mower.position.x) < 31f) Mow(mower.position, 1.7f);
+    }
+
+    private void Regrow()
+    {
         // The grass grows back, slowly.
         if (Time.time >= nextGrow)
         {
@@ -214,10 +237,6 @@ public class WorldBackyard : World
             mownChanged = true;
         }
         if (mownChanged && Time.time >= nextApply) ApplyMown();
-
-        foreach (Sprinkler s in sprinklers) Turn(s);
-        DriveMower(dt);
-        MindThePorch(dt);
     }
 
     protected override void TickFrog(float dt)
@@ -314,12 +333,17 @@ public class WorldBackyard : World
         }
     }
 
+    private void LightPorch()
+    {
+        bulb.sharedMaterial = PorchOn ? bulbOn : bulbOff;
+        SetLamp(porchLamp, PorchOn ? 15f : 0f, new Color(1.5f, 1.15f, 0.6f));
+    }
+
     public void SetPorch(bool on)
     {
         PorchOn = on;
         porchChange = Time.time + (on ? 13f : 14f);
-        bulb.sharedMaterial = on ? bulbOn : bulbOff;
-        SetLamp(porchLamp, on ? 15f : 0f, new Color(1.5f, 1.15f, 0.6f));
+        LightPorch();
         AudioDirector.Play("LampOn", 0.8f);
         gathering.Clear();
         if (!on) return;
