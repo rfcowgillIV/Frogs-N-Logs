@@ -70,6 +70,7 @@ public class BirdMovement : MonoBehaviour {
 	public void Copied (Vector3 at, float yaw) {
 		if (birdAgent == null) birdAgent = GetComponent<UnityEngine.AI.NavMeshAgent> ();
 		if (birdAgent.enabled) birdAgent.enabled = false;
+		if (birdAnimator == null) birdAnimator = GetComponent<Animator> ();
 		bool flying = (transform.position - at).sqrMagnitude > 0.000001f && !World.EagleAway;
 		transform.SetPositionAndRotation (at, Quaternion.Euler (0f, yaw, 0f));
 		if (birdFootsteps.enabled != flying) birdFootsteps.enabled = flying;

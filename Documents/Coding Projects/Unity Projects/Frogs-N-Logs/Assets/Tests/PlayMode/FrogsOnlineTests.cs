@@ -152,6 +152,7 @@ namespace FrogsNLogs.Tests
             SetStaticField("World", "Quick", true);
             SetStaticField("Scrapbook", "Hiding", true);
             SetStaticField("Online", "Pretend", true);
+            SetStaticProp("GameSettings", "Graphics", Enum("GraphicsTier", "Low")); // (the more pictures a second, the better the comparison)
             UiDo("OpenPartyHere");
             Sit("Robot");
             Sit("Robot");

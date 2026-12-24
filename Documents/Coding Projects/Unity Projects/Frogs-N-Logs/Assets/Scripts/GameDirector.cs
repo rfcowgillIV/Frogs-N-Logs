@@ -121,7 +121,7 @@ public class GameDirector : MonoBehaviour
             Shop.Item item = Rewards.ForAchievement(a[0]);
             if (item != null) reward = item.name;
         }
-        FrogEffects.Say("Achievement: " + name + "!" + (reward != null ? "\nUnlocked: " + reward + " (Shop > Rewards)" : ""));
+        using (Online.Hush()) FrogEffects.Say("Achievement: " + name + "!" + (reward != null ? "\nUnlocked: " + reward + " (Shop > Rewards)" : ""));
     }
 
     // ---------------------------------------------------------------- per frame

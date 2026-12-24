@@ -28,7 +28,10 @@ public class Online : MonoBehaviour
     public const int Version = 1;       // both sides have to have the same (goes up when the messages or the places change)
 
     public static bool Hosting { get; private set; }
-    public static bool Guest { get; private set; }          // we're a friend, watching the host's game and playing in it
+    // We're a friend, watching the host's game and playing in it. (Still true for the last moment after
+    // hanging up, so that this copy of the pond doesn't come to life before it's gone.)
+    public static bool Guest { get { return guest || winding; } private set { guest = value; } }
+    private static bool guest, winding;
     public static bool On { get { return Hosting || Guest; } }
     public static string Code { get; private set; }
     public static ILine Line { get; private set; }
@@ -103,11 +106,13 @@ public class Online : MonoBehaviour
     public static void Use(ILine line, string code)
     {
         Run();
+        winding = false;
         Line = line;
         Code = code;
         Hosting = line.Hosting;
         Guest = !line.Hosting;
         began = Time.unscaledTimeAsDouble;
+        nextFrame = nextMoves = nextStatus = nextFlush = nextRoom = 0;
         line.Heard += Heard;
         line.Left += FriendLeft;
         line.Lost += Lost;
@@ -158,7 +163,11 @@ public class Online : MonoBehaviour
     {
         if (Line != null) { Line.Heard -= Heard; Line.Left -= FriendLeft; Line.Lost -= Lost; }
         if (receiver != null) receiver.ExitEveryone();
-        if (Guest) FlySpawner.totalFlies = 0; // (our own flies come back)
+        if (guest)
+        {
+            FlySpawner.totalFlies = 0; // (our own flies come back)
+            winding = GameState.Current != null && GameState.Current.HasStarted;
+        }
         Line = null;
         Hosting = Guest = false;
         Code = null;
@@ -194,7 +203,7 @@ public class Online : MonoBehaviour
 
     void Update()
     {
-        if (Guest) GuestTick();
+        if (guest) GuestTick();
     }
 
     void LateUpdate()
@@ -267,7 +276,7 @@ public class Online : MonoBehaviour
     private static OnlineSender sender;
     public static OnlineSender Sender { get { return sender; } }
     private static int load = 1;        // goes up every time the host's level reloads
-    private static double nextFrame, nextMoves, nextStatus, nextFlush;
+    private static double nextFrame, nextMoves, nextStatus, nextFlush, nextRoom;
     private static byte[] told, toldStatus;
     private static int builtStamp;
     public static long Sent { get; private set; } // bytes to each friend, for the play tests
@@ -457,14 +466,18 @@ public class Online : MonoBehaviour
         }
         if (friends.Count == 0) { outbox.Start(); return; }
 
-        byte[] news = WriteRoom(roomWire.Start()).Copy();
-        if (told == null)
+        if (told == null || now >= nextRoom)
         {
-            told = news;
-            envelope.Start().U8(Sure).Clock(now).U8((int)Word.Room).Inside(roomWire);
-            Post(NetLine.Everyone, envelope, true);
+            nextRoom = now + 0.1;
+            WriteRoom(roomWire.Start());
+            if (told == null)
+            {
+                envelope.Start().U8(Sure).Clock(now).U8((int)Word.Room).Inside(roomWire);
+                Post(NetLine.Everyone, envelope, true);
+                told = roomWire.Copy();
+            }
+            else if (!Same(told, roomWire)) { told = roomWire.Copy(); TellAll(Word.Room, w => w.Append(roomWire)); }
         }
-        else if (!Same(told, news)) { told = news; TellAll(Word.Room, w => w.Append(roomWire)); }
 
         if (now >= nextFrame)
         {
@@ -480,23 +493,23 @@ public class Online : MonoBehaviour
         if (playing && now >= nextStatus)
         {
             nextStatus = now + 0.2;
-            byte[] status = WriteStatus(statusWire.Start()).Copy();
-            if (toldStatus == null || !Same(toldStatus, status)) { toldStatus = status; TellAll(Word.Status, w => w.Append(statusWire)); }
+            WriteStatus(statusWire.Start());
+            if (toldStatus == null || !Same(toldStatus, statusWire)) { toldStatus = statusWire.Copy(); TellAll(Word.Status, w => w.Append(statusWire)); }
         }
         if (now >= nextFlush) { nextFlush = now + 1.0 / 25.0; Flush(); }
     }
 
-    private static bool Same(byte[] a, byte[] b)
+    private static bool Same(byte[] a, Wire b)
     {
         if (a.Length != b.Length) return false;
-        for (int i = 0; i < a.Length; i++) if (a[i] != b[i]) return false;
+        for (int i = 0; i < a.Length; i++) if (a[i] != b.Data[i]) return false;
         return true;
     }
 
     // Somebody's turned up in the middle of a round: this is where we've got to.
     private static void Catch(Friend f)
     {
-        byte[] news = WriteRoom(roomWire.Start()).Copy();
+        WriteRoom(roomWire.Start());
         TellOne(f.id, Word.Room, w => w.Append(roomWire));
         if (StageNow() != Stage.Playing) return;
         LevelManager levels = LevelManager.Instance;
@@ -548,6 +561,7 @@ public class Online : MonoBehaviour
 
     private void OnLoaded(Scene scene, LoadSceneMode mode)
     {
+        winding = false;
         if (!Hosting) return;
         load = load % 250 + 1;
         sender.Clear();
@@ -695,6 +709,7 @@ public class Online : MonoBehaviour
         else if (!welcome && Time.unscaledTime - saidHello > 12f && waiting.Count == 0) { Gone("Nobody answered. Is your friend still there?"); return; }
         if (welcome && Time.unscaledTime - lastHeard > 25f) { Gone("Lost the connection to your friend's pond."); return; }
 
+        RunClock();
         double time = PlayTime;
         int most = 400;
         while (waiting.Count > 0 && !Busy && --most > 0)
@@ -703,7 +718,7 @@ public class Online : MonoBehaviour
             if (clockSet && GameState.Current.HasStarted && next.when > time && next.word != Word.Welcome) break;
             waiting.Dequeue();
             Read(next.word, next.what);
-            if (!Guest) return; // (that was goodbye)
+            if (!guest) return; // (that was goodbye)
         }
         if (Busy) return;
         if (GameState.Current.HasStarted)
@@ -953,11 +968,38 @@ public class Online : MonoBehaviour
 
     private static readonly List<Shot> shots = new List<Shot>();
     private static readonly Stack<Shot> spare = new Stack<Shot>();
-    private static double skew;                 // the host's clock, compared with ours
-    private static float wobble = 0.02f;        // how uneven the post is
+    // The moment in the host's game that we're looking at. It's always a little while ago, so that
+    // there's another report to glide towards by the time we've got to the last one; how long ago
+    // depends on how evenly they're arriving. The clock never jumps, it just runs a bit fast or slow.
+    public static double PlayTime { get; private set; }
+    public static float Behind { get { return behind; } }
+    private static double skew;                 // the host's clock, compared with ours (going by the quickest post)
+    private static float behind = 0.1f;
 
-    // The moment in the host's game that we're looking at: a little while ago.
-    public static double PlayTime { get { return Now + skew - Mathf.Clamp(0.055f + wobble * 2.5f, 0.07f, 0.35f); } }
+    private static void KeepTime(double when)
+    {
+        double now = Now, off = when - now;
+        if (!clockSet || Math.Abs(off - skew) > 2.0)
+        {
+            skew = off;
+            behind = 0.12f;
+            PlayTime = now + skew - behind;
+            clockSet = true;
+            return;
+        }
+        skew = off > skew ? skew + (off - skew) * 0.5 : skew + (off - skew) * 0.002;
+        // How old was the newest report we had, just before this one came?
+        float need = shots.Count > 0 ? Mathf.Clamp((float)(now + skew - shots[shots.Count - 1].when), 0.05f, 0.9f) : 0.1f;
+        behind = need > behind ? Mathf.Lerp(behind, need, 0.5f) : Mathf.Lerp(behind, need, 0.02f);
+    }
+
+    private static void RunClock()
+    {
+        if (!clockSet) return;
+        double want = Now + skew - behind - 0.012, off = want - PlayTime;
+        if (Math.Abs(off) > 0.7) PlayTime = want;
+        else PlayTime += Time.unscaledDeltaTime * (1f + Mathf.Clamp((float)off * 2f, -0.3f, 0.3f));
+    }
 
     private static void HearFrame(Wire w)
     {
@@ -968,13 +1010,7 @@ public class Online : MonoBehaviour
         HostPaused = (flags & 2) != 0;
         int n = Mathf.Min(w.U8(), FrogState.Most);
         if (w.Bad) return;
-        double off = when - Now - skew;
-        if (!clockSet || Math.Abs(off) > 1.0) { skew = when - Now; clockSet = true; wobble = 0.02f; }
-        else
-        {
-            wobble = Mathf.Lerp(wobble, Mathf.Abs((float)off), 0.05f);
-            skew += off * 0.04;
-        }
+        KeepTime(when);
         if (n == 0) return;
         if (shots.Count > 0 && when <= shots[shots.Count - 1].when) return; // (an old one, come the long way round)
         Shot s = spare.Count > 0 ? spare.Pop() : new Shot();

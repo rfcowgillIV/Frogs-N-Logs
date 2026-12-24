@@ -440,7 +440,7 @@ Two old bugs found and fixed on the way (they're in the live game too, until thi
   power-ups now only land where a frog can get to them (`PlayArea.CanReach`).
 - **The arrow on the mini map** was always black. It's the frog's own colour now.
 
-## Round 19 (Dec 24, 2026): cloud save, new icon, and the line for online play
+## Round 19 (Dec 24, 2026): cloud save, new icon, and playing online
 
 ### Cloud save (`CloudSave.cs`, `CloudShelf.cs`, `FrogsUICloud.cs`)
 - Settings > Game > Cloud save. Off until you turn it on; until then nothing leaves the device.
@@ -452,9 +452,16 @@ Two old bugs found and fixed on the way (they're in the live game too, until thi
 ### New icon
 - The storybook frog on every app, Apple TV (layered icon and Top Shelf), the browser tab and iPad / iPhone home screens. `tools/make_tv_art.py` makes them all from `tools/icon/`.
 
-### The line for online play (`OnlineLine.cs`), not in the menus yet
-- One player hosts and gets a code; friends type it in. Unity's relay over a secure web socket, so web and app players can mix. No chat, no list of games.
-- Test T68 (two copies of the line on one computer).
+### Playing online
+- "Play together" asks where your friends are: right here, or far away. Inviting gives you a six-letter code; joining asks for one. (Both only show once the project ID is in: see Cloud save.)
+- Up to four frogs, however they're spread about: a couch of two and two friends far away is fine, and robots can fill in. Everything the couch party has works: team up, versus, the fair games, the whole adventure.
+- The host's device runs the game (`Online.cs`). Friends send their stick and buttons, and get back where everything is, 15 to 20 times a second. Their own devices build the same place from the same dice (`World.Begin`, `Biome.Apply`), so only what moves has to be sent (`OnlineMirror.cs`), and draw it a tenth of a second behind so that it glides.
+- Friends pick their own frog and hat, keep the flies they catch, get their own fair medals, and the critters you meet go in everybody's scrapbook.
+- If somebody has to go, a robot takes over their frog. If the host goes, everyone's told, and is back at their own title screen. Somebody who joins in the middle watches until the next game.
+- No chat, no names, no list of games. Unity's relay over a secure web socket (`OnlineLine.cs`), so web and app players can mix.
+- `Online.Version` has to match on both sides. Raise it whenever the messages or the places change.
+- When adding something new to the game: if it moves by itself, it has to be built in `World.Build` (then it's copied), or announced with `Online.Enter` (if it turns up during play); if it decides anything, it needs `if (Online.Guest) return;`; sounds and puffs are passed on by themselves.
+- Tests: T68 (the line), T69 (menus, a friend's controls, somebody leaving), T70 and T71 (host a place, tape it, then watch the tape as the friend and compare, with some messages late or lost: `OnlinePretend.cs`), T72 (being the friend). `[online]` in a commit message runs T69 to T72 in every place.
 
 ### Fixed
 - Flies could still land out of reach while the frog was wedged against the rocks: what can be reached is measured from the middle of the pond now, not from the frog (`PlayArea.CanReach`, test T66).
