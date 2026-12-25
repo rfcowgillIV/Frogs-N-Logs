@@ -61,7 +61,7 @@ public static class Shop
         new Item { id = "skin.sunset", name = "Sunset frog", description = "Orange like the evening sky", costs = new int[0], group = "skin", tint = new Color(1.45f, 0.7f, 0.3f), unlockedBy = "daily" },
         new Item { id = "skin.lily", name = "Lily frog", description = "Soft petal pink and white", costs = new int[0], group = "skin", tint = new Color(1.35f, 1.05f, 1.2f), unlockedBy = "lake" },
         new Item { id = "skin.ice", name = "Ice frog", description = "Frosty blue", costs = new int[0], group = "skin", tint = new Color(0.8f, 1.15f, 1.5f), unlockedBy = "winter" },
-        new Item { id = "hat.beanie", name = "Beanie", description = "Cosy knit with a pom-pom", costs = new int[0], group = "hat", unlockedBy = "dizzy" },
+        new Item { id = "hat.beanie", name = "Beanie", description = "Cozy knit with a pom-pom", costs = new int[0], group = "hat", unlockedBy = "dizzy" },
         new Item { id = "hat.flowers", name = "Flower crown", description = "Fresh from the lily pads", costs = new int[0], group = "hat", unlockedBy = "shopper" },
         new Item { id = "hat.halo", name = "Halo", description = "A golden glow above your head", costs = new int[0], group = "hat", unlockedBy = "golden" },
         new Item { id = "hat.stars", name = "Star crown", description = "For the frog who beat the owl", costs = new int[0], group = "hat", unlockedBy = "survived" },
