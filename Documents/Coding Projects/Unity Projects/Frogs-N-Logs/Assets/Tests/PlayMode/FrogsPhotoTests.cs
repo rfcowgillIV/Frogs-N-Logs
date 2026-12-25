@@ -241,6 +241,8 @@ namespace FrogsNLogs.Tests
 
             // ---- click! with every border ----
             PoseAs("Wave");
+            SetOn(Photo, "Room", Vector2.one);
+            PointAt(-26f, 10f, 6.2f);
             string[] frames = (string[])GetStatic("PhotoFrames", "Names");
             for (int i = 0; i < frames.Length; i++)
             {
@@ -352,9 +354,16 @@ namespace FrogsNLogs.Tests
             KeepFrogSafe(3000f);
             Component log = (Component)GameType("DriftingLog").GetMethod("Create").Invoke(null, new object[] { null });
             yield return new WaitForSeconds(0.2f);
-            log.transform.position = new Vector3(frog.position.x, log.transform.position.y, frog.position.z);
             PoseAs("Jump");
-            yield return Studio(() => PointAt(-52f, 8f, 7.0f), "F5-over-the-log");
+            yield return Studio(() =>
+            {
+                Rigidbody rolling = log.GetComponent<Rigidbody>();
+                rolling.interpolation = RigidbodyInterpolation.None;
+                Vector3 under = frog.position + frog.forward * 0.45f;
+                log.transform.SetPositionAndRotation(new Vector3(under.x, log.transform.position.y, under.z), frog.rotation);
+                Physics.SyncTransforms();
+                PointAt(-52f, 8f, 7.4f);
+            }, "F5-over-the-log");
             UnityEngine.Object.Destroy(log.gameObject);
 
             // Everybody cheers, in the snow.
@@ -370,7 +379,7 @@ namespace FrogsNLogs.Tests
             yield return null;
             SetStaticField("PhotoMode", "LookHere", true);
             PoseAs("Cheer");
-            yield return Studio(() => PointAt(12f, 10f, 9f), "F6-everybody");
+            yield return Studio(() => { }, "F6-everybody"); // (photo mode finds the best spot by itself)
             Tell(TheParty, "Close");
 
             SetStaticField("PhotoMode", "LookHere", false);

@@ -135,8 +135,8 @@ public class PhotoMode : MonoBehaviour
         foreach (FrogTongue t in FindObjectsByType<FrogTongue>(FindObjectsSortMode.None)) foreach (LineRenderer r in t.GetComponentsInChildren<LineRenderer>(true)) licks.Add(r);
         if (Party.Instance != null) foreach (LineRenderer r in Party.Instance.Rings) if (r != null) Hide(r, true);
 
-        // Start in front of him, a little to one side - the side where his buddy isn't hidden behind
-        // him, if there's nothing in the way.
+        // Start in front of him, a little to one side: wherever nothing's in the way and nobody's hidden
+        // behind anybody else.
         Vector3 facing = Star != null ? Star.forward : Vector3.forward;
         float front = Mathf.Atan2(facing.x, facing.z) * Mathf.Rad2Deg + 180f;
         wantPitch = pitch = 10f;
@@ -144,18 +144,32 @@ public class PhotoMode : MonoBehaviour
         HelperBuddy pal = HelperBuddy.Current;
         Vector3 beside = pal != null && Star != null ? pal.transform.position - Star.position : Vector3.zero;
         beside.y = 0f;
-        float first = Mathf.Abs(Vector3.Dot(beside, Quaternion.Euler(0f, front + 26f, 0f) * Vector3.right)) > Mathf.Abs(Vector3.Dot(beside, Quaternion.Euler(0f, front - 26f, 0f) * Vector3.right)) ? 1f : -1f;
-        yaw = wantYaw = front + 26f * first;
-        if (beside.magnitude < 3f) wantPan = pan = beside * 0.32f; // (both of them in the picture)
-        foreach (float way in new[] { 26f, -26f, 55f, -55f, 90f, -90f, 180f })
+        if (!Frogs.Several && beside.magnitude < 3f) wantPan = pan = beside * 0.32f; // (both of them in the picture)
+        float best = float.MinValue;
+        foreach (float side in new[] { 26f, -26f, 55f, -55f, 90f, -90f, 125f, -125f, 180f })
         {
-            float side = way * first;
             Vector3 at = Heart - Quaternion.Euler(pitch, front + side, 0f) * Vector3.forward * distance;
-            if (Physics.Linecast(Heart + Vector3.up * 0.4f, at, ~0, QueryTriggerInteraction.Ignore)) continue;
+            float good = Elbows(front + side) - Mathf.Abs(side) * 0.006f;
+            if (Physics.Linecast(Heart + Vector3.up * 0.4f, at, ~0, QueryTriggerInteraction.Ignore)) good -= 10f;
+            if (good <= best) continue;
+            best = good;
             yaw = wantYaw = front + side;
-            break;
         }
         openedAt = Time.unscaledTime;
+    }
+
+    // How far apart the two who are closest together would be in the picture, seen from this side.
+    // (Beyond a frog and a half it doesn't matter.)
+    private float Elbows(float way)
+    {
+        Vector3 across = Quaternion.Euler(0f, way, 0f) * Vector3.right;
+        float gap = 1.5f;
+        for (int i = 0; i < cast.Count; i++) for (int j = 0; j < i; j++)
+        {
+            Vector3 between = cast[i].position - cast[j].position;
+            if (between.sqrMagnitude < 36f || Frogs.Several) gap = Mathf.Min(gap, Mathf.Abs(Vector3.Dot(between, across)));
+        }
+        return gap;
     }
 
     private void Meet(Transform t, bool hasTongue)
@@ -288,7 +302,7 @@ public class PhotoMode : MonoBehaviour
         ClearTheView();
     }
 
-    private static float RiseOf(PhotoPose pose) { return pose == PhotoPose.Jump ? 0.95f : pose == PhotoPose.Hop ? 0.15f : 0f; }
+    private static float RiseOf(PhotoPose pose) { return pose == PhotoPose.Jump ? 1.35f : pose == PhotoPose.Hop ? 0.15f : 0f; }
 
     // "Look here!": everybody turns to the camera. (Buddies do anyway, once there's posing going on.)
     private void FaceTheCamera()

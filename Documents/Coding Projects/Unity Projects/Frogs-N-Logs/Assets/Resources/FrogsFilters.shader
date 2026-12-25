@@ -48,9 +48,13 @@ Shader "Hidden/FrogsFilters"
                 float lx = luma(src(i.texcoord + float2(t.x, 0))) - luma(src(i.texcoord - float2(t.x, 0)));
                 float ly = luma(src(i.texcoord + float2(0, t.y))) - luma(src(i.texcoord - float2(0, t.y)));
                 float edge = saturate(1 - smoothstep(0.12, 0.3, sqrt(lx * lx + ly * ly)));
-                float3 bands = floor(c * 5 + 0.5) / 5;
-                bands = lerp(luma(c).xxx, bands, 1.35);
-                return half4(saturate(bands) * edge, 1);
+                // Flat bands of light, but always in the right colour: splitting red, green and blue
+                // separately turned dark wood red and green.
+                float3 g = sqrt(saturate(c));
+                float l = max(luma(g), 0.001);
+                float3 bands = g * max(floor(l * 6 + 0.5), 0.6) / (6 * l);
+                bands = saturate(lerp(luma(bands).xxx, bands, 1.35));
+                return half4(bands * bands * edge, 1);
             }
             ENDHLSL }
 
@@ -91,7 +95,8 @@ Shader "Hidden/FrogsFilters"
                 float cols = rows * (_ScreenParams.x / max(_ScreenParams.y, 1));
                 float2 uv = (floor(i.texcoord * float2(cols, rows)) + 0.5) / float2(cols, rows);
                 float3 c = SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_PointClamp, uv).rgb;
-                return half4(floor(c * 6 + 0.5) / 6, 1);
+                c = floor(sqrt(saturate(c)) * 8 + 0.5) / 8;
+                return half4(c * c, 1);
             }
             ENDHLSL }
 
@@ -104,11 +109,11 @@ Shader "Hidden/FrogsFilters"
             {
                 float3 c = saturate(src(i.texcoord));
                 float l = luma(c);
-                c = float3(c.r * 1.10 + c.g * 0.26, c.g * 0.90 + c.r * 0.06, c.b * 0.62 + c.r * 0.02);
-                c *= 1.0 - (1.0 - smoothstep(0.0, 0.30, l)) * float3(0.10, 0.22, 0.0);
+                c = float3(c.r * 1.16 + c.g * 0.34, c.g * 0.80 + c.r * 0.08, c.b * 0.62 + c.r * 0.05);
+                c *= 1.0 - (1.0 - smoothstep(0.0, 0.30, l)) * float3(0.06, 0.24, 0.0);
                 float2 d = i.texcoord - float2(0.06, 1.02);
                 float sun = saturate(1.0 - length(d * float2(1.0, 0.8)) * 0.95);
-                c = 1.0 - (1.0 - saturate(c)) * (1.0 - float3(1.0, 0.50, 0.16) * sun * sun * 0.42);
+                c = 1.0 - (1.0 - saturate(c)) * (1.0 - float3(1.0, 0.46, 0.18) * sun * sun * 0.50);
                 float2 e = i.texcoord - 0.5;
                 return half4(c * saturate(1.06 - dot(e, e) * 0.9), 1);
             }
@@ -122,9 +127,9 @@ Shader "Hidden/FrogsFilters"
             half4 Frag (Varyings i) : SV_Target
             {
                 float2 e = i.texcoord - 0.5, wide = float2(_ScreenParams.y / max(_ScreenParams.x, 1), 1.0);
-                float away = length(e / max(wide.x, 0.5) * wide);
+                float away = length(e * float2(1.0, 1.1));
                 float3 c = saturate(src(i.texcoord)), soft = c;
-                float reach = lerp(0.006, 0.016, smoothstep(0.15, 0.55, away)), total = 1.0;
+                float reach = lerp(0.006, 0.016, smoothstep(0.20, 0.60, away)), total = 1.0;
                 [unroll] for (int k = 0; k < 20; k++)
                 {
                     float a = k * 2.399963, r = sqrt((k + 0.5) / 20.0);
@@ -132,7 +137,7 @@ Shader "Hidden/FrogsFilters"
                     total += 1.0;
                 }
                 soft /= total;
-                c = lerp(c, soft, smoothstep(0.16, 0.42, away));
+                c = lerp(c, soft, smoothstep(0.24, 0.52, away));
                 c = 1.0 - (1.0 - c) * (1.0 - soft * float3(0.30, 0.25, 0.32));
                 return half4(lerp(c, c * float3(1.03, 0.98, 1.04) + 0.015, 0.8), 1);
             }
