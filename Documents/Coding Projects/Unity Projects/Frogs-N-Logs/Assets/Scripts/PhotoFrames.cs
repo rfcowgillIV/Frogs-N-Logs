@@ -68,6 +68,7 @@ public static class PhotoFrames
             }
             case Story:
             {
+                Border(area, Bark, 26f * u / w, 26f * u / h, 26f * u / h); // (behind the round corners)
                 Image wood = Box(area, Color.white, 0f, 1f, 0f, 1f);
                 wood.sprite = StoryArt.Get("WoodPanel", 72f);
                 wood.type = Image.Type.Sliced;

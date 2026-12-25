@@ -243,7 +243,7 @@ public partial class FrogsUI
     private void BuildPadColours(RectTransform page)
     {
         RectTransform row = Row("Controller Colours", page, 6f);
-        Label(row, "Colour", 19, Soft, FontStyle.Bold, TextAnchor.MiddleLeft).GetComponent<LayoutElement>().preferredWidth = 80f;
+        Label(row, "Color", 19, Soft, FontStyle.Bold, TextAnchor.MiddleLeft).GetComponent<LayoutElement>().preferredWidth = 80f;
         foreach (ControllerSkins.Skin skin in ControllerSkins.Presets)
         {
             ControllerSkins.Skin captured = skin;

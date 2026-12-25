@@ -205,6 +205,11 @@ public partial class FrogsUI
         float flash = 1f - (Time.unscaledTime - photoFlashAt) / 0.35f;
         if (photoFlash.activeSelf != flash > 0f) photoFlash.SetActive(flash > 0f);
         if (flash > 0f) photoFlash.GetComponent<Image>().color = new Color(1f, 1f, 1f, flash * flash);
+        // The board and the border step aside for the print and the photo pages.
+        bool looking = photoPrint.activeSelf || album.activeSelf;
+        if (photoBoard.activeSelf == (looking || photoAway)) photoBoard.SetActive(!looking && !photoAway);
+        if (photoGuide.gameObject.activeSelf == looking) photoGuide.gameObject.SetActive(!looking);
+        if (looking) photoTip.gameObject.SetActive(false);
         if (UpdatePrint() || UpdateAlbum()) return true;
 
         ArrangePhoto();
@@ -227,7 +232,6 @@ public partial class FrogsUI
     private void PutBoardAway(bool away)
     {
         photoAway = away;
-        photoBoard.SetActive(!away);
         photoLaidOut = "";
         if (away)
         {
@@ -280,7 +284,7 @@ public partial class FrogsUI
         float size;
         if (!tall)
         {
-            float y = -pad, w = PhotoBoardWide - pad * 2f;
+            float y = -pad - 3f, w = PhotoBoardWide - pad * 2f;
             Put("title", pad, ref y, w, 22f);
             Put("pose", pad, ref y, w, step);
             Put("look", pad, ref y, w, step);
@@ -340,6 +344,7 @@ public partial class FrogsUI
         Shade(3, free.xMin, free.xMax, free.yMax, screen.yMax);
 
         photoWindow = new Rect((free.xMin - screen.xMin) / screen.width, (free.yMin - screen.yMin) / screen.height, free.width / screen.width, free.height / screen.height);
+        PhotoMode.Current.Room = photoWindow.size;
         Vector2 eye = PhotoFrames.Eye(photoFrame);
         PhotoMode.Current.Centre = new Vector2(photoWindow.x + photoWindow.width * eye.x, photoWindow.y + photoWindow.height * eye.y);
         // The tip stays clear of the board.

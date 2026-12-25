@@ -310,6 +310,8 @@ public static class KeyBindings
         string name = key.ToString();
         if (name.StartsWith("Alpha")) return name.Substring(5);
         if (name.StartsWith("Keypad")) return "Num " + name.Substring(6);
+        // "LeftShift" is how Unity says it; people say "Left Shift".
+        for (int i = name.Length - 1; i > 0; i--) if (char.IsUpper(name[i]) && char.IsLower(name[i - 1])) name = name.Insert(i, " ");
         return name;
     }
 }

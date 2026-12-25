@@ -318,6 +318,8 @@ public class Party : MonoBehaviour
         ClearRings();
     }
 
+    public IEnumerable<LineRenderer> Rings { get { return rings; } } // (not in photos: PhotoMode.cs)
+
     private void ClearRings()
     {
         foreach (LineRenderer r in rings) if (r != null) Destroy(r.gameObject);

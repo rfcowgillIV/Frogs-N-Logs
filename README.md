@@ -19,6 +19,7 @@ calls, and Claude wrote the code.
   Chapter 2 is the long way home: a river, a backyard, a rainy street, a desert, the treetops, a glowworm cave
   and the bottom of the pond. Every place has rules of its own.
 - **Play together.** Two to four frogs on one screen, as a team or against each other, with robot frogs to fill in.
+- **Photo mode:** pause any time to walk the camera round, ask the frog for a pose, and send a postcard from the pond.
 - **More to do:** three fair games, a scrapbook of 42 hidden critters, Endless Hop, a daily challenge, and a clock
   mode where the frog plays by himself while you get on with your day.
 - **Works with what you've got:** keyboard, mouse, touch, game controllers or a Siri Remote. The words and pictures

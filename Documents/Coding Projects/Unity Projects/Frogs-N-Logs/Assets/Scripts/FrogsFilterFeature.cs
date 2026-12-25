@@ -104,7 +104,7 @@ public static class ScreenFilter
             case ScreenFilterMode.BlackAndWhite: return "B & W";
             case ScreenFilterMode.Night: return "Night";
             case ScreenFilterMode.Cartoon: return "Cartoon";
-            case ScreenFilterMode.ColorBlindFriendly: return "Colour-blind";
+            case ScreenFilterMode.ColorBlindFriendly: return "Color-blind";
             case ScreenFilterMode.Vintage: return "Vintage";
             default: return "None";
         }

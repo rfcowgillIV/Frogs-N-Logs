@@ -48,7 +48,7 @@ public static class ControllerSkins
         S("blue", "Blue", "2F5FD0", "1E1F22", "2F5FD0"),
         S("purple", "Purple", "6B4BC8", "1E1F22", "6B4BC8"),
         S("pink", "Pink", "F2A6C8", "F4F4F2", "F2A6C8"),
-        S("grey", "Grey", "8E9196", "4A4C50", "8E9196"),
+        S("grey", "Gray", "8E9196", "4A4C50", "8E9196"),
         S("gold", "Gold", "D8B04A", "F4F0E4", "D8B04A"),
         S("neon", "Blue and red", "2EB4E6", "2A2B2E", "F0503C"),
     };

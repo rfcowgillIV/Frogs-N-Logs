@@ -2,7 +2,7 @@
 // Drawn by FrogsFilterFeature as one full-screen pass after everything else.
 //   0 B&W   1 Night   2 Cartoon   3 Colour-blind friendly   4 Vintage   5 Retro
 // Just for photo mode (PhotoMode.cs):
-//   6 Golden hour   7 Dreamy   8 Bubblegum
+//   6 Golden hour   7 Dreamy   8 Bubblegum   9 Old photo
 Shader "Hidden/FrogsFilters"
 {
     SubShader
@@ -95,7 +95,7 @@ Shader "Hidden/FrogsFilters"
             }
             ENDHLSL }
 
-        // Low sun from the top left, long warm shadows.
+        // Low sun from the top left, warm grass, long shadows.
         Pass { Name "GoldenHour"
             HLSLPROGRAM
             #pragma vertex Vert
@@ -104,12 +104,13 @@ Shader "Hidden/FrogsFilters"
             {
                 float3 c = saturate(src(i.texcoord));
                 float l = luma(c);
-                c = lerp(c * float3(0.92, 0.80, 0.98), c * float3(1.24, 1.03, 0.70), smoothstep(0.02, 0.55, l));
-                float2 d = i.texcoord - float2(0.08, 1.05);
-                float sun = saturate(1.0 - length(d * float2(1.0, 0.8)) * 0.85);
-                c = 1.0 - (1.0 - saturate(c)) * (1.0 - float3(1.0, 0.62, 0.22) * sun * sun * 0.55);
+                c = float3(c.r * 1.10 + c.g * 0.26, c.g * 0.90 + c.r * 0.06, c.b * 0.62 + c.r * 0.02);
+                c *= 1.0 - (1.0 - smoothstep(0.0, 0.30, l)) * float3(0.10, 0.22, 0.0);
+                float2 d = i.texcoord - float2(0.06, 1.02);
+                float sun = saturate(1.0 - length(d * float2(1.0, 0.8)) * 0.95);
+                c = 1.0 - (1.0 - saturate(c)) * (1.0 - float3(1.0, 0.50, 0.16) * sun * sun * 0.42);
                 float2 e = i.texcoord - 0.5;
-                return half4(c * saturate(1.08 - dot(e, e) * 0.75), 1);
+                return half4(c * saturate(1.06 - dot(e, e) * 0.9), 1);
             }
             ENDHLSL }
 
@@ -137,7 +138,7 @@ Shader "Hidden/FrogsFilters"
             }
             ENDHLSL }
 
-        // Pink clouds and mint grass.
+        // Mint grass, pink skies.
         Pass { Name "Bubblegum"
             HLSLPROGRAM
             #pragma vertex Vert
@@ -146,11 +147,24 @@ Shader "Hidden/FrogsFilters"
             {
                 float3 c = saturate(src(i.texcoord));
                 float l = luma(c);
-                c = lerp(l.xxx, c, 0.92);
-                float3 tint = lerp(float3(0.42, 0.30, 0.62), float3(1.0, 0.80, 0.92), smoothstep(0.0, 0.75, l));
-                float3 pastel = 1.0 - (1.0 - c) * (1.0 - tint * 0.42);
-                pastel *= float3(1.06, 0.95, 1.05);
-                return half4(saturate(pastel), 1);
+                float green = saturate((c.g - max(c.r, c.b)) * 3.2), blue = saturate((c.b - c.r) * 3.0);
+                c = lerp(c, (l * float3(0.55, 1.45, 1.05) + float3(0.02, 0.05, 0.045)) * 0.8 + c * 0.2, green);
+                c = lerp(c, l * float3(1.30, 0.86, 1.12) + float3(0.06, 0.0, 0.05), blue);
+                return half4(saturate(c * float3(1.08, 0.99, 1.06) + float3(0.020, 0.006, 0.018)), 1);
+            }
+            ENDHLSL }
+
+        // Found at the back of a drawer.
+        Pass { Name "OldPhoto"
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            half4 Frag (Varyings i) : SV_Target
+            {
+                float l = saturate((luma(saturate(src(i.texcoord))) - 0.012) * 1.12);
+                float3 t = float3(0.020, 0.010, 0.006) + pow(max(l, 0.0001).xxx, float3(0.80, 1.0, 1.32)) * float3(0.93, 0.80, 0.60);
+                float2 e = i.texcoord - 0.5;
+                return half4(t * saturate(1.10 - dot(e, e) * 1.7), 1);
             }
             ENDHLSL }
     }

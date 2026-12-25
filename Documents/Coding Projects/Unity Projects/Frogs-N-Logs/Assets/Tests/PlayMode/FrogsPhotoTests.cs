@@ -146,12 +146,12 @@ namespace FrogsNLogs.Tests
 
             // ---- in through the pause menu ----
             Camera cam = Camera.main;
-            Vector3 stood = cam.transform.position;
-            Quaternion faced = cam.transform.rotation;
-            float fov = cam.fieldOfView, near = cam.nearClipPlane;
             Call(FrogsUIObject, "TakePhoto"); // (nothing should happen)
             FrogsUIObject.GetType().GetMethod("OpenMenu").Invoke(FrogsUIObject, new object[] { true });
             yield return PretendScreen(1280, 720);
+            Vector3 stood = cam.transform.position;
+            Quaternion faced = cam.transform.rotation;
+            float fov = cam.fieldOfView, near = cam.nearClipPlane;
             yield return PhotoScreen("R0-paused");
             FindButton("Photo").onClick.Invoke();
             Want(PhotoOn && Time.timeScale == 0f, "Photo should open photo mode, with everything standing still");
@@ -168,20 +168,20 @@ namespace FrogsNLogs.Tests
             foreach (string pose in new[] { "AsYouWere", "Sit", "Wave", "Cheer", "Hop", "Jump", "Tongue", "Wink", "Sleepy" })
             {
                 PoseAs(pose);
-                PointAt(28f, 9f, pose == "Tongue" ? 4.4f : 3.9f);
+                PointAt(-28f, 9f, 5.4f);
                 yield return null; yield return null;
                 Color32[] now = Snap("R2-pose-" + pose.ToLowerInvariant());
                 if (still == null) still = now;
                 else Want(Apart(still, now) > 0.35f, pose + " looks the same as standing there (" + Apart(still, now).ToString("0.00") + ")");
             }
             PoseAs("AsYouWere");
-            PointAt(28f, 9f, 3.9f);
+            PointAt(-28f, 9f, 5.4f);
             yield return null; yield return null;
             Want(Apart(still, Snap(null)) < 0.35f, "As you were should be exactly as he was");
 
             // ---- looks ----
             PoseAs("Wave");
-            PointAt(24f, 8f, 4.2f);
+            PointAt(-24f, 8f, 5.4f);
             yield return null; yield return null;
             Color32[] plain = Snap(null);
             var looks = (string[])GetStatic("PhotoMode", "LookNames");
@@ -204,7 +204,7 @@ namespace FrogsNLogs.Tests
             Tell(Photo, "Zoom", 0.001f);
             Tell(Photo, "Settle");
             Want(cam.transform.position.y > (float)GameType("PowerUpSpawner").GetMethod("GroundHeight").Invoke(null, new object[] { cam.transform.position }) + 0.1f, "Never under the grass");
-            Want((float)Ask(Photo, "Distance") <= 15.01f, "Not too far away");
+            Want((float)Ask(Photo, "Distance") <= 18.01f, "Not too far away");
             PointAt(140f, 14f, 5f);
             yield return null;
             FindButton("Look here!").onClick.Invoke();
@@ -246,7 +246,6 @@ namespace FrogsNLogs.Tests
             {
                 SetOn(FrogsUIObject, "photoFrame", i);
                 UiDo("RefreshPhoto");
-                PointAt(24f, 8f, i == 1 ? 5.2f : 4.4f);
                 yield return null; yield return null;
                 Tell(Photo, "Settle");
                 if (i == 1 || i == 2) yield return PhotoScreen("R5-lining-up-" + frames[i].ToLowerInvariant());
@@ -298,7 +297,7 @@ namespace FrogsNLogs.Tests
             SetOn(FrogsUIObject, "photoFrame", 1);
             UiDo("RefreshPhoto");
             yield return PretendScreen(720, 1558);
-            PointAt(20f, 8f, 5f);
+            Tell(Photo, "Settle");
             yield return PhotoScreen("R9p-photo-mode");
             UiDo("OpenAlbum");
             yield return null; yield return null;
@@ -337,24 +336,25 @@ namespace FrogsNLogs.Tests
 
             // ---- pictures for the website: what the tutorial teaches, and the log from the play test ----
             PoseAs("Hop");
-            yield return Studio(() => PointAt(-128f, 13f, 4.6f), "F1-hop");
+            yield return Studio(() => PointAt(-58f, 9f, 6.2f), "F1-hop");
             PoseAs("Tongue");
-            yield return Studio(() => PointAt(62f, 8f, 4.6f), "F2-tongue");
+            yield return Studio(() => PointAt(-66f, 8f, 6.4f), "F2-tongue");
             PoseAs("Jump");
-            yield return Studio(() => PointAt(48f, 4f, 4.9f), "F3-jump");
+            yield return Studio(() => PointAt(-40f, 3f, 6.6f), "F3-jump");
             PoseAs("Hop");
             bird.GetComponent<UnityEngine.AI.NavMeshAgent>().Warp(frog.position - frog.forward * 2.3f + frog.right * 1.3f);
             bird.transform.rotation = frog.rotation;
             yield return null;
-            yield return Studio(() => PointAt(34f, 14f, 6.2f), "F4-dodge");
+            yield return Studio(() => PointAt(34f, 14f, 6.4f), "F4-dodge");
 
+            KeepFrogSafe(3000f);
             yield return GoTo(2);
-            SetStaticField("FrogEffects", "InvulnerableUntil", 0f);
+            KeepFrogSafe(3000f);
             Component log = (Component)GameType("DriftingLog").GetMethod("Create").Invoke(null, new object[] { null });
             yield return new WaitForSeconds(0.2f);
             log.transform.position = new Vector3(frog.position.x, log.transform.position.y, frog.position.z);
             PoseAs("Jump");
-            yield return Studio(() => PointAt(52f, 7f, 6.0f), "F5-over-the-log");
+            yield return Studio(() => PointAt(-52f, 8f, 7.0f), "F5-over-the-log");
             UnityEngine.Object.Destroy(log.gameObject);
 
             // Everybody cheers, in the snow.
@@ -367,11 +367,10 @@ namespace FrogsNLogs.Tests
             KeepAllSafe();
             yield return new WaitForSeconds(1.5f);
             for (int i = 0; i < 4; i++) PutFrog(i, Vector3.zero + new Vector3(-2.7f + i * 1.8f, 0f, i % 3 == 0 ? 0f : 0.7f));
-            foreach (object f in AllFrogs) SetOn(f, "InvulnerableUntil", 0f);
             yield return null;
             SetStaticField("PhotoMode", "LookHere", true);
             PoseAs("Cheer");
-            yield return Studio(() => PointAt(10f, 12f, 8f), "F6-everybody");
+            yield return Studio(() => PointAt(12f, 10f, 9f), "F6-everybody");
             Tell(TheParty, "Close");
 
             SetStaticField("PhotoMode", "LookHere", false);
@@ -391,6 +390,7 @@ namespace FrogsNLogs.Tests
             SetStaticField("ScreenLayout", "TestAspect", (float?)(16f / 9f));
             FrogsUIObject.GetType().GetMethod("OpenMenu").Invoke(FrogsUIObject, new object[] { true });
             Call(FrogsUIObject, "OpenPhotoMode");
+            foreach (object f in AllFrogs) SetOn(f, "InvulnerableUntil", 0f); // (no bubble in the picture)
             yield return null;
             if (PhotoOn)
             {
@@ -402,6 +402,7 @@ namespace FrogsNLogs.Tests
                 Call(FrogsUIObject, "ClosePhotoMode");
             }
             else Want(false, "No photo mode for " + name);
+            KeepAllSafe();
             Call(FrogsUIObject, "CloseMenu");
             SetStaticField("ScreenLayout", "TestAspect", null);
             yield return null;

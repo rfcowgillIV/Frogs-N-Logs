@@ -83,7 +83,7 @@ public static class Shop
         new Item { id = "hat.captain", name = "Captain's hat", description = "Master of the log", costs = new int[0], group = "hat", unlockedBy = "logroll" },
         new Item { id = "hat.propeller", name = "Propeller cap", description = "Whirrrr!", costs = new int[0], group = "hat", unlockedBy = "bounce" },
         new Item { id = "hat.explorer", name = "Explorer's hat", description = "For a frog who looks closely", costs = new int[0], group = "hat", unlockedBy = "scrapbook" },
-        new Item { id = "skin.rainbow", name = "Rainbow frog", description = "Every colour, one after another", costs = new int[0], group = "skin", tint = new Color(1f, 0.6f, 1.2f), unlockedBy = "critters" },
+        new Item { id = "skin.rainbow", name = "Rainbow frog", description = "Every color, one after another", costs = new int[0], group = "skin", tint = new Color(1f, 0.6f, 1.2f), unlockedBy = "critters" },
         new Item { id = "skin.comet", name = "Comet frog", description = "Been a long, long way", costs = new int[0], group = "skin", tint = new Color(0.55f, 0.75f, 1.6f), unlockedBy = "endless" },
         // Dec 2026: patterned coats (tools/storybook/coats.py).
         new Item { id = "skin.bee", name = "Bumblebee frog", description = "All buzz, no sting", costs = new[] { 80 }, group = "skin", tint = new Color(1.4f, 1.0f, 0.2f), coat = "Bumblebee" },

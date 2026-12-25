@@ -25,7 +25,7 @@ public class PhotoMode : MonoBehaviour
 
     // The looks, and which pass of FrogsFilters.shader paints each one.
     public static readonly string[] LookNames = { "Just as it is", "Golden hour", "Dreamy", "Bubblegum", "Comic", "Old photo", "Black & white", "Moonlight", "8-bit" };
-    private static readonly int[] LookPasses = { -1, 6, 7, 8, 2, 4, 0, 1, 5 };
+    private static readonly int[] LookPasses = { -1, 6, 7, 8, 2, 9, 0, 1, 5 };
 
     // What you last chose (for as long as the game's open).
     public static PhotoPose Pose = PhotoPose.AsYouWere;
@@ -44,7 +44,31 @@ public class PhotoMode : MonoBehaviour
     // Where on the screen he should be, 0-1 from the bottom left (the middle of the border's window).
     public Vector2 Centre = new Vector2(0.5f, 0.5f);
 
-    public const float Nearest = 1.7f, Farthest = 15f;
+    // How much of the screen the picture covers. A narrower window needs a step back.
+    private Vector2 room = Vector2.one;
+    public Vector2 Room
+    {
+        get { return room; }
+        set
+        {
+            if ((room - value).sqrMagnitude < 0.0001f) return;
+            float before = FitDistance;
+            room = value;
+            wantDistance = Mathf.Clamp(wantDistance * FitDistance / before, Nearest, Farthest);
+        }
+    }
+
+    // Far enough back for him to fit, hat and all, with a friend beside him.
+    private float FitDistance
+    {
+        get
+        {
+            float tan = Mathf.Tan(Fov * 0.5f * Mathf.Deg2Rad), wide = 3.5f + (Frogs.Several ? Spread * 1.6f : 0f);
+            return 1.2f + Mathf.Max(3.1f / (2f * tan * Mathf.Max(room.y, 0.1f)), wide / (2f * tan * ScreenLayout.Aspect * Mathf.Max(room.x, 0.1f)));
+        }
+    }
+
+    public const float Nearest = 1.7f, Farthest = 18f;
     public float Yaw { get { return yaw; } }
     public float Distance { get { return distance; } }
 
@@ -65,7 +89,9 @@ public class PhotoMode : MonoBehaviour
     private readonly List<Quaternion> castTurns = new List<Quaternion>();
     private readonly List<LineRenderer> tongues = new List<LineRenderer>();
     private readonly List<Transform> tongueOwners = new List<Transform>();
-    private readonly HashSet<Renderer> hidden = new HashSet<Renderer>(), birdParts = new HashSet<Renderer>();
+    private readonly HashSet<Renderer> hidden = new HashSet<Renderer>(), birdParts = new HashSet<Renderer>(), licks = new HashSet<Renderer>();
+    private readonly List<bool> buddies = new List<bool>();
+    private float rise;
 
     // ---------------------------------------------------------------- in and out
 
@@ -104,14 +130,26 @@ public class PhotoMode : MonoBehaviour
         BirdMovement bird = FindFirstObjectByType<BirdMovement>();
         if (bird != null) foreach (Renderer r in bird.GetComponentsInChildren<Renderer>()) birdParts.Add(r);
 
-        // Start in front of him, a little to one side - wherever there's nothing in the way.
+        // Things that belong to the game, not the picture: tongues in mid-lick (once he's posing) and
+        // the rings that show whose frog is whose.
+        foreach (FrogTongue t in FindObjectsByType<FrogTongue>(FindObjectsSortMode.None)) foreach (LineRenderer r in t.GetComponentsInChildren<LineRenderer>(true)) licks.Add(r);
+        if (Party.Instance != null) foreach (LineRenderer r in Party.Instance.Rings) if (r != null) Hide(r, true);
+
+        // Start in front of him, a little to one side - the side where his buddy isn't hidden behind
+        // him, if there's nothing in the way.
         Vector3 facing = Star != null ? Star.forward : Vector3.forward;
         float front = Mathf.Atan2(facing.x, facing.z) * Mathf.Rad2Deg + 180f;
         wantPitch = pitch = 10f;
-        wantDistance = distance = Frogs.Several ? Mathf.Clamp(4.6f + Spread * 1.9f, 5f, Farthest) : 4.6f;
-        yaw = wantYaw = front + 26f;
-        foreach (float side in new[] { 26f, -26f, 55f, -55f, 90f, -90f, 180f })
+        wantDistance = distance = Mathf.Clamp(FitDistance, 5f, Farthest);
+        HelperBuddy pal = HelperBuddy.Current;
+        Vector3 beside = pal != null && Star != null ? pal.transform.position - Star.position : Vector3.zero;
+        beside.y = 0f;
+        float first = Mathf.Abs(Vector3.Dot(beside, Quaternion.Euler(0f, front + 26f, 0f) * Vector3.right)) > Mathf.Abs(Vector3.Dot(beside, Quaternion.Euler(0f, front - 26f, 0f) * Vector3.right)) ? 1f : -1f;
+        yaw = wantYaw = front + 26f * first;
+        if (beside.magnitude < 3f) wantPan = pan = beside * 0.32f; // (both of them in the picture)
+        foreach (float way in new[] { 26f, -26f, 55f, -55f, 90f, -90f, 180f })
         {
+            float side = way * first;
             Vector3 at = Heart - Quaternion.Euler(pitch, front + side, 0f) * Vector3.forward * distance;
             if (Physics.Linecast(Heart + Vector3.up * 0.4f, at, ~0, QueryTriggerInteraction.Ignore)) continue;
             yaw = wantYaw = front + side;
@@ -123,6 +161,7 @@ public class PhotoMode : MonoBehaviour
     private void Meet(Transform t, bool hasTongue)
     {
         cast.Add(t);
+        buddies.Add(t.GetComponentInParent<PlayerMovement>() == null);
         castTurns.Add(t.localRotation);
         if (hasTongue) tongueOwners.Add(t);
     }
@@ -135,7 +174,7 @@ public class PhotoMode : MonoBehaviour
         foreach (LineRenderer t in tongues) if (t != null) Destroy(t.gameObject);
         foreach (Renderer r in hidden) if (r != null) r.forceRenderingOff = false;
         cam.nearClipPlane = oldNear;
-        cam.fieldOfView = oldFov;
+        cam.fieldOfView = GetComponent<ScreenFitCamera>() != null ? ScreenFitCamera.Fov : oldFov; // (the phone may have been turned round since)
         transform.position = oldPosition;
         transform.rotation = oldRotation;
         if (follow != null)
@@ -203,7 +242,7 @@ public class PhotoMode : MonoBehaviour
     public void Settle()
     {
         openedAt = -10f;
-        yaw = wantYaw; pitch = wantPitch; distance = wantDistance; pan = wantPan; centreNow = Centre;
+        yaw = wantYaw; pitch = wantPitch; distance = wantDistance; pan = wantPan; centreNow = Centre; rise = RiseOf(Pose);
         LateUpdate();
     }
 
@@ -228,8 +267,9 @@ public class PhotoMode : MonoBehaviour
         distance = Mathf.Lerp(distance, wantDistance, k);
         pan = Vector3.Lerp(pan, wantPan, k);
         centreNow = Vector2.Lerp(centreNow, Centre, k);
+        rise = Mathf.Lerp(rise, RiseOf(Pose), k); // (keep him in the picture when he jumps)
 
-        Vector3 subject = Heart + Vector3.up * 0.6f + pan;
+        Vector3 subject = Heart + Vector3.up * (0.75f + rise) + pan;
         Vector3 at = subject - Quaternion.Euler(pitch, yaw, 0f) * Vector3.forward * distance;
         at.y = Mathf.Max(at.y, PowerUpSpawner.GroundHeight(at) + 0.2f); // never under the grass
         float fov = Fov, tan = Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad);
@@ -248,14 +288,16 @@ public class PhotoMode : MonoBehaviour
         ClearTheView();
     }
 
-    // "Look here!": everybody turns to the camera.
+    private static float RiseOf(PhotoPose pose) { return pose == PhotoPose.Jump ? 0.95f : pose == PhotoPose.Hop ? 0.15f : 0f; }
+
+    // "Look here!": everybody turns to the camera. (Buddies do anyway, once there's posing going on.)
     private void FaceTheCamera()
     {
         for (int i = 0; i < cast.Count; i++)
         {
             Transform t = cast[i];
             if (t == null) continue;
-            if (!LookHere) { t.localRotation = castTurns[i]; continue; }
+            if (!LookHere && !(buddies[i] && Pose != PhotoPose.AsYouWere)) { t.localRotation = castTurns[i]; continue; }
             Vector3 to = transform.position - t.position;
             to.y = 0f;
             if (to.sqrMagnitude > 0.01f) t.rotation = Quaternion.LookRotation(to.normalized, Vector3.up);
@@ -288,7 +330,7 @@ public class PhotoMode : MonoBehaviour
             if (!line.enabled) continue;
             Transform rig = t.Find("Rig");
             if (rig == null) rig = t;
-            Vector3 a = rig.TransformPoint(new Vector3(0f, 0.50f, 0.52f)), b = rig.TransformPoint(new Vector3(0f, 0.42f, 1.30f)), c = rig.TransformPoint(new Vector3(0f, 0.98f, 1.75f));
+            Vector3 a = rig.TransformPoint(new Vector3(0f, 0.355f, 0.60f)), b = rig.TransformPoint(new Vector3(0f, 0.27f, 1.30f)), c = rig.TransformPoint(new Vector3(0f, 0.86f, 1.72f));
             for (int p = 0; p < line.positionCount; p++)
             {
                 float s = p / (line.positionCount - 1f);
@@ -306,6 +348,7 @@ public class PhotoMode : MonoBehaviour
             foreach (Renderer r in fly.GetComponentsInChildren<Renderer>()) Hide(r, Vector3.Distance(r.bounds.center, transform.position) < 1.5f);
         }
         foreach (Renderer r in birdParts) if (r != null) Hide(r, BirdAway);
+        foreach (Renderer r in licks) if (r != null) Hide(r, Pose != PhotoPose.AsYouWere);
     }
 
     private void Hide(Renderer r, bool hide)

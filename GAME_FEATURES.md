@@ -479,3 +479,32 @@ Two old bugs found and fixed on the way (they're in the live game too, until thi
 - **Clean cheeks:** the one-colour frogs (pink, gold, blue...) had muddy green rings round their cheeks and toes.
 - When you're out as Biscuit, Marmalade or Shadow, the frog who comes along wears his own coat now.
 - Test T73. `[skins]` in a commit message runs T50, T56 and T73.
+
+## Round 21 (Dec 24, 2026): photo mode
+
+- **Pause > Photo,** or C during a round. Everything stands still while you walk the camera round the frog. Drag to turn, pinch or
+  wheel to zoom, two fingers or the right mouse button to shift the picture; arrow keys and Q / E; right stick and triggers. Everything
+  a drag can do has a button as well.
+- **Poses:** as you were, sit, wave, hooray, hop, big jump, tongue out, wink, sleepy. Buddies join in, and so does everybody at a party.
+  "Look here!" turns them all to the camera, and the bird can be asked to pop out.
+- **Looks:** golden hour, dreamy, bubblegum, comic, old photo, black & white, moonlight, 8-bit. **Borders:** Polaroid, postcard,
+  storybook, film, comic. The Polaroid and the postcard have the name of the place on them.
+- **The photo pages** are at the back of the scrapbook: room for 24. From there (or straight from the print) save a copy, or share it on a
+  phone or tablet. Pictures stay on the device: they aren't in save codes or cloud saves.
+- **How it works:** `PhotoMode.cs` (camera, poses, taking the picture at 1920 or more whatever the graphics setting), `FrogsUIPhoto.cs`
+  (board, print, photo pages), `PhotoFrames.cs` (the borders, built from menu pieces, so what you see is what's printed), `PhotoAlbum.cs`
+  (keeping, saving and sharing). The looks are passes 6 to 9 of `FrogsFilters.shader`. Not while playing online: the game doesn't
+  stop for one player.
+- Saving: a download on the web (the share sheet on phones and tablets), Pictures / Frogs-N-Logs on computers, the gallery on Android 10 and
+  up, the share sheet on iPhone and iPad (`FrogsPhotos.mm`; `Editor/PhotoPermission.cs` adds the reason iOS asks for). Apple TV has nowhere
+  to save to, so there they just live in the scrapbook.
+- Test T75. `[photo]` in a commit message runs T48, T51 and T75.
+
+### Fixed
+- **The Rumble switch** is right under the controller picture. It moved up after the December 2 play test, but in a small window it was still
+  just out of sight.
+- **The bird keeps its distance** until the tutorial gets to the step about dodging it (or 45 seconds go by), so nobody's eaten for reading.
+  The Skip button goes once there's nothing left to skip.
+- Long tips go on two lines instead of running under the mini map.
+- Clouds were cut off by a straight line where the two ends of the sky meet.
+- Keys have a space in their names ("Left Shift").
