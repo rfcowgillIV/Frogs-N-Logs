@@ -388,7 +388,7 @@ public partial class FrogsUI
             c.full.SetActive(s != null);
             c.empty.SetActive(s == null);
             // (Only the next empty card has the buttons, so it's clear where you'll go.)
-            c.join.gameObject.SetActive(i == Party.Seats.Count && !Online.Guest);
+            c.join.gameObject.SetActive(i == Party.Seats.Count && !Online.Guest && !Party.Has(PartyPad.Kind.Touch)); // (one mouse, one player)
             c.robot.gameObject.SetActive(i == Party.Seats.Count && i > 0 && !Online.Guest);
             CanvasGroup g = c.root.GetComponent<CanvasGroup>();
             if (g == null) g = c.root.AddComponent<CanvasGroup>();

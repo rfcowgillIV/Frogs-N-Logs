@@ -379,7 +379,7 @@ namespace FrogsNLogs.Tests
             yield return null;
             SetStaticField("PhotoMode", "LookHere", true);
             PoseAs("Cheer");
-            yield return Studio(() => { }, "F6-everybody"); // (photo mode finds the best spot by itself)
+            yield return Studio(() => Tell(Photo, "Settle"), "F6-everybody"); // (photo mode finds the best spot by itself)
             Tell(TheParty, "Close");
 
             SetStaticField("PhotoMode", "LookHere", false);

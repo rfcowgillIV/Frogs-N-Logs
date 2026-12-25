@@ -508,4 +508,5 @@ Two old bugs found and fixed on the way (they're in the live game too, until thi
 - Long tips go on two lines instead of running under the mini map.
 - Clouds were cut off by a straight line where the two ends of the sky meet.
 - Keys have a space in their names ("Left Shift").
+- The line-up stops offering "Join with mouse" once somebody has the mouse.
 - **The Cartoon and Retro filters** (Pause > Graphics) turned dark wood red and green. They keep the real color now, just in flat bands.

@@ -139,17 +139,18 @@ public class PhotoMode : MonoBehaviour
         // behind anybody else.
         Vector3 facing = Star != null ? Star.forward : Vector3.forward;
         float front = Mathf.Atan2(facing.x, facing.z) * Mathf.Rad2Deg + 180f;
-        wantPitch = pitch = 10f;
+        wantPitch = pitch = Frogs.Several ? 18f : 10f; // (a bit higher for a crowd, so nobody's lost at the back)
         wantDistance = distance = Mathf.Clamp(FitDistance, 5f, Farthest);
         HelperBuddy pal = HelperBuddy.Current;
         Vector3 beside = pal != null && Star != null ? pal.transform.position - Star.position : Vector3.zero;
         beside.y = 0f;
         if (!Frogs.Several && beside.magnitude < 3f) wantPan = pan = beside * 0.32f; // (both of them in the picture)
         float best = float.MinValue;
-        foreach (float side in new[] { 26f, -26f, 55f, -55f, 90f, -90f, 125f, -125f, 180f })
+        for (int i = 0; i < 28; i++)
         {
+            float side = (i % 2 == 0 ? 1f : -1f) * (24f + (i / 2) * 12f); // 24, -24, 36, -36... all the way round
             Vector3 at = Heart - Quaternion.Euler(pitch, front + side, 0f) * Vector3.forward * distance;
-            float good = Elbows(front + side) - Mathf.Abs(side) * 0.006f;
+            float good = Elbows(front + side) - Mathf.Abs(side) * (Frogs.Several ? 0.002f : 0.006f);
             if (Physics.Linecast(Heart + Vector3.up * 0.4f, at, ~0, QueryTriggerInteraction.Ignore)) good -= 10f;
             if (good <= best) continue;
             best = good;

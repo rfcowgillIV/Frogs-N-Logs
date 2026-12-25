@@ -247,10 +247,10 @@ public partial class FrogsUI
         switch (CurrentInput)
         {
             case InputKind.Controller:
-                return "Right stick to look round   ·   triggers to zoom   ·   " + Controllers.ButtonName(Controllers.Button.West, Controllers.Kind) + " to take it";
-            case InputKind.Touch: return "Drag to look round   ·   pinch to zoom   ·   tap to hide the buttons";
+                return "Right stick to look around   ·   triggers to zoom   ·   " + Controllers.ButtonName(Controllers.Button.West, Controllers.Kind) + " to take it";
+            case InputKind.Touch: return "Drag to look around   ·   pinch to zoom   ·   tap to hide the buttons";
             case InputKind.Remote: return "Everything's on the board";
-            default: return "Drag to look round   ·   wheel to zoom   ·   Space to take it";
+            default: return "Drag to look around   ·   wheel to zoom   ·   Space to take it";
         }
     }
 
