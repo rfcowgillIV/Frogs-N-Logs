@@ -3185,9 +3185,11 @@ namespace FrogsNLogs.Tests
             before = Score();
             SetStaticField("ScoreCounter", "score", before + 5);
             Tell(trees, "PlaceFrog", new Vector3(31.5f, 0f, -26.5f));
-            int least = Score();
-            for (float t = Time.time + 2.2f; Time.time < t;) { least = Mathf.Min(least, Score()); yield return null; }
-            Want(least < before + 5, "Falling should cost flies");
+            // (Watch for the drop itself: he can eat a fly on the way down, which hides it.)
+            int was = Score();
+            bool dropped = false;
+            for (float t = Time.time + 2.2f; Time.time < t;) { int now = Score(); dropped |= now < was; was = now; yield return null; }
+            Want(dropped, "Falling should cost flies (" + (before + 5) + " became " + was + ")");
             Want(Platformed(f) != null, "...and puts him back on something solid");
 
             // ---- 12: Glowworm Cave
