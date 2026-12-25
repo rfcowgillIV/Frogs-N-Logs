@@ -174,14 +174,29 @@ jobs:
               echo "$pt" > /work/unity-logs/playtest.code
               # Web version: only once the build and play tests passed, in this same session.
               if [ $pt -eq 0 ] && { [ -z "$LOOK_ONLY" ] || [ -n "$WEB_TOO" ]; }; then
-                echo "== Building the web version"
-                timeout --signal=KILL 3000 unity-editor -batchmode -nographics \
-                  -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD" \
-                  -projectPath "/work/$PROJECT_PATH" \
-                  -executeMethod FrogsNLogs.EditorTools.UpgradeAndBuild.BuildWebGL \
-                  -logFile /work/unity-logs/web.log
-                echo "$?" > /work/unity-logs/web.code
-                echo "web build exit code: $(cat /work/unity-logs/web.code)"
+                for go in 1 2 3; do
+                  echo "== Building the web version (try $go)"
+                  timeout --signal=KILL 3000 unity-editor -batchmode -nographics \
+                    -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD" \
+                    -projectPath "/work/$PROJECT_PATH" \
+                    -executeMethod FrogsNLogs.EditorTools.UpgradeAndBuild.BuildWebGL \
+                    -logFile /work/unity-logs/web.log
+                  web=$?
+                  echo "$web" > /work/unity-logs/web.code
+                  echo "web build exit code: $web"
+                  # 198 = the licence server had a moment (Dec 2026). Sign in again, and have another go.
+                  [ $web -eq 198 ] || break
+                  sleep 45
+                  if [ -n "$UNITY_SERIAL" ]; then
+                    unity-editor -batchmode -nographics -quit -serial "$UNITY_SERIAL" \
+                      -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD" \
+                      -projectPath /BlankProject -logFile /work/unity-logs/activate-again.log
+                  else
+                    unity-editor -batchmode -nographics -quit \
+                      -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD" \
+                      -projectPath /BlankProject -logFile /work/unity-logs/activate-again.log
+                  fi
+                done
               fi
               echo "== Returning license"
               unity-editor -batchmode -nographics -quit -returnlicense \
