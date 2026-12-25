@@ -1,0 +1,129 @@
+[Playtest] Level loaded: frog, bird, 12 flies, score '0 Flies', title text 'Tap Play or press Space'
+[Playtest] Bird moved 8.44m in 2s
+[Playtest] Pond ground is 4096 px
+[Playtest] Bird caught the frog after 4.8s
+[Playtest] Restart timer fired after Game Over; test runner hides the build list, so reloading the level manually
+[Playtest] Score after restart: 0
+[Playtest] VIEW third person: broken 0.000 cam (-0.01, 4.97, -5.88) rot (25.00, 0.00, 0.00) near 0.3 far 100 clear Skybox fov 75.17818
+[Playtest] VIEW first person: broken 0.000 cam (1.84, 1.78, 1.61) rot (8.00, 52.43, 0.00) near 0.3 far 100 clear Skybox fov 75.17818
+[Playtest] Picture Ground_Lawn: Texture2D
+[Playtest] Picture Ground_Asphalt: Texture2D
+[Playtest] Picture Ground_Sand: Texture2D
+[Playtest] Picture Ground_Rock: Texture2D
+[Playtest] Picture Paint_Backyard: Texture2D
+[Playtest] Picture Paint_Street: Texture2D
+[Playtest] Picture Paint_Fair: Texture2D
+[Playtest] ROBOT level 7: ate 19, lost 0, knocks 1, flicks 10, closest 2.3 m, stuck 0x, went 62 m, moved on
+[Playtest] ROBOT level 8: ate 22, lost 0, knocks 1, flicks 8, closest 2.2 m, stuck 0x, went 37 m, moved on
+[Playtest] ROBOT level 9: ate 19, lost 0, knocks 1, flicks 9, closest 2.3 m, stuck 2x, went 37 m, moved on
+[Playtest] ROBOT level 10: ate 21, lost 2, knocks 1, flicks 10, closest 2.4 m, stuck 6x, went 43 m, still there
+[Playtest] ROBOT level 11: ate 11, lost 11, knocks 1, flicks 4, closest 2.6 m, stuck 0x, went 21 m, still there
+[Playtest] ROBOT level 12: ate 19, lost 0, knocks 1, flicks 9, closest 4.1 m, stuck 4x, went 38 m, moved on
+[Playtest] ROBOT level 13: ate 20, lost 0, knocks 1, flicks 10, closest 4.0 m, stuck 1x, went 46 m, moved on
+[Playtest] Three frogs need 21 flies on level 1
+[Playtest] VERSUS after 66 s: 0, 3, 11, 8; caught 3, 1, 0, 0; yoinks 1; furthest from the middle 16.3 m; zoom 1.779997
+[Playtest] FAIR Targets: 27.0, 24.0, 28.0, 25.0
+[Playtest] FAIR LogRoll: 57.4, 60.0, 60.0, 53.8
+[Playtest] FAIR MoonBounce: 15.0, 24.1, 8.9, 5.8
+[Playtest] Frog moved 0.87m in 0.25s held, then drifted 0.00m after letting go
+[Playtest] 2017 hop speed for comparison: 0.05 m/s
+[Playtest] HERO Biscuit: leapt 5.0 m, tricks 1
+[Playtest] HERO Marmalade: leapt 7.9 m, tricks 1
+[Playtest] HERO Shadow: leapt 5.1 m, tricks 1
+[Playtest] HERO Frog2017: leapt 4.9 m, tricks 0
+[Playtest] HERO Frog: leapt 4.9 m, tricks 0
+[Playtest] CRITTER level 1 Dash the snail at (24.59, 1.04, 17.65), ground 1.04, 30 m away
+[Playtest] CRITTER level 1 Dot the ladybird at (-21.01, 1.04, 10.86), ground 1.04, 46 m away
+[Playtest] CRITTER level 1 Golden acorn at (-22.38, 1.04, -21.08), ground 1.04, 32 m away
+[Playtest] CRITTER level 2 Squelch the newt at (25.91, 1.05, 10.82), ground 1.05, 58 m away
+[Playtest] CRITTER level 2 Lord Muddington at (27.18, 1.04, -5.28), ground 1.04, 16 m away
+[Playtest] CRITTER level 2 Lost button at (-25.70, 1.05, 12.42), ground 1.05, 52 m away
+[Playtest] CRITTER level 3 Prickles the hedgehog at (-23.07, 1.05, -4.12), ground 1.05, 51 m away
+[Playtest] CRITTER level 3 Flutter the moth at (-2.77, 1.05, 15.28), ground 1.05, 28 m away
+[Playtest] CRITTER level 3 Fallen star at (-17.60, 1.04, -24.55), ground 1.04, 21 m away
+[Playtest] CRITTER level 4 Puddle the duckling at (25.98, 1.05, -10.64), ground 1.05, 49 m away
+[Playtest] CRITTER level 4 Sideways Sue at (1.78, 0.71, -12.25), ground 0.71, 24 m away
+[Playtest] CRITTER level 4 Singing shell at (-33.17, 4.33, -29.28), ground 4.33, 62 m away
+[Playtest] CRITTER level 5 Hazel the squirrel at (-10.57, 1.30, 29.56), ground 1.30, 54 m away
+[Playtest] CRITTER level 5 Crumb the mouse at (3.77, 1.03, -22.93), ground 1.03, 54 m away
+[Playtest] CRITTER level 5 Golden leaf at (-26.43, 1.05, -15.36), ground 1.05, 48 m away
+[Playtest] CRITTER level 6 Waddle the penguin at (26.51, 1.04, -2.80), ground 1.04, 48 m away
+[Playtest] CRITTER level 6 Pip the robin at (19.75, 1.15, -28.07), ground 1.15, 26 m away
+[Playtest] CRITTER level 6 Silver bell at (-24.22, 1.04, -9.18), ground 1.04, 51 m away
+[Playtest] CRITTER level 7 Digby the mole at (27.46, 1.10, -13.54), ground 1.10, 63 m away
+[Playtest] CRITTER level 7 Splash the duckling at (-4.06, 1.10, -12.76), ground 1.10, 32 m away
+[Playtest] CRITTER level 7 Message in a bottle at (-33.33, 1.09, 10.55), ground 1.09, 66 m away
+[Playtest] CRITTER level 8 Munch the caterpillar at (12.38, 1.09, -7.72), ground 1.09, 20 m away
+[Playtest] CRITTER level 8 Spot the ladybird at (25.11, 1.09, -18.00), ground 1.09, 16 m away
+[Playtest] CRITTER level 8 Lost marble at (-16.98, 1.09, 7.39), ground 1.09, 33 m away
+[Playtest] CRITTER level 9 Baguette the pigeon at (21.90, 1.07, 6.42), ground 1.07, 55 m away
+[Playtest] CRITTER level 9 Croissant the mouse at (33.05, 1.07, -4.07), ground 1.07, 15 m away
+[Playtest] CRITTER level 9 Lucky penny at (24.11, 1.07, -7.69), ground 1.07, 14 m away
+[Playtest] CRITTER level 10 Sizzle the gecko at (-0.46, 1.15, -26.36), ground 1.15, 25 m away
+[Playtest] CRITTER level 10 Roly the beetle at (24.50, 1.06, -7.62), ground 1.06, 31 m away
+[Playtest] CRITTER level 10 Golden scarab at (8.72, 1.14, -20.84), ground 1.14, 10 m away
+[Playtest] CRITTER level 11 Mango the parrot at (18.13, 1.12, 24.79), ground 1.10, 59 m away
+[Playtest] CRITTER level 11 Where's Wendell? at (25.53, 1.11, 12.47), ground 1.10, 14 m away
+[Playtest] CRITTER level 11 Sky feather at (-6.01, 1.15, 12.95), ground 1.10, 27 m away
+[Playtest] CRITTER level 12 Lumen the moth at (0.69, 1.16, 1.20), ground 1.16, 32 m away
+[Playtest] CRITTER level 12 Granny Digby at (-25.89, 1.16, 20.44), ground 1.16, 33 m away
+[Playtest] CRITTER level 12 Cave jewel at (21.86, 1.13, -3.21), ground 1.13, 21 m away
+[Playtest] CRITTER level 13 Curly the seahorse at (11.56, 1.36, 6.19), ground 1.36, 43 m away
+[Playtest] CRITTER level 13 Pinch the crab at (-1.79, 1.27, 3.74), ground 1.27, 14 m away
+[Playtest] CRITTER level 13 Rusty old key at (11.74, 1.51, 21.31), ground 1.51, 15 m away
+[Playtest] CRITTER level 14 Barnaby Bear at (5.44, 1.08, 11.73), ground 1.08, 27 m away
+[Playtest] CRITTER level 14 Ringmaster Rolo at (18.62, 1.08, -1.58), ground 1.08, 19 m away
+[Playtest] CRITTER level 14 Golden ticket at (-7.38, 1.08, 7.72), ground 1.08, 14 m away
+[Playtest] FLIES level 2: 29 about, 1 in the outer ring (1 of those can be reached), 28 reachable inside; closest 6 m; Fly Fly Fly Fly Fly Fly Fly Fly Fly Fly Fly Fly Fly Fly Fly Fly Fly Fly Fly Fly Fly Fly Fly Fly Fly Fly Fly Fly Fly 
+[Playtest] PARTY level 2: jar 0 > 37, each 9, 3, 2, 8; caught 1, rescues 1, fewest up 3; went 45, 47, 44, 45 m; at (-15, 1, 12) (-2, 1, -4) (-16, 1, -6) (-9, 1, -2)
+[Playtest] FLIES level 3: 34 about, 0 in the outer ring (0 of those can be reached), 34 reachable inside; closest 12 m; Fly Fly Fly Fly Fly Fly Fly Fly Fly Fly Fly Fly Fly Fly Fly Fly Fly Fly Fly Firefly Fly Firefly Fly Fly Fly Fly Firefly Fly Fly Firefly Fly Fly Fly Fly 
+[Playtest] PARTY level 3: jar 37 > 79, each 18, 17, 5, 9; caught 3, rescues 3, fewest up 2; went 44, 34, 44, 51 m; at (1, 1, 20) (11, 1, 19) (-14, 1, 10) (-14, 1, 10)
+[Playtest] FLIES level 4: 34 about, 1 in the outer ring (1 of those can be reached), 33 reachable inside; closest 10 m; Fly Fly Fly Fly Fly Fly Fly Fly Fly Fly Fly Fly Fly Firefly Firefly Fly Fly Fly Firefly Fly Fly Fly Fly Fly Fly Fly Fly Fly Fly Fly Fly Dragonfly Fly Fly 
+[Playtest] PARTY level 4: jar 79 > 121, each 29, 25, 6, 16; caught 1, rescues 1, fewest up 3; went 25, 15, 16, 21 m; at (12, 1, 6) (15, 1, 14) (-12, 1, 7) (-5, 1, 1)
+[Playtest] FLIES level 5: 34 about, 1 in the outer ring (1 of those can be reached), 33 reachable inside; closest 10 m; Fly Fly Fly Fly Fly Fly Fly Fly Fly Firefly Firefly Fly Fly Fly Fly Fly Fly Fly Fly Fly Fly Fly Dragonfly Fly Fly Dragonfly Fly Bee Fly Fly Bee Fly Fly Fly 
+[Playtest] PARTY level 5: jar 121 > 150, each 39, 33, 7, 17; caught 2, rescues 2, fewest up 3; went 51, 57, 80, 79 m; at (13, 1, -3) (1, 1, 16) (13, 1, -5) (13, 1, -4)
+[Playtest] FLIES level 6: 34 about, 2 in the outer ring (2 of those can be reached), 32 reachable inside; closest 7 m; Fly Fly Fly Fly Fly Fly Fly Bee Fly Bee Dragonfly Dragonfly Fly Dragonfly Bee Fly Fly Fly Dragonfly Fly Fly Dragonfly Dragonfly Bee Fly Fly Fly Firefly Fly Fly Dragonfly Fly Fly Fly 
+[Playtest] PARTY level 6: jar 150 > 227, each 57, 38, 20, 31; caught 1, rescues 1, fewest up 2; went 71, 54, 64, 52 m; at (0, 1, -23) (-16, 1, -18) (10, 1, -23) (12, 1, -22)
+[Playtest] PARTY level 7: jar 227 > 275, each 67, 47, 24, 38; caught 1, rescues 1, fewest up 3; went 46, 46, 42, 48 m; at (0, 1, 3) (3, 1, -3) (-3, 1, -7) (0, 1, 0)
+[Playtest] PARTY level 8: jar 276 > 325, each 78, 56, 36, 38; caught 1, rescues 1, fewest up 3; went 57, 59, 55, 53 m; at (-3, 1, 16) (-23, 1, 8) (-4, 1, 16) (-10, 1, -1)
+[Playtest] PARTY level 9: jar 325 > 378, each 82, 64, 43, 54; caught 1, rescues 1, fewest up 3; went 43, 60, 45, 64 m; at (-21, 1, 8) (5, 1, 3) (-20, 1, 8) (4, 1, 7)
+[Playtest] PARTY level 10: jar 379 > 420, each 93, 66, 52, 62; caught 2, rescues 2, fewest up 3; went 82, 72, 79, 79 m; at (-31, 1, 7) (-35, 1, 6) (-16, 1, 20) (-30, 1, 12)
+[Playtest] PARTY level 11: jar 420 > 453, each 99, 71, 63, 63; caught 1, rescues 1, fewest up 2; went 106, 96, 110, 88 m; at (-16, 1, 16) (8, 1, 24) (9, 1, 24) (8, 1, 23)
+[Playtest] PARTY level 12: jar 453 > 502, each 114, 77, 71, 69; caught 0, rescues 0, fewest up 3; went 49, 47, 50, 42 m; at (-1, 1, 17) (3, 1, 2) (-3, 1, -1) (-7, 1, -2)
+[Playtest] PARTY level 13: jar 502 > 553, each 122, 93, 76, 75; caught 0, rescues 0, fewest up 3; went 71, 97, 69, 72 m; at (5, 2, 16) (9, 2, 17) (-4, 2, 17) (10, 2, 20)
+[Playtest] FLIES level 4: 17 about, 0 in the outer ring (0 of those can be reached), 17 reachable inside; closest 7 m; Fly Fly Fly Fly Fly Fly Fly Fly Fly Fly Fly Fly Fly Fly Fly Dragonfly Fly 
+[Playtest] OUTWARD level 4: 0 of 24 ways lead out of the old pond; 0:27(y1.2) 15:26(y1.2) 30:26(y1.2) 45:25(y1.2) 60:28(y1.2) 75:26(y1.2) 90:27(y1.2) 105:26(y1.2) 120:22(y0.9) 135:24(y1.2) 150:28(y1.3) 165:27(y1.3) 180:28(y1.3) 195:26(y1.3) 210:25(y1.3) 225:24(y1.3) 240:28(y0.8) 255:24(y0.7) 270:27(y0.7) 285:28(y0.7) 300:27(y0.7) 315:26(y0.7) 330:26(y0.7) 345:23(y0.7) 
+[Playtest] ONLINE L05: 42 looks: frogs 0.020 m out on average, 0.58 at worst; eagle 0.00; scenery 0.0000, 0.00 at worst (), 0 of 5520 more than half a metre, turned 0.25 degrees out on average (0 a lot: ); kinds of fly wrong 1 times (25/2/0/0 looks like 24/2/0/0); cast 0.1 out on average, 1 at worst, flies 1, score 2, bubbles 1 wrong; 138 bits of scenery; 2.8 KB/s over 10 s
+[Playtest] ONLINE L05: 524 and 524 things standing still, 0 of them in different places
+[Playtest] ONLINE L07: 47 looks: frogs 0.004 m out on average, 0.49 at worst; eagle 0.00; scenery 0.0009, 94.19 at worst (33 Biome: River Run/River log), 16 of 9090 more than half a metre, turned 0.33 degrees out on average (0 a lot: ); kinds of fly wrong 1 times (22/4/0/0 looks like 23/4/0/0); cast 0.1 out on average, 3 at worst, flies 1, score 2, bubbles 1 wrong; 202 bits of scenery; 8.1 KB/s over 10 s
+[Playtest] ONLINE L07: 607 and 607 things standing still, 0 of them in different places
+[Playtest] ONLINE versus: 24 looks: frogs 0.000 m out on average, 0.00 at worst; eagle 0.00; scenery 0.0000, 0.00 at worst (), 0 of 0 more than half a metre, turned 0.00 degrees out on average (0 a lot: ); kinds of fly wrong 1 times (28/0/10/0 looks like 27/0/9/0); cast 0.1 out on average, 2 at worst, flies 2, score 0, bubbles 0 wrong; 0 bits of scenery; 2.1 KB/s over 8 s
+[Playtest] ONLINE versus: 524 and 524 things standing still, 0 of them in different places
+[Playtest] ONLINE targets: 48 looks: frogs 0.004 m out on average, 0.41 at worst; eagle 102.13; scenery 0.0027, 1.65 at worst (192 Board/Cylinder), 39 of 11454 more than half a metre, turned 0.45 degrees out on average (6 a lot: Board/Face); kinds of fly wrong 0 times (); cast 0.0 out on average, 0 at worst, flies 0, score 0, bubbles 0 wrong; 249 bits of scenery; 7.5 KB/s over 10 s
+[Playtest] ONLINE targets: 547 and 547 things standing still, 0 of them in different places
+[Playtest] Photo R2-pose-asyouwere: 1920 x 1080
+[Playtest] Photo R2-pose-sit: 1920 x 1080
+[Playtest] Photo R2-pose-wave: 1920 x 1080
+[Playtest] Photo R2-pose-cheer: 1920 x 1080
+[Playtest] Photo R2-pose-hop: 1920 x 1080
+[Playtest] Photo R2-pose-jump: 1920 x 1080
+[Playtest] Photo R2-pose-tongue: 1920 x 1080
+[Playtest] Photo R2-pose-wink: 1920 x 1080
+[Playtest] Photo R2-pose-sleepy: 1920 x 1080
+[Playtest] Photo R3-look-1: 1920 x 1080
+[Playtest] Photo R3-look-2: 1920 x 1080
+[Playtest] Photo R3-look-3: 1920 x 1080
+[Playtest] Photo R3-look-4: 1920 x 1080
+[Playtest] Photo R3-look-5: 1920 x 1080
+[Playtest] Photo R3-look-6: 1920 x 1080
+[Playtest] Photo R3-look-7: 1920 x 1080
+[Playtest] Photo R3-look-8: 1920 x 1080
+[Playtest] Photo R4-look-here: 1920 x 1080
+[Playtest] Photo F1-hop: 1920 x 1080
+[Playtest] Photo F2-tongue: 1920 x 1080
+[Playtest] Photo F3-jump: 1920 x 1080
+[Playtest] Photo F4-dodge: 1920 x 1080
+[Playtest] Photo F5-over-the-log: 1920 x 1080
+[Playtest] Photo F6-everybody: 1920 x 1080
+[Playtest] Bird speed Hard 6.50 vs Easy 3.75; flies on Hard: 8
+[Playtest] Filter feature installed: True
