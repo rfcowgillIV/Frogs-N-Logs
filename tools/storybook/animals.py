@@ -1,17 +1,11 @@
 # The eagle, the Great Owl, Marmalade the cat, Shadow the wolf and the fox.
 # The four-legged ones use the same part names and pivots as Biscuit, so they trot the same way
 # (StorybookDog.cs); the two birds share theirs too (StoryBird.cs). Run: python3 animals.py
-from clay import *
+from shapes import *
 
 def gaze(pos,r,D,iris,rim,pupil=.60,slit=False,white=None,hl=.30,res=.0085,flat=None):
-    D=np.array(D,float); D/=np.linalg.norm(D); X=np.cross((0,1,0),D); X/=np.linalg.norm(X)
-    def col(v,N):
-        a=np.arccos(np.clip(N@D,-1,1)); c=mix(base(v,white or rim),H(rim),smooth(1.30,1.20,a)); c=mix(c,H(iris),smooth(1.08,1.0,a))
-        if slit: c=mix(c,H('130d08'),smooth(.30,.22,np.abs(N@X)+.22*a)*(a<1.0))
-        else: c=mix(c,H('130d08'),smooth(pupil+.05,pupil-.03,a))
-        D2=D+np.array((.20,.36,0)); D2/=np.linalg.norm(D2); c=mix(c,H('ffffff'),smooth(hl,hl-.07,np.arccos(np.clip(N@D2,-1,1))))
-        D3=D+np.array((-.16,-.26,0)); D3/=np.linalg.norm(D3); return mix(c,H('ffffff'),smooth(hl*.5,hl*.5-.05,np.arccos(np.clip(N@D3,-1,1)))*.8)
-    return ball(pos,flat or (r,r,r),col,res)
+    t=np.linspace(-1,1,13); w=.28*(1-np.abs(t)**1.7); cut=np.concatenate([np.stack([w,t*1.1],-1),np.stack([-w,t*1.1],-1)[-2:0:-1]])
+    return eyeball(pos,flat or r,D,white or rim,([(1.25,rim,(0,0))] if white else [])+[(1.04,iris,(0,0)),(cut if slit else pupil+.01,'130d08',(0,0)),(hl-.03,'ffffff',(.20,.36)),(hl*.5-.02,'ffffff',(-.16,-.26))])
 
 # ================================================================ birds
 def along(p,a,b):

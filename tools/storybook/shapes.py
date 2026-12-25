@@ -138,6 +138,11 @@ def decal(c,r,D,O,col,lift=.0015,rings=3):   # a crisp painted shape (pupil, spo
     r=np.array(r)*np.ones(3); D=np.array(D,float); D/=np.linalg.norm(D); up=(0,1,0) if abs(D[1])<.95 else (0,0,1); X=np.cross(up,D); X/=np.linalg.norm(X); Y=np.cross(D,X); n=len(O); P=np.concatenate([[(0,0)]]+[O*(i+1)/rings for i in range(rings)])
     q=D+P[:,:1]*X+P[:,1:]*Y; q/=L(q)[:,None]; N=q/r; N/=L(N)[:,None]; V=np.array(c,float)+q*r+N*lift; a=1+np.arange(rings*n).reshape(rings,n); b=np.roll(a,-1,1)
     F=np.concatenate([np.stack([np.zeros(n,int),a[0],b[0]],-1),np.stack([a[:-1],a[1:],b[:-1]],-1).reshape(-1,3),np.stack([a[1:],b[1:],b[:-1]],-1).reshape(-1,3)]); return V,N,np.clip(aspaint(col)(V,N) if not isinstance(col,str) else base(V,col),0,1),fixw(V,N,F)
+def eyeball(pos,r,D,white,marks):   # an eye with everything painted on it, back to front. marks: (outline or angle, colour, (sideways, up))
+    r=np.array(r)*np.ones(3); D=np.array(D,float); D/=np.linalg.norm(D); X=np.cross((0,1,0),D); X/=np.linalg.norm(X); Y=np.cross(D,X); o=[orb(pos,r,(lambda v,N:base(v,white)),28,18)]
+    for i,(O,c,(x,y)) in enumerate(marks):
+        O=circle(np.tan(O),14 if O<.25 else 24) if np.isscalar(O) else O; o.append(decal(pos,r,(D+X*x+Y*y)*r,O,c,r.min()*.022*(i+1),max(2,int(np.ceil(np.abs(O).max()*4)))))
+    return merge(o)
 class Masker:   # remembers which bits can be recoloured (colour is stored with a marker)
     def __init__(s): s.keys=[]
     def __call__(s,m): s.keys.append(np.round(m[0],5)); return m

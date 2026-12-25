@@ -6,6 +6,7 @@ using UnityEngine;
 public class StorybookDog : MonoBehaviour
 {
     private Transform rig, head, earL, earR, tail, fl, fr, bl, br;
+    private GameObject tuft; // Biscuit's hair, which goes under a hat
     // Hats sit here (GameDirector.BuildHat); Brim is how wide his head is.
     public Transform HatSpot { get; private set; }
     public float Brim { get; private set; }
@@ -28,6 +29,8 @@ public class StorybookDog : MonoBehaviour
         earL = rig.Find("EarL"); earR = rig.Find("EarR");
         // The ears belong to the head; the bandana stays on his neck.
         earL.SetParent(head, true); earR.SetParent(head, true);
+        Transform hair = rig.Find("Tuft");
+        if (hair != null) { hair.SetParent(head, true); tuft = hair.gameObject; }
         floppy = name == "Biscuit";
         cat = name == "Cat";
         head.localScale = Vector3.one * (floppy || cat ? 1.12f : 1.04f); // a big puppy head
@@ -37,13 +40,14 @@ public class StorybookDog : MonoBehaviour
         Bounds b = head.GetComponent<MeshFilter>().sharedMesh.bounds;
         HatSpot = new GameObject("Hat spot").transform;
         HatSpot.SetParent(head, false);
-        HatSpot.localPosition = new Vector3(0f, b.max.y, Mathf.Lerp(b.min.z, b.max.z, 0.36f));
+        HatSpot.localPosition = new Vector3(0f, b.max.y + (tuft != null ? 0.018f : 0f), Mathf.Lerp(b.min.z, b.max.z, 0.36f));
         Brim = b.size.x;
     }
 
     void LateUpdate()
     {
         if (rig == null) return;
+        if (tuft != null && tuft.activeSelf == (HatSpot.childCount > 0)) tuft.SetActive(HatSpot.childCount == 0);
         if (PhotoMode.Active) { Hold(PhotoMode.Pose); return; }
         if (holding) { PutBack(); holding = false; }
         float dt = Mathf.Max(Time.deltaTime, 0.0001f);

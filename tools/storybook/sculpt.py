@@ -65,16 +65,13 @@ def dogbcol(v,N):
     c=mix(base(v,'ee8f3c'),OD,smooth(.45,.75,fz(v))*.45+smooth(.5,1,N[:,1])*.12); return mix(c,OL,smooth(.47,.36,v[:,1])*.85+0*N[:,0])
 def dhead(p):
     q=mir(p); d=ell(p,(0,.94,.42),(.225,.205,.215)); d=su(d,ell(p,(0,.875,.62),(.115,.095,.15)),.07); d=su(d,ell(p,(0,.82,.58),(.085,.05,.13)),.03)
-    d=su(d,ell(q,(.10,.87,.62),(.07,.06,.09)),.05); return su(d,np.minimum(ell(p,(0,1.14,.46),(.09,.06,.10)),np.minimum(cap(p,(.03,1.13,.46),(.07,1.24,.52),.035,.012),cap(p,(-.03,1.13,.45),(-.03,1.25,.50),.035,.012))),.06)
+    return su(d,ell(q,(.10,.87,.62),(.07,.06,.09)),.05)
+def dtuft(p): return su(ell(p,(0,1.115,.455),(.085,.055,.095)),su(cap(p,(.03,1.12,.46),(.075,1.235,.525),.036,.012),cap(p,(-.03,1.12,.45),(-.035,1.25,.505),.038,.012),.02),.05)   # his hair: a part of its own, because it goes under a hat
 def dhcol(v,N):
     c=mix(base(v,'ee8f3c'),OD,smooth(.45,.75,fz(v,3))*.4); q=np.abs(v[:,0])
     c=mix(c,OL,smooth(.50,.60,v[:,2])*smooth(.99,.90,v[:,1])); c=mix(c,OL,smooth(.055,.02,np.hypot(q-.10,v[:,1]-1.075))*smooth(.5,.55,v[:,2])*.9)
     m=np.abs(v[:,1]-(.825+.35*q**1.5))+0*q; c=mix(c,H('4a2412'),smooth(.013,.005,m)*smooth(.62,.68,v[:,2])*smooth(.13,.10,q)); return c
-def deye(s):
-    D=np.array((.22*s,.10,.95)); D/=np.linalg.norm(D)
-    def col(v,N):
-        c=base(v,'21130c'); a=np.arccos(np.clip(N@D,-1,1)); c=mix(c,H('5a3214'),smooth(.95,.7,a)*.7); c=mix(c,H('120a06'),smooth(.55,.45,a)); D2=D+np.array((.18,.34,0)); D2/=np.linalg.norm(D2); return mix(c,H('ffffff'),smooth(.36,.28,np.arccos(np.clip(N@D2,-1,1))))
-    return ball((.105*s,.985,.600),(.044,.052,.036),col,.0075)
+def deye(s): return eyeball((.105*s,.985,.600),(.044,.052,.036),(.22*s,.10,.95),'21130c',[(.92,'4a2812',(0,0)),(.62,'120a06',(0,0)),(.34,'ffffff',(.18,.34)),(.15,'ffffff',(-.20,-.26))])
 def ear(p): return su(ell(p,(.215,1.04,.36),(.075,.085,.10)),ell(p,(.285,.93,.38),(.05,.145,.095)),.06)
 earc=lambda v,N: mix(base(v,'c4661f'),H('8f4513'),smooth(.45,.75,fz(v,1))*.5)
 def dleg(x,z): return lambda p: su(cap(p,(x,.42,z),(x,.10,z+.01),.095,.062),ell(p,(x,.05,z+.045),(.072,.052,.095)),.04)
@@ -95,6 +92,7 @@ parts=[('Body',(0,.5,0),mesh(fur(dogbody,.040),(-.34,.18,-.70),(.34,1.02,.60),.0
  ('EarR',(.19,1.08,.36),mesh(ear,(.10,.74,.22),(.38,1.18,.52),.0145,earc)),('EarL',(-.19,1.08,.36),mesh(flip(ear),(-.38,.74,.22),(-.10,1.18,.52),.0145,earc)),
  ('Tail',(0,.60,-.55),mesh(fur(tail,.03),(-.17,.45,-.92),(.17,1.12,-.42),.0185,lambda v,N:mix(mix(base(v,'ee8f3c'),OD,smooth(.45,.75,fz(v))*.35),OL,smooth(.90,1.0,v[:,1]))))]
 for n,x,z in(('LegFR',LX,.14),('LegFL',-LX,.14),('LegBR',LX,-.42),('LegBL',-LX,-.42)): parts.append((n,(x,.42,z),mesh(dleg(x,z),(x-.14,-.02,z-.14),(x+.14,.55,z+.18),.0155,dlc)))
+parts.append(('Tuft',(0,1.10,.45),mesh(dtuft,(-.15,1.02,.30),(.17,1.30,.60),.0105,lambda v,N:mix(base(v,'ee8f3c'),OD,smooth(.45,.75,fz(v,3))*.4))))
 parts.append(('Scarf',(0,.70,.30),mesh(scarf,(-.27,.34,-.08),(.27,.93,.60),.0135,scol)))
 save('Biscuit',parts)
 

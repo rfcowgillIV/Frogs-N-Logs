@@ -530,6 +530,7 @@ Two old bugs found and fixed on the way (they're in the live game too, until thi
   whether squeezing moved anything) and looked at from three sides with `view.py`; `compare.py` draws before and after. About 70 of the
   125 got repairs. Bent pipes curve (`bend`), flat things like stars, the ticket, the golden leaf and the captain's cap are built smooth
   instead of carved (`cushion`, `brim`), spots, pupils and eye highlights are painted on with clean edges (`decal`, `patch`, `stripe`),
-  and small balls are round (`orb`). The scrapbook and shop pictures were drawn again.
+  and small balls are round (`orb`). The scrapbook and shop pictures were drawn again. Biscuit's hair is a part of its own (`Tuft`)
+  that goes away under a hat, so hats sit on his head, and the animals' eyes are painted on crisply too (`eyeball`).
 - **Making new models?** The ink line is a slightly bigger dark shell, so anywhere a shape pinches it pokes through as a black scratch:
   keep notches wider than about 0.02, and paint details on flat rather than sticking thin rods to a surface.
