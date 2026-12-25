@@ -510,3 +510,18 @@ Two old bugs found and fixed on the way (they're in the live game too, until thi
 - Keys have a space in their names ("Left Shift").
 - The line-up stops offering "Join with mouse" once somebody has the mouse.
 - **The Cartoon and Retro filters** (Pause > Graphics) turned dark wood red and green. They keep the real color now, just in flat bands.
+
+## Round 22 (Dec 24, 2026): hats, shop pictures, and a smaller download
+
+- **Every hat is a proper model now.** The top hat, crown, beanie, flower crown, halo, star crown, miner's lamp and turtle shell were
+  put together from balls and cylinders (the beanie looked like a mushroom). They're sculpted in `tools/storybook/hats.py`, like the
+  party update's hats in `critters.py`, and `GameDirector.ModelHat` says which is which. The halo and the lamp's glass still glow.
+- **Everything in the shop has a picture:** hats, buddies, upgrades and abilities, drawn by `tools/storybook/shoppics.py`
+  (`Resources/Storybook/Shop`, named after the item: `hat.top` is `hat-top.png`). A reward is a dark shape until you've earned it.
+  Adding an item? Add its picture there: test T73 checks that everything has one, and that the words next to it fit.
+- **Models ship squeezed** (`StoryPack.cs`): the same points in the same order, in less than half the download. The tools still write
+  the plain kind into `out/`; `tools/storybook/pack.py out/Thing.bytes <Resources/Storybook>` squeezes one for the game, and
+  `--unpack` turns it back.
+- **The web version** (`BuildOptimizations.cs`): ground, scenery and chapter pictures are "crunched", Unity's film grain pictures are
+  left out (the game has no film grain), and the engine is built to be small. `[web]` in a commit message tests the shop and builds
+  the web version without publishing it, to see how big it is (kept with the run as `web-build`).

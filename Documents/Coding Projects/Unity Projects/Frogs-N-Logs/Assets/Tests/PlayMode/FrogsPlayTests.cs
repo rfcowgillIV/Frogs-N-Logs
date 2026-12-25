@@ -2642,14 +2642,15 @@ namespace FrogsNLogs.Tests
             Assert.AreEqual("skin.lime", GetStaticProp("Shop", "EquippedSkin"));
             yield return new WaitForSeconds(0.5f);
             Assert.IsNotNull(GameObject.Find("Frog Hat"), "The Beanie is on the frog");
-            foreach (string hat in new[] { "hat.flowers", "hat.halo", "hat.stars" })
+            foreach (string hat in new[] { "hat.top", "hat.crown", "hat.flowers", "hat.halo", "hat.stars", "hat.lamp", "hat.shell" })
             {
                 PlayerPrefs.SetString("FNL.hat", hat); // (wearing them all, earned or not, just to build each one)
                 shop.GetMethod("NotifyChanged").Invoke(null, null);
                 yield return new WaitForSeconds(0.2f);
                 GameObject built = GameObject.Find("Frog Hat");
                 Assert.IsNotNull(built, hat + " builds");
-                Assert.Greater(built.GetComponentsInChildren<Renderer>().Length, 3, hat + " has its pieces");
+                Assert.IsNotEmpty(built.GetComponentsInChildren<Renderer>(), hat + " has a model");
+                Assert.Greater(built.GetComponentInChildren<MeshFilter>().sharedMesh.vertexCount, 500, hat + " is a proper model");
             }
             PlayerPrefs.SetString("FNL.hat", "hat.beanie");
             shop.GetMethod("NotifyChanged").Invoke(null, null);

@@ -38,7 +38,7 @@ public static class Shop
         new Item { id = "speed", name = "Strong legs", description = "Hop 8% faster per level", costs = new[] { 20, 45, 90 }, group = "upgrade" },
         new Item { id = "magnet", name = "Fly magnet", description = "Nearby flies drift to you", costs = new[] { 25, 55, 110 }, group = "upgrade" },
         new Item { id = "double", name = "Double flies", description = "Every fly counts twice", costs = new[] { 150 }, group = "upgrade" },
-        new Item { id = "laser", name = "Laser eyes", description = "Zap the bird dizzy (L / X / zap)", costs = new[] { 120 }, group = "upgrade" },
+        new Item { id = "laser", name = "Laser eyes", description = "Zap the bird dizzy", costs = new[] { 120 }, group = "upgrade" },
         new Item { id = "skin.classic", name = "Classic green", description = "The original frog", costs = new int[0], group = "skin", tint = Color.white },
         new Item { id = "skin.gold", name = "Golden frog", description = "Shiny!", costs = new[] { 60 }, group = "skin", tint = new Color(1f, 0.82f, 0.3f) },
         new Item { id = "skin.blue", name = "Blue dart frog", description = "Cool and deadly-looking", costs = new[] { 60 }, group = "skin", tint = new Color(0.35f, 0.6f, 1.25f) },
@@ -52,7 +52,7 @@ public static class Shop
         new Item { id = "helper.cat", name = "Marmalade the cat", description = "Quick to pounce", costs = new[] { 90 }, group = "helper" },
         new Item { id = "helper.wolf", name = "Shadow the wolf", description = "Scares predators longer", costs = new[] { 180 }, group = "helper" },
         new Item { id = "helper.training", name = "Buddy training", description = "Helper recovers faster", costs = new[] { 30, 60, 120 }, group = "upgrade" },
-        new Item { id = "helper.guard", name = "Guard zone", description = "Helper guards a bigger area", costs = new[] { 25, 55, 100 }, group = "upgrade" },
+        new Item { id = "helper.guard", name = "Guard zone", description = "Guards a bigger area", costs = new[] { 25, 55, 100 }, group = "upgrade" },
         // Dec 2026: rewards, unlocked by achievements (Rewards.cs). Always add new items at the
         // end: save codes store items in this order.
         new Item { id = "skin.lime", name = "Lime frog", description = "Zesty and bright", costs = new int[0], group = "skin", tint = new Color(0.75f, 1.35f, 0.3f), unlockedBy = "first" },
@@ -226,7 +226,7 @@ public static class Achievements
         new[] { "golden", "Golden touch", "Eat a golden fly" },
         new[] { "dizzy", "Dizzy bird", "Stun the bird 3 times" },
         new[] { "shopper", "Shopper", "Buy something in the shop" },
-        new[] { "survived", "Owl dodger", "Survive the Great Owl and see the credits" },
+        new[] { "survived", "Owl dodger", "Survive the Great Owl" },
         new[] { "combo", "Combo king", "Reach an x8 fly combo" },
         new[] { "buddy", "Best buddy", "Your helper chases off 5 predators" },
         new[] { "daily", "Daily hopper", "Finish a daily challenge" },

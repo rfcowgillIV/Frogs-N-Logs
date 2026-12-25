@@ -14,7 +14,7 @@ NEW = {
 - **Fair games:** Tongue Targets, Roll With It and Moon Bounce
 - **Critter scrapbook:** 42 creatures and treasures to find
 - **Endless Hop,** and playing as Biscuit, Marmalade or Shadow
-- **Ten patterned frogs** in the shop, which shows you a picture of each one now
+- **Ten patterned frogs,** hats that look like hats, and a picture of everything in the shop
 - **Photo mode:** pause, pick a pose, a look and a border, and take the frog's picture
 - **An original soundtrack** and all new sounds
 - Later pond levels have more flies you can actually reach
