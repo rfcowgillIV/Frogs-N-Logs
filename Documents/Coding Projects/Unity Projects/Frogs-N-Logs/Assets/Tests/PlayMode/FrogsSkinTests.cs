@@ -156,6 +156,8 @@ namespace FrogsNLogs.Tests
                         Text words = cell.GetComponentInChildren<Text>();
                         float needs = words.preferredHeight, has = ((RectTransform)cell).rect.height;
                         Want(needs <= has + 1f, cell.name + " doesn't fit its row: " + needs.ToString("0") + " in " + has.ToString("0"));
+                        float wide = words.preferredWidth, room2 = words.rectTransform.rect.width;
+                        Want(grid != "Shop Items" || wide <= room2 + 5f, cell.name + " runs into its button: " + wide.ToString("0") + " in " + room2.ToString("0"));
                         Want(cell.Find("Picture") != null, cell.name + " has no picture");
                     }
                 GameObject rewards = GameObject.Find("Rewards Title");

@@ -1290,6 +1290,7 @@ public partial class FrogsUI : MonoBehaviour
             Text label = Label(cell.transform, "", 19, Soft, FontStyle.Normal, TextAnchor.MiddleLeft);
             label.GetComponent<LayoutElement>().preferredWidth = 180f;
             label.GetComponent<LayoutElement>().flexibleWidth = 1f;
+            label.horizontalOverflow = HorizontalWrapMode.Overflow; // a name and a line about it, whatever the font does (test T73 checks they fit)
             Button buy = MakeButton(cell.transform, "", 18, () =>
             {
                 if (Shop.Owns(captured.id) && captured.group != "upgrade") Shop.Equip(captured.id);
@@ -1301,7 +1302,7 @@ public partial class FrogsUI : MonoBehaviour
             refreshers.Add(() =>
             {
                 int level = Shop.LevelOf(captured.id);
-                string levels = captured.costs.Length > 1 ? "  (" + level + "/" + captured.costs.Length + ")" : "";
+                string levels = captured.costs.Length > 1 ? " <size=16>(" + level + "/" + captured.costs.Length + ")</size>" : "";
                 label.text = "<b>" + captured.name + "</b>" + levels + "\n<size=15><color=#DCC08E>" + captured.description + "</color></size>";
                 bool owned = Shop.Owns(captured.id);
                 if (captured.group == "upgrade")

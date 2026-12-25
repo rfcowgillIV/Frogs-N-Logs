@@ -522,7 +522,7 @@ Two old bugs found and fixed on the way (they're in the live game too, until thi
 - **Models ship squeezed** (`StoryPack.cs`): the same points in the same order, in less than half the download. The tools still write
   the plain kind into `out/`; `tools/storybook/pack.py out/Thing.bytes <Resources/Storybook>` squeezes one for the game, and
   `--unpack` turns it back.
-- **The web version** (`BuildOptimizations.cs`): ground, scenery and chapter pictures are "crunched", Unity's film grain pictures are
+- **The web version is a third smaller:** 40 MB instead of 60 (`BuildOptimizations.cs`): ground, scenery and chapter pictures are "crunched", Unity's film grain pictures are
   left out (the game has no film grain), and the engine is built to be small ("DiskSize"; the smaller-still "DiskSizeLTO" doesn't
   finish on GitHub's servers). `[web]` in a commit message tests the shop and builds
   the web version without publishing it, to see how big it is (kept with the run as `web-build`).
