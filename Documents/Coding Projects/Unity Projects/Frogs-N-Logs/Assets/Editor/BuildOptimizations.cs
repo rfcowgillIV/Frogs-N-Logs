@@ -142,7 +142,8 @@ namespace FrogsNLogs.EditorTools
         }
 
         // The setting lives in the web build module, so it's looked up by name: this file is compiled
-        // for every kind of build.
+        // for every kind of build. ("DiskSizeLTO" is smaller still, but GitHub's servers can't finish it:
+        // the last step gives up after most of an hour.)
         private static void BuildSmallCode()
         {
             System.Type settings = null;
@@ -151,7 +152,7 @@ namespace FrogsNLogs.EditorTools
             System.Reflection.PropertyInfo code = settings != null ? settings.GetProperty("codeOptimization") : null;
             if (code == null) { Debug.LogWarning("[FrogsWeb] Can't choose how the code is built"); return; }
             string before = code.GetValue(null).ToString();
-            code.SetValue(null, System.Enum.Parse(code.PropertyType, "DiskSizeLTO"));
+            code.SetValue(null, System.Enum.Parse(code.PropertyType, "DiskSize"));
             Debug.Log("[FrogsWeb] Code built for " + code.GetValue(null) + " (was " + before + ")");
         }
 
