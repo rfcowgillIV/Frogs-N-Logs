@@ -52,6 +52,19 @@ public partial class FrogsUI
         private set { PlayerPrefs.SetInt(TutorialStepKey, value); PlayerPrefs.Save(); }
     }
 
+    // Dec 2026: the bird stays away until the last step, the one about dodging it, so nobody gets
+    // eaten for stopping to read. (Not for ever, though: it does get hungry.)
+    public const float BirdPatience = 45f;
+    public static bool BirdWaits
+    {
+        get
+        {
+            FrogsUI ui = Instance;
+            return ui != null && ui.tutorialBanner != null && ui.tutorialBanner.activeSelf && TutorialStep < TutorialSteps - 1
+                   && Time.time - ui.tipRoundStart < BirdPatience;
+        }
+    }
+
     public static bool TipsOn
     {
         get { return PlayerPrefs.GetInt("FNL.tips", 1) == 1; }
@@ -124,6 +137,7 @@ public partial class FrogsUI
         tutorialStepText.text = "TUTORIAL  " + (step + 1) + " / " + TutorialSteps;
         tutorialText.text = StepText(step);
         tutorialText.color = Soft;
+        if (tutorialSkip.gameObject.activeSelf == KeyBindings.IsTV) tutorialSkip.gameObject.SetActive(!KeyBindings.IsTV);
         PulseTouchButton(step == 1 ? tongueButton : step == 2 ? jumpButton : step == 3 ? dodgeButton : null);
 
         if (StepComplete(step))
@@ -137,6 +151,7 @@ public partial class FrogsUI
             if (next >= TutorialSteps)
             {
                 tutorialStepText.text = "TUTORIAL DONE";
+                tutorialSkip.gameObject.SetActive(false); // (nothing left to skip)
                 tutorialText.text = "You're ready! Eat flies to grow the pond and reach new levels.\n" + PauseHint() + " for the Shop, settings and Help.";
                 tutorialDoneUntil = Time.unscaledTime + 5f;
                 PlayRibbitIfAny();
@@ -355,6 +370,11 @@ public partial class FrogsUI
                 + (input == InputKind.Controller ? "press the right stick in" : input == InputKind.Keyboard ? "press V" : "Settings > Game > Camera"));
             return;
         }
+        if (!TipSeen("photo") && rounds >= 3 && roundTime > 10f && PhotoMode.Possible)
+        {
+            ShowTip("photo", "Looking good! " + PauseHint() + " > Photo to take a picture");
+            return;
+        }
         if (!TipSeen("clock") && rounds >= 5 && roundTime > 8f && !KeyBindings.IsTV)
         {
             ShowTip("clock", "Extras > Clock mode turns the pond into a living clock");
@@ -436,7 +456,7 @@ public partial class FrogsUI
                 return "Hop: " + Key(KeyBindings.Up) + " " + Key(KeyBindings.Left) + " " + Key(KeyBindings.Down) + " " + Key(KeyBindings.Right) + " or the arrow keys\n"
                        + "Tongue: " + Key(KeyBindings.Tongue) + "     Jump: Space or " + Key(KeyBindings.Jump)
                        + "     Dodge: " + Key(KeyBindings.DodgeHop) + "\n"
-                       + "Laser (shop): " + Key(KeyBindings.Laser) + "     Pause: Esc or " + Key(KeyBindings.Pause) + "     Camera: V\n"
+                       + "Laser (shop): " + Key(KeyBindings.Laser) + "     Pause: Esc or " + Key(KeyBindings.Pause) + "     Camera view: V     Photo: C\n"
                        + "(change keys in Controls)";
         }
     }

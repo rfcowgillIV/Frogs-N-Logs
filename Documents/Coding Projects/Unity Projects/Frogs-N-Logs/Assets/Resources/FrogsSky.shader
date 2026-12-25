@@ -28,6 +28,7 @@ Shader "Frogs/Sky"
                 o.dir = i.positionOS.xyz;
                 return o;
             }
+            float Puffs (float2 p) { return StoryNoise(p * 1.1) * 0.55 + StoryNoise(p * 2.6 + 3.7) * 0.30 + StoryNoise(p * 5.7 + 9.1) * 0.15; }
             half4 frag (Varyings i) : SV_Target
             {
                 float3 d = normalize(i.dir);
@@ -36,7 +37,11 @@ Shader "Frogs/Sky"
                 // clouds: flattened puffs that drift slowly round
                 float around = atan2(d.x, d.z);
                 float2 p = float2(around * 3.2 + _Time.y * 0.006, up * 9.0);
-                float puff = StoryNoise(p * 1.1) * 0.55 + StoryNoise(p * 2.6 + 3.7) * 0.30 + StoryNoise(p * 5.7 + 9.1) * 0.15;
+                float puff = Puffs(p);
+                // Due south the two ends of the sky meet: fade one into the other, or the clouds are cut
+                // off by a straight line.
+                float seam = saturate((around - 2.44) / 0.70);
+                if (seam > 0.0) puff = lerp(puff, Puffs(p - float2(6.2831853 * 3.2, 0.0)), smoothstep(0.0, 1.0, seam));
                 float band = smoothstep(0.02, 0.10, up) * smoothstep(0.62, 0.22, up);
                 half cloud = smoothstep(0.50, 0.60, puff * lerp(0.75, 1.0, band)) * band * _FrogsSkyCloud.a;
                 half under = smoothstep(0.50, 0.78, puff);

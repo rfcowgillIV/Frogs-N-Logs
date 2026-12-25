@@ -137,6 +137,33 @@ public static class Controllers
         return 0;
     }
 
+    // Dec 2026, photo mode: just the shoulder buttons, and how hard the triggers are being pulled
+    // (right minus left, -1..1).
+    public static int ShoulderStep()
+    {
+#if ENABLE_INPUT_SYSTEM
+        foreach (Gamepad pad in Gamepad.all)
+        {
+            if (pad.leftShoulder.wasPressedThisFrame) return -1;
+            if (pad.rightShoulder.wasPressedThisFrame) return 1;
+        }
+#endif
+        return 0;
+    }
+
+    public static float TriggerPull()
+    {
+        float pull = 0f;
+#if ENABLE_INPUT_SYSTEM
+        foreach (Gamepad pad in Gamepad.all)
+        {
+            float p = pad.rightTrigger.ReadValue() - pad.leftTrigger.ReadValue();
+            if (Mathf.Abs(p) > Mathf.Abs(pull)) pull = p;
+        }
+#endif
+        return Mathf.Abs(pull) < 0.08f ? 0f : Mathf.Clamp(pull, -1f, 1f);
+    }
+
     // Dec 2026: the right stick (-1..1 each way; y = up), for turning the camera.
     public static Vector2 RightStick()
     {

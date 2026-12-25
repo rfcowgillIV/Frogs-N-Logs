@@ -2461,11 +2461,14 @@ namespace FrogsNLogs.Tests
             ui.GetType().GetMethod("ShowTab", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(ui, new object[] { "Controls" });
             Call(ui, "RefreshAll");
             yield return null;
-            Transform rumble = FindTextObject("Rumble (controllers that can buzz)");
+            Transform rumble = FindTextObject("Rumble");
             GameObject swatch = GameObject.Find("Swatch red");
             Assert.IsNotNull(rumble, "The rumble switch is on the Controls page");
             Assert.IsNotNull(swatch);
             Assert.Greater(rumble.position.y, swatch.transform.position.y, "Rumble is above the colours, not buried under them");
+            Canvas.ForceUpdateCanvases();
+            Rect page = ScreenRectOf(rumble.GetComponentInParent<ScrollRect>().viewport), sign = ScreenRectOf((RectTransform)rumble);
+            Assert.IsTrue(sign.yMin >= page.yMin - 1f && sign.yMax <= page.yMax + 1f, "...and in sight without scrolling: " + sign + " in " + page);
             Assert.IsFalse((bool)GetStaticProp("Controllers", "WebBlocksRumble"), "Only Safari on iPad / iPhone blocks rumble");
             yield return Screenshot("49-controls-rumble-up-top");
             pretendName.SetValue(null, null);

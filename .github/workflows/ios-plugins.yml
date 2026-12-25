@@ -1,0 +1,31 @@
+# iPhone plugins (added Dec 2026)
+#
+# The code in Assets/Plugins/Apple is only compiled when somebody builds the Xcode project, so this
+# asks Apple's compiler to read it through as soon as it changes. It builds nothing and keeps nothing.
+name: Check the iPhone plugins
+
+on:
+  workflow_dispatch:
+  push:
+    branches-ignore: [ "gh-pages", "playtest-screenshots" ]
+    paths:
+      - "Documents/Coding Projects/Unity Projects/Frogs-N-Logs/Assets/Plugins/Apple/*.mm"
+      - ".github/workflows/ios-plugins.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Read them through with the iPhone and Apple TV compilers
+        run: |
+          set -e
+          for f in "Documents/Coding Projects/Unity Projects/Frogs-N-Logs/Assets/Plugins/Apple/"*.mm; do
+            echo "== $f"
+            xcrun -sdk iphoneos clang++ -x objective-c++ -std=c++17 -fobjc-arc -fsyntax-only -Wall -target arm64-apple-ios15.0 "$f"
+            xcrun -sdk appletvos clang++ -x objective-c++ -std=c++17 -fobjc-arc -fsyntax-only -Wall -target arm64-apple-tvos17.0 "$f"
+          done

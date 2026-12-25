@@ -32,7 +32,8 @@ public class BirdMovement : MonoBehaviour {
 	private static float restUntil;
 	private Vector3 restSpot;
 	private float nextRestSpot;
-	public static bool Resting { get { return Party.Active && Time.time < restUntil; } }
+	// It also keeps its distance while a new player is still learning to hop (FrogsUITutorial.cs).
+	public static bool Resting { get { return (Party.Active && Time.time < restUntil) || FrogsUI.BirdWaits; } }
 	public static void Rest (float seconds) { restUntil = Mathf.Max (restUntil, Time.time + seconds); }
 
 	void Start () {

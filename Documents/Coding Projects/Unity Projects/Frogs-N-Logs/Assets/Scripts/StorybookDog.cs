@@ -44,6 +44,8 @@ public class StorybookDog : MonoBehaviour
     void LateUpdate()
     {
         if (rig == null) return;
+        if (PhotoMode.Active) { Hold(PhotoMode.Pose); return; }
+        if (holding) { PutBack(); holding = false; }
         float dt = Mathf.Max(Time.deltaTime, 0.0001f);
         Vector3 d = transform.position - last;
         d.y = 0f;
@@ -65,5 +67,55 @@ public class StorybookDog : MonoBehaviour
         // Dogs wag, foxes and wolves swish, cats think about it.
         float wag = floppy ? (idle > 0.5f ? 13f : 9f) : cat ? 2.2f : 5f;
         tail.localRotation = Quaternion.Euler(cat ? Mathf.Sin(Time.time * 1.3f) * 6f : 0f, Mathf.Sin(Time.time * wag) * (floppy ? 28f : 18f), 0f);
+    }
+
+    // ---- holding still for a photo (PhotoMode.cs): sitting nicely, a paw up, a leap, up on two legs ----
+    private bool holding;
+    private Transform[] joints;
+    private Vector3 rigAt;
+    private Quaternion[] jointTurn;
+
+    private void Hold(PhotoPose pose)
+    {
+        if (!holding)
+        {
+            holding = true;
+            joints = new[] { rig, head, tail, fl, fr, bl, br };
+            jointTurn = new Quaternion[joints.Length];
+            for (int i = 0; i < joints.Length; i++) jointTurn[i] = joints[i].localRotation;
+            rigAt = rig.localPosition;
+        }
+        PutBack();
+        switch (pose)
+        {
+            case PhotoPose.AsYouWere: return;
+            case PhotoPose.Hop:
+            case PhotoPose.Jump:
+                Stand(-16f, pose == PhotoPose.Jump ? 0.75f : 0.22f, 4f, 0f, -68f, -68f, 0f, 62f);
+                return;
+            case PhotoPose.Cheer: Stand(-52f, 0.06f, 44f, 0f, -40f, -40f, 12f, 46f); return;
+            case PhotoPose.Wave: Stand(-28f, -0.13f, 20f, -8f, 28f, -62f, 10f, -52f); return;
+            case PhotoPose.Wink: Stand(-28f, -0.13f, 22f, 16f, 28f, 28f, 0f, -52f); return;   // (dogs can't wink, but they can tilt their heads)
+            case PhotoPose.Sleepy: Stand(0f, -0.26f, 16f, 5f, -84f, -84f, 6f, -84f); return;   // lying down, chin on his paws
+            default: Stand(-28f, -0.13f, 24f, 0f, 28f, 28f, 0f, -52f); return;
+        }
+    }
+
+    private void Stand(float lean, float lift, float nod, float tilt, float left, float right, float apart, float back)
+    {
+        rig.localPosition = new Vector3(0f, lift, 0f);
+        rig.localRotation = Quaternion.Euler(lean, 0f, 0f);
+        head.localRotation = Quaternion.Euler(nod, 0f, tilt);
+        fl.localRotation = Quaternion.Euler(left, 0f, -apart);
+        fr.localRotation = Quaternion.Euler(right, 0f, apart);
+        bl.localRotation = Quaternion.Euler(back, 0f, -8f);
+        br.localRotation = Quaternion.Euler(back, 0f, 8f);
+        tail.localRotation = Quaternion.identity;
+    }
+
+    private void PutBack()
+    {
+        rig.localPosition = rigAt;
+        for (int i = 0; i < joints.Length; i++) joints[i].localRotation = jointTurn[i];
     }
 }

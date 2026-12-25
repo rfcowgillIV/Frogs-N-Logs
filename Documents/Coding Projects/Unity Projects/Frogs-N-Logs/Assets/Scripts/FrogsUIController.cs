@@ -66,12 +66,22 @@ public partial class FrogsUI
         RectTransform row = Row("Controller", page, 16f);
         row.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.UpperLeft;
 
-        // The picture.
+        // The picture, with the rumble switch right under it. (Dec 2: "did not see rumble on or off
+        // anywhere". It moved up from under the colours then, but on a small window it was still
+        // just out of sight below the buttons.)
+        RectTransform left = CardColumn("Controller Left", row, PadPictureWidth, 0f, 6f, new Color(0f, 0f, 0f, 0f));
         var pic = new GameObject("Controller Picture", typeof(RectTransform));
-        pic.transform.SetParent(row, false);
+        pic.transform.SetParent(left, false);
         var le = pic.AddComponent<LayoutElement>();
         le.preferredWidth = le.minWidth = PadPictureWidth;
         le.preferredHeight = le.minHeight = PadPictureHeight;
+        ToggleRow(left, "Rumble", () => GameSettings.Rumble, on =>
+        {
+            GameSettings.Rumble = on;
+            if (on) Controllers.Rumble(0.3f, 0.5f, 0.2f); // a little buzz to show it's on
+        });
+        Transform rumbleRow = left.Find("Rumble");
+        rumbleRow.GetComponentInChildren<Text>().GetComponent<LayoutElement>().preferredWidth = 150f;
         // Layers: shadow, the three tintable parts (ControllerSkins.cs), then the details.
         PadLayer(pic.transform, "ControllerShadow");
         padParts[0] = PadLayer(pic.transform, "ControllerLeft");
@@ -137,14 +147,8 @@ public partial class FrogsUI
             .GetComponent<LayoutElement>().preferredWidth = 470f;
         MakeButton(bottom, "Reset buttons", 20, () => { padCapturingAction = null; Controllers.ResetButtons(); }, 190f, 42f);
 
-        // Dec 2026: rumble sits right under the picture (it used to be below all the colours,
-        // where it was easy to miss).
+        // Dec 2026: the switch itself sits right under the picture; this is the small print.
         Label(page, "RUMBLE & VIBRATION", 18, Muted, FontStyle.Bold, TextAnchor.MiddleLeft);
-        ToggleRow(page, "Rumble (controllers that can buzz)", () => GameSettings.Rumble, on =>
-        {
-            GameSettings.Rumble = on;
-            if (on) Controllers.Rumble(0.3f, 0.5f, 0.2f); // a little buzz to show it's on
-        });
         // Nov 2026: what this controller can do, and (when it has fine-grained haptics, like a
         // DualSense on an Apple device) a choice between classic rumble and detailed haptics.
         rumbleNote = Label(page, "", 16, Muted, FontStyle.Italic, TextAnchor.MiddleLeft);
@@ -477,7 +481,7 @@ public partial class FrogsUI
             }
             Toast(message);
         }
-        else if (GameState.Current != null && GameState.Current.IsPlaying && !menuPanel.activeSelf && !ClockMode.Active)
+        else if (GameState.Current != null && GameState.Current.IsPlaying && !menuPanel.activeSelf && !ClockMode.Active && !PhotoMode.Active)
         {
             // Lost the controller mid-round (switched off, flat battery, out of range): pause
             // so the bird doesn't get a free lunch.

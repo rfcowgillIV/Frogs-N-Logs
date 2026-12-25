@@ -55,8 +55,8 @@ public class FrogsFilterFeature : ScriptableRendererFeature
 
     public override void AddRenderPasses(ScriptableRenderer renderer, ref RenderingData renderingData)
     {
-        int index = ScreenFilter.PassFor(GameSettings.Filter);
-        if (index < 0) return;
+        int index = PhotoMode.FilterPass; // (the one from Pause > Graphics, unless a photo has its own look)
+        if (index < 0 || (PhotoMode.Booth != null && renderingData.cameraData.camera == PhotoMode.Booth)) return;
         CameraType type = renderingData.cameraData.cameraType;
         if (type != CameraType.Game) return;
 

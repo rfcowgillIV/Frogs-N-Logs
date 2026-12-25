@@ -267,6 +267,17 @@ public static class KeyBindings
         return true;
     }
 
+    // Dec 2026: straight into photo mode (PhotoMode.cs). C for camera, or cheese.
+    public static bool PhotoPressed()
+    {
+        if (Typing() || !Input.GetKeyDown(KeyCode.C)) return false;
+        foreach (string a in Actions)
+        {
+            if (Get(a) == KeyCode.C) return false; // C was given to something else
+        }
+        return true;
+    }
+
     // Menu navigation from the remote's touch surface, a stick or a D-pad: -1, 0 or +1 on
     // each axis, repeating while held (FrogsUIFocus.cs).
     public static Vector2 NavigationHeld()

@@ -1,6 +1,8 @@
 // FrogsFilters.shader (Nov 2026, rebuilt for URP): the looks in Pause > Graphics > Filter.
 // Drawn by FrogsFilterFeature as one full-screen pass after everything else.
 //   0 B&W   1 Night   2 Cartoon   3 Colour-blind friendly   4 Vintage   5 Retro
+// Just for photo mode (PhotoMode.cs):
+//   6 Golden hour   7 Dreamy   8 Bubblegum
 Shader "Hidden/FrogsFilters"
 {
     SubShader
@@ -90,6 +92,65 @@ Shader "Hidden/FrogsFilters"
                 float2 uv = (floor(i.texcoord * float2(cols, rows)) + 0.5) / float2(cols, rows);
                 float3 c = SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_PointClamp, uv).rgb;
                 return half4(floor(c * 6 + 0.5) / 6, 1);
+            }
+            ENDHLSL }
+
+        // Low sun from the top left, long warm shadows.
+        Pass { Name "GoldenHour"
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            half4 Frag (Varyings i) : SV_Target
+            {
+                float3 c = saturate(src(i.texcoord));
+                float l = luma(c);
+                c = lerp(c * float3(0.92, 0.80, 0.98), c * float3(1.24, 1.03, 0.70), smoothstep(0.02, 0.55, l));
+                float2 d = i.texcoord - float2(0.08, 1.05);
+                float sun = saturate(1.0 - length(d * float2(1.0, 0.8)) * 0.85);
+                c = 1.0 - (1.0 - saturate(c)) * (1.0 - float3(1.0, 0.62, 0.22) * sun * sun * 0.55);
+                float2 e = i.texcoord - 0.5;
+                return half4(c * saturate(1.08 - dot(e, e) * 0.75), 1);
+            }
+            ENDHLSL }
+
+        // Sharp in the middle, soft all round, and everything glows a bit.
+        Pass { Name "Dreamy"
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            half4 Frag (Varyings i) : SV_Target
+            {
+                float2 e = i.texcoord - 0.5, wide = float2(_ScreenParams.y / max(_ScreenParams.x, 1), 1.0);
+                float away = length(e / max(wide.x, 0.5) * wide);
+                float3 c = saturate(src(i.texcoord)), soft = c;
+                float reach = lerp(0.006, 0.016, smoothstep(0.15, 0.55, away)), total = 1.0;
+                [unroll] for (int k = 0; k < 20; k++)
+                {
+                    float a = k * 2.399963, r = sqrt((k + 0.5) / 20.0);
+                    soft += saturate(src(i.texcoord + float2(cos(a), sin(a)) * r * reach * wide));
+                    total += 1.0;
+                }
+                soft /= total;
+                c = lerp(c, soft, smoothstep(0.16, 0.42, away));
+                c = 1.0 - (1.0 - c) * (1.0 - soft * float3(0.30, 0.25, 0.32));
+                return half4(lerp(c, c * float3(1.03, 0.98, 1.04) + 0.015, 0.8), 1);
+            }
+            ENDHLSL }
+
+        // Pink clouds and mint grass.
+        Pass { Name "Bubblegum"
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            half4 Frag (Varyings i) : SV_Target
+            {
+                float3 c = saturate(src(i.texcoord));
+                float l = luma(c);
+                c = lerp(l.xxx, c, 0.92);
+                float3 tint = lerp(float3(0.42, 0.30, 0.62), float3(1.0, 0.80, 0.92), smoothstep(0.0, 0.75, l));
+                float3 pastel = 1.0 - (1.0 - c) * (1.0 - tint * 0.42);
+                pastel *= float3(1.06, 0.95, 1.05);
+                return half4(saturate(pastel), 1);
             }
             ENDHLSL }
     }

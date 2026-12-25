@@ -10,7 +10,7 @@ public partial class FrogsUI
     private GameObject scrapbook;
     private class ScrapPage { public GameObject root; public Text title, count; public Image picture; public readonly Image[] stickers = new Image[3], frames = new Image[3]; public readonly Text[] names = new Text[3], abouts = new Text[3]; }
     private readonly ScrapPage[] scrapPages = new ScrapPage[2];
-    private Text scrapTotal;
+    private Text scrapTotal, scrapPhotos;
     private int scrapAt;                    // the place on the left-hand page, minus one
     private RectTransform scrapBoard;
 
@@ -34,8 +34,9 @@ public partial class FrogsUI
         fit.horizontalFit = fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
         MakeButton(row, "<", 30, () => TurnScrap(-1), 90f, 58f);
         scrapTotal = Label(row, "", 22, Gold, FontStyle.Bold, TextAnchor.MiddleCenter);
-        scrapTotal.GetComponent<LayoutElement>().preferredWidth = 250f;
+        scrapTotal.GetComponent<LayoutElement>().preferredWidth = 220f;
         MakeButton(row, ">", 30, () => TurnScrap(1), 90f, 58f);
+        scrapPhotos = MakeButton(row, "Photos", 20, OpenAlbum, 130f, 58f).GetComponentInChildren<Text>(); // from photo mode (FrogsUIPhoto.cs)
         Button close = MakeButton(row, "Close", 22, CloseScrapbook, 130f, 58f);
         close.GetComponent<Image>().color = Accent;
         close.GetComponentInChildren<Text>().color = Ink;
@@ -138,6 +139,8 @@ public partial class FrogsUI
             }
         }
         scrapTotal.text = Scrapbook.Count + " / " + Scrapbook.All.Length + " found";
+        int photos = PhotoAlbum.Count;
+        scrapPhotos.text = photos > 0 ? "Photos (" + photos + ")" : "Photos";
     }
 
     // ------------------------------------------------------------ a new sticker, while you play

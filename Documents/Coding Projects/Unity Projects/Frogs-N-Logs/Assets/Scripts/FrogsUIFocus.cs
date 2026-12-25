@@ -126,7 +126,7 @@ public partial class FrogsUI
         // button numbers, so it stands aside while a controller is connected (the highlight here
         // does the job, with the right buttons).
         if (!KeyBindings.AppleLayout && EventSystem.current != null)
-            EventSystem.current.sendNavigationEvents = !focusOn && !Controllers.Connected;
+            EventSystem.current.sendNavigationEvents = !focusOn && !Controllers.Connected && !PhotoMode.Active; // (the arrow keys walk the camera then)
 
 #if UNITY_TVOS && !UNITY_EDITOR
         // Apple's rule: Menu on the main screen goes back to the Apple TV home screen; anywhere
@@ -176,6 +176,9 @@ public partial class FrogsUI
     {
         if (ClockShowing) return clockOptions.activeSelf ? clockOptions.transform : null;
         if (CreditsShowing) return creditsPanel.transform;
+        if (photoPrint != null && photoPrint.activeSelf) return photoPrint.transform;
+        if (album != null && album.activeSelf) return album.transform;
+        if (PhotoMode.Active) return photoAway || photoBusy ? null : photoBoard.transform;
         if (scrapbook != null && scrapbook.activeSelf) return scrapbook.transform;
         if (partyOver != null && partyOver.activeSelf) return partyOver.transform;
         if (pickPanel != null && pickPanel.activeSelf) return pickPanel.transform;
@@ -225,6 +228,8 @@ public partial class FrogsUI
     private GameObject DefaultFocus()
     {
         if (focusScope == titlePanel.transform && IsFocusable(playButton)) return playButton;
+        if (focusScope == photoBoard.transform && IsFocusable(photoTake)) return photoTake;
+        if (focusScope == photoPrint.transform && IsFocusable(printBack)) return printBack;
         if (focusScope == pickPanel.transform && IsFocusable(pickGo)) return pickGo;
         if (focusScope == partyOver.transform && IsFocusable(againButton)) return againButton;
         if (focusScope == togetherPanel.transform && IsFocusable(togetherFirst)) return togetherFirst;
@@ -315,6 +320,21 @@ public partial class FrogsUI
         if (CreditsShowing)
         {
             CloseCredits();
+            return true;
+        }
+        if (photoPrint != null && photoPrint.activeSelf)
+        {
+            ClosePrint();
+            return true;
+        }
+        if (album != null && album.activeSelf)
+        {
+            CloseAlbum();
+            return true;
+        }
+        if (PhotoMode.Active)
+        {
+            ClosePhotoMode();
             return true;
         }
         if (scrapbook != null && scrapbook.activeSelf)

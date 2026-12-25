@@ -45,3 +45,7 @@ save('Crunch',bp(x,60,6500,1),.85)
 t=T(2.3); up=t<.55; x=np.zeros(len(t)); x[up]+=.16*np.sin(sw(900,2300,t[up]))*np.sin(np.pi*t[up]/.55)**.6; u=np.maximum(t-.58,0); b=(t>.58); x+=b*(1.5*np.sin(2*np.pi*(62*u+14*(1-np.exp(-u*9))))*np.exp(-u/.22)+lp(rng.randn(len(t)),900)*np.exp(-u/.16)*1.6+bp(rng.randn(len(t)),900,6000)*np.exp(-u/.07)*.7); cr=np.zeros(len(t))
 for i in range(150): k=int(R*(.75+1.35*rng.rand()**.8)); m=int(R*.004); m=min(m,len(t)-k); cr[k:k+m]+=rng.randn(m)*np.exp(-np.arange(m)/m*4)*rng.rand()
 x+=bp(cr,2200,11000)*1.1*np.exp(-np.maximum(t-1.0,0)/.7); save('Firework',x,.75)
+# photo mode's shutter: a click, a tiny whirr, a clack
+t=T(.34); x=np.zeros(len(t)); 
+for at,f,a in((0,2100,1.),(.115,1500,.85)): u=t-at; m=u>=0; x[m]+=a*(np.sin(2*np.pi*f*u[m])*np.exp(-u[m]/.006)*.5+rng.randn(m.sum())*np.exp(-u[m]/.004)+.8*np.sin(2*np.pi*240*u[m])*np.exp(-u[m]/.018))
+x=bp(x,140,9000,1)+bp(rng.randn(len(t)),1200,4200)*np.exp(-((t-.07)/.028)**2)*.10; save('Shutter',x,.6)

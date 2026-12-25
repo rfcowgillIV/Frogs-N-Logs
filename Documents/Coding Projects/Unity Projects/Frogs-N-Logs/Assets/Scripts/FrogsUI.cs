@@ -167,6 +167,7 @@ public partial class FrogsUI : MonoBehaviour
         BuildClock();
         BuildParty();       // playing together (FrogsUIParty.cs)
         BuildScrapbook();   // the critter scrapbook (FrogsUIScrapbook.cs)
+        BuildPhoto();       // photo mode and the photo pages (FrogsUIPhoto.cs)
         BuildFocus();       // remote / controller highlight (FrogsUIFocus.cs), on top of the rest
         RefreshAll();
 
@@ -271,6 +272,9 @@ public partial class FrogsUI : MonoBehaviour
         // Typing a save code: letters like P mustn't pause or close the menu.
         if (TypingInField()) return;
 
+        // Taking a photo, or looking through them (FrogsUIPhoto.cs).
+        if (UpdatePhoto()) return;
+
         // Playing together: the line-up has its own controls (FrogsUIParty.cs).
         if (UpdateParty() && lineUp.activeSelf) return;
         UpdateOnline(); // (FrogsUIOnline.cs)
@@ -294,6 +298,9 @@ public partial class FrogsUI : MonoBehaviour
             FollowCamera.NextView();
             Toast("Camera: " + FollowCamera.ViewName(GameSettings.CameraView));
         }
+
+        // Dec 2026: C for camera.
+        if (!menuPanel.activeSelf && !PageShowing && !CreditsShowing && KeyBindings.PhotoPressed() && PhotoMode.Possible) { OpenPhotoMode(); return; }
 
         UpdateChapters(); // Dec 2026: the meter and the turning page (FrogsUIChapters.cs)
         if (!backUsed && KeyBindings.PausePressed() && !CreditsShowing && !PageShowing)
@@ -884,8 +891,12 @@ public partial class FrogsUI : MonoBehaviour
     public void Toast(string message)
     {
         if (toastText == null || ClockMode.Active || Party.Staging) return; // (not over everyone's faces)
+        if (PhotoMode.Active) return;
         toastText.text = message;
         toastText.rectTransform.anchoredPosition = new Vector2(0f, ToastHeight());
+        // Long ones go on two lines, and stay out from under the map.
+        float side = ScreenLayout.IsPortrait || !GameSettings.MiniMap || !hud.activeSelf ? 200f : 2f * ((GameSettings.MiniMapLarge ? 310f : 190f) + 30f);
+        toastText.rectTransform.sizeDelta = new Vector2(-side, 104f);
         toastText.color = Gold;
         toastText.gameObject.SetActive(true);
         toastUntil = Time.unscaledTime + 2.2f;
@@ -1186,11 +1197,12 @@ public partial class FrogsUI : MonoBehaviour
         tabs["Help"] = BuildHelpTab(content.transform);
 
         RectTransform bottom = Row("Menu Buttons", card, 14f);
-        resumeButton = MakeButton(bottom, "Resume", 26, CloseMenu, 220f, 64f);
+        resumeButton = MakeButton(bottom, "Resume", 26, CloseMenu, 200f, 64f);
         resumeButton.GetComponent<Image>().color = Accent;
         resumeButton.GetComponentInChildren<Text>().color = Ink;
-        restartButton = MakeButton(bottom, "Restart", 24, () => ReloadLevel(true), 180f, 64f);
-        Button quit = MakeButton(bottom, "Quit to title", 24, () => ReloadLevel(false), 220f, 64f);
+        photoButton = MakeButton(bottom, "Photo", 24, OpenPhotoMode, 130f, 64f); // Dec 2026
+        restartButton = MakeButton(bottom, "Restart", 24, () => ReloadLevel(true), 150f, 64f);
+        Button quit = MakeButton(bottom, "Quit to title", 24, () => ReloadLevel(false), 200f, 64f);
         quitButtonLabel = quit.GetComponentInChildren<Text>();
 
         menuPanel.SetActive(false);
@@ -1765,6 +1777,7 @@ public partial class FrogsUI : MonoBehaviour
         quitButtonLabel.text = Online.Guest ? "Leave" : "Quit to title";
         resumeButton.GetComponentInChildren<Text>().text = paused ? "Resume" : "Back";
         restartButton.gameObject.SetActive(paused && !Online.Guest);
+        photoButton.gameObject.SetActive(paused && PhotoMode.Possible);
         quitButtonLabel.transform.parent.gameObject.SetActive(paused);
         menuPanel.SetActive(true);
         ShowTitleCard(false);
