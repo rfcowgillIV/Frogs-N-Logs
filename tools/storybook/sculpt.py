@@ -1,5 +1,5 @@
 # The frog, his acorn cap, Biscuit, the log, the snake's head and the fly. Run: python3 sculpt.py
-from clay import *
+from shapes import *
 # ---------------------------------------------------------------- frog
 G,GD,CR=H('6cc23a'),H('3f8f2c'),H('f3efb4')
 def frogbody(p):
@@ -123,8 +123,9 @@ def snc(v,N):
 def sneye(s):
     D=np.array((.62*s,.25,.72));D/=np.linalg.norm(D)
     def col(v,N):
-        a=np.arccos(np.clip(N@D,-1,1)); c=mix(base(v,'ffe04a'),H('e39a12'),smooth(.7,1.0,a)); X=np.cross((0,1,0),D);X/=np.linalg.norm(X); u=N@X; c=mix(c,H('130d08'),smooth(.24,.16,np.abs(u)+0.15*a)*(a<1.1)); D2=D+np.array((.2,.35,0)); D2/=np.linalg.norm(D2); return mix(c,H('ffffff'),smooth(.3,.22,np.arccos(np.clip(N@D2,-1,1))))
-    return ball((.185*s,.155,.165),.078,col,.010)
+        a=np.arccos(np.clip(N@D,-1,1)); c=mix(base(v,'ffe04a'),H('e39a12'),smooth(.7,1.0,a)); X=np.cross((0,1,0),D);X/=np.linalg.norm(X); return c
+    t=np.linspace(-1,1,13); w=.20*(1-np.abs(t)**1.7); slit=np.concatenate([np.stack([w,t*.80],-1),np.stack([-w,t*.80],-1)[-2:0:-1]]); C=(.185*s,.155,.165)
+    return merge([orb(C,.078,col,24,16),decal(C,.078,D,slit,'130d08',.0012,4),decal(C,.078,D+np.array((.2,.35,0)),circle(.26,16),'ffffff',.0022,2)])
 save('SnakeHead',[('Head',(0,0,0),merge([mesh(snh,(-.36,-.28,-.42),(.36,.30,.56),.021,snc),sneye(-1),sneye(1)]))])
 def flyb(p): return su(ell(p,(0,0,-.16),(.17,.155,.27)),ell(p,(0,.03,.12),(.165,.16,.16)),.05)
 def flyc(v,N):

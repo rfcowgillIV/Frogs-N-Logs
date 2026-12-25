@@ -34,6 +34,13 @@ def puffs(p,s,seed=0):   # 1 in the middle of each little puff, 0 in the creases
                 j=i+np.array((dx,dy,dz)); h=(j[...,0]*374761393+j[...,1]*668265263+j[...,2]*1440662683+seed*1274126177)&0xffffffff; h=((h^(h>>13))*1274126177)&0xffffffff; h=h^(h>>16)
                 o=np.stack([(h&1023)/1023.,((h>>10)&1023)/1023.,((h>>20)&1023)/1023.],-1)*.7+.15; best=np.minimum(best,((q-j-o)**2).sum(-1))
     return 1-np.clip(np.sqrt(best)/.95,0,1)
+def sweep(v,N,t):   # crumbs: specks that came loose from the rest (a root that got too thin, say) go
+    from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
+    k,l=connected_components(coo_matrix((np.ones(len(t)*2),(np.r_[t[:,0],t[:,1]],np.r_[t[:,1],t[:,2]])),shape=(len(v),)*2),directed=False)
+    if k<2: return v,N,t
+    n=np.bincount(l); keep=(n>=24)|(n>=.04*len(v))
+    if keep.all(): return v,N,t
+    m=keep[l]; new=np.cumsum(m)-1; return v[m],N[m],new[t[m[t[:,0]]]]
 def mesh(f,lo,hi,res,color):
     lo=np.array(lo,float);hi=np.array(hi,float); res=np.ones(3)*np.array(res); n=np.maximum(((hi-lo)/res).astype(int)+1,4)
     g=[np.linspace(lo[i],hi[i],n[i]) for i in range(3)]
@@ -41,7 +48,7 @@ def mesh(f,lo,hi,res,color):
     sp=[(hi[i]-lo[i])/(n[i]-1) for i in range(3)]
     v,t,_,_=measure.marching_cubes(d,0,spacing=sp); v=v+lo
     e=res.min()*.5; N=np.stack([f(v+np.eye(3)[i]*e)-f(v-np.eye(3)[i]*e) for i in range(3)],-1); N/=np.maximum(L(N)[:,None],1e-9)
-    a,b,c=v[t[:,0]],v[t[:,1]],v[t[:,2]]; cr=np.cross(b-a,c-a); fl=(cr*(N[t].mean(1))).sum(-1)<0
+    v,N,t=sweep(v,N,t); a,b,c=v[t[:,0]],v[t[:,1]],v[t[:,2]]; cr=np.cross(b-a,c-a); fl=(cr*(N[t].mean(1))).sum(-1)<0
     t=t.copy(); t[fl]=t[fl][:,::-1]; t=t[L(cr)>1e-10]
     col=np.clip(color(v,N),0,1); return v,N,col,t
 MASK={'Frog':lambda c:(c[:,1]-np.maximum(c[:,0],c[:,2])>.09)*1.,'Fly':lambda c:(c.max(1)<.5)*1.}
@@ -63,8 +70,15 @@ base=lambda v,c: np.tile(H(c),(len(v),1))
 fz=lambda v,s=0: noise(v,22,5+s)*.5+noise(v,47,9+s)*.5
 def fur(f,amp=.022): # tufts
     return lambda p: f(p)-amp*(noise(p*np.array((1,1,.40)),13,2)-.35)
+def orb(c,r,col,n=12,m=8):   # a small ball with properly round sides
+    c=np.array(c,float); r=np.array(r)*np.ones(3); A=2*np.pi*np.arange(n)/n; q=[np.array([(0,-1.,0)])]+[np.stack([np.cos(A)*np.sin(e),np.full(n,-np.cos(e)),np.sin(A)*np.sin(e)],-1) for e in np.pi*np.arange(1,m)/m]+[np.array([(0,1.,0)])]
+    q=np.concatenate(q); a=1+np.arange((m-1)*n).reshape(m-1,n); b=np.roll(a,-1,1); e=len(q)-1; F=np.concatenate([np.stack([np.zeros(n,int),a[0],b[0]],-1),np.stack([a[:-1],a[1:],b[:-1]],-1).reshape(-1,3),np.stack([a[1:],b[1:],b[:-1]],-1).reshape(-1,3),np.stack([np.full(n,e),b[-1],a[-1]],-1)])
+    v=c+q*r; N=q/r; N/=L(N)[:,None]; x,y,z=v[F[:,0]],v[F[:,1]],v[F[:,2]]; fl=(np.cross(y-x,z-x)*N[F].mean(1)).sum(-1)<0; F[fl]=F[fl][:,::-1]; return v,N,np.clip(col(v,N),0,1),F
 def ball(c,r,col,res=.012): 
-    c=np.array(c); r=np.array(r)*np.ones(3); return mesh(lambda p:ell(p,c,r),c-r-.03,c+r+.03,res,col)
+    c=np.array(c); r=np.array(r)*np.ones(3)
+    k=r.max()/res
+    if k<3.4: return orb(c,r,col,*((7,4) if k<1.1 else (9,5) if k<1.7 else (12,8) if k<2.6 else (16,10)))   # (too small to carve)
+    return mesh(lambda p:ell(p,c,r),c-r-.03,c+r+.03,res,col)
 def merge(ms):
     V=[];n=0;T=[];NN=[];C=[]
     for v,N,c,t in ms: V.append(v);NN.append(N);C.append(c);T.append(t+n);n+=len(v)

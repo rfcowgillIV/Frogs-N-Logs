@@ -29,14 +29,14 @@ save('Branch',[('Branch',(0,0,0),merge(o))])
 def bleaf():
     V=[];N=[];C=[];F=[]; nr,na=8,44
     def P(u,a):   # a = 0 at the stalk notch
-        k=min(a,2*np.pi-a); R=.985-.36*np.exp(-(k/.20)**2)+.045*np.exp(-((a-np.pi)/.22)**2)+.012*np.sin(a*9); x,z=np.sin(a)*R*u,-np.cos(a)*R*u; vein=abs((a/(2*np.pi)*14)%1-.5)*2; y=.035*(1-u**3)-.03*(vein>.82)*(u>.12)*(u<.95)*.5+.045*max(0,u-.8)/.2+.012*np.sin(a*6)*u; return x,y,z,vein
+        k=min(a,2*np.pi-a); R=.985-.36*np.exp(-(k/.20)**2)+.045*np.exp(-((a-np.pi)/.22)**2)+.012*np.sin(a*9); x,z=np.sin(a)*R*u,-np.cos(a)*R*u; vein=abs((a/(2*np.pi)*14)%1-.5)*2; y=.035*(1-u**3)-.015*(vein>.82)*(u<.95)*float(smooth(.15,.60,u))+.045*max(0,u-.8)/.2+.012*np.sin(a*6)*u; return x,y,z,vein
     for i in range(nr+1):
         u=(i/nr)**.85
         for j in range(na):
             a=2*np.pi*(j+.5)/na; x,y,z,ve=P(u,a); V.append((x,y,z)); n_=np.array((x*.18-.25*(u>.8)*x,1,z*.18-.25*(u>.8)*z)); N.append(n_/np.linalg.norm(n_)); mid=np.exp(-(x/.035)**2)*(z>-.55); c=H('4fa03c')*(1-u)+H('86c94a')*u; c=c*(1-.55*max(ve>.80,0)*(u>.1)*(u<.97))+H('c8ec86')*(.55*(ve>.80)*(u>.1)*(u<.97)); c=c*(1-mid*.8)+H('d2f094')*mid*.8; c=c*(1-.35*(u>.985))+H('3f7d2f')*.35*(u>.985); C.append(c)
     a_=np.arange((nr+1)*na).reshape(nr+1,na); b=np.roll(a_,-1,1); F=np.concatenate([np.stack([a_[:-1],a_[1:],b[:-1]],-1).reshape(-1,3),np.stack([a_[1:],b[1:],b[:-1]],-1).reshape(-1,3)]); V,N,C=np.array(V),np.array(N),np.array(C); top=(V,N,np.clip(C,0,1),fixw(V,N,F)); W=V*np.array((.985,1,.985))-np.array((0,.055,0)); bot=(W,-N,np.clip(C*.55,0,1),fixw(W,-N,F))
     rim=a_[-1]; Vr=np.concatenate([V[rim],W[rim]]); d=V[rim]*np.array((1,0,1)); d/=L(d)[:,None]; Nr=np.concatenate([d,d]); k=np.arange(na); kb=(k+1)%na; Fr=np.concatenate([np.stack([k,kb,k+na],-1),np.stack([kb,kb+na,k+na],-1)]); side=(Vr,Nr,np.tile(H('5f9a38'),(2*na,1)),fixw(Vr,Nr,Fr)); return top,bot,side
-t_,b_,s_=bleaf(); lf=merge([t_,b_,s_,pipe([(0,-.02,-.62),(0,-.10,-.95),(.05,-.40,-1.25),(.10,-1.0,-1.35)],[.045,.045,.05,.055],'5f8f3a',6)])
+t_,b_,s_=bleaf(); lf=merge([t_,b_,s_,bend([(0,-.02,-.62),(0,-.10,-.95),(.05,-.40,-1.25),(.10,-1.0,-1.35)],[.045,.045,.05,.055],'5f8f3a',6)])
 MASKS['BigLeaf']=lambda v,c:np.ones(len(v)); save('BigLeaf',[('Leaf',(0,0,0),lf)])
 # flytrap: two jaws that shut, facing +Z
 def jaw(sg):
@@ -46,7 +46,7 @@ def jaw(sg):
     o=[mesh(f,(-.46,.28 if sg<0 else .60,-.14),(.46,.64 if sg<0 else .96,.90),.034,c)]
     for i in range(9): a=-1.25+2.5*i/8; x,z=np.sin(a)*.385,.38+np.cos(a)*.445; o.append(rod((x,.62+sg*.02,z),(x*1.10,.62-sg*.20,z+.05*np.cos(a)),.030,'fdf6d8',5,.006))
     return merge(o)
-o=[pipe([(0,-.7,-.35),(0,-.1,-.42),(0,.34,-.30),(0,.60,-.02)],[.11,.09,.08,.10],'5f9a3a',8)]
+o=[bend([(0,-.7,-.35),(0,-.1,-.42),(0,.34,-.30),(0,.60,-.02)],[.11,.09,.08,.10],'5f9a3a',8)]
 for i in range(6): a=i*1.047; o.append(petal((0,-.15,-.40),(np.cos(a),.45,np.sin(a)),(0,1,0),.62,.17,leafy('4c8c33','9fd050'),.2,-.35,5))
 for s in(-1,1): o+=[ball((s*.16,.93,.18),(.085,.095,.080),lambda v,N:base(v,'ffffff'),.026),ball((s*.165,.945,.245),(.044,.054,.034),lambda v,N:base(v,'1c130c'),.017)]
 eyes=o[-4:]; o=o[:-4]

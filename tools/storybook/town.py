@@ -96,7 +96,7 @@ def drockc(v,N):
     y=v[:,1]+.10*noise(v,1.2,2); s=np.sin(y*15); c=mix(base(v,'d8814e'),H('a9532f'),smooth(.1,-.8,s)*.8); c=mix(c,H('f2b377'),smooth(.45,1,s)*.6+smooth(.55,.9,N[:,1])*.5); return mix(c,H('e8a06a'),smooth(.6,.75,noise(v,2,8))*.4)
 save('DesertRock',[('Rock',(0,0,0),mesh(drock,(-1.3,-.06,-1.05),(1.3,1.62,1.05),(.080,.052,.080),drockc))])
 def melonc(v,N): a=np.arctan2(v[:,2],v[:,1]-.40); s=np.sin(a*7+1.6*noise(v,6,3)+.9*np.sin(v[:,0]*9)); c=mix(base(v,'8fcf5a'),H('2f7d3c'),smooth(-.1,.35,s)); return mix(c,H('c9b07a'),smooth(.54,.60,np.abs(v[:,0])))
-save('Melon',[('Melon',(0,0,0),merge([mesh(lambda p:ell(p,(0,.40,0),(.60,.42,.43)),(-.68,-.06,-.5),(.68,.88,.5),.045,melonc),pipe([(.56,.44,0),(.68,.52,.02),(.72,.62,.08),(.66,.66,.14)],[.035,.028,.022,.015],'7a9a3a',5)]))])
+save('Melon',[('Melon',(0,0,0),merge([mesh(lambda p:ell(p,(0,.40,0),(.60,.42,.43)),(-.68,-.06,-.5),(.68,.88,.5),.045,melonc),bend([(.56,.44,0),(.68,.52,.02),(.72,.62,.08),(.66,.66,.14)],[.035,.028,.022,.015],'7a9a3a',5)]))])
 def weed():
     r=np.random.RandomState(4); o=[]
     for i in range(34):

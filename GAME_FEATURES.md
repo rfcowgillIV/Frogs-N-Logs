@@ -525,3 +525,10 @@ Two old bugs found and fixed on the way (they're in the live game too, until thi
 - **The web version** (`BuildOptimizations.cs`): ground, scenery and chapter pictures are "crunched", Unity's film grain pictures are
   left out (the game has no film grain), and the engine is built to be small. `[web]` in a commit message tests the shop and builds
   the web version without publishing it, to see how big it is (kept with the run as `web-build`).
+- **Every model was looked over** (Dec 25): measured by `tools/storybook/check.py` (inside-out faces, broken numbers, loose crumbs, and
+  whether squeezing moved anything) and looked at from three sides with `view.py`; `compare.py` draws before and after. About 70 of the
+  125 got repairs. Bent pipes curve (`bend`), flat things like stars, the ticket, the golden leaf and the captain's cap are built smooth
+  instead of carved (`cushion`, `brim`), spots, pupils and eye highlights are painted on with clean edges (`decal`, `patch`, `stripe`),
+  and small balls are round (`orb`). The scrapbook and shop pictures were drawn again.
+- **Making new models?** The ink line is a slightly bigger dark shell, so anywhere a shape pinches it pokes through as a black scratch:
+  keep notches wider than about 0.02, and paint details on flat rather than sticking thin rods to a surface.
