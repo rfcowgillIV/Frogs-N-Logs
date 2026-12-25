@@ -337,9 +337,12 @@ namespace FrogsNLogs.Tests
             // Lick a rival: yoink!
             Time.timeScale = 1f;
             object me = Frog(0), rival = Frog(1);
+            string early = GetField(me, "Flies") + " and " + GetField(rival, "Flies") + (((bool)GetField(rival, "Bubbled")) ? ", rival caught" : "");
+            SetOn(me, "Flies", 0); // (they're all robots: a quick one may have had a fly already)
             SetOn(rival, "Flies", 5);
             GameType("Party").GetMethod("Licked").Invoke(null, new[] { me, rival });
-            Want((int)GetField(me, "Flies") == 1 && (int)GetField(rival, "Flies") == 4, "A yoink should move a fly");
+            Want((int)GetField(me, "Flies") == 1 && (int)GetField(rival, "Flies") == 4,
+                "A yoink should move a fly (0 and 5 became " + GetField(me, "Flies") + " and " + GetField(rival, "Flies") + "; before that they had " + early + ")");
             yield return new WaitForSeconds(0.3f);
 
             Time.timeScale = 2f;
