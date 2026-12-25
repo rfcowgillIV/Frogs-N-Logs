@@ -130,6 +130,42 @@ namespace FrogsNLogs.Tests
             GameObject.Find("Skin Button skin.patch").GetComponent<Button>().onClick.Invoke();
             yield return null;
             Want(owns("skin.patch") && PlayerPrefs.GetInt("FNL.wallet") == 10, "The patchwork frog costs 150");
+
+            // Everything else has a picture too, and the words next to it fit.
+            MethodInfo picture = FrogsUIObject.GetType().GetMethod("ShopPicture", BindingFlags.NonPublic | BindingFlags.Static);
+            foreach (object item in (Array)GetStatic("Shop", "Items"))
+                Want(picture.Invoke(null, new[] { item }) != null, "No picture of " + GetField(item, "id"));
+            scroll.verticalNormalizedPosition = 1f;
+            yield return null;
+            yield return Screenshot("Q6-shop-things");
+            var earned = new List<string>();
+            foreach (object a in (Array)GetStatic("Achievements", "All"))
+            {
+                string key = "FNL.ach." + ((string[])a)[0];
+                if (PlayerPrefs.GetInt(key, 0) == 0) earned.Add(((string[])a)[0]);
+            }
+            for (int go = 0; go < 2; go++)
+            {
+                if (go == 1) GameType("Cheats").GetMethod("UnlockAllAchievements").Invoke(null, null);
+                shop.GetMethod("NotifyChanged").Invoke(null, null);
+                yield return null;
+                Canvas.ForceUpdateCanvases();
+                foreach (string grid in new[] { "Shop Items", "Reward Items" })
+                    foreach (Transform cell in GameObject.Find(grid).transform)
+                    {
+                        Text words = cell.GetComponentInChildren<Text>();
+                        float needs = words.preferredHeight, has = ((RectTransform)cell).rect.height;
+                        Want(needs <= has + 1f, cell.name + " doesn't fit its row: " + needs.ToString("0") + " in " + has.ToString("0"));
+                        Want(cell.Find("Picture") != null, cell.name + " has no picture");
+                    }
+                GameObject rewards = GameObject.Find("Rewards Title");
+                scroll.verticalNormalizedPosition = Mathf.Clamp01(1f - (-((RectTransform)rewards.transform).anchoredPosition.y - 30f) / Mathf.Max(room, 1f));
+                yield return null;
+                yield return Screenshot(go == 0 ? "Q7-rewards-mystery" : "Q7-rewards");
+                scroll.verticalNormalizedPosition = 0f;
+                yield return null;
+                yield return Screenshot(go == 0 ? "Q8-rewards-mystery" : "Q8-rewards");
+            }
             Call(FrogsUIObject, "CloseMenu");
 
             // Four of them at a party.
@@ -149,8 +185,24 @@ namespace FrogsNLogs.Tests
             Want(BodyMesh(0) != BodyMesh(1) && BodyMesh(2) != BodyMesh(3), "Everybody in their own coat");
             yield return Screenshot("Q5-lineup");
             yield return PhoneShot("Q5p-lineup");
+
+            // A hat parade.
+            string[] parade = { "hat.top", "hat.crown", "hat.beanie", "hat.flowers", "hat.halo", "hat.stars", "hat.lamp", "hat.shell" };
+            for (int go = 0; go < 2; go++)
+            {
+                for (int i = 0; i < 4; i++)
+                {
+                    seats[i].GetType().GetField("Outfit").SetValue(seats[i], i);
+                    seats[i].GetType().GetField("Hat").SetValue(seats[i], parade[go * 4 + i]);
+                }
+                Tell(TheParty, "DressAll");
+                UiDo("RefreshLineUp");
+                yield return new WaitForSeconds(0.8f);
+                yield return Screenshot("Q9-hats-" + (go + 1));
+            }
             Tell(TheParty, "Close");
 
+            foreach (string id in earned) PlayerPrefs.DeleteKey("FNL.ach." + id);
             foreach (string id in coats) PlayerPrefs.DeleteKey("FNL.shop." + id);
             foreach (string id in new[] { "skin.pink", "skin.gold", "skin.blue" }) PlayerPrefs.DeleteKey("FNL.shop." + id);
             foreach (string k in new[] { "skin", "hat" }) if (before.ContainsKey(k)) PlayerPrefs.SetString("FNL." + k, (string)before[k]); else PlayerPrefs.DeleteKey("FNL." + k);

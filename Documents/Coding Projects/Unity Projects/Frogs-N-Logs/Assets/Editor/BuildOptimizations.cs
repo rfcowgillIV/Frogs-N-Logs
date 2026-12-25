@@ -9,7 +9,11 @@
 //  2. Sounds: short sound effects become mono and slightly more compressed for the web.
 //     (Music keeps stereo.)
 //  3. Code: Unity strips out code and engine features the game never uses.
-//  4. Scenery: rocks, logs and other things that never move are marked "static" while the
+//     (Dec 2026: and the engine's own code is built to be small rather than quick to build.)
+//  4. Dec 2026: pictures painted onto models and the ground are "crunched": the same picture for
+//     the graphics card, but a third of the download. (Menus aren't: they have to be crisp.)
+//  5. Dec 2026: Unity's film grain pictures are left out, because the game has no film grain.
+//  6. Scenery: rocks, logs and other things that never move are marked "static" while the
 //     level is built, so Unity can draw them in a few big batches instead of one by one.
 //
 // Less to download, less to draw, more time eating flies.
@@ -34,6 +38,8 @@ namespace FrogsNLogs.EditorTools
         {
             int textures = ShrinkTexturesForWeb();
             int sounds = CompressSoundsForWeb();
+            LeaveOutFilmGrain();
+            BuildSmallCode();
 
             PlayerSettings.stripEngineCode = true;
             PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.WebGL, ManagedStrippingLevel.Medium);
@@ -70,15 +76,19 @@ namespace FrogsNLogs.EditorTools
                     // The ground fills most of the screen, so it gets 2K on the web too.
                     if (path.Replace('\\', '/').Contains("/Resources/Biomes/")) cap = MaxGroundTextureSize;
 
+                    string place = path.Replace('\\', '/');
+                    bool crunch = importer.mipmapEnabled && !place.Contains("/Resources/Storybook/") && !place.Contains("/Resources/Controller/") && !place.Contains("/Art/");
+
                     TextureImporterPlatformSettings web = importer.GetPlatformTextureSettings("WebGL");
                     int current = web.overridden ? web.maxTextureSize : importer.maxTextureSize;
-                    if (current <= cap && web.overridden) continue;
+                    if (current <= cap && web.overridden && (web.crunchedCompression || !crunch)) continue;
 
                     web.overridden = true;
                     web.maxTextureSize = Mathf.Min(current, cap);
                     web.format = TextureImporterFormat.Automatic;
                     web.textureCompression = TextureImporterCompression.Compressed;
-                    web.crunchedCompression = false;
+                    web.crunchedCompression = crunch;
+                    web.compressionQuality = mask ? 90 : 80;
                     importer.SetPlatformTextureSettings(web);
                     importer.SaveAndReimport();
                     changed++;
@@ -89,6 +99,60 @@ namespace FrogsNLogs.EditorTools
                 AssetDatabase.StopAssetEditing();
             }
             return changed;
+        }
+
+        // Every camera effect Unity has comes with its pictures, used or not, and film grain has ten of
+        // them. The web version gets the same effects with a speck in their place.
+        private static void LeaveOutFilmGrain()
+        {
+            const string original = "Packages/com.unity.render-pipelines.universal/Runtime/Data/PostProcessData.asset";
+            const string copy = "Assets/WebPostProcessData.asset", speckPath = "Assets/WebSpeck.asset";
+            try
+            {
+                if (!AssetDatabase.CopyAsset(original, copy)) { Debug.LogWarning("[FrogsWeb] No camera effects to slim down"); return; }
+                var speck = new Texture2D(4, 4, TextureFormat.Alpha8, false) { name = "WebSpeck" };
+                AssetDatabase.CreateAsset(speck, speckPath);
+                Object data = AssetDatabase.LoadMainAssetAtPath(copy);
+                var so = new SerializedObject(data);
+                SerializedProperty grain = so.FindProperty("textures.filmGrainTex");
+                if (grain == null || !grain.isArray) { Debug.LogWarning("[FrogsWeb] Film grain has moved"); return; }
+                for (int i = 0; i < grain.arraySize; i++) grain.GetArrayElementAtIndex(i).objectReferenceValue = speck;
+                so.ApplyModifiedPropertiesWithoutUndo();
+                EditorUtility.SetDirty(data);
+
+                int renderers = 0;
+                foreach (string guid in AssetDatabase.FindAssets("t:UniversalRendererData", new[] { "Assets" }))
+                {
+                    Object renderer = AssetDatabase.LoadMainAssetAtPath(AssetDatabase.GUIDToAssetPath(guid));
+                    var r = new SerializedObject(renderer);
+                    SerializedProperty post = r.FindProperty("postProcessData");
+                    if (post == null) continue;
+                    post.objectReferenceValue = data;
+                    r.ApplyModifiedPropertiesWithoutUndo();
+                    EditorUtility.SetDirty(renderer);
+                    renderers++;
+                }
+                AssetDatabase.SaveAssets();
+                Debug.Log("[FrogsWeb] Left out " + grain.arraySize + " film grain pictures (" + renderers + " renderers)");
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogWarning("[FrogsWeb] Film grain stays in: " + e.Message); // (it only costs some download)
+            }
+        }
+
+        // The setting lives in the web build module, so it's looked up by name: this file is compiled
+        // for every kind of build.
+        private static void BuildSmallCode()
+        {
+            System.Type settings = null;
+            foreach (System.Reflection.Assembly a in System.AppDomain.CurrentDomain.GetAssemblies())
+                if (settings == null) settings = a.GetType("UnityEditor.WebGL.UserBuildSettings");
+            System.Reflection.PropertyInfo code = settings != null ? settings.GetProperty("codeOptimization") : null;
+            if (code == null) { Debug.LogWarning("[FrogsWeb] Can't choose how the code is built"); return; }
+            string before = code.GetValue(null).ToString();
+            code.SetValue(null, System.Enum.Parse(code.PropertyType, "DiskSizeLTO"));
+            Debug.Log("[FrogsWeb] Code built for " + code.GetValue(null) + " (was " + before + ")");
         }
 
         private static int CompressSoundsForWeb()

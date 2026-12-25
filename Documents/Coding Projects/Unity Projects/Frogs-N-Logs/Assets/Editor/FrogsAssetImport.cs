@@ -87,8 +87,20 @@ namespace FrogsNLogs.EditorTools
                 ui.npotScale = TextureImporterNPOTScale.None;
                 ui.mipmapEnabled = false;
                 ui.wrapMode = TextureWrapMode.Clamp;
-                ui.textureCompression = unixPath.Contains("/Page") || unixPath.Contains("/Skins/") ? TextureImporterCompression.CompressedHQ : TextureImporterCompression.Uncompressed; // (the chapter pages are full pictures)
+                ui.textureCompression = unixPath.Contains("/Page") || unixPath.Contains("/Skins/") || unixPath.Contains("/Shop/") ? TextureImporterCompression.CompressedHQ : TextureImporterCompression.Uncompressed; // (the chapter pages are full pictures)
                 ui.alphaIsTransparency = true;
+                if (unixPath.Contains("/Page"))
+                {
+                    // On the web they're "crunched" too: half the download, and they're only seen for a moment.
+                    TextureImporterPlatformSettings page = ui.GetPlatformTextureSettings("WebGL");
+                    page.overridden = true;
+                    page.maxTextureSize = 2048;
+                    page.format = TextureImporterFormat.Automatic;
+                    page.textureCompression = TextureImporterCompression.Compressed;
+                    page.crunchedCompression = true;
+                    page.compressionQuality = 90;
+                    ui.SetPlatformTextureSettings(page);
+                }
                 return;
             }
             // The 2017 bird's textures (Nov 2026): the bird now wears the eagle model
@@ -147,6 +159,7 @@ namespace FrogsNLogs.EditorTools
                 p.overridden = true;
                 p.maxTextureSize = platform == "WebGL" && !biome ? 1024 : 2048;
                 p.format = TextureImporterFormat.Automatic;
+                p.crunchedCompression = platform == "WebGL"; // (Dec 2026: a much smaller download, see BuildOptimizations.cs)
                 p.compressionQuality = 80;
                 tex.SetPlatformTextureSettings(p);
             }

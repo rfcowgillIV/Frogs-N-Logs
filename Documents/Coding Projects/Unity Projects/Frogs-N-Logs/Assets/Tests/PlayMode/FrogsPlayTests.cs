@@ -2666,7 +2666,7 @@ namespace FrogsNLogs.Tests
             Assert.IsNotNull(GameObject.Find("Reward Button ability.sticky"), "Sticky tongue is listed");
             GameObject lily = GameObject.Find("Reward Lily frog");
             Assert.IsNotNull(lily, "Lily frog is listed");
-            if (!owns("skin.lily")) StringAssert.Contains("Unlock: Lily hopper", lily.GetComponentInChildren<Text>().text, "Locked rewards say which achievement opens them");
+            if (!owns("skin.lily")) StringAssert.Contains("Lily hopper: ", lily.GetComponentInChildren<Text>().text, "Locked rewards say which achievement opens them");
             ScrollRect scroll = title.GetComponentInParent<ScrollRect>();
             if (scroll != null) { Canvas.ForceUpdateCanvases(); scroll.verticalNormalizedPosition = 0f; }
             yield return null;

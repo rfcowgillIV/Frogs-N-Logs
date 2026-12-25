@@ -52,38 +52,21 @@ public static class StoryModel
         else
         {
             parts = new List<Part>();
-            byte[] data = file.bytes, colours = paint != null ? paint.bytes : null;
+            byte[] colours = paint != null ? paint.bytes : null;
             int point = 0;
-            using (var r = new System.IO.BinaryReader(new System.IO.MemoryStream(data)))
+            foreach (StoryPack.Part p in StoryPack.Read(file.bytes)) // (StoryPack.cs)
             {
-                r.ReadBytes(4); // "FNL1"
-                int count = r.ReadInt32();
-                for (int p = 0; p < count; p++)
-                {
-                    var part = new Part { name = System.Text.Encoding.ASCII.GetString(r.ReadBytes(r.ReadByte())) };
-                    part.pivot = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
-                    int verts = r.ReadInt32(), indices = r.ReadInt32();
-                    var pos = new Vector3[verts];
-                    var normal = new Vector3[verts];
-                    var color = new Color32[verts];
-                    var tris = new ushort[indices];
-                    for (int i = 0; i < verts; i++) pos[i] = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
-                    for (int i = 0; i < verts; i++) normal[i] = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
-                    for (int i = 0; i < verts; i++) color[i] = new Color32(r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadByte());
-                    if (colours != null)
-                        for (int i = 0; i < verts && point + 3 < colours.Length; i++, point += 4)
-                            color[i] = new Color32(colours[point], colours[point + 1], colours[point + 2], colours[point + 3]);
-                    for (int i = 0; i < indices; i++) tris[i] = r.ReadUInt16();
-                    var mesh = new Mesh { name = name + " " + part.name, hideFlags = HideFlags.DontSave };
-                    mesh.SetVertices(pos);
-                    mesh.SetNormals(normal);
-                    mesh.SetColors(color);
-                    mesh.SetTriangles(tris, 0);
-                    mesh.RecalculateBounds();
-                    mesh.UploadMeshData(true); // the graphics card keeps it; free the copy
-                    part.mesh = mesh;
-                    parts.Add(part);
-                }
+                if (colours != null)
+                    for (int i = 0; i < p.colours.Length && point + 3 < colours.Length; i++, point += 4)
+                        p.colours[i] = new Color32(colours[point], colours[point + 1], colours[point + 2], colours[point + 3]);
+                var mesh = new Mesh { name = name + " " + p.name, hideFlags = HideFlags.DontSave };
+                mesh.SetVertices(p.points);
+                mesh.SetNormals(p.normals);
+                mesh.SetColors(p.colours);
+                mesh.SetTriangles(p.corners, 0);
+                mesh.RecalculateBounds();
+                mesh.UploadMeshData(true); // the graphics card keeps it; free the copy
+                parts.Add(new Part { name = p.name, pivot = p.pivot, mesh = mesh });
             }
             Resources.UnloadAsset(file);
             if (paint != null) Resources.UnloadAsset(paint);

@@ -110,7 +110,8 @@ jobs:
           set +e
           docker run --rm \
             -e UNITY_SERIAL -e UNITY_EMAIL -e UNITY_PASSWORD -e UNITY_LICENSE \
-            -e LOOK_ONLY="${{ contains(github.event.head_commit.message, '[look]') && 'T53' || contains(github.event.head_commit.message, '[chapter]') && 'T5[45]' || contains(github.event.head_commit.message, '[ending]') && 'T6[36]' || contains(github.event.head_commit.message, '[cloud]') && 'T(41|6[78])' || contains(github.event.head_commit.message, '[online]') && 'T(69|7[0-2])' || contains(github.event.head_commit.message, '[rehearsal]') && 'T68' || contains(github.event.head_commit.message, '[skins]') && 'T(50|56|73)' || contains(github.event.head_commit.message, '[film]') && 'T74' || contains(github.event.head_commit.message, '[photo]') && 'T(48|51|75)' || contains(github.event.head_commit.message, '[party]') && 'T(5[6-9]|6)' || '' }}" \
+            -e LOOK_ONLY="${{ contains(github.event.head_commit.message, '[look]') && 'T53' || contains(github.event.head_commit.message, '[chapter]') && 'T5[45]' || contains(github.event.head_commit.message, '[ending]') && 'T6[36]' || contains(github.event.head_commit.message, '[cloud]') && 'T(41|6[78])' || contains(github.event.head_commit.message, '[online]') && 'T(69|7[0-2])' || contains(github.event.head_commit.message, '[rehearsal]') && 'T68' || contains(github.event.head_commit.message, '[skins]') && 'T(50|56|73)' || contains(github.event.head_commit.message, '[film]') && 'T74' || contains(github.event.head_commit.message, '[photo]') && 'T(48|51|75)' || contains(github.event.head_commit.message, '[web]') && 'T(50|56|73)' || contains(github.event.head_commit.message, '[party]') && 'T(5[6-9]|6)' || '' }}" \
+            -e WEB_TOO="${{ contains(github.event.head_commit.message, '[web]') && '1' || '' }}" \
             -e FROGS_LONG="${{ contains(github.event.head_commit.message, '[online]') && '1' || '' }}" \
             -e FROGS_FILM="${{ contains(github.event.head_commit.message, '[film]') && '1' || '' }}" \
             -e PROJECT_PATH -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" \
@@ -157,7 +158,8 @@ jobs:
                 # "[chapter]": only the tour of Chapter 2. "[party]": only the tests of the party update.
                 # "[cloud]": only save codes and cloud save. "[online]": playing online, in every place.
                 # "[skins]": the frogs in the shop and at a party. "[film]": film a few scenes for the website.
-                # "[photo]": photo mode, and the tutorial.
+                # "[photo]": photo mode, and the tutorial. "[web]": the shop, then the web version, kept
+                # with the run instead of published, to see how big it is.
                 filter=""; [ -n "$LOOK_ONLY" ] && filter="-testFilter $LOOK_ONLY"
                 timeout --signal=KILL 3900 unity-editor -batchmode -accept-apiupdate \
                   -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD" \
@@ -171,7 +173,7 @@ jobs:
               fi
               echo "$pt" > /work/unity-logs/playtest.code
               # Web version: only once the build and play tests passed, in this same session.
-              if [ $pt -eq 0 ] && [ -z "$LOOK_ONLY" ]; then
+              if [ $pt -eq 0 ] && { [ -z "$LOOK_ONLY" ] || [ -n "$WEB_TOO" ]; }; then
                 echo "== Building the web version"
                 timeout --signal=KILL 3000 unity-editor -batchmode -nographics \
                   -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD" \
@@ -283,7 +285,7 @@ jobs:
 
       # Two real copies of the Linux build play each other online, with nobody at the controls.
       - name: Online rehearsal
-        if: always() && github.ref_name == 'party' && !contains(github.event.head_commit.message, '[look]') && !contains(github.event.head_commit.message, '[chapter]') && !contains(github.event.head_commit.message, '[ending]') && !contains(github.event.head_commit.message, '[cloud]') && !contains(github.event.head_commit.message, '[party]') && !contains(github.event.head_commit.message, '[skins]') && !contains(github.event.head_commit.message, '[film]') && !contains(github.event.head_commit.message, '[photo]')
+        if: always() && github.ref_name == 'party' && !contains(github.event.head_commit.message, '[look]') && !contains(github.event.head_commit.message, '[chapter]') && !contains(github.event.head_commit.message, '[ending]') && !contains(github.event.head_commit.message, '[cloud]') && !contains(github.event.head_commit.message, '[party]') && !contains(github.event.head_commit.message, '[skins]') && !contains(github.event.head_commit.message, '[film]') && !contains(github.event.head_commit.message, '[photo]') && !contains(github.event.head_commit.message, '[web]')
         run: |
           [ -f unity-build/FrogsNLogs.x86_64 ] || { echo "No build to rehearse with"; exit 0; }
           sudo apt-get update -q >/dev/null; sudo apt-get install -y -q xvfb libgl1 libgl1-mesa-dri libglx-mesa0 >/dev/null
@@ -352,7 +354,8 @@ jobs:
         run: |
           code=$(cat unity-logs/web.code)
           if [ "$code" = "0" ] && [ -f web-build/index.html ]; then
-            du -sh web-build; ls web-build web-build/Build
+            du -sh web-build; ls -l web-build web-build/Build
+            echo "::notice title=Playtest web size::$(cd web-build/Build; ls -l | awk 'NR>1 {printf "%s %.1f MB, ", $NF, $5/1e6}')"
             exit 0
           fi
           grep -E "error CS[0-9]+|\[FrogsWeb\]|Error building|Exception|Failed to|licens|Build Finished|BuildFailedException|emcc|wasm" \
@@ -361,6 +364,14 @@ jobs:
           msg=$(head -c 60000 problems.txt | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
           echo "::error title=Web build failed (exit $code)::$msg"
           exit 1
+
+      - name: Keep the web version, but don't publish it
+        if: success() && hashFiles('web-build/index.html') != '' && contains(github.event.head_commit.message, '[web]')
+        uses: actions/upload-artifact@v6
+        with:
+          name: web-build
+          path: web-build
+          retention-days: 5
 
       # Publishes the web version to the gh-pages branch, which GitHub Pages serves at
       # https://rfcowgilliv.github.io/Frogs-N-Logs/  (one-time setup: Settings -> Pages ->
@@ -388,7 +399,7 @@ jobs:
       # Test versions (Dec 2026) go in their own folders next to the live game, which is left
       # exactly as it is: https://rfcowgilliv.github.io/Frogs-N-Logs/storybook/ and .../party/
       - name: Publish a preview
-        if: success() && hashFiles('web-build/index.html') != '' && (github.ref == 'refs/heads/storybook' || github.ref == 'refs/heads/party')
+        if: success() && hashFiles('web-build/index.html') != '' && (github.ref == 'refs/heads/storybook' || github.ref == 'refs/heads/party') && !contains(github.event.head_commit.message, '[web]')
         run: |
           site=$(mktemp -d)
           url="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"

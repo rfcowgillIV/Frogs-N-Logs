@@ -1259,14 +1259,14 @@ public partial class FrogsUI : MonoBehaviour
         var gridGo = new GameObject("Shop Items", typeof(RectTransform));
         gridGo.transform.SetParent(rt, false);
         var grid = gridGo.AddComponent<GridLayoutGroup>();
-        grid.cellSize = new Vector2(370f, 52f);
+        grid.cellSize = new Vector2(370f, 54f);
         grid.spacing = new Vector2(10f, 5f);
         grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
         grid.constraintCount = 2;
         grid.childAlignment = TextAnchor.UpperCenter;
         int bought = 0;
         foreach (Shop.Item item in Shop.Items) if (!item.IsReward && item.group != "skin") bought++;
-        gridGo.AddComponent<LayoutElement>().preferredHeight = Mathf.CeilToInt(bought / 2f) * 57f;
+        gridGo.AddComponent<LayoutElement>().preferredHeight = Mathf.CeilToInt(bought / 2f) * 59f;
 
         foreach (Shop.Item item in Shop.Items)
         {
@@ -1286,14 +1286,15 @@ public partial class FrogsUI : MonoBehaviour
             h.childForceExpandWidth = false;
             h.childForceExpandHeight = true;
 
+            ItemThumb(cell.transform, item);
             Text label = Label(cell.transform, "", 19, Soft, FontStyle.Normal, TextAnchor.MiddleLeft);
-            label.GetComponent<LayoutElement>().preferredWidth = 220f;
+            label.GetComponent<LayoutElement>().preferredWidth = 180f;
             label.GetComponent<LayoutElement>().flexibleWidth = 1f;
             Button buy = MakeButton(cell.transform, "", 18, () =>
             {
                 if (Shop.Owns(captured.id) && captured.group != "upgrade") Shop.Equip(captured.id);
                 else if (!Shop.TryBuy(captured.id) && !Shop.IsMaxed(captured)) Toast("Not enough flies yet - keep eating!");
-            }, 124f, 0f);
+            }, 120f, 0f);
             Text buyText = buy.GetComponentInChildren<Text>();
             Image buyImage = buy.GetComponent<Image>();
 
@@ -1339,14 +1340,14 @@ public partial class FrogsUI : MonoBehaviour
         var gridGo = new GameObject("Reward Items", typeof(RectTransform));
         gridGo.transform.SetParent(rt, false);
         var grid = gridGo.AddComponent<GridLayoutGroup>();
-        grid.cellSize = new Vector2(370f, 60f);
+        grid.cellSize = new Vector2(370f, 64f);
         grid.spacing = new Vector2(10f, 5f);
         grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
         grid.constraintCount = 2;
         grid.childAlignment = TextAnchor.UpperCenter;
         int count = 0;
         foreach (Shop.Item item in Shop.Items) if (item.IsReward) count++;
-        gridGo.AddComponent<LayoutElement>().preferredHeight = Mathf.CeilToInt(count / 2f) * 65f;
+        gridGo.AddComponent<LayoutElement>().preferredHeight = Mathf.CeilToInt(count / 2f) * 69f;
 
         foreach (Shop.Item item in Shop.Items)
         {
@@ -1367,9 +1368,9 @@ public partial class FrogsUI : MonoBehaviour
             h.childForceExpandWidth = false;
             h.childForceExpandHeight = true;
 
-            SkinThumb(cell.transform, item);
+            ItemThumb(cell.transform, item);
             Text label = Label(cell.transform, "", 18, Soft, FontStyle.Normal, TextAnchor.MiddleLeft);
-            label.GetComponent<LayoutElement>().preferredWidth = 220f;
+            label.GetComponent<LayoutElement>().preferredWidth = 180f;
             label.GetComponent<LayoutElement>().flexibleWidth = 1f;
             Button button = MakeButton(cell.transform, "", 18, () =>
             {
@@ -1380,7 +1381,7 @@ public partial class FrogsUI : MonoBehaviour
                 }
                 if (ability) Rewards.SetEnabled(captured.id, !Rewards.Enabled(captured.id));
                 else Shop.Equip(captured.id);
-            }, 124f, 0f);
+            }, 110f, 0f);
             button.gameObject.name = "Reward Button " + captured.id;
             Text buttonText = button.GetComponentInChildren<Text>();
             Image buttonImage = button.GetComponent<Image>();
@@ -1390,8 +1391,9 @@ public partial class FrogsUI : MonoBehaviour
                 bool owned = Shop.Owns(captured.id);
                 string kind = ability ? "ability" : captured.group == "skin" ? "skin" : "hat";
                 string detail = owned ? captured.description
-                    : "Unlock: " + Rewards.AchievementName(captured.unlockedBy) + " - " + Rewards.AchievementGoal(captured.unlockedBy);
-                label.text = "<b>" + captured.name + "</b> <size=14><color=#DCC08E>(" + kind + ")</color></size>\n<size=14><color="
+                    : Rewards.AchievementName(captured.unlockedBy) + ": " + Rewards.AchievementGoal(captured.unlockedBy);
+                if (captured.name.EndsWith(" hat")) kind = null; // (we can see that)
+                label.text = "<b>" + captured.name + "</b>" + (kind == null ? "" : " <size=14><color=#DCC08E>(" + kind + ")</color></size>") + "\n<size=14><color="
                              + (owned ? "#DCC08E" : "#E8C35A") + ">" + detail + "</color></size>";
                 if (!owned) buttonText.text = "Locked";
                 else if (ability) buttonText.text = Rewards.Enabled(captured.id) ? "On" : "Off";

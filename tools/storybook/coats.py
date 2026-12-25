@@ -9,7 +9,8 @@ from clay import smooth, mix, noise, H
 A=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../Documents/Coding Projects/Unity Projects/Frogs-N-Logs/Assets/Resources/Storybook/')
 
 def load(path):
-    d=open(path,'rb').read(); o=4; n,=struct.unpack_from('<i',d,o); o+=4; parts=[]
+    import pack; os.makedirs('out',exist_ok=True); pack.write('out/_full.bytes',pack.read(path),False)   # (it ships squeezed)
+    d=open('out/_full.bytes','rb').read(); o=4; n,=struct.unpack_from('<i',d,o); o+=4; parts=[]
     for _ in range(n):
         l=d[o]; name=d[o+1:o+1+l].decode(); o+=1+l; piv=np.array(struct.unpack_from('<3f',d,o)); o+=12
         v,i=struct.unpack_from('<2i',d,o); o+=8

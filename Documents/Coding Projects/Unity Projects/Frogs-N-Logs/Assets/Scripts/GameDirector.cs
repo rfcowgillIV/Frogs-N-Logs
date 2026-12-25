@@ -507,109 +507,22 @@ public class GameDirector : MonoBehaviour
                 cap.transform.localRotation = Quaternion.Euler(-12f, 0f, 0f);
             }
         }
-        else if (ModelHat(id) != null)
+        else
         {
-            // Dec 2026: the party update's hats are little models of their own (tools/storybook/critters.py).
+            // Dec 2026: every hat is a little model of its own (tools/storybook/hats.py and critters.py).
             GameObject hat = StoryModel.Build(ModelHat(id), root.transform, 0.3f);
             float grown = storybook == null ? size / 0.47f : head.lossyScale.x;
             if (hat != null)
             {
-                hat.transform.localPosition = new Vector3(0f, -0.01f, -0.02f) * grown;
-                hat.transform.localScale = Vector3.one * grown * (id == "hat.ringmaster" ? 0.84f : id == "hat.party" ? 0.96f : 0.92f);
+                hat.transform.localPosition = new Vector3(0f, id == "hat.flowers" ? 0.045f : -0.01f, -0.02f) * grown; // (flowers sit up where you can see them)
+                hat.transform.localScale = Vector3.one * grown * (id == "hat.ringmaster" ? 0.84f : id == "hat.party" ? 0.96f : id == "hat.flowers" ? 1.12f : 0.92f);
                 hat.transform.localRotation = Quaternion.Euler(-8f, 0f, 0f);
                 Transform prop = FindChild(hat.transform, "Prop");
-                if (prop != null) prop.gameObject.AddComponent<Propeller>();
-            }
-        }
-        else if (id == "hat.top")
-        {
-            Color black = new Color(0.08f, 0.08f, 0.1f);
-            Piece(root, PrimitiveType.Cylinder, new Vector3(0f, 0.02f, 0f), new Vector3(1.4f, 0.04f, 1.4f) * size, black);
-            Piece(root, PrimitiveType.Cylinder, new Vector3(0f, 0.45f * size, 0f), new Vector3(0.85f, 0.45f, 0.85f) * size, black);
-            Piece(root, PrimitiveType.Cylinder, new Vector3(0f, 0.12f * size, 0f), new Vector3(0.87f, 0.08f, 0.87f) * size, new Color(0.75f, 0.1f, 0.15f));
-        }
-        else if (id == "hat.beanie")
-        {
-            // Dec 2026 rewards (Rewards.cs): a knit beanie with a pom-pom.
-            Color knit = new Color(0.85f, 0.25f, 0.3f);
-            Piece(root, PrimitiveType.Sphere, new Vector3(0f, 0.1f * size, 0f), new Vector3(1.05f, 0.7f, 1.05f) * size, knit);
-            Piece(root, PrimitiveType.Cylinder, new Vector3(0f, 0.03f * size, 0f), new Vector3(1.1f, 0.1f, 1.1f) * size, new Color(0.95f, 0.92f, 0.85f));
-            Piece(root, PrimitiveType.Sphere, new Vector3(0f, 0.48f * size, 0f), Vector3.one * 0.32f * size, new Color(0.95f, 0.92f, 0.85f));
-        }
-        else if (id == "hat.flowers")
-        {
-            Color leaf = new Color(0.3f, 0.65f, 0.25f);
-            Color[] petals = { new Color(1f, 0.55f, 0.75f), new Color(1f, 0.95f, 0.5f), new Color(0.75f, 0.6f, 1f), Color.white };
-            Piece(root, PrimitiveType.Cylinder, new Vector3(0f, 0.06f * size, 0f), new Vector3(1f, 0.05f, 1f) * size, leaf);
-            for (int i = 0; i < 8; i++)
-            {
-                float a = i * Mathf.PI * 2f / 8f;
-                Vector3 p = new Vector3(Mathf.Cos(a) * 0.48f, 0.12f, Mathf.Sin(a) * 0.48f) * size;
-                Piece(root, PrimitiveType.Sphere, p, new Vector3(0.24f, 0.14f, 0.24f) * size, petals[i % petals.Length]);
-                Piece(root, PrimitiveType.Sphere, p + Vector3.up * 0.05f * size, Vector3.one * 0.08f * size, new Color(1f, 0.8f, 0.2f));
-            }
-        }
-        else if (id == "hat.halo")
-        {
-            // A ring of glowing beads floating above the head.
-            Color glow = new Color(1f, 0.85f, 0.35f);
-            for (int i = 0; i < 14; i++)
-            {
-                float a = i * Mathf.PI * 2f / 14f;
-                Vector3 p = new Vector3(Mathf.Cos(a) * 0.42f, 0.55f, Mathf.Sin(a) * 0.42f) * size;
-                Piece(root, PrimitiveType.Sphere, p, Vector3.one * 0.16f * size, glow);
-            }
-            foreach (Renderer r in root.GetComponentsInChildren<Renderer>())
-                r.sharedMaterial = PowerUpSpawner.Glow(new Color(1f, 0.85f, 0.35f, 1f), 1.2f);
-        }
-        else if (id == "hat.lamp")
-        {
-            // Dec 2026, Chapter 2: a yellow hard hat with a lamp on the front.
-            Color yellow = new Color(1f, 0.76f, 0.12f);
-            Piece(root, PrimitiveType.Sphere, new Vector3(0f, 0.08f * size, 0f), new Vector3(1.08f, 0.82f, 1.08f) * size, yellow);
-            Piece(root, PrimitiveType.Cylinder, new Vector3(0f, 0.04f * size, 0.06f * size), new Vector3(1.3f, 0.03f, 1.36f) * size, yellow);
-            Piece(root, PrimitiveType.Cube, new Vector3(0f, 0.34f * size, 0f), new Vector3(0.14f, 0.24f, 0.86f) * size, new Color(0.9f, 0.62f, 0.08f));
-            Piece(root, PrimitiveType.Sphere, new Vector3(0f, 0.24f * size, 0.5f * size), Vector3.one * 0.34f * size, new Color(0.3f, 0.3f, 0.34f));
-            GameObject bulb = PieceObject(root, PrimitiveType.Sphere, new Vector3(0f, 0.24f * size, 0.58f * size), Vector3.one * 0.28f * size, Color.white);
-            bulb.GetComponent<Renderer>().sharedMaterial = PowerUpSpawner.Glow(new Color(1f, 0.96f, 0.72f, 1f), 1.2f);
-        }
-        else if (id == "hat.shell")
-        {
-            // A little turtle shell, plates and all.
-            Color shell = new Color(0.36f, 0.50f, 0.22f), plate = new Color(0.56f, 0.70f, 0.32f);
-            Piece(root, PrimitiveType.Sphere, new Vector3(0f, 0.06f * size, 0f), new Vector3(1.16f, 0.9f, 1.2f) * size, shell);
-            Piece(root, PrimitiveType.Cylinder, new Vector3(0f, 0.03f * size, 0f), new Vector3(1.24f, 0.05f, 1.28f) * size, new Color(0.86f, 0.78f, 0.48f));
-            Piece(root, PrimitiveType.Sphere, new Vector3(0f, 0.45f * size, 0f), new Vector3(0.42f, 0.16f, 0.42f) * size, plate);
-            for (int i = 0; i < 6; i++)
-            {
-                float a = i * Mathf.PI / 3f;
-                Piece(root, PrimitiveType.Sphere, new Vector3(Mathf.Cos(a) * 0.40f, 0.30f, Mathf.Sin(a) * 0.42f) * size, new Vector3(0.32f, 0.26f, 0.32f) * size, plate);
-            }
-        }
-        else if (id == "hat.stars")
-        {
-            // A silver band with five gold star points.
-            Color silver = new Color(0.8f, 0.85f, 0.95f);
-            Color gold = new Color(1f, 0.8f, 0.2f);
-            Piece(root, PrimitiveType.Cylinder, new Vector3(0f, 0.1f * size, 0f), new Vector3(1f, 0.12f, 1f) * size, silver);
-            for (int i = 0; i < 5; i++)
-            {
-                float a = i * Mathf.PI * 2f / 5f;
-                Vector3 p = new Vector3(Mathf.Cos(a) * 0.45f, 0.36f, Mathf.Sin(a) * 0.45f) * size;
-                GameObject point = PieceObject(root, PrimitiveType.Cube, p, new Vector3(0.2f, 0.2f, 0.06f) * size, gold);
-                point.transform.localRotation = Quaternion.Euler(0f, -a * Mathf.Rad2Deg + 90f, 45f);
-                Piece(root, PrimitiveType.Sphere, p + Vector3.up * 0.16f * size, Vector3.one * 0.1f * size, gold);
-            }
-        }
-        else
-        {
-            Color gold = new Color(1f, 0.78f, 0.2f);
-            Piece(root, PrimitiveType.Cylinder, new Vector3(0f, 0.12f * size, 0f), new Vector3(1f, 0.14f, 1f) * size, gold);
-            for (int i = 0; i < 5; i++)
-            {
-                float a = i * Mathf.PI * 2f / 5f;
-                Vector3 p = new Vector3(Mathf.Cos(a) * 0.45f, 0.38f, Mathf.Sin(a) * 0.45f) * size;
-                Piece(root, PrimitiveType.Sphere, p, Vector3.one * 0.2f * size, i % 2 == 0 ? gold : new Color(0.9f, 0.15f, 0.3f));
+                if (prop != null && id == "hat.propeller") prop.gameObject.AddComponent<Propeller>();
+                // A halo glows, and so does the glass in the miner's lamp.
+                Transform light = hat.transform.Find(id == "hat.halo" ? "Rig/Halo" : "Rig/Bulb");
+                if (light != null)
+                    light.GetComponent<Renderer>().sharedMaterial = PowerUpSpawner.Glow(id == "hat.halo" ? new Color(1f, 0.85f, 0.35f, 1f) : new Color(1f, 0.96f, 0.72f, 1f), 1.2f);
             }
         }
         root.transform.SetParent(head != null ? head : frog, true);
@@ -620,30 +533,20 @@ public class GameDirector : MonoBehaviour
     {
         switch (id)
         {
+            case "hat.top": return "HatTop";
+            case "hat.beanie": return "HatBeanie";
+            case "hat.flowers": return "HatFlowers";
+            case "hat.halo": return "HatHalo";
+            case "hat.stars": return "HatStars";
+            case "hat.lamp": return "HatLamp";
+            case "hat.shell": return "HatShell";
             case "hat.party": return "HatParty";
             case "hat.ringmaster": return "HatRingmaster";
             case "hat.captain": return "HatCaptain";
             case "hat.propeller": return "HatPropeller";
             case "hat.explorer": return "HatExplorer";
         }
-        return null;
-    }
-
-    private static void Piece(GameObject parent, PrimitiveType type, Vector3 localPos, Vector3 scale, Color color)
-    {
-        PieceObject(parent, type, localPos, scale, color);
-    }
-
-    private static GameObject PieceObject(GameObject parent, PrimitiveType type, Vector3 localPos, Vector3 scale, Color color)
-    {
-        var go = GameObject.CreatePrimitive(type);
-        Destroy(go.GetComponent<Collider>());
-        go.transform.SetParent(parent.transform, false);
-        go.transform.localPosition = localPos;
-        go.transform.localScale = scale;
-        go.GetComponent<Renderer>().sharedMaterial = StoryModel.Inked(color, 0.5f); // (with an ink outline, like the frog)
-        go.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        return go;
+        return "HatCrown";
     }
 
     private static Transform FindChild(Transform root, string nameEndsWith)

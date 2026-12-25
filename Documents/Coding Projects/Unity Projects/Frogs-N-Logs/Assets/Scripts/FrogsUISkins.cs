@@ -79,10 +79,19 @@ public partial class FrogsUI
         });
     }
 
-    // A little one, for a skin in the list of rewards.
-    private void SkinThumb(Transform row, Shop.Item item)
+    // A little picture for anything else: hats, buddies, upgrades and abilities have their own
+    // (Resources/Storybook/Shop, drawn by tools/storybook/shoppics.py).
+    private static Sprite ShopPicture(Shop.Item item)
     {
-        Sprite s = item.group == "skin" ? SkinPicture(item) : null;
+        if (item.group == "skin") return SkinPicture(item);
+        if (item.id == "hat.none") return StoryArt.Get("Skins/classic");
+        return StoryArt.Get("Shop/" + item.id.Replace('.', '-'));
+    }
+
+    // At the front of a row in the shop or the list of rewards.
+    private void ItemThumb(Transform row, Shop.Item item)
+    {
+        Sprite s = ShopPicture(item);
         if (s == null) return;
         var photo = new GameObject("Picture", typeof(RectTransform)).AddComponent<Image>();
         photo.transform.SetParent(row, false);
@@ -91,6 +100,6 @@ public partial class FrogsUI
         photo.raycastTarget = false;
         var size = photo.gameObject.AddComponent<LayoutElement>();
         size.preferredWidth = size.minWidth = 42f;
-        refreshers.Add(() => photo.color = Shop.Owns(item.id) ? Color.white : new Color(0.12f, 0.07f, 0.04f, 0.75f)); // (a mystery until you've earned it)
+        if (item.IsReward) refreshers.Add(() => photo.color = Shop.Owns(item.id) ? Color.white : new Color(0.12f, 0.07f, 0.04f, 0.75f)); // (a mystery until you've earned it)
     }
 }
